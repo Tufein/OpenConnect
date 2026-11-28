@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.33.0.** **New in v1.33.0:** *Find my phone* on the Garmin watch makes the phone play its alarm sound,
+> **Status: v1.34.0.** **New in v1.34.0:** change the name, the sport and a note of an activity afterwards; the source,
+> times and measurements stay as recorded and the source stays visible, a new sync never overwrites the change, and the
+> notes are in the backup ([release notes](docs/releases/v1.34.0.md)).
+> **Since v1.33.0:** *Find my phone* on the Garmin watch makes the phone play its alarm sound,
 > also on silent, until you tap Stop, the watch stops looking or two minutes have passed
 > ([docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md#find-my-phone-v1330), [release notes](docs/releases/v1.33.0.md)).
 > **Since v1.32.0:** every release carries a bill of materials

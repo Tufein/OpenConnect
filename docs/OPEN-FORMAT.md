@@ -117,6 +117,7 @@ What you wrote or chose in the app, which does not live in the database.
 | `goals` | array | Three integers: weekly minutes of intensity, kilometres, number of activities. |
 | `workouts` | string | The work-outs you made in the app (a JSON text of its own). |
 | `initials` | string | The initials in the hi-score table. |
+| `activityNotes` | string | The notes you wrote on activities (since v1.34.0): a JSON object from activity id to text, at most 1,000 characters each. Never part of an activity, so never sent anywhere. Missing in older files. |
 
 ## Versions
 

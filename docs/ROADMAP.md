@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.33.0, 2026-11-28)
+## 1. Waar we staan (v1.34.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -104,6 +104,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.33.0: zoek mijn telefoon.** Kies *Find my phone* op het horloge en de telefoon speelt zijn alarmgeluid, ook op
   stil, tot je op *Stop* tikt, het horloge stopt met zoeken of er twee minuten voorbij zijn (B5). Werkt zolang het horloge
   met de app verbonden is; met een nepwatch getest, op de fenix 8 nog te bevestigen.
+- **Sinds v1.34.0: achteraf bewerken.** Naam, sport en een notitie van een activiteit zijn achteraf aan te passen; de bron,
+  de tijden en de metingen blijven wat het horloge of de dienst opnam, en de bron staat zichtbaar op het scherm (E5). Een
+  nieuwe synchronisatie overschrijft niets, een samenvoeging neemt de notitie mee, en de notities zitten in de back-up.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -249,7 +252,7 @@ versie waarin het uitkwam.
 | E2 | **Echte export bevestigen:** een Garmin- en een Strava-export één keer importeren en het rapport delen | Rapport in een melding, zonder waarden | S | ❓ Stefan |
 | E3 | ✅ v1.29.0 **Samenvoegen en splitsen:** twee opnames van dezelfde training (horloge en ring) samenvoegen, een vergeten stop afknippen | Tests op track, tijden en totalen; terug te draaien | M | — |
 | E4 | **Prullenbak:** een verwijderde activiteit blijft 30 dagen terug te halen | Schematest en back-uptest | S/M | — |
-| E5 | **Achteraf bewerken:** sport, naam, notitie en schoen van een activiteit | Schermtest; bron blijft zichtbaar | S | — |
+| E5 | ✅ v1.34.0 **Achteraf bewerken:** sport, naam, notitie en schoen van een activiteit (de schoen kon al sinds de schoenenkaart) | Schermtest; bron blijft zichtbaar | S | — |
 | E6 | ✅ v1.29.0 **Dubbelen-rapport:** over alle bronnen heen tonen wat mogelijk dubbel is, met één tik om te houden of samen te voegen | Tests op de 90-secondenregel en verschillende bronnen | S | E3 |
 | E7 | ✅ v1.18.0 **Op deze dag:** wat je een, twee of vijf jaar geleden vandaag deed, als kaart op Home (uit te zetten) | Tests op schrikkeljaren en lege dagen | S | — |
 
@@ -363,7 +366,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.26.0** ✅ | Ziek of geblesseerd | Dagboeklabel Geblesseerd, vrijgestelde planweek, rust als advies (D4) | M |
 | **v1.27.0** ✅ | Retro heatmap en Obtainium | Pixel-heatmap als blokjeskaart (G7), Obtainium in één tik (I6) | S |
 | **v1.28.0** ✅ | Eerlijke coach, deel 2 | Tokens per antwoord en per gesprek (F5), modellenlijst met het nieuwste Claude-model en een test die haar bewaakt (F4) | S |
-| **later** | Prullenbak en bewerken | Prullenbak (E4) en achteraf bewerken (E5): beide raken het schema en moeten een herimport van het horloge overleven | M |
+| **later** | Prullenbak | Prullenbak (E4): raakt het schema en moet een herimport van het horloge overleven (E5 kwam in v1.34.0 zonder schemawijziging) | M |
 | **later** | Horloge praat terug | Agenda (B4), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
 | **later** | Eerlijke coach, deel 3 | "Waarom zegt de app dit?" (F3) | M |
 | **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
@@ -372,8 +375,9 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.31.0** ✅ | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
 | **v1.32.0** ✅ | Herkomst | Netwerktest (H5), vastgepinde Actions (H6, deels), SBOM (H7); Gradle-verificatie en reproduceerbare build (H8) nog open | M/L |
 | **v1.33.0** ✅ | Horloge zoekt telefoon | Zoek mijn telefoon (B5): met nepwatch getest, op de fenix 8 te bevestigen | S/M |
-| **v1.34.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.35.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.34.0** ✅ | Achteraf bewerken | Naam, sport en notitie van een activiteit aanpassen, bron blijft zichtbaar (E5) | S |
+| **v1.35.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.36.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -399,13 +403,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.34.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.34.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.35.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.35.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
-| Nu (v1.33.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
+| Nu (v1.34.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.35.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.36.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -540,6 +544,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.31.0 | Thuisbasis: `HomeServerPush` stuurt wat de server nog niet heeft in het open formaat (`Backup.writePart`), gzip, in pakketjes van 20 (minder bij 413), met een grootboek van verstuurde ids en de laatste twee dagen opnieuw; alleen HTTPS, token versleuteld, nooit een doorverwijzing volgen; kaart *Je eigen server* met een uitkomst per antwoord; server: `POST /api/phone/push` met `OPENCONNECT_PHONE_TOKEN` (eigen token, langs de inlogcookie), zelfde id werkt bij, andere bron binnen 90 s nooit overschreven, een dag houdt wat alleen de server weet; `ActivityWebhook` met HMAC-handtekening voor nieuwe activiteiten van de laatste zeven dagen via `Repository.on_new_activity`; één voorbeeldbestand `docs/examples/phone-push-v1.json` dat beide kanten testen |
 | v1.32.0 | Herkomst: `tools/sbom.py` schrijft bij elke release een CycloneDX-stuklijst (`openconnect-vX.Y.Z.cdx.json`) van de bibliotheken die Gradle voor de release-APK oplost en de pakketten die de server installeert (extra's alleen als ze gevraagd worden), en de release weigert zonder beide helften; pull-requests controleren de app-helft; elke `uses:` in de workflows vastgepind op een commit-SHA met `# vX.Y.Z` (test); `NetworkSeamTest` koppelt de vijf netwerkbestanden aan hun privacy-onderwerp en faalt op een nieuw bestand dat verbinding maakt |
 | v1.33.0 | Zoek mijn telefoon: `GarminBleSession.onFindPhone` meldt GFDI 5039 en 5040 na de gewone ACK; `FindPhone` laat het alarmgeluid spelen tot het horloge stopt, je op *Stop* tikt of twee minuten voorbij zijn (opnieuw vragen geeft één geluid en begint de tijd opnieuw); `AndroidPhoneAlarm` op de alarmstroom op volle sterkte (daarna terug) met een melding met *Stop*; schakelaar op de horlogekaart, standaard aan |
+| v1.34.0 | Achteraf bewerken: `ActivityEdit` maakt de naam schoon (spaties, hoogstens 80 tekens) en weigert een lege naam; `ActivityNotes` bewaart notities per activiteit (hoogstens 1000 tekens) in de instellingen en in de back-up (`userData.activityNotes`); verwijderen neemt de notitie mee, samenvoegen zet haar op de activiteit die blijft en *Ongedaan maken* zet haar terug; het detailscherm toont de bron en het apparaat en heeft een formulier zonder dialoog; geen schemawijziging, en een synchronisatie schrijft alleen activiteiten die er nog niet zijn |
 
 ## 9. Hoe releases werken
 

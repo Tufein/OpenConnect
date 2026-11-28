@@ -81,6 +81,8 @@ import nl.tufein.openconnect.core.Gear
 import nl.tufein.openconnect.core.ActivityMerge
 import nl.tufein.openconnect.core.Duplicates
 import nl.tufein.openconnect.core.ForgottenStop
+import nl.tufein.openconnect.core.ActivityEdit
+import nl.tufein.openconnect.core.ActivityNotes
 import nl.tufein.openconnect.core.ManualActivity
 import nl.tufein.openconnect.core.Streaks
 import nl.tufein.openconnect.core.GearBook
@@ -194,6 +196,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // Guards the before-and-after of the trophy count (level-up messages). It must be declared above init: init starts the
     // first count on a background thread, and a property declared further down is still null at that moment.
     private val trophyLock = Any()
+
+    /** v1.34.0: guards the activity notes; two edits in quick succession run on two IO threads and must not lose a note. */
+    private val notesLock = Any()
 
     // One automatic live start per process ([autoStartLive]). Above init for the same reason: init calls autoStartLive, and
     // an initialiser further down would set this back to false afterwards (the watch controller has its own guard too).
@@ -830,10 +835,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val gearBefore = container.settings.gear
         var book = GearBook.decode(gearBefore)
         for (gone in merged.removed) book = Gear.moveChoice(book, gone, merged.activity.id)
-        _historyUndo.value = HistoryUndo(HistoryEdit.MERGED, full, gearBefore, merged.activity.id)
+        val notesBefore = synchronized(notesLock) { container.settings.activityNotes }
+        _historyUndo.value = HistoryUndo(HistoryEdit.MERGED, full, gearBefore, merged.activity.id, notesBefore)
         repo.upsertActivity(merged.activity)
         merged.removed.forEach(repo::deleteActivity)
         if (book != GearBook.decode(gearBefore)) container.settings.gear = book.encode()
+        changeNotes { notes -> merged.removed.fold(notes) { acc, gone -> acc.move(gone, merged.activity.id) } }
         if (currentActivityId in merged.removed) currentActivityId = merged.activity.id
         refreshAll()
     }
@@ -862,7 +869,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _historyUndo.value = null
         undo.before.forEach(repo::upsertActivity)
         if (container.settings.gear != undo.gearBefore) container.settings.gear = undo.gearBefore
+        undo.notesBefore?.let { before -> synchronized(notesLock) { if (container.settings.activityNotes != before) container.settings.activityNotes = before } }
         refreshAll()
+    }
+
+    /**
+     * v1.34.0 (E5): the name, sport and note of [id] changed afterwards ([ActivityEdit]). A blank name changes nothing:
+     * an activity keeps a name. The source and the numbers stay; a blank note removes the note.
+     */
+    fun editActivity(id: String, name: String, sport: Sport, note: String) = io {
+        val activity = repo.getActivity(id) ?: return@io
+        val edited = ActivityEdit.apply(activity, name, sport) ?: return@io
+        if (edited != activity) repo.upsertActivity(edited)
+        changeNotes { it.with(id, note) }
+        refreshAll()
+    }
+
+    /** Reads the notes, applies [change] and writes them back only when something changed, under [notesLock]. */
+    private fun changeNotes(change: (ActivityNotes) -> ActivityNotes) = synchronized(notesLock) {
+        val notes = ActivityNotes.decode(container.settings.activityNotes)
+        val updated = change(notes)
+        if (updated != notes) container.settings.activityNotes = updated.encode()
     }
 
     fun openActivity(id: String) {
@@ -886,6 +913,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             _detail.value = DetailState(
                 loaded = true,
                 activity = activity,
+                note = activity?.takeIf { !fromRing }?.let { ActivityNotes.decode(container.settings.activityNotes).of(it.id) },
                 fromRing = fromRing,
                 around = activity?.let { ActivityAroundCalculator.load(repo, it, ZoneId.systemDefault(), useWatch, useRing) }?.takeIf { !it.isEmpty },
                 shoe = activity?.takeIf { !fromRing }?.let { Gear.shoeFor(book, it) },
@@ -1704,6 +1732,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteActivity(id: String) = io {
         if (_historyUndo.value?.resultId == id) _historyUndo.value = null
         repo.deleteActivity(id)
+        changeNotes { it.without(id) }
         currentActivityId = null
         refreshAll()
     }

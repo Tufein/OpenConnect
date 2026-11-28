@@ -236,6 +236,8 @@ object Backup {
         // Since v1.17.0. The work-outs were in UserData from v1.6.0 but never written here, so a restore lost them.
         put("workouts", u.workouts)
         put("initials", u.initials)
+        // Since v1.34.0; an older backup has no notes and reads back without any.
+        put("activityNotes", u.activityNotes)
     }
 
     private fun userDataOf(o: JsonObject): UserData {
@@ -249,6 +251,7 @@ object Backup {
             weeklyGoals = if (goals.size == 3) WeeklyGoals(goals[0], goals[1], goals[2]).coerced() else WeeklyGoals(),
             workouts = o.str("workouts").orEmpty(),
             initials = nl.tufein.openconnect.core.retro.Initials.clean(o.str("initials")),
+            activityNotes = o.str("activityNotes").orEmpty(),
         )
     }
 

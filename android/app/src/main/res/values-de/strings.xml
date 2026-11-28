@@ -1748,4 +1748,13 @@
     <string name="find_phone_title">Deine Uhr sucht dieses Telefon</string>
     <string name="find_phone_text">Tippe auf Stopp, wenn du es gefunden hast.</string>
     <string name="find_phone_stop">Stopp</string>
+    <string name="activity_source">Quelle: %1$s</string>
+    <string name="activity_edit">Name, Sportart oder Notiz ändern</string>
+    <string name="activity_edit_title">Aktivität bearbeiten</string>
+    <string name="activity_edit_body">Quelle, Zeiten und Messwerte bleiben, wie sie aufgezeichnet wurden.</string>
+    <string name="activity_edit_name">Name</string>
+    <string name="activity_edit_note">Notiz (nur auf diesem Telefon und in deiner Sicherung)</string>
+    <string name="activity_edit_name_needed">Eine Aktivität braucht einen Namen.</string>
+    <string name="activity_edit_save">Speichern</string>
+    <string name="activity_edit_cancel">Abbrechen</string>
 </resources>

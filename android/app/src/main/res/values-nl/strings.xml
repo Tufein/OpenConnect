@@ -1748,4 +1748,13 @@
     <string name="find_phone_title">Je horloge zoekt deze telefoon</string>
     <string name="find_phone_text">Tik op Stop als je hem gevonden hebt.</string>
     <string name="find_phone_stop">Stop</string>
+    <string name="activity_source">Bron: %1$s</string>
+    <string name="activity_edit">Naam, sport of notitie aanpassen</string>
+    <string name="activity_edit_title">Activiteit aanpassen</string>
+    <string name="activity_edit_body">De bron, de tijden en de metingen blijven zoals ze opgenomen zijn.</string>
+    <string name="activity_edit_name">Naam</string>
+    <string name="activity_edit_note">Notitie (alleen op deze telefoon en in je back-up)</string>
+    <string name="activity_edit_name_needed">Een activiteit heeft een naam nodig.</string>
+    <string name="activity_edit_save">Opslaan</string>
+    <string name="activity_edit_cancel">Annuleren</string>
 </resources>
