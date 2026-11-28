@@ -41,7 +41,7 @@ data class RestoreReport(
  * One file with everything the app holds: activities with their tracks, daily summaries, sleep, the watch's readings, the
  * days of the Oura Ring, WHOOP and Hume Band, and (since v0.56.0) the journal, shoes, training plan, race and goals (since v1.17.0 also the work-outs made in the app and the hi-score initials). No
  * key, token or password is ever in it. It is JSON, compressed with gzip. Restoring merges into what is there (same activity, day or reading is replaced by the
- * backup's copy) and never deletes anything. AI reports and the record of which watch files were read are not part of it:
+ * backup's copy) and never deletes anything. Since v1.23.0 the same data can also be written as plain JSON ([writeJson]) and restore reads either. AI reports and the record of which watch files were read are not part of it:
  * reports can be written again and the next sync simply reads the watch files again.
  */
 object Backup {
@@ -52,8 +52,49 @@ object Backup {
     private val FAR_FUTURE = LocalDate.of(2200, 1, 1)
 
     fun write(repo: Repository, now: Instant = Instant.now(), userData: UserData = UserData()): ByteArray {
+        val root = root(repo, now, userData)
+        val out = ByteArrayOutputStream()
+        GZIPOutputStream(out).use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
+        return out.toByteArray()
+    }
+
+    /**
+     * The same file as [write] without the compression, as readable JSON (v1.23.0, K1): the open format described in
+     * `docs/OPEN-FORMAT.md`, for people and tools that want to read their own data without this app. [restore] reads it back
+     * exactly like the compressed file.
+     */
+    fun writeJson(repo: Repository, now: Instant = Instant.now(), userData: UserData = UserData()): String =
+        onePerLine(root(repo, now, userData))
+
+    /**
+     * Valid JSON with one record per line: every top-level key on its own line and every activity, day, night and reading
+     * on a line of its own. Readable in any text editor, easy for `grep` and `jq`, and without the thousands of lines per run
+     * that fully indented JSON would make of a track.
+     */
+    internal fun onePerLine(root: JsonObject): String = buildString {
+        append("{\n")
+        val entries = root.entries.toList()
+        for ((i, entry) in entries.withIndex()) {
+            val (key, value) = entry
+            append("  ").append(JsonPrimitive(key)).append(": ")
+            if (value is JsonArray && value.isNotEmpty()) {
+                append("[\n")
+                value.forEachIndexed { j, element ->
+                    append("    ").append(element)
+                    append(if (j < value.size - 1) ",\n" else "\n")
+                }
+                append("  ]")
+            } else {
+                append(value)
+            }
+            append(if (i < entries.size - 1) ",\n" else "\n")
+        }
+        append("}\n")
+    }
+
+    private fun root(repo: Repository, now: Instant, userData: UserData): JsonObject {
         val activities = repo.listActivities(limit = Int.MAX_VALUE).mapNotNull { repo.getActivity(it.id) }
-        val root = buildJsonObject {
+        return buildJsonObject {
             put("format", FORMAT)
             put("version", VERSION)
             put("createdAt", now.toString())
@@ -73,9 +114,6 @@ object Backup {
             // v0.56.0: what the person wrote or chose, which lives outside the database.
             put("userData", userDataJson(userData))
         }
-        val out = ByteArrayOutputStream()
-        GZIPOutputStream(out).use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
-        return out.toByteArray()
     }
 
     /** Reads and checks the whole file first; only then is anything written, so a damaged file changes nothing. */
@@ -124,12 +162,21 @@ object Backup {
         return RestoreReport(activities.size, daily.size, sleep.size, samples.size, createdAt, current.mergedWith(theirs))
     }
 
+    /** The two first bytes of every gzip stream. Anything else is read as plain JSON (since v1.23.0). */
+    private fun isGzip(bytes: ByteArray) = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
+
     private fun parse(bytes: ByteArray): JsonObject {
         val text = try {
-            GZIPInputStream(bytes.inputStream()).use {
-                val unpacked = it.readNBytes(MAX_UNPACKED + 1)
-                if (unpacked.size > MAX_UNPACKED) throw BackupException("This backup is too large to restore.")
-                String(unpacked, Charsets.UTF_8)
+            if (isGzip(bytes)) {
+                GZIPInputStream(bytes.inputStream()).use {
+                    val unpacked = it.readNBytes(MAX_UNPACKED + 1)
+                    if (unpacked.size > MAX_UNPACKED) throw BackupException("This backup is too large to restore.")
+                    String(unpacked, Charsets.UTF_8)
+                }
+            } else {
+                if (bytes.size > MAX_UNPACKED) throw BackupException("This backup is too large to restore.")
+                // A byte order mark in front (some editors add one when a file is saved) is not part of the JSON.
+                String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
             }
         } catch (e: BackupException) {
             throw e

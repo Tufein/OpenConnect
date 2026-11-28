@@ -101,8 +101,14 @@ class MainActivity : AppCompatActivity() {
                     pendingCsv = null
                     if (uri != null && kind != null) viewModel.exportCsv(kind, uri)
                 }
+                val planCalendarPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) { uri ->
+                    if (uri != null) viewModel.exportPlanCalendar(uri)
+                }
                 val backupPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
                     if (uri != null) viewModel.backup(uri)
+                }
+                val jsonPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+                    if (uri != null) viewModel.exportJson(uri)
                 }
                 val exportAllPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
                     if (uri != null) viewModel.exportAll(uri)
@@ -133,6 +139,7 @@ class MainActivity : AppCompatActivity() {
                     onBackup = { backupPicker.launch(viewModel.backupFileName()) },
                     onRestore = { restorePicker.launch(arrayOf("*/*")) },
                     onExportAll = { exportAllPicker.launch(viewModel.exportAllFileName()) },
+                    onExportJson = { jsonPicker.launch(viewModel.jsonFileName()) },
                     vm = viewModel,
                     onImport = { importPicker.launch(arrayOf("*/*")) },
                     onExport = { id, format ->
@@ -143,6 +150,7 @@ class MainActivity : AppCompatActivity() {
                         pendingCsv = kind
                         csvPicker.launch(viewModel.csvFileName(kind))
                     },
+                    onExportPlanCalendar = { planCalendarPicker.launch(viewModel.planCalendarFileName()) },
                 )
             }
         }

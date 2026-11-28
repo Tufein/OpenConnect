@@ -275,9 +275,11 @@ fun OpenConnectRoot(
     onImport: () -> Unit,
     onExport: (activityId: String, format: String) -> Unit,
     onExportCsv: (kind: String) -> Unit,
+    onExportPlanCalendar: () -> Unit = {},
     onBackup: () -> Unit = {},
     onRestore: () -> Unit = {},
     onExportAll: () -> Unit = {},
+    onExportJson: () -> Unit = {},
     /** Whether the phone has a screen lock or fingerprint the app lock can use. */
     lockAvailable: Boolean = false,
     /** Switches the lock on (after the person passed the check) or off. */
@@ -479,6 +481,7 @@ fun OpenConnectRoot(
                     onClearCoach = vm::clearCoach,
                     home = home,
                     onDiscloseCoach = vm::coachDisclosure,
+                    onExportPlanCalendar = onExportPlanCalendar,
                     onOpenAiSettings = { openTab(Tab.Settings) },
                     contentPadding = padding,
                     onOpenHealth = ::openHealth,
@@ -517,6 +520,7 @@ fun OpenConnectRoot(
                     onBackup = onBackup,
                     onRestore = onRestore,
                     onExportAll = onExportAll,
+                    onExportJson = onExportJson,
                     onClearLog = vm::clearSyncLog,
                     onTheme = vm::setTheme,
                     onGoals = vm::setGoals,

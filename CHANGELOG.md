@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.23.0: open formaat: al je gegevens als leesbare tekst, en je plan in je agenda
+
+Spoor K (open en koppelbaar) krijgt zijn eerste twee onderdelen. **Al je gegevens als gewone, beschreven JSON** (K1): je kunt ze lezen zonder deze app, met een teksteditor, `jq` of een paar regels Python, en de app leest het bestand ook weer in. En **je trainingsplan als agendabestand** (K2): elke geplande training als dag-evenement in elke agenda-app. Er is geen schemawijziging en er gaat niets …
+
+[Release notes](docs/releases/v1.23.0.md)
+
 ## v1.22.0: eerlijke coach: een coach zonder AI, en zien wat er naar de AI gaat
 
 Spoor F (coach en AI) krijgt twee onderdelen, allebei over eerlijkheid. De Coach-tab werkt nu **ook zonder AI-sleutel** (F1): een terugblik en advies voor vandaag uit vaste regels over je eigen cijfers, elke zin met zijn bron eronder. En met een sleutel kun je **vóór je een vraag stelt de exacte tekst zien die naar Claude of Gemini gaat** (F2). Er is geen schemawijziging en er gaat niets extra …

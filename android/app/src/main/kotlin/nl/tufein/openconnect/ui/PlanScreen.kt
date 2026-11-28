@@ -62,6 +62,7 @@ fun PlanContent(
     contentPadding: PaddingValues,
     onApplyPlanChange: (String) -> Unit = {},
     onDismissPlanChange: (String) -> Unit = {},
+    onExportCalendar: () -> Unit = {},
 ) {
     // Creating or deleting the plan changes the list a lot: start from the top again instead of landing somewhere in the middle.
     val listState = remember(state.plan == null) { LazyListState() }
@@ -119,6 +120,12 @@ fun PlanContent(
             FoldableCard("plan-workouts", stringResource(R.string.workouts_title)) {
                 Text(stringResource(R.string.workouts_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PrimaryButton(onClick = onSendWorkouts, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.workouts_send)) }
+            }
+        }
+        item {
+            FoldableCard("plan-calendar", stringResource(R.string.plan_calendar_title), initiallyOpen = false) {
+                Text(stringResource(R.string.plan_calendar_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                PrimaryButton(onClick = onExportCalendar, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.plan_calendar_save)) }
             }
         }
         item {
