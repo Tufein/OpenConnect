@@ -14,7 +14,7 @@ runs and is tested offline.
 | **Jinja2 + inline SVG** | Server-rendered pages with no JavaScript build, no CDN and a strict CSP. Charts and route maps are generated as SVG, so the dashboard works fully offline. |
 | **httpx** | Garmin OAuth and data calls; `httpx.MockTransport` makes them testable without a network. |
 | **Anthropic SDK** | AI reports; client is injected so tests need no key. |
-| **pytest, ruff, GitHub Actions** | Tests first, lint and format gates, Python 3.11 to 3.13 matrix. |
+| **pytest, ruff, GitHub Actions** | Tests first, lint and format gates, Python 3.11 to 3.14 matrix. |
 
 ## Layers
 
@@ -117,7 +117,7 @@ Tests were written before the code for each layer.
 | Integration | `tests/integration` | The whole app through FastAPI's `TestClient`: API, HTML pages, webhook, OAuth flow, request guards |
 
 No test needs the network, a Garmin account or an API key. CI runs ruff, the format check and the
-suite on Python 3.11, 3.12 and 3.13 and builds the wheel.
+suite on Python 3.11, 3.12, 3.13 and 3.14 and builds the wheel.
 
 ## Extending
 

@@ -227,6 +227,14 @@ class SettingsStore(
         get() = prefs.getString(KEY_KEPT_DOUBLES, "") ?: ""
         set(value) = prefs.edit().putString(KEY_KEPT_DOUBLES, value).apply()
 
+    /**
+     * Whether the summary for Tasker and Home Assistant is broadcast (v1.30.0). Off unless the person switches it on,
+     * because any app on the phone that listens can read it. A preference, so *Delete all data* leaves it.
+     */
+    var shareWithAutomation: Boolean
+        get() = prefs.getBoolean(KEY_AUTOMATION, false)
+        set(value) = prefs.edit().putBoolean(KEY_AUTOMATION, value).apply()
+
     /** The charge of the things this app talks to; -1 or 0 time means it was never reported. */
     var watchBattery: Int
         get() = prefs.getInt(KEY_WATCH_BATTERY, -1)
@@ -548,6 +556,7 @@ class SettingsStore(
         private const val KEY_LEVEL_UPS = "retro_level_ups"
         private const val KEY_INITIALS = "retro_initials"
         private const val KEY_KEPT_DOUBLES = "kept_doubles"
+        private const val KEY_AUTOMATION = "share_with_automation"
         private const val KEY_STYLE = "theme_style"
         private const val KEY_SIGNALS = "theme_signals"
         private const val KEY_RINGS = "theme_rings"

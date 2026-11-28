@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.29.0.** **New in v1.29.0:** the Activities tab lists trainings that were recorded twice (two starts within
+> **Status: v1.30.0.** **New in v1.30.0:** Tasker and Home Assistant can read a short summary (steps, readiness, sleep,
+> today's advice, this week, your last activity) when you switch it on, read-only and documented in
+> [docs/AUTOMATION.md](docs/AUTOMATION.md); `openconnect import export.zip` on the server reads a whole Garmin or Strava
+> export with the app's rules; and the server is tested on Python 3.14 too ([release notes](docs/releases/v1.30.0.md)).
+> **Since v1.29.0:** the Activities tab lists trainings that were recorded twice (two starts within
 > 90 seconds, across the watch, your account, files and manual entries) and merges them in one tap, keeping the recording
 > with GPS and filling in what it lacks; and an activity whose recording went on after you stopped offers to cut that
 > part off. Both can be undone ([release notes](docs/releases/v1.29.0.md)).

@@ -1706,4 +1706,11 @@
     <string name="stop_title">Forgot to stop?</string>
     <string name="stop_body">For the last %1$d min you hardly moved (within 30 m of where the recording ends). Cut that part off? Duration, distance, heart rate and calories are worked out again from what is left, and you can undo it.</string>
     <string name="stop_cut">Cut it off</string>
+    <!-- v1.30.0 Tasker and Home Assistant -->
+    <string name="source_automation">Tasker and Home Assistant</string>
+    <string name="privacy_place_other_apps">other apps on this phone that listen</string>
+    <string name="settings_automation">Tasker and Home Assistant</string>
+    <string name="settings_automation_body">Share a short summary with automation apps on this phone: steps, resting heart rate, HRV, Body Battery, readiness, sleep, today\'s advice, this week\'s kilometres and your last activity (sport, start, distance, time). It goes out each time those numbers change. Never names, routes, the journal or keys, and Cercis takes no commands back.</string>
+    <string name="settings_automation_who">It is sent as the broadcast %1$s. Any app on this phone that listens for it can read it, and Home Assistant passes it on to your own Home Assistant server. docs/AUTOMATION.md says how to set up Tasker and Home Assistant.</string>
+    <string name="settings_automation_switch">Share the summary</string>
 </resources>

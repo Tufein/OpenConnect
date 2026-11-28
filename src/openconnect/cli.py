@@ -14,6 +14,7 @@ from openconnect.config import ConfigError, Settings
 from openconnect.formats import FormatError, export_activity, import_activity
 from openconnect.garmin.client import GarminAPIError
 from openconnect.garmin.oauth import GarminAuthError
+from openconnect.services.archive import import_archive, is_zip
 from openconnect.web.context import AppContext, build_context
 
 
@@ -39,7 +40,16 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--format", choices=["fit", "gpx", "tcx"], default="fit")
     export.add_argument("-o", "--output", type=Path, help="Output file (default: generated name)")
 
-    imp = sub.add_parser("import", help="Import FIT, GPX or TCX files")
+    imp = sub.add_parser(
+        "import",
+        help="Import FIT, GPX or TCX files, or a whole export archive (ZIP)",
+        description=(
+            "A FIT, GPX or TCX file is stored under its id (again: updated). A ZIP (a Garmin or "
+            "Strava export, or Cercis' Export everything) is walked like the phone app does it: "
+            "what is already there (same id, or a start within 90 seconds) is never overwritten "
+            "or doubled."
+        ),
+    )
     imp.add_argument("files", nargs="+", type=Path)
 
     report = sub.add_parser("report", help="Generate an AI (or template) report")
@@ -109,6 +119,9 @@ def cmd_export(args: argparse.Namespace, ctx: AppContext) -> int:
 def cmd_import(args: argparse.Namespace, ctx: AppContext) -> int:
     status = 0
     for path in args.files:
+        if _looks_like_zip(path):
+            status = max(status, _import_archive(path, ctx))
+            continue
         try:
             activity = import_activity(path.read_bytes(), path.name)
         except (FormatError, OSError) as exc:
@@ -119,6 +132,23 @@ def cmd_import(args: argparse.Namespace, ctx: AppContext) -> int:
         ctx.repo.upsert_activity(activity)
         print(f"{'Updated' if existed else 'Imported'} {activity.id} ({path.name})")
     return status
+
+
+def _looks_like_zip(path: Path) -> bool:
+    try:
+        with path.open("rb") as f:
+            return is_zip(f.read(4))
+    except OSError:
+        return False
+
+
+def _import_archive(path: Path, ctx: AppContext) -> int:
+    """J2 (v1.30.0): the app's archive rules; 1 when a file failed or the walk had to stop."""
+    with path.open("rb") as f:
+        report = import_archive(f, ctx.repo)
+    print(f"{path.name}:")
+    print(report.summary())
+    return 1 if report.failure_count or report.stopped else 0
 
 
 def cmd_report(args: argparse.Namespace, ctx: AppContext) -> int:

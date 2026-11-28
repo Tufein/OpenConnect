@@ -1705,4 +1705,10 @@
     <string name="stop_title">Vergeten te stoppen?</string>
     <string name="stop_body">De laatste %1$d min heb je je nauwelijks bewogen (binnen 30 m van waar de opname eindigt). Dat stuk eraf knippen? Duur, afstand, hartslag en calorieën worden opnieuw berekend uit wat overblijft, en je kunt het ongedaan maken.</string>
     <string name="stop_cut">Eraf knippen</string>
+    <string name="source_automation">Tasker en Home Assistant</string>
+    <string name="privacy_place_other_apps">andere apps op deze telefoon die luisteren</string>
+    <string name="settings_automation">Tasker en Home Assistant</string>
+    <string name="settings_automation_body">Deel een korte samenvatting met automatiseringsapps op deze telefoon: stappen, rusthartslag, HRV, Body Battery, paraatheid, slaap, het advies van vandaag, de kilometers van deze week en je laatste activiteit (sport, start, afstand, tijd). Hij gaat uit telkens als die cijfers veranderen. Nooit namen, routes, het journaal of sleutels, en Cercis neemt geen opdrachten terug aan.</string>
+    <string name="settings_automation_who">Hij wordt verstuurd als de broadcast %1$s. Elke app op deze telefoon die ernaar luistert kan hem lezen, en Home Assistant stuurt hem door naar je eigen Home Assistant-server. docs/AUTOMATION.md legt uit hoe je Tasker en Home Assistant instelt.</string>
+    <string name="settings_automation_switch">Samenvatting delen</string>
 </resources>
