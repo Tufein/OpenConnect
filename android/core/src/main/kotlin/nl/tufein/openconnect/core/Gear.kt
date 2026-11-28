@@ -135,6 +135,16 @@ object Gear {
     fun assign(book: GearBook, activityId: String, shoeId: String?): GearBook =
         book.copy(overrides = if (shoeId == null) book.overrides - activityId else book.overrides + (activityId to shoeId))
 
+    /**
+     * v1.29.0: after a merge, a pair chosen by hand for an activity that went ([from]) moves to the one that stayed ([to]),
+     * unless that one has its own choice. The choice for [from] is dropped either way: that activity is gone.
+     */
+    fun moveChoice(book: GearBook, from: String, to: String): GearBook {
+        val chosen = book.overrides[from] ?: return book
+        val rest = book.overrides - from
+        return book.copy(overrides = if (to in rest) rest else rest + (to to chosen))
+    }
+
     /** The pair an activity went on: the hand-made choice, otherwise the newest pair of its sport that was in use that day. */
     fun shoeFor(book: GearBook, activity: Activity): Shoe? {
         val chosen = book.overrides[activity.id]

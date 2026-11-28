@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.29.0: geschiedenis heel: dubbele trainingen samenvoegen en een vergeten stop eraf knippen
+
+Spoor E (je geschiedenis is van jou) krijgt E3 en E6. Wie een horloge, een Garmin-account, een ring en een archief-import naast elkaar gebruikt, heeft vroeg of laat dezelfde training twee keer. En iedereen is weleens vergeten op stop te drukken. Deze release laat zien wat dubbel lijkt, voegt het samen als jij dat wilt, en knipt een doorgelopen opname bij. Alles kan ongedaan worden gemaakt, en er …
+
+[Release notes](docs/releases/v1.29.0.md)
+
 ## v1.28.0: de coach zegt hoeveel tokens een antwoord kostte, en het nieuwste Claude-model staat vooraan
 
 Eerlijke coach, deel 2. Na v1.22.0 (zien wat er naar de AI gaat) laat de coach nu ook zien **wat een antwoord kostte** (F5): hoeveel tokens erin gingen en hoeveel eruit kwamen, onder elk antwoord en opgeteld voor het hele gesprek. Er staat **nooit een prijs** bij: de prijs verschilt per model en per account en verandert, en een bedrag dat niet klopt is erger dan geen bedrag. En in Instellingen …

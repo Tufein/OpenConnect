@@ -310,6 +310,7 @@ fun OpenConnectRoot(
 
     val home by vm.home.collectAsState()
     val activities by vm.activities.collectAsState()
+    val historyUndo by vm.historyUndo.collectAsState()
     val detail by vm.detail.collectAsState()
     val health by vm.health.collectAsState()
     val reports by vm.reports.collectAsState()
@@ -432,7 +433,13 @@ fun OpenConnectRoot(
                 )
             }
             composable(Tab.Activities.route) {
-                ActivitiesScreen(activities, vm::loadActivities, ::openActivity, vm::loadDemo, onImport, vm::addManualActivity, padding)
+                ActivitiesScreen(
+                    activities, vm::loadActivities, ::openActivity, vm::loadDemo, onImport, vm::addManualActivity, padding,
+                    undo = historyUndo,
+                    onMerge = vm::mergeDoubles,
+                    onKeepApart = vm::keepDoublesApart,
+                    onUndo = vm::undoHistoryEdit,
+                )
             }
             composable(Tab.Health.route) { HealthScreen(health, vm::loadDemo, onImport, padding, focus = healthFocus, onFocusDone = { healthFocus = null }, onSaveBody = vm::saveBody, onAddWater = vm::addWater) }
             composable(Tab.Insights.route) {
@@ -648,6 +655,9 @@ fun OpenConnectRoot(
                     onDelete = { vm.deleteActivity(id); nav.popBackStack() },
                     onShoe = { vm.gearAction(GearAction.Assign(id, it)) },
                     contentPadding = padding,
+                    undo = historyUndo,
+                    onCutStop = { vm.cutForgottenStop(id) },
+                    onUndo = vm::undoHistoryEdit,
                 )
             }
         }

@@ -45,6 +45,10 @@ fun ActivitiesScreen(
     onImport: () -> Unit,
     onAddActivity: (ManualActivity) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
+    undo: HistoryUndo? = null,
+    onMerge: (List<String>) -> Unit = {},
+    onKeepApart: (String) -> Unit = {},
+    onUndo: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf(ActivitySort.NEWEST) }
@@ -81,10 +85,13 @@ fun ActivitiesScreen(
             }
         }
         if (!state.loaded) return@LazyColumn
+        // v1.29.0: the way back from a merge sits on top, also when the merge emptied the report.
+        undo?.let { item { HistoryUndoBar(it, onUndo) } }
         if (state.sports.isEmpty()) {
             item { EmptyState(onDemo, onImport) }
             return@LazyColumn
         }
+        if (state.doubles.isNotEmpty()) item { DoublesCard(state.doubles, onMerge, onKeepApart, onOpenActivity) }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
@@ -251,6 +258,9 @@ fun ActivityDetailScreen(
     onDelete: () -> Unit,
     onShoe: (String?) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
+    undo: HistoryUndo? = null,
+    onCutStop: () -> Unit = {},
+    onUndo: () -> Unit = {},
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     LazyColumn(
@@ -285,6 +295,9 @@ fun ActivityDetailScreen(
             }
         }
         item { SummaryTiles(activity) }
+        // v1.29.0 (E3): a merge or cut that made this activity can be undone here; a forgotten stop is offered to be cut.
+        undo?.takeIf { it.resultId == activity.id }?.let { item { HistoryUndoBar(it, onUndo) } }
+        if (!state.fromRing) state.idleTail?.let { tail -> item { ForgottenStopCard(tail, onCutStop) } }
         // A workout only the Oura Ring or the WHOOP band recorded: say what that means before anything else.
         if (state.fromRing) {
             item { Text(stringResource(R.string.ring_row_note, activity.deviceName ?: ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

@@ -1693,4 +1693,16 @@
     <string name="plan_adjustment_excused_note">Geen gemiste weken. Een week dat je ziek of geblesseerd was telt niet mee tegen het schema, en er wordt niets voor verschoven.</string>
     <string name="coach_usage">%1$s tokens erin, %2$s eruit</string>
     <string name="coach_usage_total">Dit gesprek tot nu toe: %1$s tokens erin, %2$s eruit. Tokens, geen prijs: wat ze kosten hangt af van je model en je account.</string>
+    <string name="doubles_title">Mogelijk dubbel (%1$d)</string>
+    <string name="doubles_intro">Deze beginnen binnen 90 seconden van elkaar, dus het is waarschijnlijk dezelfde training uit twee bronnen. Samenvoegen houdt de opname met GPS en vult aan wat die mist uit de andere. Niets wat hij heeft wordt overschreven, en je kunt het ongedaan maken.</string>
+    <string name="doubles_merge">Samenvoegen</string>
+    <string name="doubles_keep">Niet dezelfde</string>
+    <string name="doubles_more">En nog %1$d groepen na deze.</string>
+    <string name="source_manual">Met de hand ingevoerd</string>
+    <string name="history_merged">Samengevoegd tot één activiteit.</string>
+    <string name="history_trimmed">De vergeten stop is eraf geknipt.</string>
+    <string name="history_undo">Ongedaan maken</string>
+    <string name="stop_title">Vergeten te stoppen?</string>
+    <string name="stop_body">De laatste %1$d min heb je je nauwelijks bewogen (binnen 30 m van waar de opname eindigt). Dat stuk eraf knippen? Duur, afstand, hartslag en calorieën worden opnieuw berekend uit wat overblijft, en je kunt het ongedaan maken.</string>
+    <string name="stop_cut">Eraf knippen</string>
 </resources>

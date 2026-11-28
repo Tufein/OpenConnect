@@ -218,6 +218,15 @@ class SettingsStore(
         get() = prefs.getString(KEY_INITIALS, "") ?: ""
         set(value) = prefs.edit().putString(KEY_INITIALS, value).apply()
 
+    /**
+     * Groups of activities the person said are not the same training (v1.29.0), as
+     * [nl.tufein.openconnect.core.Duplicates.encodeKept] writes them. Not in the backup: after a restore the report may
+     * ask once more.
+     */
+    var keptDoubles: String
+        get() = prefs.getString(KEY_KEPT_DOUBLES, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_KEPT_DOUBLES, value).apply()
+
     /** The charge of the things this app talks to; -1 or 0 time means it was never reported. */
     var watchBattery: Int
         get() = prefs.getInt(KEY_WATCH_BATTERY, -1)
@@ -257,7 +266,7 @@ class SettingsStore(
 
     /**
      * Removes everything the person wrote or chose, so that *Delete all data* is true for the settings side too:
-     * the journal, shoes, training plan, race, maximum heart rate, weekly goals, work-outs, hi-score initials, the sync log, the Health
+     * the journal, shoes, training plan, race, maximum heart rate, weekly goals, work-outs, hi-score initials, the duplicate groups kept apart, the sync log, the Health
      * Connect ledger and the record of nudges already sent.
      *
      * Keys, tokens, onboarding, theme, language, app lock and the device switches stay: the key vault is cleared by
@@ -276,6 +285,7 @@ class SettingsStore(
             .remove(KEY_GOAL_ACTIVITIES)
             .remove(KEY_WORKOUTS)
             .remove(KEY_INITIALS)
+            .remove(KEY_KEPT_DOUBLES)
             .remove(KEY_SYNC_LOG)
             .remove(KEY_HEALTH_LEDGER)
             .remove(KEY_NUDGES_SENT)
@@ -537,6 +547,7 @@ class SettingsStore(
         private const val KEY_RETRO_SOUNDS = "retro_sounds"
         private const val KEY_LEVEL_UPS = "retro_level_ups"
         private const val KEY_INITIALS = "retro_initials"
+        private const val KEY_KEPT_DOUBLES = "kept_doubles"
         private const val KEY_STYLE = "theme_style"
         private const val KEY_SIGNALS = "theme_signals"
         private const val KEY_RINGS = "theme_rings"

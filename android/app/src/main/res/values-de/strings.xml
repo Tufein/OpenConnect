@@ -1693,4 +1693,16 @@
     <string name="plan_adjustment_excused_note">Keine verpassten Wochen. Eine Woche, in der du krank oder verletzt warst, zählt nicht gegen den Plan, und dafür wird nichts verschoben.</string>
     <string name="coach_usage">%1$s Tokens hinein, %2$s heraus</string>
     <string name="coach_usage_total">Dieses Gespräch bisher: %1$s Tokens hinein, %2$s heraus. Tokens, kein Preis: was sie kosten, hängt von deinem Modell und deinem Konto ab.</string>
+    <string name="doubles_title">Möglicherweise doppelt (%1$d)</string>
+    <string name="doubles_intro">Diese beginnen innerhalb von 90 Sekunden, also ist es wahrscheinlich dasselbe Training aus zwei Quellen. Zusammenführen behält die Aufzeichnung mit GPS und ergänzt, was ihr fehlt, aus der anderen. Nichts, was sie hat, wird überschrieben, und du kannst es rückgängig machen.</string>
+    <string name="doubles_merge">Zusammenführen</string>
+    <string name="doubles_keep">Nicht dasselbe</string>
+    <string name="doubles_more">Und %1$d weitere Gruppen danach.</string>
+    <string name="source_manual">Von Hand eingegeben</string>
+    <string name="history_merged">Zu einer Aktivität zusammengeführt.</string>
+    <string name="history_trimmed">Der vergessene Stopp ist abgeschnitten.</string>
+    <string name="history_undo">Rückgängig</string>
+    <string name="stop_title">Stoppen vergessen?</string>
+    <string name="stop_body">In den letzten %1$d Min. hast du dich kaum bewegt (innerhalb von 30 m vom Ende der Aufzeichnung). Diesen Teil abschneiden? Dauer, Strecke, Herzfrequenz und Kalorien werden aus dem Rest neu berechnet, und du kannst es rückgängig machen.</string>
+    <string name="stop_cut">Abschneiden</string>
 </resources>

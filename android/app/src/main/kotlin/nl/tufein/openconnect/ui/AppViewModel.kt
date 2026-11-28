@@ -78,6 +78,9 @@ import nl.tufein.openconnect.core.PaceZones
 import nl.tufein.openconnect.core.ThresholdCalculator
 import nl.tufein.openconnect.core.TrainingStatusCalculator
 import nl.tufein.openconnect.core.Gear
+import nl.tufein.openconnect.core.ActivityMerge
+import nl.tufein.openconnect.core.Duplicates
+import nl.tufein.openconnect.core.ForgottenStop
 import nl.tufein.openconnect.core.ManualActivity
 import nl.tufein.openconnect.core.Streaks
 import nl.tufein.openconnect.core.GearBook
@@ -163,6 +166,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _activities = MutableStateFlow(ActivitiesState())
     val activities: StateFlow<ActivitiesState> = _activities.asStateFlow()
+
+    /** The last merge or cut (v1.29.0), until it is undone, the next one is made or the app closes. */
+    private val _historyUndo = MutableStateFlow<HistoryUndo?>(null)
+    val historyUndo: StateFlow<HistoryUndo?> = _historyUndo.asStateFlow()
 
     private val _detail = MutableStateFlow(DetailState())
     val detail: StateFlow<DetailState> = _detail.asStateFlow()
@@ -787,7 +794,56 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             sport = sport,
             sports = all.map { it.sport }.distinct().sortedBy { it.ordinal },
             items = if (sport == null) all else all.filter { it.sport == sport },
+            // Only what is stored: the ring's rows above are already left out when a recording starts near them.
+            doubles = Duplicates.find(recorded, kept = Duplicates.decodeKept(container.settings.keptDoubles)),
         )
+    }
+
+    /**
+     * v1.29.0 (E3): the activities of a duplicate group become one ([ActivityMerge]). They are read again with their
+     * tracks (the list has none), the one that stays is written and the others are deleted. A pair of shoes chosen by
+     * hand for one that went moves to the one that stays. Everything as it was is kept for [undoHistoryEdit].
+     */
+    fun mergeDoubles(ids: List<String>) = io {
+        val full = ids.distinct().mapNotNull { repo.getActivity(it) }
+        if (full.size < 2) return@io
+        val merged = ActivityMerge.merge(full)
+        val gearBefore = container.settings.gear
+        var book = GearBook.decode(gearBefore)
+        for (gone in merged.removed) book = Gear.moveChoice(book, gone, merged.activity.id)
+        _historyUndo.value = HistoryUndo(HistoryEdit.MERGED, full, gearBefore, merged.activity.id)
+        repo.upsertActivity(merged.activity)
+        merged.removed.forEach(repo::deleteActivity)
+        if (book != GearBook.decode(gearBefore)) container.settings.gear = book.encode()
+        if (currentActivityId in merged.removed) currentActivityId = merged.activity.id
+        refreshAll()
+    }
+
+    /** v1.29.0 (E6): these activities are not the same training; the report stops showing them together. */
+    fun keepDoublesApart(key: String) = io {
+        val settings = container.settings
+        settings.keptDoubles = Duplicates.encodeKept(Duplicates.decodeKept(settings.keptDoubles) + key)
+        loadActivities(_activities.value.sport)
+    }
+
+    /** v1.29.0 (E3): cuts off the forgotten stop at the end of [id], as [ForgottenStop] found it. Can be undone. */
+    fun cutForgottenStop(id: String) = io {
+        val activity = repo.getActivity(id) ?: return@io
+        val tail = ForgottenStop.find(activity) ?: return@io
+        val trimmed = ForgottenStop.trim(activity, tail.cutAt)
+        if (trimmed == activity) return@io
+        _historyUndo.value = HistoryUndo(HistoryEdit.TRIMMED, listOf(activity), container.settings.gear, id)
+        repo.upsertActivity(trimmed)
+        refreshAll()
+    }
+
+    /** Puts the activities (and shoes) back exactly as they were before the last merge or cut. */
+    fun undoHistoryEdit() = io {
+        val undo = _historyUndo.value ?: return@io
+        _historyUndo.value = null
+        undo.before.forEach(repo::upsertActivity)
+        if (container.settings.gear != undo.gearBefore) container.settings.gear = undo.gearBefore
+        refreshAll()
     }
 
     fun openActivity(id: String) {
@@ -828,6 +884,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 splitsPrevious = route?.let { r -> activity?.let { a -> SplitComparer.previous(a, r.others)?.let { SplitComparer.compare(a, it) } } },
                 report = container.reports.cached("activity", id),
                 route = route,
+                idleTail = activity?.takeIf { !fromRing }?.let { ForgottenStop.find(it) },
             )
         }
     }
@@ -1342,6 +1399,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         container.syncLog.clear()
         container.coach.clear()
         _goals.value = container.settings.weeklyGoals
+        // An undo after *Delete all data* would bring activities back: it goes with the rest.
+        _historyUndo.value = null
         currentActivityId = null
         _detail.value = DetailState()
         tell(text(R.string.data_cleared))
@@ -1557,6 +1616,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             tell(text(R.string.backup_restored, report.activities, report.days + report.nights))
+            _historyUndo.value = null // the history is the backup's now
             refreshAll()
         } catch (e: BackupException) {
             tell(text(R.string.backup_refused, e.message ?: ""))
@@ -1623,6 +1683,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteActivity(id: String) = io {
+        if (_historyUndo.value?.resultId == id) _historyUndo.value = null
         repo.deleteActivity(id)
         currentActivityId = null
         refreshAll()

@@ -122,6 +122,21 @@ data class ActivitiesState(
     val sport: Sport? = null,
     val sports: List<Sport> = emptyList(),
     val items: List<Activity> = emptyList(),
+    /** Activities that are probably the same training recorded twice (v1.29.0), newest first; groups kept apart are left out. */
+    val doubles: List<nl.tufein.openconnect.core.DuplicateGroup> = emptyList(),
+)
+
+/** What the last repair to the history did (v1.29.0), so it can be undone until the next one or until the app closes. */
+enum class HistoryEdit { MERGED, TRIMMED }
+
+data class HistoryUndo(
+    val edit: HistoryEdit,
+    /** The activities exactly as they were before, track and all. */
+    val before: List<Activity>,
+    /** The shoes as they were before, because a merge moves a hand-made shoe choice onto the activity that stays. */
+    val gearBefore: String,
+    /** The activity the repair left (the merged or trimmed one). */
+    val resultId: String,
 )
 
 data class DetailState(
@@ -153,6 +168,8 @@ data class DetailState(
     val around: ActivityAround? = null,
     /** True for a workout that only the Oura Ring recorded: it is not stored as an activity, so it cannot be deleted, exported or reported on. */
     val fromRing: Boolean = false,
+    /** The end of the recording where nobody moved (v1.29.0): a stop that was forgotten, offered to be cut off. */
+    val idleTail: nl.tufein.openconnect.core.IdleTail? = null,
 )
 
 data class HealthState(

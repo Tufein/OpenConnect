@@ -658,10 +658,11 @@ private fun GoalStepper(label: String, value: Int, unit: String, step: Int, onCh
 }
 
 @Composable
-private fun sourceLabel(source: String): String = stringResource(
+internal fun sourceLabel(source: String): String = stringResource(
     when (source) {
         "garmin" -> R.string.source_garmin
-        "watch", "usb", "folder", "garmin-ble" -> R.string.source_watch
+        "watch", "usb", "folder", "garmin-ble", "ble" -> R.string.source_watch
+        "manual" -> R.string.source_manual
         "demo" -> R.string.source_demo
         "oura" -> R.string.source_oura
         else -> R.string.source_import
