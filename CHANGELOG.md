@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.36.0: de widget in elke stijl, ook Retro en LCD
+
+De widget op je beginscherm **volgt nu de look van de app** (G8). Kies je in *Uiterlijk* de **pixelletters**, dan staat de widget ook in pixelletters en staat je readiness er als **arcadescore: `072`**. Kies je de stijl **Retro**, dan krijgt de widget een **vierkant kader in de accentkleur** rond het scherm, zoals de kaarten in de app. Samen met het **LCD-palet** (v1.15.0) is de widget een klein …
+
+[Release notes](docs/releases/v1.36.0.md)
+
 ## v1.35.0: een prullenbak voor verwijderde activiteiten
 
 Per ongeluk de verkeerde training verwijderd? Vanaf nu gaat een verwijderde activiteit **30 dagen naar de prullenbak** onderaan de tab Activiteiten, en zet je haar met één tik terug: **spoor, naam, sport en notitie zoals ze waren** (E4). Zolang ze in de prullenbak staat, **haalt geen synchronisatie of import haar terug** als "nieuwe" activiteit. Na 30 dagen is ze echt weg. De database gaat naar …

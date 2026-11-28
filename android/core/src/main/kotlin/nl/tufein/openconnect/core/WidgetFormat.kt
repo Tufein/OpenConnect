@@ -40,3 +40,18 @@ object WidgetFormats {
         else -> WidgetFormat.SMALL
     }
 }
+
+/**
+ * v1.36.0 (G8): how the widget is drawn, following the app's own choices. [pixel] uses the pixel letters (Jersey) and
+ * shows readiness as a three-digit arcade score; [framed] draws the Retro style's square frame in the theme's accent
+ * colour around the screen. The colours always come from the chosen palette, so the LCD palette (G3) needs nothing extra.
+ */
+data class WidgetLook(val pixel: Boolean, val framed: Boolean)
+
+object WidgetLooks {
+    /** Pixel letters follow the letters choice ("pixel"); the frame follows the Retro style ("retro"), as in the app. */
+    fun of(style: String?, letters: String?): WidgetLook = WidgetLook(pixel = letters == "pixel", framed = style == "retro")
+
+    /** Readiness as an arcade score: three digits, so 72 reads "072". Out of range is clamped to 0 to 999. */
+    fun score(value: Int): String = value.coerceIn(0, 999).toString().padStart(3, '0')
+}
