@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.32.0: herkomst: een stuklijst bij elke release, vastgepinde Actions en een test die elk netwerkpad kent
+
+Een release voor wie wil weten **waar de app van gemaakt is en waar hij mee praat**. Elke release krijgt een **stuklijst** (H7): een bestand dat elke bibliotheek in de APK en elk pakket van de server noemt, met versie, zodat iedereen een release tegen een kwetsbaarhedendatabank kan houden zonder iets te bouwen. **Elke GitHub Action is vastgepind op een commit** (H6), want de release-job heeft de …
+
+[Release notes](docs/releases/v1.32.0.md)
+
 ## v1.31.0: thuisbasis: je telefoon schrijft naar je eigen server, en een webhook bij een nieuwe activiteit
 
 Twee stukken die bij elkaar horen. **De app kan naar je eigen OpenConnect-server schrijven** (J3): na elke synchronisatie gaan je activiteiten met hun routes, je dagen en je nachten naar een server die jij host, alleen over HTTPS, met een token. En **de server kan een ander systeem laten weten dat er een nieuwe activiteit is** (K4), bijvoorbeeld Home Assistant of n8n. Beide staan uit tot je ze …

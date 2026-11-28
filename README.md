@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.31.0.** **New in v1.31.0:** the phone app can write to your own OpenConnect server (activities with
+> **Status: v1.32.0.** **New in v1.32.0:** every release carries a bill of materials
+> (`openconnect-vX.Y.Z.cdx.json`, CycloneDX) of every library in the APK and every package of the server, every
+> GitHub Action is pinned to a commit, and a test fails when code opens a network connection the privacy register does
+> not know ([SECURITY.md](SECURITY.md), [release notes](docs/releases/v1.32.0.md)).
+> **Since v1.31.0:** the phone app can write to your own OpenConnect server (activities with
 > their routes, days and nights, after every sync, HTTPS only, with a token), and the server can POST a signed message
 > without the route to your own address for each new activity, for Home Assistant or n8n
 > ([docs/HOME-SERVER.md](docs/HOME-SERVER.md), [release notes](docs/releases/v1.31.0.md)).

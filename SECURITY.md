@@ -81,6 +81,17 @@ with Android 8 stays on v0.51.0, which will not get fixes.
   same before tagging a release.
 - Dependabot proposes pip, Gradle, Docker and GitHub Actions updates weekly, grouped per family. Review AI-provider SDK
   updates especially, because report generation pins beta API features.
+- Since v1.32.0 every action in `.github/workflows/` is pinned to a full commit SHA with its version beside it
+  (`tests/unit/test_workflows_pinned.py` fails on a tag such as `@v7`), because a tag can be moved and the release job
+  holds the signing key. Dependabot updates the SHA and the comment together. Gradle's own dependency verification
+  (`verification-metadata.xml`) is **not** switched on yet.
+- Since v1.32.0 every release carries `openconnect-vX.Y.Z.cdx.json`, a CycloneDX 1.5 bill of materials written by
+  `tools/sbom.py`: every library Gradle resolves for the release APK and every package the server installs, each with
+  its version and package URL. The release job refuses to publish a file without both halves; pull requests check that
+  the app's half can be written. Check a release with any CycloneDX scanner, for example
+  `osv-scanner --sbom=openconnect-vX.Y.Z.cdx.json`.
+- Since v1.32.0 a core test (`NetworkSeamTest`) knows every file that opens a network connection and the privacy
+  subject it serves; a new connection anywhere in the app fails the build until it has an entry in the privacy register.
 - Release notes say which Garmin API route was used for verification (personal key in the app, OAuth push in the
   server) and what has **not** been tried on a real device, so claims stay attributable.
 
