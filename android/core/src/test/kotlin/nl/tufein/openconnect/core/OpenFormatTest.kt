@@ -208,4 +208,15 @@ class OpenFormatTest {
         assertContains(doc, "now `${Backup.VERSION}`")
         assertContains(doc, "`\"${Backup.FORMAT}\"`")
     }
+
+    @Test
+    fun theDocumentDescribesTheProtectedEnvelopeAsTheCodeWritesIt() {
+        val doc = document()
+        for (word in listOf("OCENC", "PBKDF2-HMAC-SHA256", "AES-256-GCM", "NFKC", "associated data")) assertContains(doc, word)
+        assertContains(doc, "now ${BackupCrypto.ITERATIONS}")
+        assertContains(doc, "above ${BackupCrypto.MAX_ITERATIONS / 1_000_000} million")
+        assertContains(doc, "at least ${BackupCrypto.MIN_PASSWORD_LENGTH} characters")
+        assertContains(doc, "The first ${BackupCrypto.HEADER_SIZE} bytes")
+        assertContains(doc, "${BackupCrypto.HEADER_SIZE}      n+16")
+    }
 }

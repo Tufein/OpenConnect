@@ -1672,4 +1672,18 @@
     <string name="levelup_goals">%1$d weekly goals reached</string>
     <string name="plan_continue_title">CONTINUE?</string>
     <string name="plan_continue_body">Week %1$d was missed. Play it again in week %2$d?</string>
+    <string name="action_backup_password">Back-up with password</string>
+    <string name="backup_password_title">Protect the backup</string>
+    <string name="backup_password_body">The file can only be opened with this password. If you forget it there is no way back, not even for the author. Use at least %1$d characters.</string>
+    <string name="backup_password_field">Password</string>
+    <string name="backup_password_repeat">Password again</string>
+    <string name="backup_password_short">Use at least %1$d characters.</string>
+    <string name="backup_password_mismatch">The two passwords are not the same.</string>
+    <string name="backup_password_save">Choose where to save</string>
+    <string name="backup_saved_protected">Protected backup saved as %1$s</string>
+    <string name="restore_password_title">This backup has a password</string>
+    <string name="restore_password_body">Type the password this backup was protected with. Nothing is changed until it opens.</string>
+    <string name="restore_password_wrong">That password does not open the file, or the file is damaged.</string>
+    <string name="restore_password_open">Open</string>
+    <string name="restore_password_working">Opening…</string>
 </resources>

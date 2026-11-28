@@ -154,6 +154,12 @@ fun SettingsScreen(
     /** A launcher icon was picked. */
     onAppIcon: (AppIcon) -> Unit = {},
     onBackup: () -> Unit = {},
+    /** A backup with a password was asked for; the password is handed over and the file picker follows (v1.25.0). */
+    onBackupProtected: (String) -> Unit = {},
+    /** A backup with a password was picked for restoring: [restoreAsk] says what the question is doing (v1.25.0). */
+    restoreAsk: RestoreAsk = RestoreAsk(),
+    onRestorePassword: (String) -> Unit = {},
+    onRestoreCancel: () -> Unit = {},
     onRestore: () -> Unit = {},
     onExportAll: () -> Unit = {},
     onExportJson: () -> Unit = {},
@@ -170,6 +176,7 @@ fun SettingsScreen(
 ) {
     var confirmClear by remember { mutableStateOf(false) }
     var diagnostics by remember { mutableStateOf(false) }
+    var askBackupPassword by remember { mutableStateOf(false) }
     // Folded away at first; kept while the app is open, also when another tab is looked at in between.
     var lookOpen by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
@@ -438,11 +445,19 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_backup_body), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryButton(onClick = onBackup) { Text(stringResource(R.string.action_backup)) }
+                    SecondaryButton(onClick = { askBackupPassword = true }, modifier = Modifier.testTag("backup-protected")) { Text(stringResource(R.string.action_backup_password)) }
                     SecondaryButton(onClick = onRestore) { Text(stringResource(R.string.action_restore)) }
                     SecondaryButton(onClick = onExportAll) { Text(stringResource(R.string.action_export_all)) }
                     SecondaryButton(onClick = onExportJson) { Text(stringResource(R.string.action_export_json)) }
                 }
                 Text(stringResource(R.string.settings_json_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (askBackupPassword) {
+                    BackupPasswordForm(
+                        onConfirm = { password -> askBackupPassword = false; onBackupProtected(password) },
+                        onCancel = { askBackupPassword = false },
+                    )
+                }
+                RestorePasswordForm(restoreAsk, onConfirm = onRestorePassword, onCancel = onRestoreCancel)
             }
         }
         item {

@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.25.0: een back-up met wachtwoord
+
+Spoor H (privacy en veiligheid) krijgt zijn eerste echte stuk eigen versleuteling: **een back-up die alleen met een wachtwoord te openen is** (H4). Je gegevens staan dan versleuteld in het bestand dat je op een USB-stick, in een cloudmap of in een e-mail bewaart. Er is geen schemawijziging en er gaat niets het netwerk op; het wachtwoord wordt nergens opgeslagen.
+
+[Release notes](docs/releases/v1.25.0.md)
+
 ## v1.24.0: een nieuw record en een gehaald weekdoel krijgen hun eigen felicitatie, en het plan vraagt "CONTINUE?"
 
 Retro, deel 5. De level-up-melding van v1.16.0 kende alleen een nieuwe trofee en een nieuw level. Nu feliciteert de app ook bij **een nieuw persoonlijk record** en bij **een weekdoel dat je net gehaald hebt** (G4). En in de stijl Retro stelt het plan het voorstel na een gemiste week voor als een arcadekast: **CONTINUE?** (G6). Er is geen schemawijziging, er gaat niets het netwerk op, en de …
