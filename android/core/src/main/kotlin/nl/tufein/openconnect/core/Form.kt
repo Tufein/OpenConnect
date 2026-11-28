@@ -106,8 +106,8 @@ enum class AdviceLevel {
     PUSH,
 }
 
-/** What holds the advice down: how ready you are, the fatigue built up, both, or nothing. */
-enum class AdviceLimit { READINESS, FORM, BOTH, NONE }
+/** What holds the advice down: how ready you are, the fatigue built up, both, being marked ill or injured, or nothing. */
+enum class AdviceLimit { READINESS, FORM, BOTH, NONE, ILLNESS }
 
 data class TodayAdvice(val level: AdviceLevel, val limitedBy: AdviceLimit)
 
@@ -129,7 +129,9 @@ object TodayAdviceCalculator {
         FormStatus.FRESH -> 3
     }
 
-    fun compute(readiness: Readiness?, form: FormStatus?): TodayAdvice? {
+    /** [unwell] (ill or injured today or yesterday, from the journal) makes it rest, whatever the numbers say. */
+    fun compute(readiness: Readiness?, form: FormStatus?, unwell: Boolean = false): TodayAdvice? {
+        if (unwell) return TodayAdvice(AdviceLevel.REST, AdviceLimit.ILLNESS)
         val r = readiness?.let { points(it.level) }
         val f = form?.let { points(it) }
         if (r == null && f == null) return null

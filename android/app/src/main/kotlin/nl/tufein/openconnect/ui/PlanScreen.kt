@@ -187,6 +187,10 @@ private fun PlanAdjustmentCard(
             for (missed in state.assessment.behind) {
                 PlanAdherenceLine(stringResource(R.string.plan_adjustment_missed_week, missed.week.number), missed)
             }
+            // Weeks missed while ill or injured are said so, not counted against the plan (v1.26.0).
+            for (excused in state.assessment.excused) {
+                PlanAdherenceLine(stringResource(R.string.plan_adjustment_excused, excused.progress.week.number, excused.days), excused.progress)
+            }
             if (state.actionBusy) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PixelSpinner(Modifier.size(18.dp))
@@ -222,7 +226,7 @@ private fun PlanAdjustmentCard(
                     },
                 )
                 state.assessment.behind.isEmpty() -> Text(
-                    stringResource(R.string.plan_adjustment_on_track),
+                    stringResource(if (state.assessment.excused.isEmpty()) R.string.plan_adjustment_on_track else R.string.plan_adjustment_excused_note),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

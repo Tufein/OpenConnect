@@ -35,6 +35,7 @@ private fun adviceReason(limit: AdviceLimit): Int = when (limit) {
     AdviceLimit.FORM -> R.string.advice_reason_form
     AdviceLimit.BOTH -> R.string.advice_reason_both
     AdviceLimit.NONE -> R.string.advice_reason_none
+    AdviceLimit.ILLNESS -> R.string.advice_reason_ill
 }
 
 private fun statusLabel(status: FormStatus): Int = when (status) {

@@ -134,7 +134,7 @@ fun InsightsScreen(
             InsightsTab.Trophies -> TrophiesContent(trophies, contentPadding, reports.hiScores, reports.initials, onInitials, onOpenActivity)
             InsightsTab.Coach -> {
                 // The coach without an AI works from the same numbers the cards show; it is worked out here, not stored.
-                val notes = remember(plan.progress, home, advice, ramp, trainingStatus) {
+                val notes = remember(plan.progress, plan.assessment, home, advice, ramp, trainingStatus) {
                     nl.tufein.openconnect.core.OfflineCoach.review(
                         progress = plan.progress,
                         goals = home.goalProgress,
@@ -143,6 +143,7 @@ fun InsightsScreen(
                         advice = advice,
                         status = trainingStatus,
                         warning = home.warning,
+                        excusedWeeks = plan.assessment.excused.map { it.progress.week.number }.toSet(),
                     )
                 }
                 CoachContent(coach, active, onAsk, onClearCoach, onOpenAiSettings, contentPadding, notes, onDiscloseCoach)

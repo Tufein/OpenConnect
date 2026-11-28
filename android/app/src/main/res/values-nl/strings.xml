@@ -1686,4 +1686,9 @@
     <string name="restore_password_wrong">Dat wachtwoord opent het bestand niet, of het bestand is beschadigd.</string>
     <string name="restore_password_open">Openen</string>
     <string name="restore_password_working">Bezig met openen…</string>
+    <string name="journal_tag_injured">Geblesseerd</string>
+    <string name="editorial_checkin_injured">Iets doet pijn</string>
+    <string name="advice_reason_ill">Je hebt jezelf als ziek of geblesseerd gemarkeerd. Rust en laat het overgaan.</string>
+    <string name="plan_adjustment_excused">Week %1$d vrijgesteld: %2$d dagen ziek of geblesseerd</string>
+    <string name="plan_adjustment_excused_note">Geen gemiste weken. Een week dat je ziek of geblesseerd was telt niet mee tegen het schema, en er wordt niets voor verschoven.</string>
 </resources>

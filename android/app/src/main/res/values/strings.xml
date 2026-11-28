@@ -1686,4 +1686,9 @@
     <string name="restore_password_wrong">That password does not open the file, or the file is damaged.</string>
     <string name="restore_password_open">Open</string>
     <string name="restore_password_working">Opening…</string>
+    <string name="journal_tag_injured">Injured</string>
+    <string name="editorial_checkin_injured">Something hurts</string>
+    <string name="advice_reason_ill">You marked yourself ill or injured. Rest and let it pass.</string>
+    <string name="plan_adjustment_excused">Week %1$d excused: %2$d days ill or injured</string>
+    <string name="plan_adjustment_excused_note">No missed weeks. A week you were ill or injured is not held against the plan, and nothing is moved for it.</string>
 </resources>

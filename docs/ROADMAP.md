@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.25.0, 2026-11-28)
+## 1. Waar we staan (v1.26.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -72,6 +72,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   in een AES-256-GCM-envelop met een sleutel uit PBKDF2-HMAC-SHA256, herstellen vraagt om het wachtwoord en doet niets zolang
   het niet klopt, en de envelop staat byte voor byte in `docs/OPEN-FORMAT.md` (een test opent een bestand dat met Python
   is gemaakt).
+- **Sinds v1.26.0: ziek of geblesseerd.** Het dagboek kent *Geblesseerd* naast *Ziek*. Een planweek met drie of meer van die
+  dagen telt niet als gemist (geen voorstel om te verschuiven, de coach zwijgt erover), en het advies voor vandaag is rust zolang
+  vandaag of gisteren zo gemarkeerd staat.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -202,7 +205,7 @@ versie waarin het uitkwam.
 | D1 | ✅ v1.21.0 **Gezondheid door de jaren:** stappen, slaap en rusthartslag jaar op jaar, zoals Terugblik voor training (bewust buiten M15 gelaten) | Zuivere functies met tests; schermtest op demodata | M | — |
 | D2 | ✅ v1.21.0 **HRV-nacht** als grafiek met je eigen normale band | Tests op de band | S | — |
 | D3 | **Slaapregelmaat** (Sleep Regularity Index) naast het slaapritme | Tests op bekende patronen | S | de nachten moeten hun begin- en eindtijd bewaren (nu alleen de duur) |
-| D4 | **Ziek of geblesseerd** als dag in het dagboek: het schema en de vormberekening pauzeren in plaats van je te straffen | Tests op plan en vorm | M | — |
+| D4 | ✅ v1.26.0 **Ziek of geblesseerd** als dag in het dagboek: het schema pauzeert (een week met drie zieke dagen telt niet als gemist) en het advies is rust; de vormberekening zelf blijft zoals ze was | Tests op plan en vorm | M | — |
 | D5 | **Bloeddruk** met de hand invoeren en uit Health Connect lezen, met schemamigratie en back-up | Migratietest vanaf elke schemaversie | M | — |
 | D6 | ✅ v1.21.0 **Ademhaling en SpO2** als trend met eerlijke grenzen en een "geen meting"-regel | Tests op lege en echte reeksen | S | — |
 | D7 | **Health Connect schrijven:** ook trainingen en hartslag, niet alleen stappen, slaap en gewicht | Fake Health Connect-client | M | proef op een echte telefoon |
@@ -323,21 +326,22 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **later** ❓ | Zonder waarschuwingen | Eigen sleutelkluis (H3), nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon, omdat een fout in de migratie zijn sleutels kost | M |
 | **v1.20.0** ✅ | Drempel | Drempelschatting (C3), tempozones en trainingstempo's (C4), trainingsstatus (C5) | M |
 | **v1.21.0** ✅ | Gezondheid door de jaren | Jaar op jaar (D1), HRV-band (D2), ademhaling en SpO2 (D6) | M |
-| **later** | Slaap en ziekte | Slaapregelmaat (D3, wacht op slaaptijden), ziek of geblesseerd (D4) | M |
+| **later** | Slaap | Slaapregelmaat (D3, wacht op slaaptijden) | S |
 | **v1.22.0** ✅ | Eerlijke coach, deel 1 | Coach zonder AI (F1), zien wat er weggaat (F2) | M |
 | **v1.23.0** ✅ | Open formaat | Open JSON (K1), schema als agenda (K2) | M |
 | **v1.24.0** ✅ | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
 | **v1.25.0** ✅ | Back-up met wachtwoord | Versleutelde back-up (H4) | M |
+| **v1.26.0** ✅ | Ziek of geblesseerd | Dagboeklabel Geblesseerd, vrijgestelde planweek, rust als advies (D4) | M |
 | **later** | Prullenbak en bewerken | Prullenbak (E4) en achteraf bewerken (E5): beide raken het schema en moeten een herimport van het horloge overleven | M |
 | **later** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
 | **later** | Eerlijke coach, deel 2 | "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
 | **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
-| **v1.26.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
-| **v1.27.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
-| **v1.28.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
-| **v1.29.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
-| **v1.30.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.31.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.27.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
+| **v1.28.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
+| **v1.29.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
+| **v1.30.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
+| **v1.31.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.32.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -363,13 +367,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.30.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.30.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.31.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.31.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
 | Bij v1.23.0 | Agenda, zoek mijn telefoon en muziekbediening op de fenix 8 proberen (B4 tot en met B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.31.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.32.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -495,6 +499,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.23.0 | Open formaat: *Alle gegevens (JSON)* (de back-up als gewone tekst, één record per regel, beschreven in docs/OPEN-FORMAT.md, door Herstellen weer in te lezen, met een bevroren versie-1-bestand als test) en het trainingsplan als agendabestand (RFC 5545, vaste identiteiten); E4 en E5 blijven staan omdat ze het schema raken |
 | v1.24.0 | Retro, deel 5: de level-up-melding noemt ook een nieuw persoonlijk record (sport, soort en waarde; een run die al in de lijst stond of een oude run die laat binnenkomt telt niet, en een verwijderde beste run maakt de volgende geen record) en een weekdoel dat net gehaald is (alleen als de doelen zelf niet veranderd zijn en een nieuwe week begint bij nul); steeds één melding, in de volgorde trofee, level, record, weekdoel; in de stijl Retro heet de planvoorstelkaart *CONTINUE?* met dezelfde knoppen |
 | v1.25.0 | Back-up met wachtwoord: de back-up kan in een AES-256-GCM-envelop met een sleutel uit PBKDF2-HMAC-SHA256 (600 000 rondes, zout en nonce per bestand, de kop als associated data, wachtwoord NFKC en UTF-8, PBKDF2 zelf uitgeschreven zodat de sleutel overal gelijk is); herstellen vraagt in de kaart om het wachtwoord en raakt niets aan tot het klopt; de envelop staat in docs/OPEN-FORMAT.md en een Python-bestand is de test; er is geen weg terug bij een vergeten wachtwoord |
+| v1.26.0 | Ziek of geblesseerd: het dagboek kent Geblesseerd naast Ziek; een planweek met drie of meer van die dagen is vrijgesteld (geen gemiste week, geen voorstel om te verschuiven, de coach zonder AI zwijgt erover) en het advies voor vandaag is rust zolang vandaag of gisteren zo staat; de grens van drie dagen is een keuze in één constante; de vormberekening zelf pauzeert niet |
 
 ## 9. Hoe releases werken
 

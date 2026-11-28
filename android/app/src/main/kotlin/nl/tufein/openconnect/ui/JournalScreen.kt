@@ -34,6 +34,7 @@ internal fun tagLabel(tag: JournalTag): Int = when (tag) {
     JournalTag.STRESS -> R.string.journal_tag_stress
     JournalTag.TRAVEL -> R.string.journal_tag_travel
     JournalTag.ILL -> R.string.journal_tag_ill
+    JournalTag.INJURED -> R.string.journal_tag_injured
 }
 
 /** Mark yesterday or today with a few tags: what you drank, ate late, how stressful it was. */
