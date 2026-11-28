@@ -94,7 +94,7 @@ fun HealthScreen(
     ) {
         fun section(key: String, content: @Composable LazyItemScope.() -> Unit) {
             // Every chart section has the metric name as its key; only the chosen one is composed.
-            if (key != "title" && key != "scores" && key != "empty" && key != "tabs" && key != selected.name) return
+            if (key != "title" && key != "scores" && key != "years" && key != "empty" && key != "tabs" && key != selected.name) return
             item(key = key, content = content)
         }
         section("title") {
@@ -356,6 +356,14 @@ fun HealthScreen(
             MetricCard(title = stringResource(R.string.stress), subtitle = null) {
                 LineChart(stress, description = stringResource(R.string.stress), color = OpenConnectColors.metrics.stress, labels = labels, format = { insightValue(ChartMetric.STRESS, it) })
                 InsightCaption(insightFor(ChartMetric.STRESS, stress), ChartMetric.STRESS)
+            }
+        }
+        // Below the charts, so the charts stay where they were: your own normal HRV, breathing, and the years side by side (v1.21.0).
+        section("years") {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                state.hrvBand?.let { HrvBandCard(it) }
+                state.breathing?.let { BreathingCard(it) }
+                HealthYearsCard(state.years, state.yearChange)
             }
         }
     }

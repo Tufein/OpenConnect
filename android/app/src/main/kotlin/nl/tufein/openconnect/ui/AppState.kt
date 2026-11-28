@@ -5,7 +5,11 @@ import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.ActivityAround
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.LookBackReport
+import nl.tufein.openconnect.core.Breathing
 import nl.tufein.openconnect.core.DanielsPace
+import nl.tufein.openconnect.core.HrvBand
+import nl.tufein.openconnect.core.YearChange
+import nl.tufein.openconnect.core.YearHealth
 import nl.tufein.openconnect.core.Intervals
 import nl.tufein.openconnect.core.PaceZoneRange
 import nl.tufein.openconnect.core.PaceZoneTimes
@@ -163,6 +167,13 @@ data class HealthState(
     /** Readiness per day (OpenConnect's estimate) and the watch's sleep score per night, for the score charts. */
     val readiness: List<Pair<LocalDate, Int?>> = emptyList(),
     val sleepScores: List<Pair<LocalDate, Double?>> = emptyList(),
+    /** Steps, sleep and resting heart rate per year, oldest first, and the change from the year before (v1.21.0). */
+    val years: List<YearHealth> = emptyList(),
+    val yearChange: YearChange? = null,
+    /** Heart-rate variability of the last two weeks against your own normal band; null with too few nights. */
+    val hrvBand: HrvBand? = null,
+    /** Breathing and blood oxygen as a trend; null without any reading in the last weeks. */
+    val breathing: Breathing? = null,
 )
 
 /**

@@ -66,7 +66,10 @@ import nl.tufein.openconnect.core.DayRecords
 import nl.tufein.openconnect.core.DemoData
 import nl.tufein.openconnect.core.ReadinessCalculator
 import nl.tufein.openconnect.core.TrainingLoadCalculator
+import nl.tufein.openconnect.core.BreathingCalculator
 import nl.tufein.openconnect.core.DanielsPaces
+import nl.tufein.openconnect.core.HealthYearsCalculator
+import nl.tufein.openconnect.core.HrvBandCalculator
 import nl.tufein.openconnect.core.PaceZones
 import nl.tufein.openconnect.core.ThresholdCalculator
 import nl.tufein.openconnect.core.TrainingStatusCalculator
@@ -132,6 +135,9 @@ private const val BACKUP_MAX_BYTES = 200 * 1024 * 1024
 
 /** How many of the latest long runs have their tracks read to look for the hardest 20 minutes (v1.20.0). */
 private const val THRESHOLD_RUNS = 40
+
+/** Days of all-day readings behind the HRV band (14 shown plus 28 for the band) and the breathing trend (7 plus 28), with room to spare (v1.21.0). */
+private const val HEALTH_HISTORY_DAYS = 60L
 
 private val FIRST_DAY = LocalDate.of(1970, 1, 1)
 private val LAST_DAY = LocalDate.of(2100, 12, 31)
@@ -806,8 +812,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun loadHealth() = io {
         val today = LocalDate.now(ZoneOffset.UTC)
         val start = today.minusDays(29)
+        // The band and the trends need more than the 30 days the charts show; the years need every day there is.
+        val recent = repo.listDaily(today.minusDays(HEALTH_HISTORY_DAYS), today)
+        val years = HealthYearsCalculator.compute(repo.listDaily(FIRST_DAY, today), repo.listSleep(FIRST_DAY, today))
         _health.value = HealthState(
             loaded = true,
+            years = years,
+            yearChange = HealthYearsCalculator.change(years),
+            hrvBand = HrvBandCalculator.compute(recent, today),
+            breathing = BreathingCalculator.compute(recent, today),
             trend = container.stats.trendSeries(start, today),
             sleeps = repo.listSleep(start, today),
             dailies = repo.listDaily(start, today),

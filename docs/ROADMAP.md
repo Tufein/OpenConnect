@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.20.0, 2026-11-28)
+## 1. Waar we staan (v1.21.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -57,6 +57,8 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.20.0: drempel.** Op de tab Zones staan je drempel-hartslag (uit je beste 20 minuten van de laatste 90 dagen),
   tempozones en trainingstempo's (uit je VO2max); een run toont zijn tijd per tempozone en de tab Vorm geeft een
   trainingsstatus (productief, onderhoud, herstel, onproductief, te veel, te weinig).
+- **Sinds v1.21.0: gezondheid door de jaren.** Onder de grafieken van Gezondheid: je HRV tegenover je eigen normale band,
+  ademhaling en bloedzuurstof als trend (met een "te weinig metingen"-regel) en stappen, slaap en rusthartslag jaar op jaar.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -184,12 +186,12 @@ versie waarin het uitkwam.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| D1 | **Gezondheid door de jaren:** stappen, slaap en rusthartslag jaar op jaar, zoals Terugblik voor training (bewust buiten M15 gelaten) | Zuivere functies met tests; schermtest op demodata | M | — |
-| D2 | **HRV-nacht** als grafiek met je eigen normale band | Tests op de band | S | — |
-| D3 | **Slaapregelmaat** (Sleep Regularity Index) naast het slaapritme | Tests op bekende patronen | S | — |
+| D1 | ✅ v1.21.0 **Gezondheid door de jaren:** stappen, slaap en rusthartslag jaar op jaar, zoals Terugblik voor training (bewust buiten M15 gelaten) | Zuivere functies met tests; schermtest op demodata | M | — |
+| D2 | ✅ v1.21.0 **HRV-nacht** als grafiek met je eigen normale band | Tests op de band | S | — |
+| D3 | **Slaapregelmaat** (Sleep Regularity Index) naast het slaapritme | Tests op bekende patronen | S | de nachten moeten hun begin- en eindtijd bewaren (nu alleen de duur) |
 | D4 | **Ziek of geblesseerd** als dag in het dagboek: het schema en de vormberekening pauzeren in plaats van je te straffen | Tests op plan en vorm | M | — |
 | D5 | **Bloeddruk** met de hand invoeren en uit Health Connect lezen, met schemamigratie en back-up | Migratietest vanaf elke schemaversie | M | — |
-| D6 | **Ademhaling en SpO2** als trend met eerlijke grenzen en een "geen meting"-regel | Tests op lege en echte reeksen | S | — |
+| D6 | ✅ v1.21.0 **Ademhaling en SpO2** als trend met eerlijke grenzen en een "geen meting"-regel | Tests op lege en echte reeksen | S | — |
 | D7 | **Health Connect schrijven:** ook trainingen en hartslag, niet alleen stappen, slaap en gewicht | Fake Health Connect-client | M | proef op een echte telefoon |
 | D8 | **Dagen uit de Garmin-export** (het oude M14b): stappen, rusthartslag en slaap waar de app nog niets heeft | Lezer pas na een echt rapport | M | ❓ Stefans export en *Rapport kopiëren* |
 | D9 | Health Connect op een echte telefoon proberen | Gedateerde rij in het register | S | ❓ Stefan |
@@ -308,7 +310,8 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **later** ❓ | Zonder waarschuwingen | Eigen sleutelkluis (H3), nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon, omdat een fout in de migratie zijn sleutels kost | M |
 | **later** | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
 | **v1.20.0** ✅ | Drempel | Drempelschatting (C3), tempozones en trainingstempo's (C4), trainingsstatus (C5) | M |
-| **v1.21.0** | Gezondheid door de jaren | Jaar op jaar (D1), HRV-nacht (D2), slaapregelmaat (D3), ziek of geblesseerd (D4), ademhaling en SpO2 (D6) | M |
+| **v1.21.0** ✅ | Gezondheid door de jaren | Jaar op jaar (D1), HRV-band (D2), ademhaling en SpO2 (D6) | M |
+| **later** | Slaap en ziekte | Slaapregelmaat (D3, wacht op slaaptijden), ziek of geblesseerd (D4) | M |
 | **v1.22.0** | Open formaat | Open JSON (K1), schema als agenda (K2), prullenbak (E4), achteraf bewerken (E5) | M |
 | **v1.23.0** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
 | **v1.24.0** | Eerlijke coach | Coach zonder AI (F1), zien wat er weggaat (F2), "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
@@ -470,6 +473,8 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.17.0 | Retro, deel 3: eregalerij op de tab Trofeeën (per afstand de vijf snelste runs, elke run één keer, met eigen initialen via een naaminvoer met pijltjes, standaard AAA); de back-up bewaart nu ook de zelfgemaakte workouts (zaten sinds v1.6.0 wel in de gegevens maar nooit in het bestand) en de initialen |
 | v1.18.0 | Retro, deel 4: elke trofee is een pixelmunt van 16 bij 16 met een eigen plaatje (goud als gewonnen, een dof silhouet als nog te halen; uit tekst getekend, geen APK-groei) en Home heeft een kaart *Op deze dag* met wat je op deze datum in eerdere jaren deed (hoogstens vier jaren, schrikkeldag apart, uit te zetten) |
 | v1.19.0 | Looptechniek: tempo op vlak (GAP, Minetti-kostencurve), cadans en paslengte (Garmin per voet wordt verdubbeld), je kilometers naast je beste en je vorige run op dezelfde route, en intervallen herkend uit de snelheid (warming-up, snelle blokken, rust, cooldown); alles uit het spoor, zonder schemawijziging |
+| v1.20.0 | Drempel: drempel-hartslag uit je beste 20 minuten van de laatste 90 dagen (95 procent, een ondergrens als de run niet hard was), tempozones en trainingstempo's uit je VO2max (Daniels), de tijd per tempozone van een run en een trainingsstatus als regeltabel van belasting tegen VO2max-trend; alles uit de opgeslagen activiteiten |
+| v1.21.0 | Gezondheid door de jaren: stappen, slaap en rusthartslag per jaar, je HRV tegenover je eigen normale band (28 nachten ervoor, een standaarddeviatie) en ademhaling en bloedzuurstof als trend met een regel voor te weinig metingen; D3 (slaapregelmaat) wacht op slaaptijden |
 
 ## 9. Hoe releases werken
 
