@@ -7,9 +7,12 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.18.0.** **New in v1.18.0:** every trophy is a 16 by 16 pixel coin with a little picture of its own
-> (gold once won, a dim outline until then), drawn from text so the APK does not grow, and the front page has an
-> *On this day* card with what you did on this date in earlier years ([release notes](docs/releases/v1.18.0.md)).
+> **Status: v1.19.0.** **New in v1.19.0:** running form on every run: grade-adjusted pace (what your pace is worth on flat
+> ground), cadence and stride length, your kilometres against your best and your last run on the same route, and fast and
+> slow blocks found in an interval session ([release notes](docs/releases/v1.19.0.md)).
+> **Since v1.18.0:** every trophy is a 16 by 16 pixel coin with a little picture of its own (gold once won, a dim outline
+> until then), drawn from text so the APK does not grow, and the front page has an *On this day* card
+> ([release notes](docs/releases/v1.18.0.md)).
 > **Since v1.17.0:** a hall of fame on the Trophies tab: your five fastest runs over each distance, with three
 > initials you pick on an arcade-style name entry. Backups now also keep the work-outs you made in the app, which they
 > silently left out since v1.6.0 ([release notes](docs/releases/v1.17.0.md)).

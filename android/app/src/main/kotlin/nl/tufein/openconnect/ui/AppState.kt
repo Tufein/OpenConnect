@@ -5,7 +5,10 @@ import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.ActivityAround
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.LookBackReport
+import nl.tufein.openconnect.core.Intervals
 import nl.tufein.openconnect.core.OnThisDayYear
+import nl.tufein.openconnect.core.RunningForm
+import nl.tufein.openconnect.core.SplitComparison
 import nl.tufein.openconnect.core.WaterEntry
 import nl.tufein.openconnect.core.Effort
 import nl.tufein.openconnect.core.Lap
@@ -114,6 +117,13 @@ data class DetailState(
     val activity: Activity? = null,
     val laps: List<Lap> = emptyList(),
     val efforts: List<Effort> = emptyList(),
+    /** Pace on the flat, cadence and stride of a run (v1.19.0); null for other sports and for tracks without distance. */
+    val form: RunningForm? = null,
+    /** Fast and slow blocks found in a run, when it was an interval session (v1.19.0). */
+    val intervals: Intervals? = null,
+    /** This run's kilometres against your best on the same route and against the run before it (v1.19.0). */
+    val splitsBest: SplitComparison? = null,
+    val splitsPrevious: SplitComparison? = null,
     val report: StoredReport? = null,
     /** Time per heart-rate zone of this activity, and the maximum the zones were worked out from. */
     val zones: ActivityZones? = null,

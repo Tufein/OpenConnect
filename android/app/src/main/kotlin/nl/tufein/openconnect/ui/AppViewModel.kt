@@ -77,7 +77,10 @@ import nl.tufein.openconnect.core.Heatmap
 import nl.tufein.openconnect.core.JournalBook
 import nl.tufein.openconnect.core.JournalInsights
 import nl.tufein.openconnect.core.JournalTag
+import nl.tufein.openconnect.core.IntervalDetector
 import nl.tufein.openconnect.core.MonotonyCalculator
+import nl.tufein.openconnect.core.RunningFormCalculator
+import nl.tufein.openconnect.core.SplitComparer
 import nl.tufein.openconnect.core.OnThisDayCalculator
 import nl.tufein.openconnect.core.RampRateCalculator
 import nl.tufein.openconnect.core.RestingHrTrendCalculator
@@ -764,6 +767,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val activity = bandWorkout?.let { BandWorkouts.toActivity(it, band!!) } ?: repo.getActivity(id)
             val maxHr = HeartZones.maxHr(container.settings.maxHr, repo.listActivities(limit = 10_000)).bpm
             val book = GearBook.decode(container.settings.gear)
+            val route = activity?.let { routeFor(it) }
             _detail.value = DetailState(
                 loaded = true,
                 activity = activity,
@@ -776,8 +780,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 zonesMaxHr = maxHr,
                 laps = activity?.let { BestEfforts.laps(it.track) }.orEmpty(),
                 efforts = activity?.takeIf { it.sport == Sport.RUNNING }?.let { BestEfforts.efforts(it.track) }.orEmpty(),
+                form = activity?.let { RunningFormCalculator.compute(it) },
+                intervals = activity?.takeIf { it.sport == Sport.RUNNING }?.let { IntervalDetector.detect(it.track) },
+                splitsBest = route?.let { r -> activity?.let { a -> SplitComparer.best(a, r)?.let { SplitComparer.compare(a, it) } } },
+                splitsPrevious = route?.let { r -> activity?.let { a -> SplitComparer.previous(a, r.others)?.let { SplitComparer.compare(a, it) } } },
                 report = container.reports.cached("activity", id),
-                route = activity?.let { routeFor(it) },
+                route = route,
             )
         }
     }
