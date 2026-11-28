@@ -1534,4 +1534,29 @@
         <item quantity="one">%1$d year ago</item>
         <item quantity="other">%1$d years ago</item>
     </plurals>
+    <string name="running_form_title">Running form</string>
+    <string name="form_gap">Grade-adjusted pace</string>
+    <string name="form_gap_short">GAP</string>
+    <string name="form_cadence">Cadence</string>
+    <string name="form_stride">Stride length</string>
+    <string name="form_slope">Slope</string>
+    <string name="form_unit_spm">spm</string>
+    <string name="form_as_run">as run: %1$s /km</string>
+    <string name="running_form_note">Grade-adjusted pace is what your pace would be on flat ground for the same effort, from the energy cost of running on a slope (Minetti, 2002). It is a rule of thumb for an average runner, not a measurement of you. Cadence is in steps a minute; watches that record one foot are doubled.</string>
+    <string name="splits_vs_title">Against your other runs here</string>
+    <string name="splits_vs_best">Your best on this route (%1$s)</string>
+    <string name="splits_vs_previous">The run before this one (%1$s)</string>
+    <string name="splits_vs_total_slower">%1$s slower over %2$d km (faster in %3$d of them).</string>
+    <string name="splits_vs_total_faster">%1$s faster over %2$d km (faster in %3$d of them).</string>
+    <string name="splits_vs_this">This run</string>
+    <string name="splits_vs_other">Other</string>
+    <string name="splits_vs_diff">Diff</string>
+    <string name="intervals_title">Intervals found</string>
+    <string name="intervals_summary">%1$d hard efforts at %2$s /km, recoveries at %3$s /km.</string>
+    <string name="intervals_summary_no_rest">%1$d hard efforts at %2$s /km.</string>
+    <string name="intervals_warm_up">Warm-up</string>
+    <string name="intervals_cool_down">Cool-down</string>
+    <string name="intervals_fast">Effort %1$d</string>
+    <string name="intervals_slow">Recovery</string>
+    <string name="intervals_note">Found from your speed alone: a rule of thumb that does not know what you planned. A hill, a stop or a crossing can look like a recovery. At least three efforts of half a minute or more are needed.</string>
 </resources>

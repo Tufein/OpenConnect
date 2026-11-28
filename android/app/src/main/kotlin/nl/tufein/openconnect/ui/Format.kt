@@ -29,6 +29,8 @@ object Fmt {
 
     fun oneDecimal(value: Double, locale: Locale = Locale.getDefault()): String = String.format(locale, "%.1f", value)
 
+    fun twoDecimals(value: Double, locale: Locale = Locale.getDefault()): String = String.format(locale, "%.2f", value)
+
     fun duration(seconds: Double): String {
         val total = Math.rint(seconds).toLong()
         val h = total / 3600

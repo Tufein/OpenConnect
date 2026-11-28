@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.19.0: looptechniek: tempo op vlak, cadans, paslengte, intervallen en splits op dezelfde route
+
+Spoor C (training en analyse) krijgt vier onderdelen in één release: **grade-adjusted pace** (C1), **cadans en paslengte** (C6), **intervallen herkennen** zonder dat het horloge rondes opsloeg (C2) en **je kilometers naast je beste of je vorige run op dezelfde route** (C10). Alles wordt op de telefoon uitgerekend uit het spoor van de activiteit; er is geen schemawijziging en er gaat niets het …
+
+[Release notes](docs/releases/v1.19.0.md)
+
 ## v1.18.0: retro, deel 4: pixel-trofeeën, en "Op deze dag"
 
 Het vierde deel van het retro-pakket (spoor G, onderdeel G1) en een kleine terugblik op de voorpagina (spoor E, onderdeel E7): elke trofee is nu een **pixelmunt** met een eigen plaatje, en op Home staat wat je **op deze datum in eerdere jaren** deed.

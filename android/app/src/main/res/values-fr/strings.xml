@@ -1538,4 +1538,29 @@
         <item quantity="many">Il y a %1$d ans</item>
         <item quantity="other">Il y a %1$d ans</item>
     </plurals>
+    <string name="running_form_title">Foulée</string>
+    <string name="form_gap">Allure ajustée à la pente</string>
+    <string name="form_gap_short">GAP</string>
+    <string name="form_cadence">Cadence</string>
+    <string name="form_stride">Longueur de foulée</string>
+    <string name="form_slope">Pente</string>
+    <string name="form_unit_spm">ppm</string>
+    <string name="form_as_run">courue : %1$s /km</string>
+    <string name="running_form_note">L\'allure ajustée à la pente est l\'allure qui correspondrait au même effort sur terrain plat, d\'après le coût énergétique de la course en pente (Minetti, 2002). C\'est une règle empirique pour un coureur moyen, pas une mesure de vous. La cadence est en pas par minute ; les montres qui ne mesurent qu\'un pied sont doublées.</string>
+    <string name="splits_vs_title">Face à vos autres sorties ici</string>
+    <string name="splits_vs_best">Votre meilleure sur ce parcours (%1$s)</string>
+    <string name="splits_vs_previous">La sortie précédente (%1$s)</string>
+    <string name="splits_vs_total_slower">%1$s plus lent sur %2$d km (plus rapide sur %3$d d\'entre eux).</string>
+    <string name="splits_vs_total_faster">%1$s plus rapide sur %2$d km (plus rapide sur %3$d d\'entre eux).</string>
+    <string name="splits_vs_this">Cette sortie</string>
+    <string name="splits_vs_other">Autre</string>
+    <string name="splits_vs_diff">Écart</string>
+    <string name="intervals_title">Fractionné détecté</string>
+    <string name="intervals_summary">%1$d efforts rapides à %2$s /km, récupérations à %3$s /km.</string>
+    <string name="intervals_summary_no_rest">%1$d efforts rapides à %2$s /km.</string>
+    <string name="intervals_warm_up">Échauffement</string>
+    <string name="intervals_cool_down">Retour au calme</string>
+    <string name="intervals_fast">Effort %1$d</string>
+    <string name="intervals_slow">Récupération</string>
+    <string name="intervals_note">Trouvé à partir de votre seule vitesse : une règle empirique qui ne sait pas ce que vous aviez prévu. Une côte, un arrêt ou un croisement peut ressembler à une récupération. Il faut au moins trois efforts d\'une demi-minute ou plus.</string>
 </resources>

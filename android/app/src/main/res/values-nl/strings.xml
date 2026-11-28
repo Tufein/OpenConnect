@@ -1534,4 +1534,29 @@
         <item quantity="one">%1$d jaar geleden</item>
         <item quantity="other">%1$d jaar geleden</item>
     </plurals>
+    <string name="running_form_title">Looptechniek</string>
+    <string name="form_gap">Tempo op vlak (GAP)</string>
+    <string name="form_gap_short">GAP</string>
+    <string name="form_cadence">Cadans</string>
+    <string name="form_stride">Paslengte</string>
+    <string name="form_slope">Helling</string>
+    <string name="form_unit_spm">spm</string>
+    <string name="form_as_run">gelopen: %1$s /km</string>
+    <string name="running_form_note">Tempo op vlak (GAP) is het tempo dat bij dezelfde inspanning op vlak terrein hoort, uit de energiekosten van hardlopen op een helling (Minetti, 2002). Het is een vuistregel voor een gemiddelde loper, geen meting van jou. Cadans is in stappen per minuut; horloges die één voet meten worden verdubbeld.</string>
+    <string name="splits_vs_title">Tegen je andere runs hier</string>
+    <string name="splits_vs_best">Je beste op deze route (%1$s)</string>
+    <string name="splits_vs_previous">De run hiervoor (%1$s)</string>
+    <string name="splits_vs_total_slower">%1$s langzamer over %2$d km (sneller in %3$d daarvan).</string>
+    <string name="splits_vs_total_faster">%1$s sneller over %2$d km (sneller in %3$d daarvan).</string>
+    <string name="splits_vs_this">Deze run</string>
+    <string name="splits_vs_other">Andere</string>
+    <string name="splits_vs_diff">Verschil</string>
+    <string name="intervals_title">Intervallen gevonden</string>
+    <string name="intervals_summary">%1$d snelle blokken op %2$s /km, rust op %3$s /km.</string>
+    <string name="intervals_summary_no_rest">%1$d snelle blokken op %2$s /km.</string>
+    <string name="intervals_warm_up">Warming-up</string>
+    <string name="intervals_cool_down">Cooldown</string>
+    <string name="intervals_fast">Blok %1$d</string>
+    <string name="intervals_slow">Rust</string>
+    <string name="intervals_note">Gevonden uit alleen je snelheid: een vuistregel die niet weet wat je gepland had. Een heuvel, een stop of een oversteek kan op rust lijken. Er zijn minstens drie blokken van een halve minuut of langer nodig.</string>
 </resources>

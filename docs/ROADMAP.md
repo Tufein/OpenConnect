@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.18.0, 2026-11-28)
+## 1. Waar we staan (v1.19.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -52,6 +52,8 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.18.0: pixelmunten en "Op deze dag".** Elke trofee is een munt van 16 bij 16 pixels met een eigen plaatje,
   goud als je hem hebt en een dof silhouet als je hem nog moet halen (uit tekst getekend, dus geen APK-groei). Op Home
   staat wat je op deze datum in eerdere jaren deed.
+- **Sinds v1.19.0: looptechniek.** Elke run toont tempo op vlak (GAP), cadans en paslengte, je kilometers naast je beste
+  en je vorige run op dezelfde route, en herkende intervallen.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -164,16 +166,16 @@ versie waarin het uitkwam.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| C1 | **Grade-adjusted pace** (tempo gecorrigeerd voor helling) per activiteit en per kilometer | Zuivere functie met bekende hellingen en een gepubliceerde energiecurve | M | — |
-| C2 | **Rondes en intervallen:** de rondes uit de FIT tonen, en snelle en rustige blokken automatisch herkennen als er geen rondes zijn | Vaste FIT-bestanden met en zonder rondes | M | — |
+| C1 | ✅ v1.19.0 **Grade-adjusted pace** (tempo gecorrigeerd voor helling) per activiteit en per kilometer | Zuivere functie met bekende hellingen en een gepubliceerde energiecurve | M | — |
+| C2 | ✅ v1.19.0 (intervallen uit de snelheid; de rondes van het horloge zelf volgen als er een echte FIT is) **Rondes en intervallen:** de rondes uit de FIT tonen, en snelle en rustige blokken automatisch herkennen als er geen rondes zijn | Vaste FIT-bestanden met en zonder rondes | M | — |
 | C3 | **Drempelschatting:** een lactaatdrempel-hartslag uit je eigen inspanningen van 20 tot 60 minuten, als voorstel voor de zones | Tests op gegenereerde inspanningen; het blijft een vuistregel en dat staat erbij | M | — |
 | C4 | **Tempozones** naast de hartslagzones, per activiteit en per week | Tests zoals bij de hartslagzones | S | C3 |
 | C5 | **Trainingsstatus** (productief, onderhoud, te veel, te weinig) uit je eigen belasting en de trend van VO2max | Tabeltest per toestand; uitleg bij elke uitkomst | M | — |
-| C6 | **Cadans en paslengte** als de FIT ze heeft, met een trend | Vaste FIT; leeg als het veld ontbreekt | S | — |
+| C6 | ✅ v1.19.0 **Cadans en paslengte** als de FIT ze heeft, met een trend | Vaste FIT; leeg als het veld ontbreekt | S | — |
 | C7 | **Zwemmen:** baantjes en slagen uit een zwembad-FIT | Vaste FIT | M | ❓ een echte zwem-FIT |
 | C8 | **Kracht:** sets en herhalingen uit de FIT | Vaste FIT | M | ❓ een echte kracht-FIT |
 | C9 | **Racedag:** een afbouwweek (taper) in het schema voor het racedoel, met het schema dat meedenkt | Tests op het plan | M | — |
-| C10 | **Splits vergelijken op dezelfde route:** per kilometer naast je beste en je vorige keer | Tests op twee gegenereerde routes | S | — |
+| C10 | ✅ v1.19.0 **Splits vergelijken op dezelfde route:** per kilometer naast je beste en je vorige keer | Tests op twee gegenereerde routes | S | — |
 
 ### D. Gezondheid
 
@@ -299,6 +301,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.16.0** ✅ | Retro, deel 2: level-up | Een melding bij een nieuwe trofee of een nieuw level (G4), met het record- of doeldeuntje als de geluiden aan staan (G5); een grote import blijft stil | S |
 | **v1.17.0** ✅ | Retro, deel 3: eregalerij | Je vijf snelste runs per afstand met je eigen initialen (G9); de back-up bewaart eindelijk ook je zelfgemaakte workouts | S |
 | **v1.18.0** ✅ | Retro, deel 4 | Pixeltrofeeën (G1) en Op deze dag (E7) | M |
+| **v1.19.0** ✅ | Looptechniek | Grade-adjusted pace (C1), cadans en paslengte (C6), intervallen (C2), splits op dezelfde route (C10) | M |
 | **later** ❓ | Zonder waarschuwingen | Eigen sleutelkluis (H3), nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon, omdat een fout in de migratie zijn sleutels kost | M |
 | **later** | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
 | **v1.20.0** | Looptechniek | Grade-adjusted pace (C1), rondes en intervallen (C2), cadans en paslengte (C6), splits op dezelfde route (C10) | M |
@@ -464,6 +467,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.16.0 | Retro, deel 2: level-up-meldingen bij een nieuwe trofee (met de naam) of een nieuw level, met het record- of doeldeuntje als de 8-bit-geluiden aan staan; de eerste berekening na het openen en een sprong van meer dan drie trofeeën of twee levels (een import, de demo) blijven stil; standaard uit |
 | v1.17.0 | Retro, deel 3: eregalerij op de tab Trofeeën (per afstand de vijf snelste runs, elke run één keer, met eigen initialen via een naaminvoer met pijltjes, standaard AAA); de back-up bewaart nu ook de zelfgemaakte workouts (zaten sinds v1.6.0 wel in de gegevens maar nooit in het bestand) en de initialen |
 | v1.18.0 | Retro, deel 4: elke trofee is een pixelmunt van 16 bij 16 met een eigen plaatje (goud als gewonnen, een dof silhouet als nog te halen; uit tekst getekend, geen APK-groei) en Home heeft een kaart *Op deze dag* met wat je op deze datum in eerdere jaren deed (hoogstens vier jaren, schrikkeldag apart, uit te zetten) |
+| v1.19.0 | Looptechniek: tempo op vlak (GAP, Minetti-kostencurve), cadans en paslengte (Garmin per voet wordt verdubbeld), je kilometers naast je beste en je vorige run op dezelfde route, en intervallen herkend uit de snelheid (warming-up, snelle blokken, rust, cooldown); alles uit het spoor, zonder schemawijziging |
 
 ## 9. Hoe releases werken
 

@@ -1534,4 +1534,29 @@
         <item quantity="one">Vor %1$d Jahr</item>
         <item quantity="other">Vor %1$d Jahren</item>
     </plurals>
+    <string name="running_form_title">Laufform</string>
+    <string name="form_gap">Steigungskorrigiertes Tempo</string>
+    <string name="form_gap_short">GAP</string>
+    <string name="form_cadence">Kadenz</string>
+    <string name="form_stride">Schrittlänge</string>
+    <string name="form_slope">Steigung</string>
+    <string name="form_unit_spm">spm</string>
+    <string name="form_as_run">gelaufen: %1$s /km</string>
+    <string name="running_form_note">Das steigungskorrigierte Tempo ist das Tempo, das bei gleicher Anstrengung auf ebenem Boden dazu passt, berechnet aus dem Energiebedarf des Laufens an einer Steigung (Minetti, 2002). Es ist eine Faustregel für einen durchschnittlichen Läufer, keine Messung von dir. Die Kadenz ist in Schritten pro Minute; Uhren, die nur einen Fuß messen, werden verdoppelt.</string>
+    <string name="splits_vs_title">Gegen deine anderen Läufe hier</string>
+    <string name="splits_vs_best">Deine beste auf dieser Strecke (%1$s)</string>
+    <string name="splits_vs_previous">Der Lauf davor (%1$s)</string>
+    <string name="splits_vs_total_slower">%1$s langsamer über %2$d km (schneller in %3$d davon).</string>
+    <string name="splits_vs_total_faster">%1$s schneller über %2$d km (schneller in %3$d davon).</string>
+    <string name="splits_vs_this">Dieser Lauf</string>
+    <string name="splits_vs_other">Andere</string>
+    <string name="splits_vs_diff">Diff.</string>
+    <string name="intervals_title">Intervalle gefunden</string>
+    <string name="intervals_summary">%1$d schnelle Abschnitte mit %2$s /km, Pausen mit %3$s /km.</string>
+    <string name="intervals_summary_no_rest">%1$d schnelle Abschnitte mit %2$s /km.</string>
+    <string name="intervals_warm_up">Einlaufen</string>
+    <string name="intervals_cool_down">Auslaufen</string>
+    <string name="intervals_fast">Abschnitt %1$d</string>
+    <string name="intervals_slow">Pause</string>
+    <string name="intervals_note">Nur aus deiner Geschwindigkeit ermittelt: eine Faustregel, die nicht weiß, was du geplant hattest. Ein Berg, ein Halt oder eine Kreuzung kann wie eine Pause aussehen. Es braucht mindestens drei Abschnitte von einer halben Minute oder mehr.</string>
 </resources>
