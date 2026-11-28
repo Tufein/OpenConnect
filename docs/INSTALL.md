@@ -50,9 +50,13 @@ backup first if it holds anything you need.
   store build has no updater.
 - **By hand:** download the newer APK as in step 1 and open it. It installs **over** the old one and keeps your data and
   your keys. Android refuses to go back to an older version over a newer one.
-- **With Obtainium** (an app that follows GitHub releases; not tried by this project): add the app with the address
-  `https://github.com/Tufein/OpenConnect`. If it offers the Python files as well, set *Filter APKs by regular expression*
-  to `openconnect-v.*\.apk$`, and leave pre-releases off.
+- **With Obtainium** (an app that follows GitHub releases; not tried by this project): on the phone, open
+  `obtainium://add/https://github.com/Tufein/OpenConnect` (a link that starts with `obtainium://`; a viewer that does not
+  open it as a link shows it as text, so copy it into the phone's browser address bar). Obtainium opens with the
+  repository already filled in. If you would rather add it by hand, use the address `https://github.com/Tufein/OpenConnect`.
+  If Obtainium offers the Python files as well, set *Filter APKs by regular expression*
+  to `openconnect-v.*\.apk$`, and leave pre-releases off. A test (`tests/unit/test_install_guide.py`) checks that the filter
+  keeps the APK and drops the checksum and the Python files, so a change to the release's file names cannot silently break it.
 
 ## 5. The store build (not yet available)
 
