@@ -792,6 +792,7 @@ private fun checkInLabel(tag: nl.tufein.openconnect.core.JournalTag): Int = when
     nl.tufein.openconnect.core.JournalTag.STRESS -> R.string.editorial_checkin_stress
     nl.tufein.openconnect.core.JournalTag.TRAVEL -> R.string.editorial_checkin_travel
     nl.tufein.openconnect.core.JournalTag.ILL -> R.string.editorial_checkin_ill
+    nl.tufein.openconnect.core.JournalTag.INJURED -> R.string.editorial_checkin_injured
 }
 
 /** The editorial check-in, wired to the journal: a tap marks today with that tag, another tap removes it. */

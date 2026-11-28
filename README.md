@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.25.0.** **New in v1.25.0:** a backup with a password: sealed with AES-256-GCM, the key from PBKDF2-HMAC-SHA256,
+> **Status: v1.26.0.** **New in v1.26.0:** marking days *Ill* or *Injured* in the journal now pauses the plan instead of
+> punishing you: a plan week with three or more such days is excused (no "missed" verdict, no proposal to move the plan),
+> and today's advice is rest ([release notes](docs/releases/v1.26.0.md)).
+> **Since v1.25.0:** a backup with a password: sealed with AES-256-GCM, the key from PBKDF2-HMAC-SHA256,
 > asked for again on restore and described byte for byte in [docs/OPEN-FORMAT.md](docs/OPEN-FORMAT.md)
 > ([release notes](docs/releases/v1.25.0.md)).
 > **Since v1.24.0:** the retro pack's level-up now also cheers a new personal record and a weekly goal

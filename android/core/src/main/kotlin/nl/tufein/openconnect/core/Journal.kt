@@ -3,14 +3,19 @@ package nl.tufein.openconnect.core
 import java.time.LocalDate
 import kotlin.math.abs
 
-/** The things a day can be marked with, the way WHOOP's journal and Oura's tags do. */
-enum class JournalTag(val key: String) {
+/**
+ * The things a day can be marked with, the way WHOOP's journal and Oura's tags do. [pausesTraining] marks the days that
+ * are not a missed workout but a body that was not up to it (v1.26.0): the plan does not count such a week against you
+ * and today's advice is rest.
+ */
+enum class JournalTag(val key: String, val pausesTraining: Boolean = false) {
     ALCOHOL("alcohol"),
     LATE_MEAL("late_meal"),
     CAFFEINE("caffeine"),
     STRESS("stress"),
     TRAVEL("travel"),
-    ILL("ill"),
+    ILL("ill", pausesTraining = true),
+    INJURED("injured", pausesTraining = true),
     ;
 
     companion object {
@@ -21,6 +26,15 @@ enum class JournalTag(val key: String) {
 /** The tags per day. A day with no tags is not kept. */
 data class JournalBook(val days: Map<LocalDate, Set<JournalTag>> = emptyMap()) {
     fun tags(date: LocalDate): Set<JournalTag> = days[date].orEmpty()
+
+    /** Whether [date] is marked ill or injured. */
+    fun unwell(date: LocalDate): Boolean = tags(date).any { it.pausesTraining }
+
+    /** Ill or injured today or yesterday: an illness does not end at midnight. */
+    fun unwellRecently(today: LocalDate): Boolean = unwell(today) || unwell(today.minusDays(1))
+
+    /** How many days from [start] to [end], both included, are marked ill or injured; a day with both tags counts once. */
+    fun unwellDays(start: LocalDate, end: LocalDate): Int = days.count { (date, tags) -> date >= start && date <= end && tags.any { it.pausesTraining } }
 
     /** The book with [tag] switched on for [date] if it was off, and off if it was on. */
     fun toggle(date: LocalDate, tag: JournalTag): JournalBook {

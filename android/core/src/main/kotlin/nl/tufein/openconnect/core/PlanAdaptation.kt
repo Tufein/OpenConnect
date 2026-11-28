@@ -2,8 +2,14 @@ package nl.tufein.openconnect.core
 
 import java.time.LocalDate
 
-/** All weeks whose progress says they are behind, including weeks a proposal cannot use as a source. */
-data class PlanAssessment(val behind: List<WeekProgress>)
+/** A week that fell behind while [days] of it were marked ill or injured: not counted as missed (v1.26.0). */
+data class ExcusedWeek(val progress: WeekProgress, val days: Int)
+
+/**
+ * All weeks whose progress says they are behind, including weeks a proposal cannot use as a source. A behind week with
+ * [PlanAdaptation.EXCUSE_DAYS] or more days marked ill or injured is in [excused] instead.
+ */
+data class PlanAssessment(val behind: List<WeekProgress>, val excused: List<ExcusedWeek> = emptyList())
 
 /** One immutable suggestion. The target is still the baseline week; [sessionTypes] is the source's ordered pattern. */
 data class PlanProposal(
@@ -17,8 +23,18 @@ data class PlanProposal(
 object PlanAdaptation {
     const val POLICY_VERSION: Int = 1
 
-    fun assess(plan: TrainingPlan, progress: List<WeekProgress>): PlanAssessment =
-        PlanAssessment(progress.filter { it.state == WeekState.BEHIND })
+    /** Days of a week marked ill or injured from which it is no longer held against the plan. */
+    const val EXCUSE_DAYS = 3
+
+    fun assess(plan: TrainingPlan, progress: List<WeekProgress>, journal: JournalBook = JournalBook()): PlanAssessment {
+        val behind = ArrayList<WeekProgress>()
+        val excused = ArrayList<ExcusedWeek>()
+        for (week in progress.filter { it.state == WeekState.BEHIND }) {
+            val days = journal.unwellDays(week.week.start, week.week.end)
+            if (days >= EXCUSE_DAYS) excused += ExcusedWeek(week, days) else behind += week
+        }
+        return PlanAssessment(behind, excused)
+    }
 
     fun propose(
         plan: TrainingPlan,

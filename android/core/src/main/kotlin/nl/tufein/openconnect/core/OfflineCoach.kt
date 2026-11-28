@@ -87,9 +87,11 @@ object OfflineCoach {
         advice: TodayAdvice? = null,
         status: TrainingStatus? = null,
         warning: BodyWarning? = null,
+        /** Plan weeks that were missed while ill or injured (v1.26.0): no verdict is given for them. */
+        excusedWeeks: Set<Int> = emptySet(),
     ): OfflineCoachNotes {
         val lookBack = buildList {
-            lastFinishedWeek(progress)?.let(::add)
+            lastFinishedWeek(progress, excusedWeeks)?.let(::add)
             goals?.let { add(CoachNote.Goals(it.reachedCount, GOAL_COUNT)) }
             load?.let { add(CoachNote.Load(it.status, it.ratio)) }
             ramp?.let { add(CoachNote.Ramp(it.level, it.ratio)) }
@@ -103,8 +105,9 @@ object OfflineCoach {
     }
 
     /** The most recent plan week that is over, with a plan to measure it against. */
-    internal fun lastFinishedWeek(progress: PlanProgress?): CoachNote.Plan? {
+    internal fun lastFinishedWeek(progress: PlanProgress?, excused: Set<Int> = emptySet()): CoachNote.Plan? {
         val week = progress?.weeks?.lastOrNull { (it.state == WeekState.DONE || it.state == WeekState.BEHIND) && it.week.volumeKm > 0 } ?: return null
+        if (week.week.number in excused) return null
         val planned = week.week.volumeKm
         val ratio = week.doneKm / planned
         val verdict = when {

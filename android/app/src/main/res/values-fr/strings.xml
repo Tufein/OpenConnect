@@ -1690,4 +1690,9 @@
     <string name="restore_password_wrong">Ce mot de passe n\'ouvre pas le fichier, ou le fichier est endommagé.</string>
     <string name="restore_password_open">Ouvrir</string>
     <string name="restore_password_working">Ouverture…</string>
+    <string name="journal_tag_injured">Blessé</string>
+    <string name="editorial_checkin_injured">Quelque chose fait mal</string>
+    <string name="advice_reason_ill">Tu t\'es marqué comme malade ou blessé. Repose-toi et laisse passer.</string>
+    <string name="plan_adjustment_excused">Semaine %1$d excusée : %2$d jours malade ou blessé</string>
+    <string name="plan_adjustment_excused_note">Aucune semaine manquée. Une semaine où tu étais malade ou blessé ne compte pas contre le plan, et rien n\'est déplacé pour elle.</string>
 </resources>

@@ -710,7 +710,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             goalProgress = goals.progress(overview.thisWeek),
             load = load,
             form = form,
-            advice = TodayAdviceCalculator.compute(readiness, form?.status),
+            advice = TodayAdviceCalculator.compute(readiness, form?.status, unwell = JournalBook.decode(container.settings.journal).unwellRecently(todayLocal)),
             journal = JournalBook.decode(container.settings.journal),
             warning = warning,
             monotony = MonotonyCalculator.compute(activities, todayUtc),
@@ -1054,6 +1054,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         settings.journal = next.encode()
         _home.value = _home.value.copy(journal = next)
         loadJournal()
+        // Ill or injured changes the plan's verdict and today's advice, so those are worked out again.
+        if (tag.pausesTraining) {
+            loadPlan()
+            loadHome()
+        }
     }
 
     fun loadGear() = io {
@@ -1096,7 +1101,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val to = it.weeks.last().end.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC)
             TrainingPlans.progress(it, runs.filter { run -> run.startTime >= from && run.startTime < to }, today)
         }
-        val assessment = if (plan != null && progress != null) PlanAdaptation.assess(plan, progress.weeks) else PlanAssessment(emptyList())
+        // Weeks missed while ill or injured (marked in the journal) are excused, so they bring no proposal (v1.26.0).
+        val assessment = if (plan != null && progress != null) {
+            PlanAdaptation.assess(plan, progress.weeks, JournalBook.decode(container.settings.journal))
+        } else {
+            PlanAssessment(emptyList())
+        }
         val proposal = if (plan != null) {
             PlanAdaptation.propose(plan, assessment, PlanAdaptation.effectiveDecisions(plan, plan.config.decisions), today)
         } else {
