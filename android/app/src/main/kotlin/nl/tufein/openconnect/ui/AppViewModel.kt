@@ -78,6 +78,7 @@ import nl.tufein.openconnect.core.JournalBook
 import nl.tufein.openconnect.core.JournalInsights
 import nl.tufein.openconnect.core.JournalTag
 import nl.tufein.openconnect.core.MonotonyCalculator
+import nl.tufein.openconnect.core.OnThisDayCalculator
 import nl.tufein.openconnect.core.RampRateCalculator
 import nl.tufein.openconnect.core.RestingHrTrendCalculator
 import nl.tufein.openconnect.core.StepGoalWeekCalculator
@@ -238,6 +239,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         container.settings.homeJournal,
         container.settings.homeLast7,
         container.settings.homeLive,
+        container.settings.homeOnThisDay,
     )
 
     private val _homePrefs = MutableStateFlow(homePrefsNow())
@@ -253,6 +255,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setHomeBattery(show: Boolean) {
         container.settings.homeBattery = show
+        _homePrefs.value = homePrefsNow()
+    }
+
+    fun setHomeOnThisDay(show: Boolean) {
+        container.settings.homeOnThisDay = show
         _homePrefs.value = homePrefsNow()
     }
 
@@ -688,6 +695,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             monotony = MonotonyCalculator.compute(activities, todayUtc),
             ramp = RampRateCalculator.compute(activities, todayUtc),
             sleepNeed = sleepNeed,
+            onThisDay = OnThisDayCalculator.compute(activities, todayLocal, ZoneId.systemDefault()),
             restingHrTrend = RestingHrTrendCalculator.compute(
                 repo.listDaily(todayLocal.minusDays((RestingHrTrendCalculator.RECENT_DAYS + RestingHrTrendCalculator.NORMAL_DAYS - 1).toLong()), todayLocal),
                 todayLocal,

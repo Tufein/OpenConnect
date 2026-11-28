@@ -5,6 +5,7 @@ import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.ActivityAround
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.LookBackReport
+import nl.tufein.openconnect.core.OnThisDayYear
 import nl.tufein.openconnect.core.WaterEntry
 import nl.tufein.openconnect.core.Effort
 import nl.tufein.openconnect.core.Lap
@@ -95,6 +96,8 @@ data class HomeState(
     val sleepConsistency: SleepConsistency? = null,
     val stepGoalWeek: StepGoalWeek? = null,
     val restingHrTrend: RestingHrTrend? = null,
+    /** What was done on today's date in earlier years, nearest first; empty when nothing was. */
+    val onThisDay: List<OnThisDayYear> = emptyList(),
 )
 
 data class TrophiesState(val loaded: Boolean = false, val achievements: Achievements? = null)
@@ -198,6 +201,8 @@ data class HomePrefs(
     val last7: Boolean = true,
     /** The card that starts and shows a live heart rate from the Garmin watch. On by default. */
     val live: Boolean = true,
+    /** The "On this day" card with the same date in earlier years. On by default; it only shows when there is something. */
+    val onThisDay: Boolean = true,
 )
 
 /** Which devices the person uses. [onboarded] is false until the first-start questions are answered. */

@@ -1528,4 +1528,10 @@
     <string name="privacy_needs_watch_connection">Een verbonden horloge</string>
     <string name="privacy_needs_health_connect_permission">Toestemming voor Health Connect</string>
     <string name="privacy_needs_user_action">Een actie van jou</string>
+    <string name="on_this_day_title">Op deze dag</string>
+    <string name="home_switch_on_this_day">Op deze dag</string>
+    <plurals name="on_this_day_years_ago">
+        <item quantity="one">%1$d jaar geleden</item>
+        <item quantity="other">%1$d jaar geleden</item>
+    </plurals>
 </resources>

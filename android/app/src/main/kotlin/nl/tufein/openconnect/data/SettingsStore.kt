@@ -168,6 +168,11 @@ class SettingsStore(
         get() = prefs.getBoolean(KEY_HOME_LAST7, true)
         set(value) = prefs.edit().putBoolean(KEY_HOME_LAST7, value).apply()
 
+    /** Whether the "On this day" card (what you did on this date in earlier years) is drawn on the front page. On by default. */
+    var homeOnThisDay: Boolean
+        get() = prefs.getBoolean(KEY_HOME_ON_THIS_DAY, true)
+        set(value) = prefs.edit().putBoolean(KEY_HOME_ON_THIS_DAY, value).apply()
+
     /** Whether the live heart-rate card is drawn on the front page. On by default for someone with a Garmin watch. */
     var homeLive: Boolean
         get() = prefs.getBoolean(KEY_HOME_LIVE, true)
@@ -541,6 +546,7 @@ class SettingsStore(
         private const val KEY_HOME_JOURNAL = "home_journal"
         private const val KEY_HOME_LAST7 = "home_last7"
         private const val KEY_HOME_LIVE = "home_live"
+        private const val KEY_HOME_ON_THIS_DAY = "home_on_this_day"
         private const val KEY_OURA_CLIENT = "oura_client_id"
         private const val KEY_OURA_SECRET = "oura_client_secret"
         private const val KEY_OURA_REDIRECT = "oura_redirect"

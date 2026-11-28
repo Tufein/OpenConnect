@@ -148,6 +148,7 @@ fun SettingsScreen(
     /** The battery card, the journal or the "Last 7 days" section was switched on or off. */
     onHomeBattery: (Boolean) -> Unit = {},
     onHomeJournal: (Boolean) -> Unit = {},
+    onHomeOnThisDay: (Boolean) -> Unit = {},
     onHomeLast7: (Boolean) -> Unit = {},
     onHomeLive: (Boolean) -> Unit = {},
     /** A launcher icon was picked. */
@@ -318,6 +319,9 @@ fun SettingsScreen(
                 }
                 SwitchRow(checked = ui.home.journal, onCheckedChange = onHomeJournal) {
                     Text(stringResource(R.string.home_switch_journal), style = MaterialTheme.typography.bodyMedium)
+                }
+                SwitchRow(checked = ui.home.onThisDay, onCheckedChange = onHomeOnThisDay) {
+                    Text(stringResource(R.string.home_switch_on_this_day), style = MaterialTheme.typography.bodyMedium)
                 }
                 SwitchRow(checked = ui.home.last7, onCheckedChange = onHomeLast7) {
                     Text(stringResource(R.string.last_7_days), style = MaterialTheme.typography.bodyMedium)

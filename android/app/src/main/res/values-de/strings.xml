@@ -1528,4 +1528,10 @@
     <string name="privacy_needs_watch_connection">Eine verbundene Uhr</string>
     <string name="privacy_needs_health_connect_permission">Berechtigung für Health Connect</string>
     <string name="privacy_needs_user_action">Eine Aktion von dir</string>
+    <string name="on_this_day_title">An diesem Tag</string>
+    <string name="home_switch_on_this_day">An diesem Tag</string>
+    <plurals name="on_this_day_years_ago">
+        <item quantity="one">Vor %1$d Jahr</item>
+        <item quantity="other">Vor %1$d Jahren</item>
+    </plurals>
 </resources>

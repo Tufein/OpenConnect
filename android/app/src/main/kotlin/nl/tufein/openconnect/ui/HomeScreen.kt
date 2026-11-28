@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -387,6 +388,22 @@ fun HomeScreen(
             state.sleepConsistency?.let { c -> block("home-sleep-consistency") { Foldable("home-sleep-consistency") { SleepConsistencyCard(c) } } }
             if (homePrefs.journal) block("home-journal") {
                 Foldable("home-journal") { JournalCard(state.journal, now.atZone(zone).toLocalDate(), onToggleJournal) }
+            }
+
+            if (homePrefs.onThisDay && state.onThisDay.isNotEmpty()) block("home-on-this-day") {
+                CollapsibleSection("home-on-this-day", stringResource(R.string.on_this_day_title)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Spacer(Modifier.padding(top = 0.dp))
+                        for (year in state.onThisDay) {
+                            Text(
+                                pluralStringResource(R.plurals.on_this_day_years_ago, year.yearsAgo, year.yearsAgo) + " · " + Fmt.date(year.date),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            for (activity in year.activities) ActivityRow(activity, onOpenActivity)
+                        }
+                    }
+                }
             }
 
             if (homePrefs.last7) block("home-last7") {

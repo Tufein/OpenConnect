@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.17.0, 2026-11-28)
+## 1. Waar we staan (v1.18.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -49,6 +49,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.17.0: de eregalerij.** Op de tab Trofeeën staan per afstand je vijf snelste runs, met de drie letters die
   je zelf kiest, zoals de tabel op een arcadekast. Bij het bouwen bleek dat de back-up je zelfgemaakte workouts nooit
   bewaarde (sinds v1.6.0); dat is gerepareerd.
+- **Sinds v1.18.0: pixelmunten en "Op deze dag".** Elke trofee is een munt van 16 bij 16 pixels met een eigen plaatje,
+  goud als je hem hebt en een dof silhouet als je hem nog moet halen (uit tekst getekend, dus geen APK-groei). Op Home
+  staat wat je op deze datum in eerdere jaren deed.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -196,7 +199,7 @@ versie waarin het uitkwam.
 | E4 | **Prullenbak:** een verwijderde activiteit blijft 30 dagen terug te halen | Schematest en back-uptest | S/M | — |
 | E5 | **Achteraf bewerken:** sport, naam, notitie en schoen van een activiteit | Schermtest; bron blijft zichtbaar | S | — |
 | E6 | **Dubbelen-rapport:** over alle bronnen heen tonen wat mogelijk dubbel is, met één tik om te houden of samen te voegen | Tests op de 90-secondenregel en verschillende bronnen | S | E3 |
-| E7 | **Op deze dag:** wat je een, twee of vijf jaar geleden vandaag deed, als kaart op Home (uit te zetten) | Tests op schrikkeljaren en lege dagen | S | — |
+| E7 | ✅ v1.18.0 **Op deze dag:** wat je een, twee of vijf jaar geleden vandaag deed, als kaart op Home (uit te zetten) | Tests op schrikkeljaren en lege dagen | S | — |
 
 ### F. Coach en AI
 
@@ -217,7 +220,7 @@ de contrasttest.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| G1 | **Trofeeënkast in pixels:** de bestaande trofeeën krijgen eigen 16×16-pixelbadges (als vector, dus geen APK-groei), met de datum waarop je ze haalde | Schermtest; elke trofee heeft een tekening en een TalkBack-tekst | M | — |
+| G1 | ✅ v1.18.0 **Trofeeënkast in pixels:** de bestaande trofeeën krijgen eigen 16×16-pixelbadges (als vector, dus geen APK-groei), met de datum waarop je ze haalde | Schermtest; elke trofee heeft een tekening en een TalkBack-tekst | M | — |
 | G2 | ✅ v1.15.0 **CRT-look:** een optionele laag met scanlijnen voor de stijl Retro (een zachte gloed kan later) | Contrasttest en schermafbeelding in de test | S/M | — |
 | G3 | ✅ v1.15.0 **LCD-palet:** vier tinten groen zoals een oud handheld-scherm, als zevende palet | Contrasttest op elke tekstkleur | S | — |
 | G4 | ✅ v1.16.0 voor trofeeën en levels (record en weekdoel volgen in v1.19.0) **Level-up:** een korte felicitatie bij een nieuwe trofee, een nieuw level, een nieuw record of een gehaald weekdoel | Schermtest; geen animatie, dus niets uit te zetten bij *Animaties verwijderen*; TalkBack leest de melding voor | S | — |
@@ -295,8 +298,9 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.15.0** ✅ | Retro, deel 1 | LCD-palet (G3), scanlijnen (G2), 8-bit-deuntjes na een sync met iets nieuws (G5) | S/M |
 | **v1.16.0** ✅ | Retro, deel 2: level-up | Een melding bij een nieuwe trofee of een nieuw level (G4), met het record- of doeldeuntje als de geluiden aan staan (G5); een grote import blijft stil | S |
 | **v1.17.0** ✅ | Retro, deel 3: eregalerij | Je vijf snelste runs per afstand met je eigen initialen (G9); de back-up bewaart eindelijk ook je zelfgemaakte workouts | S |
-| **v1.18.0** | Zonder waarschuwingen | Eigen sleutelkluis (H3), nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10) | M |
-| **v1.19.0** | Retro, deel 4 | Pixeltrofeeën (G1), level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | M |
+| **v1.18.0** ✅ | Retro, deel 4 | Pixeltrofeeën (G1) en Op deze dag (E7) | M |
+| **later** ❓ | Zonder waarschuwingen | Eigen sleutelkluis (H3), nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon, omdat een fout in de migratie zijn sleutels kost | M |
+| **later** | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
 | **v1.20.0** | Looptechniek | Grade-adjusted pace (C1), rondes en intervallen (C2), cadans en paslengte (C6), splits op dezelfde route (C10) | M |
 | **v1.21.0** | Drempel | Drempelschatting (C3), tempozones (C4), trainingsstatus (C5) | M |
 | **v1.22.0** | Gezondheid door de jaren | Jaar op jaar (D1), HRV-nacht (D2), slaapregelmaat (D3), ziek of geblesseerd (D4), ademhaling en SpO2 (D6) | M |
@@ -459,6 +463,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.15.0 | Retro, deel 1: LCD-palet in vier tinten groen (eigen tinten), scanlijnen over de stijl Retro (wisselen bouwt het scherm niet opnieuw op) en 8-bit-deuntjes na een sync met iets nieuws, alleen terwijl de app op het scherm staat; alles standaard uit en zonder beeld- of geluidsbestanden |
 | v1.16.0 | Retro, deel 2: level-up-meldingen bij een nieuwe trofee (met de naam) of een nieuw level, met het record- of doeldeuntje als de 8-bit-geluiden aan staan; de eerste berekening na het openen en een sprong van meer dan drie trofeeën of twee levels (een import, de demo) blijven stil; standaard uit |
 | v1.17.0 | Retro, deel 3: eregalerij op de tab Trofeeën (per afstand de vijf snelste runs, elke run één keer, met eigen initialen via een naaminvoer met pijltjes, standaard AAA); de back-up bewaart nu ook de zelfgemaakte workouts (zaten sinds v1.6.0 wel in de gegevens maar nooit in het bestand) en de initialen |
+| v1.18.0 | Retro, deel 4: elke trofee is een pixelmunt van 16 bij 16 met een eigen plaatje (goud als gewonnen, een dof silhouet als nog te halen; uit tekst getekend, geen APK-groei) en Home heeft een kaart *Op deze dag* met wat je op deze datum in eerdere jaren deed (hoogstens vier jaren, schrikkeldag apart, uit te zetten) |
 
 ## 9. Hoe releases werken
 

@@ -164,6 +164,10 @@ class InsightsAndAiScreenTest : AppTestBase() {
         // Since v1.17.0 the hi-score table sits between the level and the trophies, so the first trophy can be below the fold.
         scrollToText("Press Start")
         assertTrue(hasText("Level ", substring = true))
+        // v1.18.0: every trophy card carries its pixel coin, gold once won and a dim outline until then.
+        scrollToText("5K Boss")
+        val coins = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("trophy-badge-RUN_5K-won").or(androidx.compose.ui.test.hasTestTag("trophy-badge-RUN_5K-locked")))
+        assertEquals(1, coins.fetchSemanticsNodes().size, "the 5K trophy has one coin")
         shot("23-trophies")
     }
 
