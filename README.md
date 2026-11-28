@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.27.0.** **New in v1.27.0:** in the Retro style the heatmap of all your routes is a map of chunky blocks in four
+> **Status: v1.28.0.** **New in v1.28.0:** each answer of the coach says how many tokens it took and the chat adds them up
+> (tokens, never a price), and the newest Claude model is offered first in Settings
+> ([release notes](docs/releases/v1.28.0.md)).
+> **Since v1.27.0:** in the Retro style the heatmap of all your routes is a map of chunky blocks in four
 > solid shades with a frame, and the install guide has an `obtainium://` link that opens Obtainium with the repository filled in
 > ([release notes](docs/releases/v1.27.0.md)).
 > **Since v1.26.0:** marking days *Ill* or *Injured* in the journal now pauses the plan instead of

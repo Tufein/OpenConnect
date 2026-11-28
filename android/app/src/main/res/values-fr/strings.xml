@@ -1695,4 +1695,6 @@
     <string name="advice_reason_ill">Tu t\'es marqué comme malade ou blessé. Repose-toi et laisse passer.</string>
     <string name="plan_adjustment_excused">Semaine %1$d excusée : %2$d jours malade ou blessé</string>
     <string name="plan_adjustment_excused_note">Aucune semaine manquée. Une semaine où tu étais malade ou blessé ne compte pas contre le plan, et rien n\'est déplacé pour elle.</string>
+    <string name="coach_usage">%1$s jetons envoyés, %2$s reçus</string>
+    <string name="coach_usage_total">Cette conversation jusqu\'ici : %1$s jetons envoyés, %2$s reçus. Des jetons, pas un prix : leur coût dépend de ton modèle et de ton compte.</string>
 </resources>

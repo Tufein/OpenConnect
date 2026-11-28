@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.28.0: de coach zegt hoeveel tokens een antwoord kostte, en het nieuwste Claude-model staat vooraan
+
+Eerlijke coach, deel 2. Na v1.22.0 (zien wat er naar de AI gaat) laat de coach nu ook zien **wat een antwoord kostte** (F5): hoeveel tokens erin gingen en hoeveel eruit kwamen, onder elk antwoord en opgeteld voor het hele gesprek. Er staat **nooit een prijs** bij: de prijs verschilt per model en per account en verandert, en een bedrag dat niet klopt is erger dan geen bedrag. En in Instellingen …
+
+[Release notes](docs/releases/v1.28.0.md)
+
 ## v1.27.0: de heatmap als blokjeskaart in Retro, en Obtainium in één tik
 
 Twee kleine dingen in één release. In de stijl **Retro** is de heatmap van al je routes nu een **blokjeskaart** (G7), en de installatiegids heeft een **link die Obtainium opent met de repository al ingevuld** (I6). Er is geen schemawijziging en er gaat niets het netwerk op; de heatmap kent nog steeds geen achtergrondkaart, dus geen kaartaanbieder ziet waar je loopt.

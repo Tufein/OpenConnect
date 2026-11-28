@@ -1691,4 +1691,6 @@
     <string name="advice_reason_ill">Je hebt jezelf als ziek of geblesseerd gemarkeerd. Rust en laat het overgaan.</string>
     <string name="plan_adjustment_excused">Week %1$d vrijgesteld: %2$d dagen ziek of geblesseerd</string>
     <string name="plan_adjustment_excused_note">Geen gemiste weken. Een week dat je ziek of geblesseerd was telt niet mee tegen het schema, en er wordt niets voor verschoven.</string>
+    <string name="coach_usage">%1$s tokens erin, %2$s eruit</string>
+    <string name="coach_usage_total">Dit gesprek tot nu toe: %1$s tokens erin, %2$s eruit. Tokens, geen prijs: wat ze kosten hangt af van je model en je account.</string>
 </resources>

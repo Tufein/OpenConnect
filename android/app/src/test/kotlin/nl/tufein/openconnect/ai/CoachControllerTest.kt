@@ -12,6 +12,7 @@ import nl.tufein.openconnect.core.PlanProposal
 import nl.tufein.openconnect.core.TrainingPlans
 import nl.tufein.openconnect.core.reports.AiVendor
 import nl.tufein.openconnect.core.reports.ChatTurn
+import nl.tufein.openconnect.core.reports.TokenUsage
 import nl.tufein.openconnect.core.reports.coachFacts
 import java.time.LocalDate
 import kotlin.test.Test
@@ -72,6 +73,41 @@ class CoachControllerTest {
         assertTrue("\"actual_km\"" in last)
         assertTrue("\"proposal\"" in last)
         assertTrue("Copy the ordered easy, tempo, long session pattern" in last)
+    }
+
+    @Test
+    fun `an answer carries what it cost and the chat adds it up (v1_28_0)`() {
+        var answered = 0
+        transport.handler = { FakeAiTransport.gemini("Answer ${++answered}", promptTokens = 1000 * answered, answerTokens = 100 * answered) }
+        val c = coach()
+        assertNull(c.state.value.usage, "nothing asked, nothing spent")
+        c.ask("First?")
+        assertEquals(TokenUsage(1000, 100), c.state.value.messages.last().usage)
+        assertNull(c.state.value.messages.first().usage, "a question costs nothing of its own to show")
+        c.ask("Second?")
+        assertEquals(TokenUsage(2000, 200), c.state.value.messages.last().usage)
+        assertEquals(TokenUsage(3000, 300), c.state.value.usage)
+    }
+
+    @Test
+    fun `an answer without usage is shown without a cost and does not break the total`() {
+        val c = coach()
+        c.ask("How am I doing?")
+        assertNull(c.state.value.messages.last().usage)
+        assertNull(c.state.value.usage)
+        transport.handler = { FakeAiTransport.gemini("Counted", promptTokens = 10, answerTokens = 5) }
+        c.ask("And now?")
+        assertEquals(TokenUsage(10, 5), c.state.value.usage, "only the answer that reported its tokens is added")
+    }
+
+    @Test
+    fun `starting a new chat forgets the cost too`() {
+        transport.handler = { FakeAiTransport.gemini("Counted", promptTokens = 10, answerTokens = 5) }
+        val c = coach()
+        c.ask("How am I doing?")
+        assertEquals(TokenUsage(10, 5), c.state.value.usage)
+        c.clear()
+        assertNull(c.state.value.usage)
     }
 
     @Test

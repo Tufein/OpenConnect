@@ -2,6 +2,7 @@ package nl.tufein.openconnect.core.reports
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -27,7 +28,38 @@ data class ReportRequest(
     val language: String = "en",
 )
 
-data class ReportResult(val text: String, val provider: String, val model: String? = null)
+data class ReportResult(val text: String, val provider: String, val model: String? = null, val usage: TokenUsage? = null)
+
+/**
+ * What an answer cost in tokens, as the provider reports it (v1.28.0). [input] is everything sent, cached or not, and [output]
+ * everything written, including a model's hidden thinking, because that is billed too. The app shows tokens and no price:
+ * prices change and differ per account.
+ */
+data class TokenUsage(val input: Int, val output: Int) {
+    val total: Int get() = input + output
+
+    operator fun plus(other: TokenUsage) = TokenUsage(input + other.input, output + other.output)
+
+    companion object {
+        val NONE = TokenUsage(0, 0)
+
+        /** The sum of the numbers under [keys] in [source], or null when [source] is not an object or a number is missing or nonsense. */
+        internal fun count(source: JsonElement?, vararg keys: String): Int? {
+            val obj = source as? JsonObject ?: return null
+            var sum = 0L
+            for (key in keys) {
+                val value = obj[key] ?: continue
+                val number = (value as? JsonPrimitive)?.takeUnless { it.isString }?.contentOrNull?.toLongOrNull() ?: return null
+                if (number < 0) return null
+                sum += number
+            }
+            return sum.takeIf { it <= Int.MAX_VALUE }?.toInt()
+        }
+
+        /** Null unless both sides could be read. */
+        internal fun of(input: Int?, output: Int?): TokenUsage? = if (input != null && output != null) TokenUsage(input, output) else null
+    }
+}
 
 /** One earlier message of a conversation with the coach. [role] is "user" or "assistant". */
 data class ChatTurn(val role: String, val text: String)
@@ -331,7 +363,12 @@ class AnthropicReportProvider(
             .trim()
         if (text.isEmpty() && call.requireText) throw ReportError("Claude returned an empty report")
         val usedModel = (json["model"] as? JsonPrimitive)?.contentOrNull ?: model
-        return ReportResult(text = text, provider = name, model = usedModel)
+        val used = json["usage"]
+        val usage = TokenUsage.of(
+            TokenUsage.count(used, "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"),
+            TokenUsage.count(used, "output_tokens"),
+        )
+        return ReportResult(text = text, provider = name, model = usedModel, usage = usage)
     }
 
     companion object {
@@ -425,7 +462,12 @@ class GeminiReportProvider(
             }
         }
         val usedModel = json["modelVersion"]?.jsonPrimitive?.contentOrNull ?: modelName
-        return ReportResult(text = text, provider = name, model = usedModel)
+        val used = json["usageMetadata"]
+        val usage = TokenUsage.of(
+            TokenUsage.count(used, "promptTokenCount"),
+            TokenUsage.count(used, "candidatesTokenCount", "thoughtsTokenCount"),
+        )
+        return ReportResult(text = text, provider = name, model = usedModel, usage = usage)
     }
 
     /** Turns an error answer into words for the screen. Google reports a wrong key as HTTP 400, not 401. */
@@ -473,7 +515,7 @@ enum class AiVendor(
 ) {
     CLAUDE(
         "anthropic", "Claude", AnthropicReportProvider.DEFAULT_MODEL,
-        listOf("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"),
+        listOf("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"),
         "https://console.anthropic.com/settings/keys",
     ),
     GEMINI(

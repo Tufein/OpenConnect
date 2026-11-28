@@ -13,10 +13,18 @@ import nl.tufein.openconnect.core.reports.CoachDisclosure
 import nl.tufein.openconnect.core.reports.CoachFacts
 import nl.tufein.openconnect.core.reports.CoachService
 import nl.tufein.openconnect.core.reports.ReportError
+import nl.tufein.openconnect.core.reports.TokenUsage
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-data class CoachMessage(val role: String, val text: String, val provider: String? = null, val model: String? = null)
+/** One line of the conversation. [usage] is what an answer cost in tokens, when the provider said (v1.28.0). */
+data class CoachMessage(
+    val role: String,
+    val text: String,
+    val provider: String? = null,
+    val model: String? = null,
+    val usage: TokenUsage? = null,
+)
 
 data class CoachUi(
     val messages: List<CoachMessage> = emptyList(),
@@ -24,7 +32,10 @@ data class CoachUi(
     /** False while only the offline reports are available: the coach needs an AI key. */
     val canAsk: Boolean = false,
     val error: String? = null,
-)
+) {
+    /** Everything the answers of this chat cost, or null while none of them said (v1.28.0). */
+    val usage: TokenUsage? get() = messages.mapNotNull { it.usage }.reduceOrNull { total, next -> total + next }
+}
 
 /**
  * The read-only conversation on the Coach screen. It lives only in memory: closing the app ends it. Each question
@@ -60,7 +71,7 @@ class CoachController(
             var failure: String? = null
             try {
                 val result = service.ask(text, history, ai.provider(), ai.language)
-                answer = CoachMessage("assistant", result.text, result.provider, result.model)
+                answer = CoachMessage("assistant", result.text, result.provider, result.model, result.usage)
             } catch (e: ReportError) {
                 failure = e.message ?: "The coach could not answer"
             } catch (e: CancellationException) {
