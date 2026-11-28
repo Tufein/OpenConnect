@@ -51,6 +51,8 @@ fun ActivitiesScreen(
     onMerge: (List<String>) -> Unit = {},
     onKeepApart: (String) -> Unit = {},
     onUndo: () -> Unit = {},
+    onRestore: (String) -> Unit = {},
+    onEmptyTrash: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf(ActivitySort.NEWEST) }
@@ -91,6 +93,8 @@ fun ActivitiesScreen(
         undo?.let { item { HistoryUndoBar(it, onUndo) } }
         if (state.sports.isEmpty()) {
             item { EmptyState(onDemo, onImport) }
+            // v1.35.0: also when the last activity was deleted, the way back is here
+            if (state.trash.isNotEmpty()) item { TrashCard(state.trash, onRestore, onEmptyTrash) }
             return@LazyColumn
         }
         if (state.doubles.isNotEmpty()) item { DoublesCard(state.doubles, onMerge, onKeepApart, onOpenActivity) }
@@ -133,6 +137,8 @@ fun ActivitiesScreen(
         }
         if (shown.isEmpty()) item { Text(stringResource(R.string.search_none), style = MaterialTheme.typography.bodyMedium) }
         items(shown, key = { it.id }) { ActivityRow(it, onOpenActivity) }
+        // v1.35.0 (E4): deleted activities, 30 days to put them back
+        if (state.trash.isNotEmpty()) item { TrashCard(state.trash, onRestore, onEmptyTrash) }
     }
     }
 }

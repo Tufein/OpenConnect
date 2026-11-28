@@ -76,13 +76,21 @@ class SchemaMigrationTest {
     /** v1.1.0: the water logged by hand, a running total per day. */
     private val water = "CREATE TABLE water_log (date TEXT PRIMARY KEY, ml INTEGER NOT NULL)"
 
+    /** v1.35.0: deleted activities, kept 30 days; the columns of `activities` plus when it was deleted. */
+    private val trash = """CREATE TABLE trash (
+        id TEXT PRIMARY KEY, source TEXT NOT NULL, external_id TEXT, name TEXT NOT NULL,
+        sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
+        distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
+        calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL)"""
+    private val trashIndex = "CREATE INDEX idx_trash_start ON trash(start_ms)"
+
     /** A track of two points as `TrackCodec` wrote it in v0.2.0, frozen as bytes (gzip). */
     private val frozenTrack = (
         "1f8b08000000000000ff63646060606260609cfb483e9ec15e9ef78a033397d101470da070054300c3090638607ea12e2f2bd6c02c59cae06801e4573af0402400fcef0f4c43000000"
         ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
     /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water). */
-    private val versions = listOf(1, 2, 3, 4, 5, 6, 7)
+    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8)
 
     /** The database as that release created it, with a little of everything in it. */
     private fun build(version: Int) {
@@ -103,6 +111,10 @@ class SchemaMigrationTest {
             if (version >= 5) db.execSQL(hume)
             if (version >= 6) db.execSQL(bodyWeight)
             if (version >= 7) db.execSQL(water)
+            if (version >= 8) {
+                db.execSQL(trash)
+                db.execSQL(trashIndex)
+            }
 
             db.execSQL("INSERT INTO daily (date, steps, steps_goal, distance_m, active_kcal, floors, moderate_min, vigorous_min, resting_hr, min_hr, max_hr, avg_stress, max_stress, bb_high, bb_low) VALUES ('2026-05-01', 8000, 10000, 6000.0, 300, 5, 20, 5, 52, 48, 150, 30, 80, 90, 20)")
             db.execSQL("INSERT INTO sleep VALUES ('2026-05-01', 27000, 5000, 14000, 6000, 2000, 84)")
@@ -126,6 +138,12 @@ class SchemaMigrationTest {
             if (version >= 5) db.execSQL("""INSERT INTO hume_days VALUES ('2026-05-01', '{"day":"2026-05-01","steps":4000}')""")
             if (version >= 6) db.execSQL("INSERT INTO body_weight VALUES ('2026-05-03', 81500, 17.0)")
             if (version >= 7) db.execSQL("INSERT INTO water_log VALUES ('2026-05-03', 1250)")
+            if (version >= 8) {
+                db.execSQL(
+                    "INSERT INTO trash VALUES ('watch-2', 'watch', NULL, 'Deleted ride', 'cycling', 1777788000000, 3600.0, 30000.0, 120.0, 140, 165, 800, 'fenix 8', ?, 1777800000000)",
+                    arrayOf<Any?>(frozenTrack),
+                )
+            }
             db.version = version
         }
     }
@@ -173,6 +191,7 @@ class SchemaMigrationTest {
                 if (version >= 3) assertEquals("""{"day":"2026-05-01","readiness":81}""", db.scalar("SELECT json FROM oura_days"), "v$version: Oura")
                 if (version >= 4) assertEquals("""{"day":"2026-05-01","recovery":70}""", db.scalar("SELECT json FROM whoop_days"), "v$version: WHOOP")
                 if (version >= 5) assertEquals("""{"day":"2026-05-01","steps":4000}""", db.scalar("SELECT json FROM hume_days"), "v$version: Hume")
+                if (version >= 8) assertEquals("Deleted ride", db.scalar("SELECT name FROM trash WHERE id='watch-2'"), "v$version: trash")
             } finally {
                 repo.close()
             }
@@ -193,6 +212,11 @@ class SchemaMigrationTest {
                 // and it still takes new data, in the tables the old schema did not have
                 repo.upsertDaily(daily.copy(steps = 8001, hrvMs = 60))
                 assertEquals(8001, repo.listDaily(day, day).single().steps, "v$version")
+                // v1.35.0: every upgraded database has a working trash, and an activity goes there and back whole
+                assertTrue(repo.trashActivity("garmin-1", java.time.Instant.parse("2026-05-04T10:00:00Z")), "v$version")
+                assertTrue(repo.listTrash().any { it.activity.id == "garmin-1" }, "v$version")
+                assertTrue(repo.restoreActivity("garmin-1"), "v$version")
+                assertEquals(2, repo.getActivity("garmin-1")!!.track.size, "v$version: the track came back")
             } finally {
                 repo.close()
             }

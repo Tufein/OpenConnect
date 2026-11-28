@@ -107,7 +107,7 @@
     <string name="device">Gerät</string>
     <string name="export">Export</string>
     <string name="delete_activity">Aktivität löschen</string>
-    <string name="delete_activity_body">Diese Aktivität wird aus der App entfernt. Dateien, die du exportiert hast, bleiben unberührt.</string>
+    <string name="delete_activity_body">Sie kommt in den Papierkorb unten bei Aktivitäten, wo du sie 30 Tage lang zurückholen kannst. Dateien, die du exportiert hast, bleiben unberührt.</string>
     <string name="sleep">Schlaf</string>
     <string name="avg_per_day">Durchschnittlich %1$s pro Tag</string>
     <string name="avg_hours_per_night">Durchschnittlich %1$s h pro Nacht</string>
@@ -1757,4 +1757,18 @@
     <string name="activity_edit_name_needed">Eine Aktivität braucht einen Namen.</string>
     <string name="activity_edit_save">Speichern</string>
     <string name="activity_edit_cancel">Abbrechen</string>
+    <string name="trash_moved">In den Papierkorb verschoben. Du kannst sie 30 Tage lang zurückholen, unten bei Aktivitäten.</string>
+    <string name="trash_restored">Zurückgeholt.</string>
+    <string name="trash_title">Papierkorb (%1$d)</string>
+    <string name="trash_intro">Gelöschte Aktivitäten bleiben hier 30 Tage, danach sind sie endgültig weg. Solange sie hier sind, holt keine Synchronisierung und kein Import sie zurück.</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">In %d Tag endgültig weg</item>
+        <item quantity="other">In %d Tagen endgültig weg</item>
+    </plurals>
+    <string name="trash_restore">Zurückholen</string>
+    <string name="trash_more">Und %1$d ältere; hol zuerst die oberen zurück oder leere den Papierkorb.</string>
+    <string name="trash_empty">Papierkorb leeren</string>
+    <string name="trash_empty_question">Alles im Papierkorb wird endgültig gelöscht, samt Notizen. Das lässt sich nicht rückgängig machen.</string>
+    <string name="trash_empty_sure">Endgültig löschen</string>
+    <string name="trash_empty_cancel">Behalten</string>
 </resources>

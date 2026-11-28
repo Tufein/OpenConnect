@@ -107,7 +107,7 @@
     <string name="device">Apparaat</string>
     <string name="export">Exporteren</string>
     <string name="delete_activity">Activiteit verwijderen</string>
-    <string name="delete_activity_body">Deze activiteit wordt uit de app verwijderd. Bestanden die je hebt geëxporteerd blijven staan.</string>
+    <string name="delete_activity_body">Ze gaat naar de prullenbak onderaan Activiteiten, waar je haar 30 dagen kunt terugzetten. Bestanden die je hebt geëxporteerd blijven staan.</string>
     <string name="sleep">Slaap</string>
     <string name="avg_per_day">gemiddeld %1$s per dag</string>
     <string name="avg_hours_per_night">gemiddeld %1$s u per nacht</string>
@@ -1757,4 +1757,18 @@
     <string name="activity_edit_name_needed">Een activiteit heeft een naam nodig.</string>
     <string name="activity_edit_save">Opslaan</string>
     <string name="activity_edit_cancel">Annuleren</string>
+    <string name="trash_moved">Naar de prullenbak. Je kunt haar 30 dagen terugzetten, onderaan Activiteiten.</string>
+    <string name="trash_restored">Teruggezet.</string>
+    <string name="trash_title">Prullenbak (%1$d)</string>
+    <string name="trash_intro">Verwijderde activiteiten blijven hier 30 dagen, daarna zijn ze echt weg. Zolang ze hier staan, haalt geen synchronisatie of import ze terug.</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">Over %d dag echt weg</item>
+        <item quantity="other">Over %d dagen echt weg</item>
+    </plurals>
+    <string name="trash_restore">Terugzetten</string>
+    <string name="trash_more">En nog %1$d oudere; zet eerst de bovenste terug of leeg de prullenbak.</string>
+    <string name="trash_empty">Prullenbak legen</string>
+    <string name="trash_empty_question">Alles in de prullenbak gaat echt weg, met de notities erbij. Dat kan niet ongedaan worden gemaakt.</string>
+    <string name="trash_empty_sure">Echt verwijderen</string>
+    <string name="trash_empty_cancel">Laten staan</string>
 </resources>

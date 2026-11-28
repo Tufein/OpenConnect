@@ -102,13 +102,17 @@ class AppViewModelActivityEditTest {
     }
 
     @Test
-    fun deletingAnActivityTakesItsNoteAlong() {
+    fun aNoteStaysWithADeletedActivityInTheTrashAndGoesWhenTheTrashIsEmptied() {
+        // v1.35.0: a delete goes to the trash, so the note waits there for a restore; emptying the trash removes it.
         val vm = launch(watch, twin.copy(startTime = start.plusSeconds(86_400)))
         vm.editActivity("garmin:1", "Running", Sport.RUNNING, "first")
         vm.editActivity("manual:1", "Run with Sam", Sport.RUNNING, "second")
         await("two notes") { ActivityNotes.decode(settings.activityNotes).notes.size == 2 }
         vm.deleteActivity("garmin:1")
-        await("the delete") { repo.getActivity("garmin:1") == null && ActivityNotes.decode(settings.activityNotes).notes.size == 1 }
+        await("the delete") { repo.getActivity("garmin:1") == null && vm.activities.value.trash.isNotEmpty() }
+        assertEquals("first", ActivityNotes.decode(settings.activityNotes).of("garmin:1"), "kept for a restore")
+        vm.emptyTrash()
+        await("the trash emptied") { ActivityNotes.decode(settings.activityNotes).notes.size == 1 }
         assertEquals("second", ActivityNotes.decode(settings.activityNotes).of("manual:1"))
     }
 

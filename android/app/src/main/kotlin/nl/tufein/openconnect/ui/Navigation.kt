@@ -441,6 +441,8 @@ fun OpenConnectRoot(
                     onMerge = vm::mergeDoubles,
                     onKeepApart = vm::keepDoublesApart,
                     onUndo = vm::undoHistoryEdit,
+                    onRestore = vm::restoreFromTrash,
+                    onEmptyTrash = vm::emptyTrash,
                 )
             }
             composable(Tab.Health.route) { HealthScreen(health, vm::loadDemo, onImport, padding, focus = healthFocus, onFocusDone = { healthFocus = null }, onSaveBody = vm::saveBody, onAddWater = vm::addWater) }

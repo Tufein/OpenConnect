@@ -114,12 +114,14 @@ class BackupOnRealDatabaseTest {
     }
 
     /**
-     * A table that holds something a person would miss must be in the backup. These two are left out on purpose: reports
-     * can be written again, and the record of which watch files were read only avoids reading them twice.
+     * A table that holds something a person would miss must be in the backup. These are left out on purpose: reports
+     * can be written again, the record of which watch files were read only avoids reading them twice, and the trash
+     * holds what the person deleted.
      */
     private val leftOut = mapOf(
         "reports" to "AI reports can be written again from the data",
         "watch_files" to "only remembers which watch files were already read; the next sync reads them again",
+        "trash" to "deleted activities (v1.35.0): restoring a backup must not bring back what the person threw away",
     )
     private val inBackup = mapOf(
         "activities" to "activities", "daily" to "daily", "sleep" to "sleep", "body_weight" to "body",
