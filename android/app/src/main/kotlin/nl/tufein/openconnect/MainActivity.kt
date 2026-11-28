@@ -107,6 +107,9 @@ class MainActivity : AppCompatActivity() {
                 val backupPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
                     if (uri != null) viewModel.backup(uri)
                 }
+                val protectedBackupPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+                    if (uri != null) viewModel.backupProtected(uri) else viewModel.forgetBackupPassword()
+                }
                 val jsonPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
                     if (uri != null) viewModel.exportJson(uri)
                 }
@@ -137,6 +140,10 @@ class MainActivity : AppCompatActivity() {
                         if (on) unlocker.unlock { ok -> if (ok) viewModel.setAppLock(true) } else viewModel.setAppLock(false)
                     },
                     onBackup = { backupPicker.launch(viewModel.backupFileName()) },
+                    onBackupProtected = { password ->
+                        viewModel.holdBackupPassword(password)
+                        protectedBackupPicker.launch(viewModel.backupFileName())
+                    },
                     onRestore = { restorePicker.launch(arrayOf("*/*")) },
                     onExportAll = { exportAllPicker.launch(viewModel.exportAllFileName()) },
                     onExportJson = { jsonPicker.launch(viewModel.jsonFileName()) },

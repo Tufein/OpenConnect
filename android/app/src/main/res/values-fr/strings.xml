@@ -1676,4 +1676,18 @@
     <string name="levelup_goals">%1$d objectifs de la semaine atteints</string>
     <string name="plan_continue_title">CONTINUER ?</string>
     <string name="plan_continue_body">La semaine %1$d a été manquée. La rejouer en semaine %2$d ?</string>
+    <string name="action_backup_password">Sauvegarde avec mot de passe</string>
+    <string name="backup_password_title">Protéger la sauvegarde</string>
+    <string name="backup_password_body">Le fichier ne s\'ouvre qu\'avec ce mot de passe. Si tu l\'oublies, il n\'y a aucun moyen de revenir en arrière, même pour l\'auteur. Utilise au moins %1$d caractères.</string>
+    <string name="backup_password_field">Mot de passe</string>
+    <string name="backup_password_repeat">Mot de passe encore une fois</string>
+    <string name="backup_password_short">Utilise au moins %1$d caractères.</string>
+    <string name="backup_password_mismatch">Les deux mots de passe ne sont pas identiques.</string>
+    <string name="backup_password_save">Choisir où enregistrer</string>
+    <string name="backup_saved_protected">Sauvegarde protégée enregistrée sous %1$s</string>
+    <string name="restore_password_title">Cette sauvegarde a un mot de passe</string>
+    <string name="restore_password_body">Saisis le mot de passe qui protège cette sauvegarde. Rien n\'est modifié tant qu\'elle n\'est pas ouverte.</string>
+    <string name="restore_password_wrong">Ce mot de passe n\'ouvre pas le fichier, ou le fichier est endommagé.</string>
+    <string name="restore_password_open">Ouvrir</string>
+    <string name="restore_password_working">Ouverture…</string>
 </resources>

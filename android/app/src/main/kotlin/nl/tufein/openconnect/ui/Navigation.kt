@@ -277,6 +277,7 @@ fun OpenConnectRoot(
     onExportCsv: (kind: String) -> Unit,
     onExportPlanCalendar: () -> Unit = {},
     onBackup: () -> Unit = {},
+    onBackupProtected: (String) -> Unit = {},
     onRestore: () -> Unit = {},
     onExportAll: () -> Unit = {},
     onExportJson: () -> Unit = {},
@@ -288,6 +289,7 @@ fun OpenConnectRoot(
     val sources by vm.sources.collectAsState()
     val look by vm.look.collectAsState()
     val homePrefs by vm.homePrefs.collectAsState()
+    val restoreAsk by vm.restoreAsk.collectAsState()
     if (!sources.onboarded) {
         OnboardingScreen(sources, look.style, look.palette, vm::setStyle, vm::setLook, vm::setSources)
         return
@@ -518,6 +520,10 @@ fun OpenConnectRoot(
                     onHealthAuto = vm::setHealthAuto,
                     onHealthAutoImport = vm::setHealthAutoImport,
                     onBackup = onBackup,
+                    onBackupProtected = onBackupProtected,
+                    restoreAsk = restoreAsk,
+                    onRestorePassword = vm::restoreWithPassword,
+                    onRestoreCancel = vm::cancelRestore,
                     onRestore = onRestore,
                     onExportAll = onExportAll,
                     onExportJson = onExportJson,

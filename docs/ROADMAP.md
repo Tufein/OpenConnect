@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.24.0, 2026-11-28)
+## 1. Waar we staan (v1.25.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -68,6 +68,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.24.0: Retro, deel 5.** Een level-up-melding ook bij een nieuw persoonlijk record (met sport, soort en waarde)
   en bij een weekdoel dat net gehaald is; en in de stijl Retro vraagt het plan na een gemiste week "CONTINUE?", met
   dezelfde twee keuzes (Toepassen, Niet nu) als altijd.
+- **Sinds v1.25.0: back-up met wachtwoord.** Instellingen, Back-up en herstellen heeft *Back-up met wachtwoord*: het bestand zit
+  in een AES-256-GCM-envelop met een sleutel uit PBKDF2-HMAC-SHA256, herstellen vraagt om het wachtwoord en doet niets zolang
+  het niet klopt, en de envelop staat byte voor byte in `docs/OPEN-FORMAT.md` (een test opent een bestand dat met Python
+  is gemaakt).
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -254,7 +258,7 @@ de contrasttest.
 | H1 | **Sleutel naar GitHub-secrets** met een offline kopie, en de privé-conceptrelease `signing-key` weg. **Niet vervangen:** een nieuwe sleutel betekent dat geen geïnstalleerde app meer bijwerkt | De release-workflow leest de sleutel alleen nog uit secrets | S | ❓ Stefan |
 | H2 | **Privé melden van kwetsbaarheden** aanzetten (Settings, Security) | Link in `SECURITY.md` werkt | S | ❓ Stefan |
 | H3 | **Eigen sleutelkluis** op de Android Keystore (AES-GCM) in plaats van het afgeschreven `EncryptedSharedPreferences`, met een migratie die oude sleutels meeneemt | Robolectric-test: oude kluis in, nieuwe kluis uit, niets kwijt | M | — |
-| H4 | **Versleutelde back-up** met een wachtwoord (optioneel) | Test: zonder wachtwoord geen inhoud; fout wachtwoord nette fout | M | — |
+| H4 | ✅ v1.25.0 **Versleutelde back-up** met een wachtwoord (optioneel) | Test: zonder wachtwoord geen inhoud; fout wachtwoord nette fout | M | — |
 | H5 | **Netwerktest:** een test kent elke host die de app kan aanspreken en faalt op een nieuwe, gekoppeld aan *Wat verlaat je telefoon* | Unit-test over de bronnen | S/M | — |
 | H6 | **Herkomst:** GitHub Actions vastgepind op commit, Gradle-verificatie van afhankelijkheden | CI faalt op een gewijzigde afhankelijkheid | S/M | — |
 | H7 | **SBOM** (CycloneDX) als bijlage bij elke release | Release-workflow controleert dat hij er is | S | — |
@@ -323,13 +327,14 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.22.0** ✅ | Eerlijke coach, deel 1 | Coach zonder AI (F1), zien wat er weggaat (F2) | M |
 | **v1.23.0** ✅ | Open formaat | Open JSON (K1), schema als agenda (K2) | M |
 | **v1.24.0** ✅ | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
+| **v1.25.0** ✅ | Back-up met wachtwoord | Versleutelde back-up (H4) | M |
 | **later** | Prullenbak en bewerken | Prullenbak (E4) en achteraf bewerken (E5): beide raken het schema en moeten een herimport van het horloge overleven | M |
 | **later** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
 | **later** | Eerlijke coach, deel 2 | "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
-| **v1.25.0** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
+| **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
 | **v1.26.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.27.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
-| **v1.28.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4), versleutelde back-up (H4) | L |
+| **v1.28.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
 | **v1.29.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
 | **v1.30.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **v1.31.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
@@ -489,6 +494,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.22.0 | Eerlijke coach, deel 1: de Coach-tab werkt zonder AI-sleutel (terugblik op je laatste planweek, weekdoelen, belasting en stijging, en advies voor vandaag uit regels, elke zin met zijn bron) en toont met een sleutel de exacte tekst die de volgende vraag naar Claude of Gemini stuurt; F3 en F4 blijven staan |
 | v1.23.0 | Open formaat: *Alle gegevens (JSON)* (de back-up als gewone tekst, één record per regel, beschreven in docs/OPEN-FORMAT.md, door Herstellen weer in te lezen, met een bevroren versie-1-bestand als test) en het trainingsplan als agendabestand (RFC 5545, vaste identiteiten); E4 en E5 blijven staan omdat ze het schema raken |
 | v1.24.0 | Retro, deel 5: de level-up-melding noemt ook een nieuw persoonlijk record (sport, soort en waarde; een run die al in de lijst stond of een oude run die laat binnenkomt telt niet, en een verwijderde beste run maakt de volgende geen record) en een weekdoel dat net gehaald is (alleen als de doelen zelf niet veranderd zijn en een nieuwe week begint bij nul); steeds één melding, in de volgorde trofee, level, record, weekdoel; in de stijl Retro heet de planvoorstelkaart *CONTINUE?* met dezelfde knoppen |
+| v1.25.0 | Back-up met wachtwoord: de back-up kan in een AES-256-GCM-envelop met een sleutel uit PBKDF2-HMAC-SHA256 (600 000 rondes, zout en nonce per bestand, de kop als associated data, wachtwoord NFKC en UTF-8, PBKDF2 zelf uitgeschreven zodat de sleutel overal gelijk is); herstellen vraagt in de kaart om het wachtwoord en raakt niets aan tot het klopt; de envelop staat in docs/OPEN-FORMAT.md en een Python-bestand is de test; er is geen weg terug bij een vergeten wachtwoord |
 
 ## 9. Hoe releases werken
 

@@ -51,7 +51,9 @@ import nl.tufein.openconnect.core.TrainingPaces
 import nl.tufein.openconnect.core.TrainingPlans
 import nl.tufein.openconnect.core.WorkoutBook
 import nl.tufein.openconnect.core.Workouts
+import nl.tufein.openconnect.core.BackupCrypto
 import nl.tufein.openconnect.core.BackupException
+import nl.tufein.openconnect.core.WrongBackupPasswordException
 import nl.tufein.openconnect.core.ExportAll
 import nl.tufein.openconnect.core.Csv
 import nl.tufein.openconnect.core.DataOverview
@@ -1469,9 +1471,71 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun exportAllFileName(): String = "openconnect-export-" + LocalDate.now() + ".zip"
 
-    /** Reads a backup file and merges it in. A file that is not a backup, or is damaged, changes nothing. */
+    /** The password for the protected backup that the file picker is about to ask a place for; only in memory, and only until the file is written or the picker is closed. */
+    private var backupPassword: String? = null
+
+    fun holdBackupPassword(password: String) {
+        backupPassword = password
+    }
+
+    fun forgetBackupPassword() {
+        backupPassword = null
+    }
+
+    /** The same backup as [backup], sealed with the password that was held (v1.25.0): AES-256-GCM, written in docs/OPEN-FORMAT.md. */
+    fun backupProtected(target: Uri) = io {
+        val password = backupPassword ?: return@io
+        backupPassword = null
+        val sealed = BackupCrypto.encrypt(Backup.write(repo, userData = container.settings.userData()), password)
+        val out = getApplication<Application>().contentResolver.openOutputStream(target) ?: throw IOException("unwritable")
+        out.use { it.write(sealed) }
+        tell(text(R.string.backup_saved_protected, backupFileName()))
+    }
+
+    private var pendingRestore: ByteArray? = null
+    private val _restoreAsk = MutableStateFlow(RestoreAsk())
+
+    /** Set while a backup that was picked for restoring waits for its password. */
+    val restoreAsk: StateFlow<RestoreAsk> = _restoreAsk.asStateFlow()
+
+    /**
+     * Reads a backup file and merges it in. A file that is not a backup, or is damaged, changes nothing. A file with a
+     * password waits for it ([restoreAsk], [restoreWithPassword]) and is not touched until then.
+     */
     fun restore(source: Uri) = io {
         val bytes = getApplication<Application>().contentResolver.openInputStream(source)?.use { readLimited(it, BACKUP_MAX_BYTES) } ?: throw IOException("unreadable")
+        if (BackupCrypto.isEncrypted(bytes)) {
+            pendingRestore = bytes
+            _restoreAsk.value = RestoreAsk(open = true)
+        } else {
+            restoreBytes(bytes)
+        }
+    }
+
+    /** The password for the backup that waits. A wrong one keeps the question open; a damaged file ends it. */
+    fun restoreWithPassword(password: String) = io {
+        val bytes = pendingRestore ?: return@io
+        _restoreAsk.value = RestoreAsk(open = true, busy = true)
+        val plain = try {
+            BackupCrypto.decrypt(bytes, password)
+        } catch (e: WrongBackupPasswordException) {
+            _restoreAsk.value = RestoreAsk(open = true, wrong = true)
+            return@io
+        } catch (e: BackupException) {
+            cancelRestore()
+            tell(text(R.string.backup_refused, e.message ?: ""))
+            return@io
+        }
+        cancelRestore()
+        restoreBytes(plain)
+    }
+
+    fun cancelRestore() {
+        pendingRestore = null
+        _restoreAsk.value = RestoreAsk()
+    }
+
+    private suspend fun restoreBytes(bytes: ByteArray) {
         try {
             val report = planMutex.withLock {
                 // Merge against the settings that are current after acquiring the plan lock, then publish the restored

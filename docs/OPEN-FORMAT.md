@@ -12,8 +12,10 @@ another reads a file written by version 1 of the format, so neither the descript
 - **Settings, Backup: "All data (JSON)"** writes `openconnect-data-<date>.json`. One record per line, UTF-8.
 - **Settings, Backup: "Backup"** writes the same content compressed with gzip (`openconnect-backup-<date>.ocbak`). Smaller; the structure is
   identical. Unzip it with any gzip tool and you have the JSON file.
-- **Restore** accepts either. A restore **adds and replaces by identity** (the same activity id, the same day, the same
-  reading) and never deletes anything.
+- **Backup with password** (since v1.25.0) writes the compressed backup inside an encrypted envelope, described under
+  *Protected backups* below. The "All data (JSON)" file is never encrypted: it is meant to be read.
+- **Restore** accepts any of the three, and asks for the password first when the file has one. A restore **adds and
+  replaces by identity** (the same activity id, the same day, the same reading) and never deletes anything.
 
 ## What is never in the file
 
@@ -124,6 +126,45 @@ What you wrote or chose in the app, which does not live in the database.
   raises `version`. Cercis reads every version it ever wrote and refuses a file with a higher one, with a message to
   update the app.
 - There is one version so far.
+
+## Protected backups
+
+*Back-up with password* seals the whole backup file (the gzip bytes above) in one envelope. Anyone can open it with the
+password, with a few lines of Python, without Cercis:
+
+```
+offset  size  what
+0       5     the letters OCENC
+5       1     version of the envelope, now 1
+6       4     number of PBKDF2 rounds, big-endian (now 600000)
+10      16    salt, random per file
+26      12    nonce, random per file
+38      n+16  AES-256-GCM ciphertext followed by its 16-byte tag
+```
+
+- The key is **PBKDF2-HMAC-SHA256** over the password with that salt and number of rounds, 32 bytes.
+- The first 38 bytes (everything before the ciphertext) are the **associated data** of the GCM seal, so a changed header
+  fails like a changed byte of content.
+- The password is normalised to Unicode form NFKC and then written as UTF-8, so the same letters typed another way open
+  the same file. It has at least 8 characters when a file is made.
+- A reader refuses a number of rounds of 0 or above 10 million, and a version higher than the one it knows.
+- A wrong password and a damaged file both fail the GCM tag; the app says "wrong password, or the file is damaged".
+- There is **no way back from a forgotten password**. The envelope protects the file, not the phone: whoever has the file
+  and a guessable password has your data.
+
+```python
+import hashlib, struct
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+blob = open("openconnect-backup-2026-11-28.ocbak", "rb").read()
+assert blob[:5] == b"OCENC" and blob[5] == 1
+rounds, = struct.unpack(">I", blob[6:10])
+salt, nonce = blob[10:26], blob[26:38]
+key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, rounds, 32)   # password: NFKC-normalised
+gzip_bytes = AESGCM(key).decrypt(nonce, blob[38:], blob[:38])
+```
+
+A test (`BackupCryptoTest`) opens a file made by exactly this Python code, so the description cannot drift from the app.
 
 ## Reading it yourself
 

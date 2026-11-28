@@ -290,12 +290,88 @@ class FakeAdb:
 
 
 def test_another_apps_not_responding_dialog_is_answered_with_wait(monkeypatch):
-    fake = FakeAdb(ANR, WELCOME)
+    # Still there at the second look: Wait is pressed.
+    fake = FakeAdb(ANR, ANR, WELCOME)
     monkeypatch.setattr(smoke, "adb", fake)
     monkeypatch.setattr(smoke.time, "sleep", lambda s: None)
     nodes = smoke.screen()
     assert [n.text for n in nodes] == ["Welcome to Cercis"]
     assert fake.taps == [(160, 340)], "Wait was pressed, not Close app"
+
+
+# 2026-11-28, PR #107 and #108: the launcher's dialog came and went some thirty times in one walk.
+# A tap on Wait after the dialog had already gone landed on the app underneath, and the walk ended
+# on the Garmin key page instead of Home. Wait is now only pressed when a second look straight
+# after the first still shows it.
+
+
+def test_a_dialog_that_is_gone_at_the_second_look_is_not_tapped(monkeypatch):
+    fake = FakeAdb(ANR, WELCOME)
+    monkeypatch.setattr(smoke, "adb", fake)
+    monkeypatch.setattr(smoke.time, "sleep", lambda s: None)
+    nodes = smoke.screen()
+    assert [n.text for n in nodes] == ["Welcome to Cercis"]
+    assert fake.taps == [], "a tap where Wait was would have hit the app"
+
+
+def test_the_second_look_does_not_wait_a_second(monkeypatch):
+    slept = []
+    monkeypatch.setattr(smoke, "adb", FakeAdb(ANR, ANR, WELCOME))
+    monkeypatch.setattr(smoke.time, "sleep", slept.append)
+    smoke.screen()
+    assert slept == [1], "only the pause after pressing Wait"
+
+
+class FakeRun:
+    """The bottom bar of the app. The first [swallowed] taps on a tab are lost to a dialog."""
+
+    def __init__(self, swallowed=0, lost=False):
+        self.swallowed = swallowed
+        self.lost = lost
+        self.taps = []
+        self.opened = None
+
+    def wait(self, *texts, contains=False, timeout=90):
+        if texts == ("Health",):
+            return node("Health")
+        if self.lost:
+            raise smoke.DeviceLost("adb did not answer")
+        if self.opened == "Health" and "Scores" in texts:
+            return node("Scores")
+        raise smoke.Smoke(f"never saw any of {texts}")
+
+    def tap(self, target):
+        self.taps.append(target.text)
+        if self.swallowed > 0:
+            self.swallowed -= 1
+        else:
+            self.opened = target.text
+
+
+def test_a_tab_opens_with_one_tap():
+    run = FakeRun()
+    assert smoke.open_tab(run, "Health", ("Scores",)).text == "Scores"
+    assert run.taps == ["Health"]
+
+
+def test_a_tap_lost_to_a_dialog_is_tried_again():
+    run = FakeRun(swallowed=2)
+    assert smoke.open_tab(run, "Health", ("Scores",)).text == "Scores"
+    assert run.taps == ["Health", "Health", "Health"]
+
+
+def test_a_tab_that_never_opens_fails_after_three_taps():
+    run = FakeRun(swallowed=5)
+    with pytest.raises(smoke.Smoke, match="Scores"):
+        smoke.open_tab(run, "Health", ("Scores",))
+    assert run.taps == ["Health"] * 3
+
+
+def test_a_lost_emulator_is_not_tapped_again():
+    run = FakeRun(lost=True)
+    with pytest.raises(smoke.DeviceLost):
+        smoke.open_tab(run, "Health", ("Scores",))
+    assert run.taps == ["Health"]
 
 
 def test_this_apps_not_responding_dialog_fails_the_walk(monkeypatch):
