@@ -7,10 +7,12 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.21.0.** **New in v1.21.0:** on the Health tab, your HRV against your own normal band, breathing and
-> blood oxygen as a trend (with a "not enough readings" rule), and your steps, sleep and resting heart rate year after
-> year ([release notes](docs/releases/v1.21.0.md)).
-> **Since v1.20.0:** your threshold heart rate from your own best 20 minutes, pace zones and training paces from your
+> **Status: v1.22.0.** **New in v1.22.0:** a coach that needs no AI (a look back on your plan week and advice for today,
+> from rules over your own numbers, each note with the source it comes from), and "What goes to the AI?", which shows the
+> exact text the next coach question sends to Claude or Gemini ([release notes](docs/releases/v1.22.0.md)).
+> **Since v1.21.0:** on the Health tab, your HRV against your own normal band, breathing and blood oxygen as a trend, and
+> your steps, sleep and resting heart rate year after year ([release notes](docs/releases/v1.21.0.md)).
+> **Before that, v1.20.0:** your threshold heart rate from your own best 20 minutes, pace zones and training paces from your
 > VO2max, the time a run spent in each pace zone, and a training status ([release notes](docs/releases/v1.20.0.md)).
 > **Since v1.19.0:** running form on every run: grade-adjusted pace (what your pace is worth on flat
 > ground), cadence and stride length, your kilometres against your best and your last run on the same route, and fast and

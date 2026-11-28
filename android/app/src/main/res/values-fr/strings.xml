@@ -1641,4 +1641,25 @@
     <string name="breathing_lowest">Oxygène le plus bas cette semaine : %1$d pour cent.</string>
     <string name="breathing_low_days">Jours cette semaine avec une mesure sous 90 pour cent : %1$d.</string>
     <string name="breathing_note">Un capteur au poignet est un instrument approximatif : une seule mesure basse dit peu de chose, une évolution sur plusieurs jours en dit plus. Les valeurs qu\'aucun corps ne peut avoir sont écartées. C\'est une tendance, pas un diagnostic ni un avis médical : en cas d\'inquiétude, parlez-en à un médecin.</string>
+    <string name="coach_off_title">Coach sans IA</string>
+    <string name="coach_off_intro">Ces notes viennent de règles appliquées à tes propres chiffres, sur ce téléphone. Rien n’est envoyé, et chaque note dit d’où elle vient.</string>
+    <string name="coach_off_nothing">Rien à revoir pour l’instant. Dès que tu as un plan d’entraînement ou deux semaines d’activités, cela se remplit.</string>
+    <string name="coach_off_lookback">Rétrospective</string>
+    <string name="coach_off_today">Aujourd’hui</string>
+    <string name="coach_off_careful">Attention</string>
+    <string name="coach_off_plan_ahead">Semaine %1$d de ton plan : tu as couru plus que prévu. Bien, mais garde les sorties faciles faciles pour tenir dans la durée.</string>
+    <string name="coach_off_plan_on">Semaine %1$d de ton plan : tu as suivi le plan. Continue exactement comme ça.</string>
+    <string name="coach_off_plan_slightly">Semaine %1$d de ton plan : un peu en retard. Ne rattrape pas tout en une semaine ; poursuis le plan ou regarde la proposition sous Plan.</string>
+    <string name="coach_off_plan_far">Semaine %1$d de ton plan : très en retard. Cela arrive avec une maladie ou une semaine chargée. Reprends doucement et regarde la proposition sous Plan.</string>
+    <string name="coach_off_goals">Cette semaine jusqu’ici : %1$d objectifs hebdomadaires sur %2$d atteints.</string>
+    <string name="coach_off_advice">%1$s. %2$s</string>
+    <string name="coach_src_plan">Source : ton plan d’entraînement, semaine %1$d : %2$.1f km courus sur %3$.1f.</string>
+    <string name="coach_src_goals">Source : tes objectifs hebdomadaires (minutes d’intensité, distance et nombre d’activités).</string>
+    <string name="coach_src_load">Source : ta charge d’entraînement, cette semaine %1$.1f× ta moyenne sur quatre semaines.</string>
+    <string name="coach_src_ramp">Source : ta charge d’entraînement, cette semaine %1$.1f× ta semaine habituelle.</string>
+    <string name="coach_src_advice">Source : ta disponibilité et ta forme du jour ; la plus faible des deux décide.</string>
+    <string name="coach_src_status">Source : ta charge d’entraînement (%1$.1f× ta moyenne) et la tendance de tes estimations de VO2max.</string>
+    <string name="coach_src_warning">Source : ta fréquence cardiaque au repos et ta VFC des %1$d derniers jours par rapport à tes quatre dernières semaines.</string>
+    <string name="coach_disclose_title">Qu’est-ce qui part vers l’IA ?</string>
+    <string name="coach_disclose_intro">Voici le texte exact que la prochaine question envoie à Claude ou Gemini : les règles du coach, tes messages précédents dans cette conversation et ta question avec les chiffres du plan. Il suit ce que tu tapes dans le champ.</string>
 </resources>

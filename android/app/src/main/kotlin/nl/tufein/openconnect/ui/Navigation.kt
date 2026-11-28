@@ -477,6 +477,8 @@ fun OpenConnectRoot(
                     onOpenActivity = ::openActivity,
                     onAsk = vm::askCoach,
                     onClearCoach = vm::clearCoach,
+                    home = home,
+                    onDiscloseCoach = vm::coachDisclosure,
                     onOpenAiSettings = { openTab(Tab.Settings) },
                     contentPadding = padding,
                     onOpenHealth = ::openHealth,

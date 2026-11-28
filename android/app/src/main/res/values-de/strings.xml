@@ -1637,4 +1637,25 @@
     <string name="breathing_lowest">Niedrigster Blutsauerstoff diese Woche: %1$d Prozent.</string>
     <string name="breathing_low_days">Tage in dieser Woche mit einem Messwert unter 90 Prozent: %1$d.</string>
     <string name="breathing_note">Ein Handgelenksensor ist ein grobes Messgerät, ein einzelner niedriger Wert sagt also wenig; eine Veränderung über Tage sagt mehr. Werte, die kein Körper haben kann, werden weggelassen. Das ist ein Trend, keine Diagnose und keine medizinische Beratung: Wenn du dir Sorgen machst, sprich mit einem Arzt.</string>
+    <string name="coach_off_title">Coach ohne KI</string>
+    <string name="coach_off_intro">Diese Hinweise stammen aus Regeln über deine eigenen Zahlen, auf diesem Telefon. Es wird nichts gesendet, und bei jedem Hinweis steht, woher er kommt.</string>
+    <string name="coach_off_nothing">Noch nichts zum Zurückblicken. Sobald du einen Trainingsplan oder zwei Wochen Aktivitäten hast, füllt sich das.</string>
+    <string name="coach_off_lookback">Rückblick</string>
+    <string name="coach_off_today">Heute</string>
+    <string name="coach_off_careful">Vorsicht</string>
+    <string name="coach_off_plan_ahead">Woche %1$d deines Plans: Du bist mehr gelaufen als geplant. Gut, aber halte die lockeren Läufe locker, damit es durchhaltbar bleibt.</string>
+    <string name="coach_off_plan_on">Woche %1$d deines Plans: Du hast dich an den Plan gehalten. Mach genau so weiter.</string>
+    <string name="coach_off_plan_slightly">Woche %1$d deines Plans: etwas im Rückstand. Hole es nicht in einer Woche nach; mach mit dem Plan weiter oder sieh dir den Vorschlag unter Plan an.</string>
+    <string name="coach_off_plan_far">Woche %1$d deines Plans: weit im Rückstand. Das passiert bei Krankheit oder einer vollen Woche. Starte ruhig neu und sieh dir den Vorschlag unter Plan an.</string>
+    <string name="coach_off_goals">Diese Woche bisher: %1$d von %2$d Wochenzielen erreicht.</string>
+    <string name="coach_off_advice">%1$s. %2$s</string>
+    <string name="coach_src_plan">Quelle: dein Trainingsplan, Woche %1$d: %2$.1f von %3$.1f km gelaufen.</string>
+    <string name="coach_src_goals">Quelle: deine Wochenziele (Intensitätsminuten, Distanz und Anzahl der Aktivitäten).</string>
+    <string name="coach_src_load">Quelle: deine Trainingsbelastung, diese Woche %1$.1f× dein Vierwochenschnitt.</string>
+    <string name="coach_src_ramp">Quelle: deine Trainingsbelastung, diese Woche %1$.1f× deine übliche Woche.</string>
+    <string name="coach_src_advice">Quelle: deine Bereitschaft und deine Form heute; der schwächere Wert entscheidet.</string>
+    <string name="coach_src_status">Quelle: deine Trainingsbelastung (%1$.1f× dein Schnitt) und der Trend deiner VO2max-Schätzungen.</string>
+    <string name="coach_src_warning">Quelle: dein Ruhepuls und deine HRV der letzten %1$d Tage gegenüber deinen eigenen letzten vier Wochen.</string>
+    <string name="coach_disclose_title">Was geht an die KI?</string>
+    <string name="coach_disclose_intro">Das ist der genaue Text, den die nächste Frage an Claude oder Gemini sendet: die Regeln für den Coach, deine früheren Nachrichten in diesem Chat und deine Frage mit den Plan-Zahlen. Er folgt dem, was du ins Feld tippst.</string>
 </resources>

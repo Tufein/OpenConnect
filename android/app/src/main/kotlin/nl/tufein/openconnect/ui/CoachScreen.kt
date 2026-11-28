@@ -33,6 +33,8 @@ import nl.tufein.openconnect.R
 import nl.tufein.openconnect.ai.ActiveAi
 import nl.tufein.openconnect.ai.CoachMessage
 import nl.tufein.openconnect.ai.CoachUi
+import nl.tufein.openconnect.core.OfflineCoachNotes
+import nl.tufein.openconnect.core.reports.CoachDisclosure
 
 private val SUGGESTIONS = listOf(
     R.string.coach_suggest_adherence,
@@ -53,6 +55,10 @@ fun CoachContent(
     onClear: () -> Unit,
     onOpenAiSettings: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
+    /** The coach without an AI (v1.22.0): shown under the "needs a key" card, so it works with no key at all. */
+    notes: OfflineCoachNotes = OfflineCoachNotes(emptyList(), emptyList()),
+    /** What the next question would send, for the folded "What goes to the AI?" card; null leaves the card out. */
+    disclose: ((String) -> CoachDisclosure)? = null,
 ) {
     if (!state.canAsk) {
         LazyColumn(
@@ -66,13 +72,14 @@ fun CoachContent(
                     PrimaryButton(onClick = onOpenAiSettings) { Text(stringResource(R.string.coach_open_settings)) }
                 }
             }
+            item { OfflineCoachCard(notes) }
         }
         return
     }
     var draft by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
-    // Keep the newest line in view: the intro card, the suggestions (only while empty), the messages, the spinner, the error.
-    val itemCount = 1 + (if (state.messages.isEmpty()) 1 else 0) + state.messages.size + (if (state.busy) 1 else 0) + (if (state.error != null) 1 else 0)
+    // Keep the newest line in view: the intro card, the disclosure card, the suggestions (only while empty), the messages, the spinner, the error.
+    val itemCount = 1 + (if (disclose != null) 1 else 0) + (if (state.messages.isEmpty()) 1 else 0) + state.messages.size + (if (state.busy) 1 else 0) + (if (state.error != null) 1 else 0)
     LaunchedEffect(itemCount) { if (state.messages.isNotEmpty()) listState.scrollToItem(itemCount - 1) }
     fun send(text: String) {
         if (text.isNotBlank() && !state.busy) {
@@ -103,6 +110,9 @@ fun CoachContent(
                     )
                     Text(stringResource(R.string.coach_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+            if (disclose != null) {
+                item { CoachDisclosureCard { disclose(draft) } }
             }
             if (state.messages.isEmpty()) {
                 item {

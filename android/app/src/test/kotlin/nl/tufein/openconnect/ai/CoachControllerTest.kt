@@ -11,6 +11,7 @@ import nl.tufein.openconnect.core.PlanGoal
 import nl.tufein.openconnect.core.PlanProposal
 import nl.tufein.openconnect.core.TrainingPlans
 import nl.tufein.openconnect.core.reports.AiVendor
+import nl.tufein.openconnect.core.reports.ChatTurn
 import nl.tufein.openconnect.core.reports.coachFacts
 import java.time.LocalDate
 import kotlin.test.Test
@@ -107,6 +108,32 @@ class CoachControllerTest {
         ui = c.state.value
         assertNull(ui.error)
         assertEquals("Now it works.", ui.messages.last().text)
+    }
+
+    @Test
+    fun `the preview is exactly what the next question sends`() {
+        val c = coach()
+        c.ask("First?")
+        val preview = c.disclosure("And then?")
+        c.ask("And then?")
+        val body = Json.parseToJsonElement(transport.calls.last().body).jsonObject
+        val sent = body.getValue("contents").jsonArray.map {
+            val turn = it.jsonObject
+            val role = turn.getValue("role").jsonPrimitive.content
+            ChatTurn(if (role == "model") "assistant" else "user", turn.getValue("parts").jsonArray[0].jsonObject.getValue("text").jsonPrimitive.content)
+        }
+        assertEquals(preview.turns, sent)
+        val system = body.getValue("system_instruction").jsonObject.getValue("parts").jsonArray[0].jsonObject.getValue("text").jsonPrimitive.content
+        assertEquals(preview.system, system)
+    }
+
+    @Test
+    fun `the preview follows the language and an empty box still previews`() {
+        settings.language = "nl"
+        val preview = coach().disclosure("")
+        assertTrue("Write the answer in Dutch" in preview.text)
+        assertTrue("Question: …" in preview.text)
+        assertTrue(transport.calls.isEmpty(), "looking never sends anything")
     }
 
     @Test
