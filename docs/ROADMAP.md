@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.28.0, 2026-11-28)
+## 1. Waar we staan (v1.29.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -82,6 +82,11 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   aanbieder het meldt, ook het denkwerk van Gemini) en de kaart bovenaan telt het gesprek op; nooit een prijs, want die
   verschilt per account. Bij Claude staat het nieuwste model (`claude-fable-5-2`) vooraan in de keuze; de standaard blijft
   `claude-opus-5-5`, en een test bewaakt dat de app en de server dezelfde standaard houden.
+- **Sinds v1.29.0: geschiedenis heel.** De tab Activiteiten toont *Mogelijk dubbel*: trainingen die binnen 90 seconden van
+  elkaar beginnen, over alle bronnen heen (horloge, account, bestanden, met de hand). Eén tik voegt ze samen (de opname met
+  GPS blijft en vult aan wat hij mist, ook hartslag per punt uit de andere opname) of houdt ze apart. Een activiteit waarvan
+  de opname na afloop doorliep (vijf minuten of meer binnen 30 m van het eind) biedt aan dat stuk eraf te knippen. Beide
+  kunnen ongedaan worden gemaakt.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -225,10 +230,10 @@ versie waarin het uitkwam.
 |---|-----|----------------------------|------|----------|
 | E1 | ✅ Archief-import (v1.3.0), namen (v1.4.0), Terugblik (v1.13.12) | Zie paragraaf 8 | — | — |
 | E2 | **Echte export bevestigen:** een Garmin- en een Strava-export één keer importeren en het rapport delen | Rapport in een melding, zonder waarden | S | ❓ Stefan |
-| E3 | **Samenvoegen en splitsen:** twee opnames van dezelfde training (horloge en ring) samenvoegen, een vergeten stop afknippen | Tests op track, tijden en totalen; terug te draaien | M | — |
+| E3 | ✅ v1.29.0 **Samenvoegen en splitsen:** twee opnames van dezelfde training (horloge en ring) samenvoegen, een vergeten stop afknippen | Tests op track, tijden en totalen; terug te draaien | M | — |
 | E4 | **Prullenbak:** een verwijderde activiteit blijft 30 dagen terug te halen | Schematest en back-uptest | S/M | — |
 | E5 | **Achteraf bewerken:** sport, naam, notitie en schoen van een activiteit | Schermtest; bron blijft zichtbaar | S | — |
-| E6 | **Dubbelen-rapport:** over alle bronnen heen tonen wat mogelijk dubbel is, met één tik om te houden of samen te voegen | Tests op de 90-secondenregel en verschillende bronnen | S | E3 |
+| E6 | ✅ v1.29.0 **Dubbelen-rapport:** over alle bronnen heen tonen wat mogelijk dubbel is, met één tik om te houden of samen te voegen | Tests op de 90-secondenregel en verschillende bronnen | S | E3 |
 | E7 | ✅ v1.18.0 **Op deze dag:** wat je een, twee of vijf jaar geleden vandaag deed, als kaart op Home (uit te zetten) | Tests op schrikkeljaren en lege dagen | S | — |
 
 ### F. Coach en AI
@@ -345,7 +350,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **later** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
 | **later** | Eerlijke coach, deel 3 | "Waarom zegt de app dit?" (F3) | M |
 | **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
-| **v1.29.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
+| **v1.29.0** ✅ | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.30.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
 | **v1.31.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
 | **v1.32.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
@@ -511,6 +516,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.26.0 | Ziek of geblesseerd: het dagboek kent Geblesseerd naast Ziek; een planweek met drie of meer van die dagen is vrijgesteld (geen gemiste week, geen voorstel om te verschuiven, de coach zonder AI zwijgt erover) en het advies voor vandaag is rust zolang vandaag of gisteren zo staat; de grens van drie dagen is een keuze in één constante; de vormberekening zelf pauzeert niet |
 | v1.27.0 | Retro-heatmap en Obtainium: in de stijl Retro is de heatmap een blokjeskaart (`HeatGrid.coarsen`: drie bij drie vierkantjes worden één blok, het drukste vierkantje bepaalt de tint; vier vaste tinten, een kader); de installatiegids heeft een `obtainium://add/`-link en een test dat het filter de APK houdt en de checksum en Python-bestanden laat vallen; de QR-code is weggelaten omdat de link op de telefoon zelf te openen is |
 | v1.28.0 | Eerlijke coach, deel 2: een antwoord van de coach draagt `TokenUsage` (Claude: invoer inclusief de gecachte delen en uitvoer; Gemini: prompt en kandidaat plus het denkwerk, dat ook betaald wordt), de Coach-tab toont het onder elk antwoord en bovenaan voor het hele gesprek, in tokens en nooit in geld; onleesbare of negatieve getallen geven geen telling en nooit een fout; `claude-fable-5-2` staat vooraan in de modellenkeuze, de standaard blijft `claude-opus-5-5` omdat niet elke sleutel het nieuwste model mag gebruiken; F3 blijft open |
+| v1.29.0 | Geschiedenis heel: `Duplicates.find` groepeert activiteiten die binnen 90 seconden van de eerste van de groep beginnen (dezelfde regel als de archief-import), nieuwste eerst; *Niet dezelfde* onthoudt de groep op zijn sleutel tot er een derde opname bij komt; `ActivityMerge` houdt de opname met GPS (dan het langste spoor, dan hartslag, dan de langste, dan de kleinste id) en neemt van de andere alleen wat ontbreekt, hartslag, cadans en vermogen per punt op hoogstens 5 seconden; een met de hand gekozen schoen verhuist mee; `ForgottenStop` vindt een staart van minstens vijf minuten binnen 30 m van het laatste GPS-punt en knipt die eraf (duur, afstand, hartslag, calorieën opnieuw); ongedaan maken zet alles terug zoals het was, tot de volgende ingreep of tot de app sluit; geen schemawijziging |
 
 ## 9. Hoe releases werken
 

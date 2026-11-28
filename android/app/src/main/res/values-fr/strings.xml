@@ -1697,4 +1697,16 @@
     <string name="plan_adjustment_excused_note">Aucune semaine manquée. Une semaine où tu étais malade ou blessé ne compte pas contre le plan, et rien n\'est déplacé pour elle.</string>
     <string name="coach_usage">%1$s jetons envoyés, %2$s reçus</string>
     <string name="coach_usage_total">Cette conversation jusqu\'ici : %1$s jetons envoyés, %2$s reçus. Des jetons, pas un prix : leur coût dépend de ton modèle et de ton compte.</string>
+    <string name="doubles_title">Peut-être en double (%1$d)</string>
+    <string name="doubles_intro">Elles commencent à moins de 90 secondes d\'écart : c\'est sans doute le même entraînement venu de deux sources. Fusionner garde l\'enregistrement avec GPS et complète ce qui lui manque avec l\'autre. Rien de ce qu\'il contient n\'est écrasé, et vous pouvez annuler.</string>
+    <string name="doubles_merge">Fusionner</string>
+    <string name="doubles_keep">Pas le même</string>
+    <string name="doubles_more">Et %1$d autres groupes après ceux-ci.</string>
+    <string name="source_manual">Saisi à la main</string>
+    <string name="history_merged">Fusionné en une seule activité.</string>
+    <string name="history_trimmed">L\'arrêt oublié est coupé.</string>
+    <string name="history_undo">Annuler</string>
+    <string name="stop_title">Oublié d\'arrêter ?</string>
+    <string name="stop_body">Pendant les %1$d dernières minutes, vous avez à peine bougé (à moins de 30 m de la fin de l\'enregistrement). Couper cette partie ? La durée, la distance, la fréquence cardiaque et les calories sont recalculées à partir du reste, et vous pouvez annuler.</string>
+    <string name="stop_cut">Couper</string>
 </resources>

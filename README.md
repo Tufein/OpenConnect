@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.28.0.** **New in v1.28.0:** each answer of the coach says how many tokens it took and the chat adds them up
+> **Status: v1.29.0.** **New in v1.29.0:** the Activities tab lists trainings that were recorded twice (two starts within
+> 90 seconds, across the watch, your account, files and manual entries) and merges them in one tap, keeping the recording
+> with GPS and filling in what it lacks; and an activity whose recording went on after you stopped offers to cut that
+> part off. Both can be undone ([release notes](docs/releases/v1.29.0.md)).
+> **Since v1.28.0:** each answer of the coach says how many tokens it took and the chat adds them up
 > (tokens, never a price), and the newest Claude model is offered first in Settings
 > ([release notes](docs/releases/v1.28.0.md)).
 > **Since v1.27.0:** in the Retro style the heatmap of all your routes is a map of chunky blocks in four

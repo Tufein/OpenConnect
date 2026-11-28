@@ -1693,4 +1693,17 @@
     <string name="plan_adjustment_excused_note">No missed weeks. A week you were ill or injured is not held against the plan, and nothing is moved for it.</string>
     <string name="coach_usage">%1$s tokens in, %2$s out</string>
     <string name="coach_usage_total">This chat so far: %1$s tokens in, %2$s out. Tokens, not a price: what they cost depends on your model and your account.</string>
+    <!-- v1.29.0 duplicates report, merge, forgotten stop -->
+    <string name="doubles_title">Possibly double (%1$d)</string>
+    <string name="doubles_intro">These start within 90 seconds of each other, so they are probably the same training from two sources. Merging keeps the recording with GPS and fills in what it lacks from the other. Nothing it has is overwritten, and you can undo it.</string>
+    <string name="doubles_merge">Merge</string>
+    <string name="doubles_keep">Not the same</string>
+    <string name="doubles_more">And %1$d more groups after these.</string>
+    <string name="source_manual">Entered by hand</string>
+    <string name="history_merged">Merged into one activity.</string>
+    <string name="history_trimmed">The forgotten stop is cut off.</string>
+    <string name="history_undo">Undo</string>
+    <string name="stop_title">Forgot to stop?</string>
+    <string name="stop_body">For the last %1$d min you hardly moved (within 30 m of where the recording ends). Cut that part off? Duration, distance, heart rate and calories are worked out again from what is left, and you can undo it.</string>
+    <string name="stop_cut">Cut it off</string>
 </resources>
