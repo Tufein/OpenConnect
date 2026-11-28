@@ -1658,4 +1658,10 @@
     <string name="coach_src_warning">Quelle: dein Ruhepuls und deine HRV der letzten %1$d Tage gegenüber deinen eigenen letzten vier Wochen.</string>
     <string name="coach_disclose_title">Was geht an die KI?</string>
     <string name="coach_disclose_intro">Das ist der genaue Text, den die nächste Frage an Claude oder Gemini sendet: die Regeln für den Coach, deine früheren Nachrichten in diesem Chat und deine Frage mit den Plan-Zahlen. Er folgt dem, was du ins Feld tippst.</string>
+    <string name="plan_calendar_title">Plan in deinem Kalender</string>
+    <string name="plan_calendar_note">Speichert deinen Plan als Kalenderdatei (.ics): ein ganztägiger Termin pro Einheit, in jeder Kalender-App zu öffnen. Speichere sie nach einer Anpassung erneut und importiere sie: die meisten Kalender-Apps aktualisieren die Termine, statt sie zu verdoppeln.</string>
+    <string name="plan_calendar_save">Als Kalenderdatei speichern</string>
+    <string name="plan_calendar_name">Cercis: %1$s</string>
+    <string name="action_export_json">Alle Daten (JSON)</string>
+    <string name="settings_json_body">Alle Daten (JSON) schreibt denselben Inhalt als Klartext mit einem Datensatz pro Zeile, beschrieben in docs/OPEN-FORMAT.md des Projekts, damit du ihn ohne diese App lesen kannst. Wiederherstellen liest ihn wieder ein, wie die Sicherungsdatei.</string>
 </resources>

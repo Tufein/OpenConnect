@@ -156,6 +156,7 @@ fun SettingsScreen(
     onBackup: () -> Unit = {},
     onRestore: () -> Unit = {},
     onExportAll: () -> Unit = {},
+    onExportJson: () -> Unit = {},
     onClearLog: () -> Unit = {},
     onNudges: (Boolean) -> Unit = {},
     onAppLock: (Boolean) -> Unit = {},
@@ -439,7 +440,9 @@ fun SettingsScreen(
                     PrimaryButton(onClick = onBackup) { Text(stringResource(R.string.action_backup)) }
                     SecondaryButton(onClick = onRestore) { Text(stringResource(R.string.action_restore)) }
                     SecondaryButton(onClick = onExportAll) { Text(stringResource(R.string.action_export_all)) }
+                    SecondaryButton(onClick = onExportJson) { Text(stringResource(R.string.action_export_json)) }
                 }
+                Text(stringResource(R.string.settings_json_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {

@@ -1658,4 +1658,10 @@
     <string name="coach_src_warning">Source: your resting heart rate and HRV of the last %1$d days against your own last four weeks.</string>
     <string name="coach_disclose_title">What goes to the AI?</string>
     <string name="coach_disclose_intro">This is the exact text the next question sends to Claude or Gemini: the rules the coach gets, your earlier messages in this chat, and your question with the plan numbers. It follows what you type in the box.</string>
+    <string name="plan_calendar_title">Plan in your calendar</string>
+    <string name="plan_calendar_note">Saves your plan as a calendar file (.ics): one all-day event per session, to open in any calendar app. After an adjustment, save it again and import it: most calendar apps update the events instead of doubling them.</string>
+    <string name="plan_calendar_save">Save as calendar file</string>
+    <string name="plan_calendar_name">Cercis: %1$s</string>
+    <string name="action_export_json">All data (JSON)</string>
+    <string name="settings_json_body">All data (JSON) writes the same content as plain text with one record per line, described in docs/OPEN-FORMAT.md of the project, so you can read it without this app. Restore reads it back, like the backup file.</string>
 </resources>

@@ -82,6 +82,7 @@ fun InsightsScreen(
     onDeleteWorkout: (String) -> Unit = {},
     onApplyPlanChange: (String) -> Unit = {},
     onDismissPlanChange: (String) -> Unit = {},
+    onExportPlanCalendar: () -> Unit = {},
     zones: ZonesState = ZonesState(),
     onZones: (ZonesAction) -> Unit = {},
     gear: GearState = GearState(),
@@ -157,6 +158,7 @@ fun InsightsScreen(
                 contentPadding = contentPadding,
                 onApplyPlanChange = onApplyPlanChange,
                 onDismissPlanChange = onDismissPlanChange,
+                onExportCalendar = onExportPlanCalendar,
             )
             InsightsTab.Zones -> ZonesContent(zones, onZones, contentPadding)
             InsightsTab.Shoes -> GearContent(gear, onGear, contentPadding)

@@ -1658,4 +1658,10 @@
     <string name="coach_src_warning">Bron: je rusthartslag en HRV van de laatste %1$d dagen tegenover je eigen vier weken.</string>
     <string name="coach_disclose_title">Wat gaat er naar de AI?</string>
     <string name="coach_disclose_intro">Dit is de exacte tekst die de volgende vraag naar Claude of Gemini stuurt: de regels voor de coach, je eerdere berichten in dit gesprek, en je vraag met de cijfers van je plan. Hij volgt wat je in het vak typt.</string>
+    <string name="plan_calendar_title">Plan in je agenda</string>
+    <string name="plan_calendar_note">Bewaart je plan als agendabestand (.ics): één dag-evenement per training, om in elke agenda-app te openen. Bewaar het na een aanpassing opnieuw en importeer het: de meeste agenda-apps werken de evenementen bij in plaats van ze te verdubbelen.</string>
+    <string name="plan_calendar_save">Bewaar als agendabestand</string>
+    <string name="plan_calendar_name">Cercis: %1$s</string>
+    <string name="action_export_json">Alle gegevens (JSON)</string>
+    <string name="settings_json_body">Alle gegevens (JSON) schrijft dezelfde inhoud als gewone tekst met één record per regel, beschreven in docs/OPEN-FORMAT.md van het project, zodat je het zonder deze app kunt lezen. Herstellen leest het terug, net als het back-upbestand.</string>
 </resources>

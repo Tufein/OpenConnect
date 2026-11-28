@@ -1,0 +1,138 @@
+# The open format
+
+Your data is yours. Cercis can write everything it holds as one plain JSON file that you can read with a text editor,
+`jq`, a spreadsheet import or a few lines of Python, without Cercis and without any key. The same file is the backup:
+Cercis reads it back, so it is both an export and a way to move to a new phone.
+
+This page is the contract. A test (`OpenFormatTest`) writes a file and fails when a field of it is not named here, and
+another reads a file written by version 1 of the format, so neither the description nor the old files can drift.
+
+## Getting a file
+
+- **Settings, Backup: "All data (JSON)"** writes `openconnect-data-<date>.json`. One record per line, UTF-8.
+- **Settings, Backup: "Backup"** writes the same content compressed with gzip (`openconnect-backup-<date>.ocbak`). Smaller; the structure is
+  identical. Unzip it with any gzip tool and you have the JSON file.
+- **Restore** accepts either. A restore **adds and replaces by identity** (the same activity id, the same day, the same
+  reading) and never deletes anything.
+
+## What is never in the file
+
+No key, token or password: not the Claude or Gemini key, not Garmin, Oura or WHOOP credentials. No AI reports (they can be
+written again) and not the record of which watch files were read (the next sync reads them again).
+
+## Layout
+
+The file is one JSON object. The first three keys identify it:
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `format` | string | Always `"openconnect-backup"`. A reader refuses a file with another value. |
+| `version` | integer | The version of this format, now `1`. See *Versions* below. |
+| `createdAt` | string | When the file was written, an ISO 8601 instant in UTC (`2026-11-28T16:30:15Z`). |
+
+Then the data, each as an array (empty when there is none):
+
+### `activities`
+
+One object per activity, with its track.
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `id` | string | Identity inside Cercis. |
+| `source` | string | Where it came from, free text such as `import`, `garmin` or `demo`. |
+| `externalId` | string, optional | The id at the source. |
+| `name` | string | The title. |
+| `sport` | string | `running`, `cycling`, `swimming`, `walking`, `hiking`, `strength`, `yoga` or `other`. |
+| `startTime` | string | ISO 8601 instant, UTC. |
+| `durationS` | number | Seconds. |
+| `distanceM` | number | Metres. |
+| `elevationGainM` | number | Metres climbed. |
+| `avgHr`, `maxHr` | integer, optional | Beats per minute. |
+| `calories` | integer, optional | Kilocalories. |
+| `deviceName` | string, optional | For example `fenix 8`. |
+| `track` | array | The samples, see below; empty when there is no track. |
+
+A **track point** is an array, in this order: `[time, lat, lon, ele, hr, cadence, power, distance]`. `time` is an ISO 8601
+instant, `lat` and `lon` are degrees, `ele` metres above sea level, `hr` beats per minute, `cadence` steps per minute
+(one foot, as the watch records it), `power` watts and `distance` metres since the start. Each value except `time` is
+`null` when it was not recorded.
+
+### `daily`
+
+One object per calendar day of all-day data.
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `date` | string | `YYYY-MM-DD`. |
+| `steps` | integer | Steps. `stepsGoal` (optional) is the goal for the day. |
+| `distanceM` | number | Metres walked or run during the day. |
+| `activeKcal`, `floorsClimbed` | integer | Active kilocalories, floors climbed. |
+| `moderateIntensityMin`, `vigorousIntensityMin` | integer | Minutes of intensity. |
+| `restingHr`, `minHr`, `maxHr` | integer, optional | Heart rate of the day. |
+| `avgStress`, `maxStress` | integer, optional | Garmin's 0 to 100 stress scale. |
+| `bodyBatteryHigh`, `bodyBatteryLow` | integer, optional | Body Battery, 0 to 100. |
+| `hrvMs` | integer, optional | Heart-rate variability, milliseconds. |
+| `spo2Avg`, `spo2Min` | integer, optional | Blood oxygen, percent. |
+| `respirationAvg` | number, optional | Breaths per minute. |
+
+### `sleep`
+
+One object per night, dated by the day it ends: `date`, `durationS`, `deepS`, `lightS`, `remS`, `awakeS` (seconds) and
+`score` (integer, optional).
+
+### `body`
+
+`date`, `grams` (the weight in grams) and `bodyFat` (percent, optional).
+
+### `water`
+
+`date` and `ml` (millilitres drunk that day).
+
+### `samples`
+
+The watch's readings through the day, one array per reading: `[metric, time, day, value]`. `metric` is a code:
+`1` heart rate, `2` resting heart rate, `3` stress, `4` Body Battery, `5` respiration, `6` blood oxygen, `7` HRV,
+`8` HRV last night, `20` steps walking, `21` steps running, `22` distance walking, `23` distance running, `24` active
+kilocalories walking, `25` active kilocalories running, `26` ascent, `27` moderate minutes, `28` vigorous minutes.
+`time` is an ISO 8601 instant, `day` is `YYYY-MM-DD` and `value` a number.
+
+### `oura`, `whoop`, `hume`
+
+One object per day for each ring or band, as the app keeps it (`day` as `YYYY-MM-DD` plus that device's own numbers:
+scores, sleep seconds, heart rate). The fields differ per device and are optional; a reader should take what it knows.
+
+### `userData`
+
+What you wrote or chose in the app, which does not live in the database.
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `journal` | string | The marked days of the journal (a JSON text of its own). |
+| `gear` | string | Your shoes and which shoe an activity used (a JSON text of its own). |
+| `trainingPlan` | string | The training plan with its decisions (a JSON text of its own). |
+| `raceGoal` | string | The race goal (a JSON text of its own). |
+| `maxHr` | integer | Your maximum heart rate, `0` when not set. |
+| `goals` | array | Three integers: weekly minutes of intensity, kilometres, number of activities. |
+| `workouts` | string | The work-outs you made in the app (a JSON text of its own). |
+| `initials` | string | The initials in the hi-score table. |
+
+## Versions
+
+- `version` is an integer. **Adding** an optional field does not change it: a reader ignores keys it does not know, and a
+  writer leaves out what is missing.
+- A **change that an old reader would misread** (renaming a field, changing a unit, a different order in an array)
+  raises `version`. Cercis reads every version it ever wrote and refuses a file with a higher one, with a message to
+  update the app.
+- There is one version so far.
+
+## Reading it yourself
+
+```sh
+# every run, newest last: date, distance in km, name
+jq -r '.activities[] | select(.sport=="running") | [.startTime, (.distanceM/1000|floor), .name] | @tsv' openconnect-data-2026-11-28.json
+
+# steps per day
+jq -r '.daily[] | [.date, .steps] | @csv' openconnect-data-2026-11-28.json
+```
+
+The file has one record per line, so `grep` and `head` work on it too, even when it holds ten years of tracks.

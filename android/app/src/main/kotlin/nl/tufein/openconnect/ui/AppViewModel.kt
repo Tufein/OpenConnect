@@ -37,6 +37,7 @@ import nl.tufein.openconnect.core.OwnWorkout
 import nl.tufein.openconnect.core.fitFile
 import nl.tufein.openconnect.core.PlanAdaptation
 import nl.tufein.openconnect.core.PlanAssessment
+import nl.tufein.openconnect.core.PlanCalendar
 import nl.tufein.openconnect.core.PlanConfig
 import nl.tufein.openconnect.core.PlanDecision
 import nl.tufein.openconnect.core.PlanGoal
@@ -1408,6 +1409,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         tell(text(R.string.exported_as, csvFileName(kind)))
     }
 
+    /** Writes the training plan to the chosen file as an iCalendar file, one all-day event per session (v1.23.0). */
+    fun exportPlanCalendar(target: Uri) = io {
+        val plan = this.plan.value.plan ?: return@io
+        val words = planCalendarWords(AppLocale.wrap(getApplication(), container.settings.appLanguage), plan.config.goal)
+        val ics = PlanCalendar.toIcs(plan, words, java.time.Instant.now())
+        val out = getApplication<Application>().contentResolver.openOutputStream(target) ?: throw IOException("unwritable")
+        out.use { it.write(ics.toByteArray(Charsets.UTF_8)) }
+        tell(text(R.string.exported_as, planCalendarFileName()))
+    }
+
+    /** The file name proposed for the plan's calendar file. */
+    fun planCalendarFileName(): String = "cercis-plan-" + (this.plan.value.plan?.start ?: LocalDate.now()) + ".ics"
+
     /** Writes one compressed file with everything the app holds (no keys) to the chosen place. */
     fun backup(target: Uri) = io {
         val bytes = Backup.write(repo, userData = container.settings.userData())
@@ -1415,6 +1429,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         out.use { it.write(bytes) }
         tell(text(R.string.backup_saved, backupFileName()))
     }
+
+    /** Everything the app holds (no keys) as plain, documented JSON (docs/OPEN-FORMAT.md), one record per line (v1.23.0). */
+    fun exportJson(target: Uri) = io {
+        val json = Backup.writeJson(repo, userData = container.settings.userData())
+        val out = getApplication<Application>().contentResolver.openOutputStream(target) ?: throw IOException("unwritable")
+        out.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+        tell(text(R.string.exported_as, jsonFileName()))
+    }
+
+    fun jsonFileName(): String = "openconnect-data-" + LocalDate.now() + ".json"
 
     /** One ZIP with CSV, FIT, GPX and the backup file (no keys), written to the chosen place. */
     fun exportAll(target: Uri) = io {

@@ -1662,4 +1662,10 @@
     <string name="coach_src_warning">Source : ta fréquence cardiaque au repos et ta VFC des %1$d derniers jours par rapport à tes quatre dernières semaines.</string>
     <string name="coach_disclose_title">Qu’est-ce qui part vers l’IA ?</string>
     <string name="coach_disclose_intro">Voici le texte exact que la prochaine question envoie à Claude ou Gemini : les règles du coach, tes messages précédents dans cette conversation et ta question avec les chiffres du plan. Il suit ce que tu tapes dans le champ.</string>
+    <string name="plan_calendar_title">Plan dans ton agenda</string>
+    <string name="plan_calendar_note">Enregistre ton plan dans un fichier d’agenda (.ics) : un événement sur la journée par séance, à ouvrir dans n’importe quelle appli d’agenda. Après un ajustement, enregistre-le de nouveau et importe-le : la plupart des applis d’agenda mettent à jour les événements au lieu de les doubler.</string>
+    <string name="plan_calendar_save">Enregistrer comme fichier d’agenda</string>
+    <string name="plan_calendar_name">Cercis : %1$s</string>
+    <string name="action_export_json">Toutes les données (JSON)</string>
+    <string name="settings_json_body">Toutes les données (JSON) écrit le même contenu en texte brut, un enregistrement par ligne, décrit dans docs/OPEN-FORMAT.md du projet, pour que tu puisses le lire sans cette appli. La restauration le relit, comme le fichier de sauvegarde.</string>
 </resources>
