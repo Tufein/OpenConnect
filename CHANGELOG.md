@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.20.0: drempel: drempel-hartslag, tempozones, trainingstempo's en trainingsstatus
+
+Spoor C (training en analyse) krijgt drie onderdelen: een **drempel-hartslag** uit je eigen beste 20 minuten (C3), **tempozones en trainingstempo's** naast de hartslagzones (C4) en een **trainingsstatus** die zegt wat je laatste weken voor je gedaan hebben (C5). Alles wordt op de telefoon uitgerekend uit je eigen activiteiten; er is geen schemawijziging en er gaat niets het netwerk op.
+
+[Release notes](docs/releases/v1.20.0.md)
+
 ## v1.19.0: looptechniek: tempo op vlak, cadans, paslengte, intervallen en splits op dezelfde route
 
 Spoor C (training en analyse) krijgt vier onderdelen in één release: **grade-adjusted pace** (C1), **cadans en paslengte** (C6), **intervallen herkennen** zonder dat het horloge rondes opsloeg (C2) en **je kilometers naast je beste of je vorige run op dezelfde route** (C10). Alles wordt op de telefoon uitgerekend uit het spoor van de activiteit; er is geen schemawijziging en er gaat niets het …

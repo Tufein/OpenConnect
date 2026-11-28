@@ -460,6 +460,7 @@ fun OpenConnectRoot(
                     journal = journal,
                     monotony = home.monotony,
                     ramp = home.ramp,
+                    trainingStatus = home.trainingStatus,
                     map = map,
                     score = score,
                     onScoreYear = vm::loadScore,

@@ -66,6 +66,10 @@ import nl.tufein.openconnect.core.DayRecords
 import nl.tufein.openconnect.core.DemoData
 import nl.tufein.openconnect.core.ReadinessCalculator
 import nl.tufein.openconnect.core.TrainingLoadCalculator
+import nl.tufein.openconnect.core.DanielsPaces
+import nl.tufein.openconnect.core.PaceZones
+import nl.tufein.openconnect.core.ThresholdCalculator
+import nl.tufein.openconnect.core.TrainingStatusCalculator
 import nl.tufein.openconnect.core.Gear
 import nl.tufein.openconnect.core.ManualActivity
 import nl.tufein.openconnect.core.Streaks
@@ -125,6 +129,9 @@ import java.time.ZoneOffset
 
 private const val MAX_IMPORT_BYTES = 25 * 1024 * 1024
 private const val BACKUP_MAX_BYTES = 200 * 1024 * 1024
+
+/** How many of the latest long runs have their tracks read to look for the hardest 20 minutes (v1.20.0). */
+private const val THRESHOLD_RUNS = 40
 
 private val FIRST_DAY = LocalDate.of(1970, 1, 1)
 private val LAST_DAY = LocalDate.of(2100, 12, 31)
@@ -671,6 +678,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val activities = repo.listActivities(limit = 10_000)
         val todayUtc = LocalDate.now(ZoneOffset.UTC)
         val form = FormCalculator.compute(activities, todayUtc)
+        val load = TrainingLoadCalculator.compute(activities, todayUtc)
         val todayLocal = LocalDate.now()
         val warning = EarlyWarning.compute(
             repo.listDaily(todayLocal.minusDays((EarlyWarning.BASELINE_DAYS + EarlyWarning.RECENT_DAYS + 3).toLong()), todayLocal),
@@ -690,7 +698,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             level = AchievementsCalculator.compute(repo, ZoneId.systemDefault()).player,
             goals = goals,
             goalProgress = goals.progress(overview.thisWeek),
-            load = TrainingLoadCalculator.compute(activities, todayUtc),
+            load = load,
             form = form,
             advice = TodayAdviceCalculator.compute(readiness, form?.status),
             journal = JournalBook.decode(container.settings.journal),
@@ -699,6 +707,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             ramp = RampRateCalculator.compute(activities, todayUtc),
             sleepNeed = sleepNeed,
             onThisDay = OnThisDayCalculator.compute(activities, todayLocal, ZoneId.systemDefault()),
+            trainingStatus = TrainingStatusCalculator.compute(load, Vo2Max.summary(activities, HeartZones.maxHr(container.settings.maxHr, activities).bpm, todayUtc)),
             restingHrTrend = RestingHrTrendCalculator.compute(
                 repo.listDaily(todayLocal.minusDays((RestingHrTrendCalculator.RECENT_DAYS + RestingHrTrendCalculator.NORMAL_DAYS - 1).toLong()), todayLocal),
                 todayLocal,
@@ -765,7 +774,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             val fromRing = bandWorkout != null
             val activity = bandWorkout?.let { BandWorkouts.toActivity(it, band!!) } ?: repo.getActivity(id)
-            val maxHr = HeartZones.maxHr(container.settings.maxHr, repo.listActivities(limit = 10_000)).bpm
+            val all = repo.listActivities(limit = 10_000)
+            val maxHr = HeartZones.maxHr(container.settings.maxHr, all).bpm
+            val thresholdPace = Vo2Max.summary(all, maxHr, LocalDate.now(ZoneOffset.UTC))?.let { DanielsPaces.thresholdPace(it.current) }
             val book = GearBook.decode(container.settings.gear)
             val route = activity?.let { routeFor(it) }
             _detail.value = DetailState(
@@ -778,6 +789,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 shoeByHand = activity != null && activity.id in book.overrides,
                 zones = activity?.let { HeartZones.activityZones(it, maxHr) },
                 zonesMaxHr = maxHr,
+                paceZones = thresholdPace?.let { pace -> activity?.let { PaceZones.timeInZones(it, pace) } },
+                paceThreshold = thresholdPace,
                 laps = activity?.let { BestEfforts.laps(it.track) }.orEmpty(),
                 efforts = activity?.takeIf { it.sport == Sport.RUNNING }?.let { BestEfforts.efforts(it.track) }.orEmpty(),
                 form = activity?.let { RunningFormCalculator.compute(it) },
@@ -854,7 +867,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val from = today.minusDays((HeartZones.WEEKS * 7 - 1).toLong()).atStartOfDay().toInstant(ZoneOffset.UTC)
         // Listings leave the tracks out, and the zones are counted from the samples, so fetch the recent ones in full.
         val recent = all.filter { !it.startTime.isBefore(from) }.mapNotNull { repo.getActivity(it.id) }
-        _zones.value = ZonesState(loaded = true, overview = HeartZones.overview(all, recent, container.settings.maxHr, today))
+        val overview = HeartZones.overview(all, recent, container.settings.maxHr, today)
+        // The threshold looks for the hardest 20 minutes of the last 90 days, so it needs the tracks of those runs too; the most recent ones are enough.
+        val longFrom = today.minusDays((ThresholdCalculator.DAYS - 1).toLong()).atStartOfDay().toInstant(ZoneOffset.UTC)
+        val recentById = recent.associateBy { it.id }
+        val candidates = all.filter { it.sport == Sport.RUNNING && it.durationS >= ThresholdCalculator.WINDOW_S && !it.startTime.isBefore(longFrom) }
+            .sortedByDescending { it.startTime }.take(THRESHOLD_RUNS)
+            .mapNotNull { recentById[it.id] ?: repo.getActivity(it.id) }
+        val vo2 = Vo2Max.summary(all, overview.maxHr.bpm, today)
+        val thresholdPace = vo2?.let { DanielsPaces.thresholdPace(it.current) }
+        _zones.value = ZonesState(
+            loaded = true,
+            overview = overview,
+            threshold = ThresholdCalculator.estimate(candidates, overview.maxHr.bpm, today),
+            vo2max = vo2?.current,
+            thresholdPace = thresholdPace,
+            paceRanges = thresholdPace?.let { PaceZones.ranges(it) }.orEmpty(),
+            paces = vo2?.let { DanielsPaces.paces(it.current) }.orEmpty(),
+            paceWeeks = thresholdPace?.let { PaceZones.weeks(recent, it, today) }.orEmpty(),
+        )
     }
 
     /** A change to the maximum heart rate: move it by some beats, or go back to the highest measured. */

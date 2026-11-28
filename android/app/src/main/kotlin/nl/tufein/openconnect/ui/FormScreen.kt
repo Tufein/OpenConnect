@@ -71,7 +71,7 @@ internal fun AdviceCard(advice: TodayAdvice) {
 
 /** The Form tab: fitness, fatigue and form over the last 90 days, with today's advice on top. */
 @Composable
-fun FormContent(form: FormSeries?, advice: TodayAdvice?, monotony: MonotonyResult?, ramp: RampRate?, contentPadding: PaddingValues) {
+fun FormContent(form: FormSeries?, advice: TodayAdvice?, monotony: MonotonyResult?, ramp: RampRate?, status: nl.tufein.openconnect.core.TrainingStatus?, contentPadding: PaddingValues) {
     val colors = MaterialTheme.colorScheme
     val metrics = OpenConnectColors.metrics
     LazyColumn(
@@ -79,6 +79,7 @@ fun FormContent(form: FormSeries?, advice: TodayAdvice?, monotony: MonotonyResul
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (advice != null) item { AdviceCard(advice) }
+        if (status != null) item { TrainingStatusCard(status) }
         if (form == null) {
             item {
                 SurfaceCard {

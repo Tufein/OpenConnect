@@ -38,7 +38,7 @@ sealed interface ZonesAction {
 }
 
 /** One colour per zone, from a calm blue to red. */
-private val ZONE_COLORS = listOf(Color(0xFF7E9CB5), Color(0xFF4CAF50), Color(0xFFFFC107), Color(0xFFFF9800), Color(0xFFF44336))
+internal val ZONE_COLORS = listOf(Color(0xFF7E9CB5), Color(0xFF4CAF50), Color(0xFFFFC107), Color(0xFFFF9800), Color(0xFFF44336))
 
 private fun zoneName(zone: Int): Int = when (zone) {
     1 -> R.string.zone_name_1
@@ -69,6 +69,11 @@ fun ZonesContent(state: ZonesState, onAction: (ZonesAction) -> Unit, contentPadd
             item { ZoneTableCard(overview.ranges) }
             item { WeekCard(overview) }
             item { EarlierWeeksCard(overview.weeks.dropLast(1).reversed()) }
+            item { ThresholdCard(state.threshold) }
+        }
+        state.thresholdPace?.let { pace ->
+            item { PaceZonesCard(state.vo2max, pace, state.paceRanges, state.paceWeeks) }
+            if (state.paces.isNotEmpty()) item { TrainingPacesCard(state.vo2max, state.paces) }
         }
         item {
             Text(
