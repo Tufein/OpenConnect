@@ -28,6 +28,19 @@ data class GoalProgress(val goal: Int, val done: Double) {
     val reached: Boolean get() = goal > 0 && done >= goal
 }
 
+/** The three weekly goals, in the order the cards show them. */
+enum class GoalKind { INTENSITY, DISTANCE, ACTIVITIES }
+
 data class WeeklyGoalProgress(val intensity: GoalProgress, val distance: GoalProgress, val activities: GoalProgress) {
     val reachedCount: Int get() = listOf(intensity, distance, activities).count { it.reached }
+
+    /** Which of the goals are reached, so a screen or a level-up can say which. */
+    val reachedKinds: Set<GoalKind>
+        get() = GoalKind.entries.filterTo(LinkedHashSet()) { kind ->
+            when (kind) {
+                GoalKind.INTENSITY -> intensity.reached
+                GoalKind.DISTANCE -> distance.reached
+                GoalKind.ACTIVITIES -> activities.reached
+            }
+        }
 }

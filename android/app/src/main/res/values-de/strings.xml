@@ -721,7 +721,7 @@
     <string name="look_sounds_note">Eine kurze Melodie, wenn eine Synchronisierung etwas Neues bringt, während Cercis geöffnet ist. Auf dem Telefon selbst erzeugt, ohne Tondateien; aus, bis du sie einschaltest.</string>
     <string name="look_sounds_play">Melodie abspielen</string>
     <string name="levelup_switch">Level-up-Meldungen</string>
-    <string name="levelup_note">Eine kurze Meldung, wenn neue Daten eine Trophäe oder ein neues Level freischalten, mit eigener Melodie, wenn die 8-Bit-Töne an sind. Ein großer Import bleibt still.</string>
+    <string name="levelup_note">Eine kurze Meldung, wenn neue Daten eine Trophäe, ein neues Level, einen neuen Rekord oder ein Wochenziel bringen, mit eigener Melodie, wenn die 8-Bit-Töne an sind. Ein großer Import bleibt still.</string>
     <string name="levelup_trophy">Trophäe freigeschaltet: %1$s</string>
     <string name="levelup_trophies">%1$d Trophäen freigeschaltet</string>
     <string name="levelup_level">Level up! Du bist jetzt Level %1$d</string>
@@ -1664,4 +1664,12 @@
     <string name="plan_calendar_name">Cercis: %1$s</string>
     <string name="action_export_json">Alle Daten (JSON)</string>
     <string name="settings_json_body">Alle Daten (JSON) schreibt denselben Inhalt als Klartext mit einem Datensatz pro Zeile, beschrieben in docs/OPEN-FORMAT.md des Projekts, damit du ihn ohne diese App lesen kannst. Wiederherstellen liest ihn wieder ein, wie die Sicherungsdatei.</string>
+    <string name="levelup_record">Neuer Rekord! %1$s, %2$s: %3$s</string>
+    <string name="levelup_records">%1$d neue Rekorde (%2$s)</string>
+    <string name="levelup_goal_intensity">Wochenziel erreicht: Intensitätsminuten</string>
+    <string name="levelup_goal_distance">Wochenziel erreicht: Distanz</string>
+    <string name="levelup_goal_activities">Wochenziel erreicht: Aktivitäten</string>
+    <string name="levelup_goals">%1$d Wochenziele erreicht</string>
+    <string name="plan_continue_title">WEITER?</string>
+    <string name="plan_continue_body">Woche %1$d wurde verpasst. In Woche %2$d noch einmal spielen?</string>
 </resources>

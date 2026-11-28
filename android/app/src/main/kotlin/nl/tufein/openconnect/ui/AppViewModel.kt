@@ -59,6 +59,7 @@ import nl.tufein.openconnect.core.SyncLog
 import nl.tufein.openconnect.core.retro.Chiptune
 import nl.tufein.openconnect.core.retro.Initials
 import nl.tufein.openconnect.core.retro.LevelUp
+import nl.tufein.openconnect.core.retro.Milestones
 import nl.tufein.openconnect.core.SyncLogEntry
 import nl.tufein.openconnect.core.ArchiveImport
 import nl.tufein.openconnect.health.HealthUi
@@ -733,12 +734,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun loadTrophies() = io {
         val change = synchronized(trophyLock) {
             val after = AchievementsCalculator.compute(repo, ZoneId.systemDefault())
-            val before = _trophies.value.achievements
+            val today = LocalDate.now(ZoneOffset.UTC)
+            // Days in the records and in the weekly goals are UTC days, like the rest of the figures built on them.
+            val now = Milestones.of(after, repo.listActivities(limit = 100_000), container.stats.weeklySummary(today), container.settings.weeklyGoals, today)
+            val before = lastMilestones
+            lastMilestones = now
             _trophies.value = TrophiesState(loaded = true, achievements = after)
-            LevelUp.between(before, after)
+            LevelUp.next(before, now)
         }
         if (change != null && container.settings.levelUps) celebrate(change)
     }
+
+    /** The last numbers a level-up was compared with; only in memory, so the first look after opening the app is quiet. */
+    private var lastMilestones: Milestones? = null
 
     /** The retro pack's level-up: a message everyone can read (TalkBack too) and, with the sounds on, its own tune. */
     private fun celebrate(change: LevelUp) {
@@ -748,6 +756,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     if (change.keys.size == 1) text(R.string.levelup_trophy, text(trophyTitle(change.keys.first())))
                     else text(R.string.levelup_trophies, change.keys.size)
                 is LevelUp.Level -> text(R.string.levelup_level, change.level)
+                is LevelUp.Records -> {
+                    val first = change.events.first()
+                    if (change.events.size == 1) {
+                        val locale = AppLocale.wrap(getApplication(), container.settings.appLanguage).resources.configuration.locales[0]
+                        text(R.string.levelup_record, text(sportLabel(first.sport)), text(recordNameRes(first.kind)), recordValues(first, locale).first)
+                    } else {
+                        text(R.string.levelup_records, change.events.size, text(sportLabel(first.sport)))
+                    }
+                }
+                is LevelUp.GoalsReached ->
+                    if (change.kinds.size == 1) text(goalReachedRes(change.kinds.first()))
+                    else text(R.string.levelup_goals, change.kinds.size)
             },
         )
         if (container.settings.retroSounds) _jingles.tryEmit(change.tune)

@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.23.0, 2026-11-28)
+## 1. Waar we staan (v1.24.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -65,6 +65,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.23.0: open formaat.** Onder Instellingen staat *Alle gegevens (JSON)*: dezelfde inhoud als de back-up als gewone
   tekst met één record per regel, beschreven in `docs/OPEN-FORMAT.md` en door Herstellen weer in te lezen; en je trainingsplan
   is als agendabestand (`.ics`) te bewaren, met vaste identiteiten zodat opnieuw importeren bijwerkt in plaats van verdubbelt.
+- **Sinds v1.24.0: Retro, deel 5.** Een level-up-melding ook bij een nieuw persoonlijk record (met sport, soort en waarde)
+  en bij een weekdoel dat net gehaald is; en in de stijl Retro vraagt het plan na een gemiste week "CONTINUE?", met
+  dezelfde twee keuzes (Toepassen, Niet nu) als altijd.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -236,9 +239,9 @@ de contrasttest.
 | G1 | ✅ v1.18.0 **Trofeeënkast in pixels:** de bestaande trofeeën krijgen eigen 16×16-pixelbadges (als vector, dus geen APK-groei), met de datum waarop je ze haalde | Schermtest; elke trofee heeft een tekening en een TalkBack-tekst | M | — |
 | G2 | ✅ v1.15.0 **CRT-look:** een optionele laag met scanlijnen voor de stijl Retro (een zachte gloed kan later) | Contrasttest en schermafbeelding in de test | S/M | — |
 | G3 | ✅ v1.15.0 **LCD-palet:** vier tinten groen zoals een oud handheld-scherm, als zevende palet | Contrasttest op elke tekstkleur | S | — |
-| G4 | ✅ v1.16.0 voor trofeeën en levels (record en weekdoel volgen in v1.19.0) **Level-up:** een korte felicitatie bij een nieuwe trofee, een nieuw level, een nieuw record of een gehaald weekdoel | Schermtest; geen animatie, dus niets uit te zetten bij *Animaties verwijderen*; TalkBack leest de melding voor | S | — |
+| G4 | ✅ v1.16.0 voor trofeeën en levels, v1.24.0 voor record en weekdoel **Level-up:** een korte felicitatie bij een nieuwe trofee, een nieuw level, een nieuw record of een gehaald weekdoel | Schermtest; geen animatie, dus niets uit te zetten bij *Animaties verwijderen*; TalkBack leest de melding voor | S | — |
 | G5 | ✅ v1.15.0 en v1.16.0 (bij een sync, een trofee en een level) **8-bit-geluidjes** bij een record of een afgeronde sync, op de telefoon zelf opgewekt (geen geluidsbestanden), standaard uit | Test op de toongenerator; geluid alleen als het aan staat | S | — |
-| G6 | **"Continue?"** na een gemiste week: het voorstel van het schema dat meedenkt, als speels scherm met Toepassen of Niet nu | Schermtest op beide knoppen | S | — |
+| G6 | ✅ v1.24.0 **"Continue?"** na een gemiste week: het voorstel van het schema dat meedenkt, als speels scherm met Toepassen of Niet nu | Schermtest op beide knoppen | S | — |
 | G7 | **Pixel-heatmap:** de heatmap als blokjeskaart in de stijl Retro | Schermtest | S | — |
 | G8 | **Widgets in elke stijl,** ook Retro en LCD | Glance-test per stijl | S | G3 |
 | G9 | ✅ v1.17.0 (als *Eregalerij* op de tab Trofeeën; de naam Hi-score was al van de jaarkaart) **Highscore-tabel per afstand** met initialen die je zelf kiest (drie letters), naast de bestaande records | Schermtest; back-up bewaart de initialen | S | — |
@@ -314,14 +317,14 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.18.0** ✅ | Retro, deel 4 | Pixeltrofeeën (G1) en Op deze dag (E7) | M |
 | **v1.19.0** ✅ | Looptechniek | Grade-adjusted pace (C1), cadans en paslengte (C6), intervallen (C2), splits op dezelfde route (C10) | M |
 | **later** ❓ | Zonder waarschuwingen | Eigen sleutelkluis (H3), nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon, omdat een fout in de migratie zijn sleutels kost | M |
-| **later** | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
 | **v1.20.0** ✅ | Drempel | Drempelschatting (C3), tempozones en trainingstempo's (C4), trainingsstatus (C5) | M |
 | **v1.21.0** ✅ | Gezondheid door de jaren | Jaar op jaar (D1), HRV-band (D2), ademhaling en SpO2 (D6) | M |
 | **later** | Slaap en ziekte | Slaapregelmaat (D3, wacht op slaaptijden), ziek of geblesseerd (D4) | M |
 | **v1.22.0** ✅ | Eerlijke coach, deel 1 | Coach zonder AI (F1), zien wat er weggaat (F2) | M |
 | **v1.23.0** ✅ | Open formaat | Open JSON (K1), schema als agenda (K2) | M |
+| **v1.24.0** ✅ | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
 | **later** | Prullenbak en bewerken | Prullenbak (E4) en achteraf bewerken (E5): beide raken het schema en moeten een herimport van het horloge overleven | M |
-| **v1.24.0** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
+| **later** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
 | **later** | Eerlijke coach, deel 2 | "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
 | **v1.25.0** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
 | **v1.26.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
@@ -485,6 +488,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.21.0 | Gezondheid door de jaren: stappen, slaap en rusthartslag per jaar, je HRV tegenover je eigen normale band (28 nachten ervoor, een standaarddeviatie) en ademhaling en bloedzuurstof als trend met een regel voor te weinig metingen; D3 (slaapregelmaat) wacht op slaaptijden |
 | v1.22.0 | Eerlijke coach, deel 1: de Coach-tab werkt zonder AI-sleutel (terugblik op je laatste planweek, weekdoelen, belasting en stijging, en advies voor vandaag uit regels, elke zin met zijn bron) en toont met een sleutel de exacte tekst die de volgende vraag naar Claude of Gemini stuurt; F3 en F4 blijven staan |
 | v1.23.0 | Open formaat: *Alle gegevens (JSON)* (de back-up als gewone tekst, één record per regel, beschreven in docs/OPEN-FORMAT.md, door Herstellen weer in te lezen, met een bevroren versie-1-bestand als test) en het trainingsplan als agendabestand (RFC 5545, vaste identiteiten); E4 en E5 blijven staan omdat ze het schema raken |
+| v1.24.0 | Retro, deel 5: de level-up-melding noemt ook een nieuw persoonlijk record (sport, soort en waarde; een run die al in de lijst stond of een oude run die laat binnenkomt telt niet, en een verwijderde beste run maakt de volgende geen record) en een weekdoel dat net gehaald is (alleen als de doelen zelf niet veranderd zijn en een nieuwe week begint bij nul); steeds één melding, in de volgorde trofee, level, record, weekdoel; in de stijl Retro heet de planvoorstelkaart *CONTINUE?* met dezelfde knoppen |
 
 ## 9. Hoe releases werken
 

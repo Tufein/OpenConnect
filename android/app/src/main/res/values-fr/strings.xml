@@ -722,7 +722,7 @@
     <string name="look_sounds_note">Un court air quand une synchronisation apporte du nouveau, pendant que Cercis est ouvert. Créé sur le téléphone même, sans fichier son ; désactivé tant que vous ne l\'activez pas.</string>
     <string name="look_sounds_play">Écouter l\'air</string>
     <string name="levelup_switch">Messages de niveau</string>
-    <string name="levelup_note">Un court message quand de nouvelles données débloquent un trophée ou un nouveau niveau, avec son propre air si les sons 8 bits sont activés. Une grosse importation reste silencieuse.</string>
+    <string name="levelup_note">Un court message quand de nouvelles données débloquent un trophée, un nouveau niveau, un nouveau record ou un objectif de la semaine, avec son propre air si les sons 8 bits sont activés. Une grosse importation reste silencieuse.</string>
     <string name="levelup_trophy">Trophée débloqué : %1$s</string>
     <string name="levelup_trophies">%1$d trophées débloqués</string>
     <string name="levelup_level">Niveau supérieur ! Vous êtes maintenant niveau %1$d</string>
@@ -1668,4 +1668,12 @@
     <string name="plan_calendar_name">Cercis : %1$s</string>
     <string name="action_export_json">Toutes les données (JSON)</string>
     <string name="settings_json_body">Toutes les données (JSON) écrit le même contenu en texte brut, un enregistrement par ligne, décrit dans docs/OPEN-FORMAT.md du projet, pour que tu puisses le lire sans cette appli. La restauration le relit, comme le fichier de sauvegarde.</string>
+    <string name="levelup_record">Nouveau record ! %1$s, %2$s : %3$s</string>
+    <string name="levelup_records">%1$d nouveaux records (%2$s)</string>
+    <string name="levelup_goal_intensity">Objectif de la semaine atteint : minutes d\'intensité</string>
+    <string name="levelup_goal_distance">Objectif de la semaine atteint : distance</string>
+    <string name="levelup_goal_activities">Objectif de la semaine atteint : activités</string>
+    <string name="levelup_goals">%1$d objectifs de la semaine atteints</string>
+    <string name="plan_continue_title">CONTINUER ?</string>
+    <string name="plan_continue_body">La semaine %1$d a été manquée. La rejouer en semaine %2$d ?</string>
 </resources>

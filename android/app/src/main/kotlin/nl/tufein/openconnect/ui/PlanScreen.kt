@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -268,6 +269,19 @@ private fun PlanProposalCard(
     onDismiss: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // In the Retro style the proposal is asked like an arcade cabinet asks it (v1.24.0). Same two choices, same buttons.
+        if (LocalStyle.current == Style.RETRO) {
+            Text(
+                stringResource(R.string.plan_continue_title),
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                stringResource(R.string.plan_continue_body, proposal.source.week.number, proposal.target.number),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
         Text(
             stringResource(R.string.plan_adjustment_weeks, proposal.source.week.number, proposal.target.number),
             style = MaterialTheme.typography.titleMedium,

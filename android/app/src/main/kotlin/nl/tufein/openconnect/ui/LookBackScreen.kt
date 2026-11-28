@@ -336,15 +336,15 @@ internal fun recordValues(event: RecordEvent, locale: Locale): Pair<String, Stri
     return recordValue(event, event.value, locale, fine = true) to recordValue(event, event.previousValue, locale, fine = true)
 }
 
+internal fun recordNameRes(kind: RecordKind): Int = when (kind) {
+    RecordKind.LONGEST_DISTANCE -> R.string.record_longest_distance
+    RecordKind.LONGEST_DURATION -> R.string.record_longest_duration
+    RecordKind.MOST_ELEVATION -> R.string.record_most_elevation
+    RecordKind.FASTEST_PACE -> R.string.record_fastest_pace
+}
+
 @Composable
-private fun recordName(kind: RecordKind): String = stringResource(
-    when (kind) {
-        RecordKind.LONGEST_DISTANCE -> R.string.record_longest_distance
-        RecordKind.LONGEST_DURATION -> R.string.record_longest_duration
-        RecordKind.MOST_ELEVATION -> R.string.record_most_elevation
-        RecordKind.FASTEST_PACE -> R.string.record_fastest_pace
-    },
-)
+private fun recordName(kind: RecordKind): String = stringResource(recordNameRes(kind))
 
 /** When each record was beaten, newest first; a tap opens the activity that did it. */
 @Composable

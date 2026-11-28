@@ -724,7 +724,7 @@
     <string name="look_sounds_note">A short tune when a sync brings in something new, while Cercis is open. Made on the phone itself, no sound files; off until you switch it on.</string>
     <string name="look_sounds_play">Play tune</string>
     <string name="levelup_switch">Level-up messages</string>
-    <string name="levelup_note">A short message when new data unlocks a trophy or a new level, with its own tune if the 8-bit sounds are on. A big import stays quiet.</string>
+    <string name="levelup_note">A short message when new data unlocks a trophy, a new level, a new record or a weekly goal, with its own tune if the 8-bit sounds are on. A big import stays quiet.</string>
     <string name="levelup_trophy">Trophy unlocked: %1$s</string>
     <string name="levelup_trophies">%1$d trophies unlocked</string>
     <string name="levelup_level">Level up! You reached level %1$d</string>
@@ -1664,4 +1664,12 @@
     <string name="plan_calendar_name">Cercis: %1$s</string>
     <string name="action_export_json">All data (JSON)</string>
     <string name="settings_json_body">All data (JSON) writes the same content as plain text with one record per line, described in docs/OPEN-FORMAT.md of the project, so you can read it without this app. Restore reads it back, like the backup file.</string>
+    <string name="levelup_record">New record! %1$s, %2$s: %3$s</string>
+    <string name="levelup_records">%1$d new records (%2$s)</string>
+    <string name="levelup_goal_intensity">Weekly goal reached: intensity minutes</string>
+    <string name="levelup_goal_distance">Weekly goal reached: distance</string>
+    <string name="levelup_goal_activities">Weekly goal reached: activities</string>
+    <string name="levelup_goals">%1$d weekly goals reached</string>
+    <string name="plan_continue_title">CONTINUE?</string>
+    <string name="plan_continue_body">Week %1$d was missed. Play it again in week %2$d?</string>
 </resources>
