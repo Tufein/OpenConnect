@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.31.0: thuisbasis: je telefoon schrijft naar je eigen server, en een webhook bij een nieuwe activiteit
+
+Twee stukken die bij elkaar horen. **De app kan naar je eigen OpenConnect-server schrijven** (J3): na elke synchronisatie gaan je activiteiten met hun routes, je dagen en je nachten naar een server die jij host, alleen over HTTPS, met een token. En **de server kan een ander systeem laten weten dat er een nieuwe activiteit is** (K4), bijvoorbeeld Home Assistant of n8n. Beide staan uit tot je ze …
+
+[Release notes](docs/releases/v1.31.0.md)
+
 ## v1.30.0: koppelbaar: Tasker en Home Assistant, een hele export op de server, en Python 3.14
 
 Spoor K (open en koppelbaar) en spoor J (de server) krijgen er drie bij. **Tasker en Home Assistant** kunnen een korte samenvatting van je dag lezen als jij dat aanzet (K3). Op de server leest **`openconnect import export.zip`** een hele Garmin- of Strava-export met precies de regels van de app (J2). En de server wordt nu ook op **Python 3.14** getest (J4). Er is geen schemawijziging.

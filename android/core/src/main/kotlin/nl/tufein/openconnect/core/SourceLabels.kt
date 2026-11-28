@@ -22,6 +22,8 @@ enum class DataSourceKind(val key: String) {
     KEY_VAULT_AND_LOCK("key-vault-lock"),
     /** v1.30.0: the summary for Tasker and Home Assistant. */
     AUTOMATION("automation"),
+    /** v1.31.0: the phone writes to the person's own OpenConnect server. */
+    HOME_SERVER("home-server"),
 }
 
 /**
@@ -60,6 +62,7 @@ object SourceLabels {
         DataSourceKind.UPDATER,
         DataSourceKind.KEY_VAULT_AND_LOCK,
         DataSourceKind.AUTOMATION,
+        DataSourceKind.HOME_SERVER,
         -> SourceStatus(kind)
     }
 

@@ -67,6 +67,24 @@ object Backup {
         onePerLine(root(repo, now, userData))
 
     /**
+     * v1.31.0 (J3): the open format with only [activities], [daily] and [sleep], for the phone's push to the person's own
+     * server. The same layout and the same records as a full file, so the server reads it with the same rules and
+     * `docs/examples/phone-push-v1.json` is a file the app could also restore. Nothing else (body, water, readings, rings,
+     * what the person wrote) is in it.
+     */
+    fun writePart(activities: List<Activity>, daily: List<DailySummary>, sleep: List<SleepSummary>, now: Instant): String =
+        onePerLine(
+            buildJsonObject {
+                put("format", FORMAT)
+                put("version", VERSION)
+                put("createdAt", now.toString())
+                put("activities", JsonArray(activities.map(::activityJson)))
+                put("daily", JsonArray(daily.map(::dailyJson)))
+                put("sleep", JsonArray(sleep.map(::sleepJson)))
+            },
+        )
+
+    /**
      * Valid JSON with one record per line: every top-level key on its own line and every activity, day, night and reading
      * on a line of its own. Readable in any text editor, easy for `grep` and `jq`, and without the thousands of lines per run
      * that fully indented JSON would make of a track.

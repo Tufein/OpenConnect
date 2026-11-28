@@ -631,6 +631,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Whether the summary for Tasker and Home Assistant is broadcast (v1.30.0). */
     val automation: StateFlow<Boolean> = _automation.asStateFlow()
 
+    /** The card *Your own server* (v1.31.0). */
+    val homeServer: StateFlow<nl.tufein.openconnect.homeserver.HomeServerUi> = container.homeServer.state
+
+    fun homeServerAction(action: nl.tufein.openconnect.homeserver.HomeServerAction) = container.homeServer.act(action)
+
     fun setShareWithAutomation(on: Boolean) = io {
         container.settings.shareWithAutomation = on
         _automation.value = on

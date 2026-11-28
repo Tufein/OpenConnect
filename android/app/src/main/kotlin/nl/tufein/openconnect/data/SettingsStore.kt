@@ -235,6 +235,35 @@ class SettingsStore(
         get() = prefs.getBoolean(KEY_AUTOMATION, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTOMATION, value).apply()
 
+    /**
+     * The person's own OpenConnect server (v1.31.0): the address and the switch are plain preferences, the phone token is
+     * encrypted like the other keys and never written in plain text, and the ledger says what the server already has.
+     * Preferences, so *Delete all data* leaves them; the card's *Forget server* clears them.
+     */
+    val homeServer: nl.tufein.openconnect.homeserver.HomeServerSettings = object : nl.tufein.openconnect.homeserver.HomeServerSettings {
+        override val canStoreToken: Boolean get() = securePrefs != null
+
+        override var address: String?
+            get() = prefs.getString(KEY_HOME_SERVER_ADDRESS, null)?.takeIf { it.isNotBlank() }
+            set(value) = prefs.edit().apply { if (value.isNullOrBlank()) remove(KEY_HOME_SERVER_ADDRESS) else putString(KEY_HOME_SERVER_ADDRESS, value.trim()) }.apply()
+
+        override var token: String?
+            get() = secret(KEY_HOME_SERVER_TOKEN)
+            set(value) = putSecret(KEY_HOME_SERVER_TOKEN, value, trim = true)
+
+        override var on: Boolean
+            get() = prefs.getBoolean(KEY_HOME_SERVER_ON, false)
+            set(value) = prefs.edit().putBoolean(KEY_HOME_SERVER_ON, value).apply()
+
+        override var ledger: String?
+            get() = prefs.getString(KEY_HOME_SERVER_LEDGER, null)
+            set(value) = prefs.edit().apply { if (value == null) remove(KEY_HOME_SERVER_LEDGER) else putString(KEY_HOME_SERVER_LEDGER, value) }.apply()
+
+        override var lastOkMs: Long
+            get() = prefs.getLong(KEY_HOME_SERVER_LAST_OK, 0L)
+            set(value) = prefs.edit().putLong(KEY_HOME_SERVER_LAST_OK, value).apply()
+    }
+
     /** The charge of the things this app talks to; -1 or 0 time means it was never reported. */
     var watchBattery: Int
         get() = prefs.getInt(KEY_WATCH_BATTERY, -1)
@@ -557,6 +586,11 @@ class SettingsStore(
         private const val KEY_INITIALS = "retro_initials"
         private const val KEY_KEPT_DOUBLES = "kept_doubles"
         private const val KEY_AUTOMATION = "share_with_automation"
+        private const val KEY_HOME_SERVER_ADDRESS = "home_server_address"
+        private const val KEY_HOME_SERVER_TOKEN = "home_server_token"
+        private const val KEY_HOME_SERVER_ON = "home_server_on"
+        private const val KEY_HOME_SERVER_LEDGER = "home_server_ledger"
+        private const val KEY_HOME_SERVER_LAST_OK = "home_server_last_ok"
         private const val KEY_STYLE = "theme_style"
         private const val KEY_SIGNALS = "theme_signals"
         private const val KEY_RINGS = "theme_rings"

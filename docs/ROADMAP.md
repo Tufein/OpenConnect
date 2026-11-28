@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.30.0, 2026-11-28)
+## 1. Waar we staan (v1.31.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -92,6 +92,11 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   `nl.tufein.openconnect.SUMMARY`, alleen lezen, alleen bij een verandering, beschreven in `docs/AUTOMATION.md` en op de
   privacypagina. Op de server leest `openconnect import export.zip` een hele Garmin- of Strava-export met de regels van de
   app (nooit overschrijven of verdubbelen), en de server wordt ook op Python 3.14 getest.
+- **Sinds v1.31.0: thuisbasis.** De app kan naar je eigen OpenConnect-server schrijven (Instellingen, *Je eigen server*):
+  activiteiten met routes, dagen en nachten, na elke synchronisatie, alleen over HTTPS met een token
+  (`OPENCONNECT_PHONE_TOKEN`); de server overschrijft of verdubbelt nooit een training die hij al heeft. En de server kan
+  bij elke nieuwe activiteit van de laatste zeven dagen een ondertekend bericht zonder route naar je eigen adres sturen
+  (`OPENCONNECT_ACTIVITY_WEBHOOK_URL`). Beschreven in `docs/HOME-SERVER.md`.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -302,7 +307,7 @@ de contrasttest.
 |---|-----|----------------------------|------|----------|
 | J1 | ✅ v1.13.13 Fuzz-tests op de GPX-, TCX- en FIT-lezers | `tests/unit/test_formats_fuzz.py` | S | — |
 | J2 | ✅ v1.30.0 **`openconnect import archief.zip`** met dezelfde regels als de app (nooit overschrijven of verdubbelen) | Dezelfde testarchieven als de app | M | — |
-| J3 | **De telefoon schrijft naar je eigen server** (opt-in, token, alleen HTTPS) | Integratietest app-formaat naar server | L | K1 |
+| J3 | ✅ v1.31.0 **De telefoon schrijft naar je eigen server** (opt-in, token, alleen HTTPS) | Integratietest app-formaat naar server | L | K1 |
 | J4 | ✅ v1.30.0 Python 3.14 in de testmatrix | CI-matrix | S | — |
 | J5 | Docker-image voor arm64 (Raspberry Pi) naast amd64, als release-bijlage of in de pakketregistry van de repository | Build in CI op beide architecturen | S/M | — |
 | J6 | Zakelijke Garmin-OAuth (Developer Program) | Proef tegen Garmin | M | ❓ goedkeuring van Garmin |
@@ -314,7 +319,7 @@ de contrasttest.
 | K1 | ✅ v1.23.0 **Eigen open formaat:** gedocumenteerd, versiebeheerd JSON naast CSV, dat de app ook weer inleest | Een test per schemaversie: export, import, gelijk | M | — |
 | K2 | ✅ v1.23.0 **Het schema als agenda:** het trainingsplan exporteren als iCalendar-bestand | Test tegen de iCalendar-regels | S | — |
 | K3 | ✅ v1.30.0 **Koppelen met Tasker en Home Assistant:** alleen lezen, standaard uit, met een regel op de privacypagina | Robolectric-test op de koppeling en de schakelaar | M | — |
-| K4 | **Webhook naar je eigen server** bij een nieuwe activiteit | Test met een nepserver | S/M | J3 |
+| K4 | ✅ v1.31.0 **Webhook naar je eigen server** bij een nieuwe activiteit | Test met een nepserver | S/M | J3 |
 
 ### L. Documentatie en community
 
@@ -357,7 +362,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
 | **v1.29.0** ✅ | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.30.0** ✅ | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
-| **v1.31.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
+| **v1.31.0** ✅ | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
 | **v1.32.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
 | **v1.33.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **v1.34.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
@@ -523,6 +528,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.28.0 | Eerlijke coach, deel 2: een antwoord van de coach draagt `TokenUsage` (Claude: invoer inclusief de gecachte delen en uitvoer; Gemini: prompt en kandidaat plus het denkwerk, dat ook betaald wordt), de Coach-tab toont het onder elk antwoord en bovenaan voor het hele gesprek, in tokens en nooit in geld; onleesbare of negatieve getallen geven geen telling en nooit een fout; `claude-fable-5-2` staat vooraan in de modellenkeuze, de standaard blijft `claude-opus-5-5` omdat niet elke sleutel het nieuwste model mag gebruiken; F3 blijft open |
 | v1.29.0 | Geschiedenis heel: `Duplicates.find` groepeert activiteiten die binnen 90 seconden van de eerste van de groep beginnen (dezelfde regel als de archief-import), nieuwste eerst; *Niet dezelfde* onthoudt de groep op zijn sleutel tot er een derde opname bij komt; `ActivityMerge` houdt de opname met GPS (dan het langste spoor, dan hartslag, dan de langste, dan de kleinste id) en neemt van de andere alleen wat ontbreekt, hartslag, cadans en vermogen per punt op hoogstens 5 seconden; een met de hand gekozen schoen verhuist mee; `ForgottenStop` vindt een staart van minstens vijf minuten binnen 30 m van het laatste GPS-punt en knipt die eraf (duur, afstand, hartslag, calorieën opnieuw); ongedaan maken zet alles terug zoals het was, tot de volgende ingreep of tot de app sluit; geen schemawijziging |
 | v1.30.0 | Koppelbaar: `AutomationSummary` bouwt de samenvatting (alleen wat bekend is, nooit nul in plaats van onbekend, nooit namen, routes, journaal of sleutels), `AutomationBridge` stuurt hem als impliciete broadcast `nl.tufein.openconnect.SUMMARY` alleen met de schakelaar aan en alleen bij een verandering, ook na een sync in de achtergrond; geen ontvanger, dus geen opdrachten terug; nieuw onderwerp in het privacyregister (andere apps op deze telefoon, telt als vertrekken omdat Home Assistant doorstuurt); `docs/AUTOMATION.md` met Tasker en Home Assistant; server: `services/archive.py` loopt door ZIP's (drie diep), gzip-leden en FIT/GPX/TCX met de 90-secondenregel, grenzen tegen een ZIP-bom en een rapport, via `openconnect import`; Python 3.14 in de CI-matrix |
+| v1.31.0 | Thuisbasis: `HomeServerPush` stuurt wat de server nog niet heeft in het open formaat (`Backup.writePart`), gzip, in pakketjes van 20 (minder bij 413), met een grootboek van verstuurde ids en de laatste twee dagen opnieuw; alleen HTTPS, token versleuteld, nooit een doorverwijzing volgen; kaart *Je eigen server* met een uitkomst per antwoord; server: `POST /api/phone/push` met `OPENCONNECT_PHONE_TOKEN` (eigen token, langs de inlogcookie), zelfde id werkt bij, andere bron binnen 90 s nooit overschreven, een dag houdt wat alleen de server weet; `ActivityWebhook` met HMAC-handtekening voor nieuwe activiteiten van de laatste zeven dagen via `Repository.on_new_activity`; één voorbeeldbestand `docs/examples/phone-push-v1.json` dat beide kanten testen |
 
 ## 9. Hoe releases werken
 

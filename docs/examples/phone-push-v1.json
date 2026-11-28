@@ -1,0 +1,14 @@
+{
+  "format": "openconnect-backup",
+  "version": 1,
+  "createdAt": "2026-11-28T07:00:00Z",
+  "activities": [
+    {"id":"ble:2026-11-28T06:30:00Z","source":"ble","externalId":"fit-1234","name":"Morning run","sport":"running","startTime":"2026-11-28T06:30:00Z","durationS":20.0,"distanceM":60.5,"elevationGainM":1.0,"avgHr":142,"maxHr":151,"calories":4,"deviceName":"fenix 8","track":[["2026-11-28T06:30:00Z",52.0907,5.1214,4.2,138,84,null,0.0],["2026-11-28T06:30:10Z",52.0909,5.1216,4.6,142,86,null,30.2],["2026-11-28T06:30:20Z",null,null,null,151,null,null,60.5]]}
+  ],
+  "daily": [
+    {"date":"2026-11-28","steps":8421,"stepsGoal":8000,"distanceM":6120.0,"activeKcal":412,"floorsClimbed":7,"moderateIntensityMin":22,"vigorousIntensityMin":18,"restingHr":48,"minHr":44,"maxHr":151,"avgStress":27,"maxStress":88,"bodyBatteryHigh":91,"bodyBatteryLow":23,"hrvMs":61,"spo2Avg":96,"spo2Min":91,"respirationAvg":14.5}
+  ],
+  "sleep": [
+    {"date":"2026-11-28","durationS":26100,"deepS":5400,"lightS":14400,"remS":6300,"awakeS":1200,"score":84}
+  ]
+}

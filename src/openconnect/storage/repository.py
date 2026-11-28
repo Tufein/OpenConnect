@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import zlib
+from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 
 from openconnect.domain import (
@@ -63,11 +65,18 @@ _LIST_COLUMNS = (
 class Repository:
     def __init__(self, db: Database) -> None:
         self.db = db
+        # v1.31.0 (K4): told about each activity that was not here before, after it is stored.
+        self.on_new_activity: Callable[[Activity], None] | None = None
 
     # ---- activities
 
     def upsert_activity(self, a: Activity) -> None:
         with self.db.transaction() as conn:
+            existed = (
+                self.on_new_activity is not None
+                and conn.execute("SELECT 1 FROM activities WHERE id = ?", (a.id,)).fetchone()
+                is not None
+            )
             conn.execute(
                 """INSERT INTO activities (id, source, external_id, name, sport, start_time,
                        duration_s, distance_m, elevation_gain_m, avg_hr, max_hr, calories,
@@ -86,6 +95,10 @@ class Repository:
                     a.avg_hr, a.max_hr, a.calories, a.device_name, _encode_track(a.track),
                 ),
             )  # fmt: skip
+        if self.on_new_activity is not None and not existed:
+            # A listener must never undo or fail a store.
+            with contextlib.suppress(Exception):
+                self.on_new_activity(a)
 
     def get_activity(self, activity_id: str, include_track: bool = True) -> Activity | None:
         with self.db.transaction() as conn:

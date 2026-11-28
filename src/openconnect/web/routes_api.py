@@ -12,11 +12,14 @@ from starlette.concurrency import run_in_threadpool
 from openconnect.ai.provider import ReportError
 from openconnect.domain import Activity, DailySummary, GeneratedReport, Sport
 from openconnect.formats import SUPPORTED_FORMATS, FormatError, export_activity, import_activity
+from openconnect.formats.open_format import OpenFormatError
 from openconnect.garmin.client import KINDS, GarminAPIError, GarminRateLimitError
 from openconnect.garmin.ingest import IngestResult, ingest_payload
 from openconnect.garmin.oauth import GarminAuthError
 from openconnect.services.achievements import compute_achievements
+from openconnect.services.phone_push import MAX_BODY_BYTES, PushTooLarge, push
 from openconnect.services.records import activity_splits, best_efforts, personal_records
+from openconnect.web.auth import same_text
 from openconnect.web.context import AppContext
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
@@ -126,6 +129,49 @@ def import_file(file: UploadFile, response: Response, ctx: AppContext = Ctx):
     activity, created = store_upload(ctx, file)
     response.status_code = 201 if created else 200
     return {"created": created, "activity": activity_out(activity)}
+
+
+def _phone_token_ok(request: Request, expected: str) -> bool:
+    scheme, _, given = request.headers.get("authorization", "").partition(" ")
+    return scheme.lower() == "bearer" and bool(given.strip()) and same_text(given.strip(), expected)
+
+
+async def _limited_body(request: Request, limit: int) -> bytes:
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > limit:
+        raise HTTPException(413, f"Body exceeds the {limit // (1024 * 1024)} MB limit")
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise HTTPException(413, f"Body exceeds the {limit // (1024 * 1024)} MB limit")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+@router.post("/phone/push")
+async def phone_push(request: Request, ctx: AppContext = Ctx):
+    """v1.31.0 (J3): the phone sends its new activities, days and nights in the open format.
+
+    Off (404) until ``OPENCONNECT_PHONE_TOKEN`` is set; then only a request with
+    ``Authorization: Bearer <that token>`` is read. The body may be gzip-compressed.
+    """
+    expected = ctx.settings.phone_token
+    if not expected:
+        raise HTTPException(404, "Not Found")
+    if not _phone_token_ok(request, expected):
+        raise HTTPException(401, "Invalid phone token", headers={"WWW-Authenticate": "Bearer"})
+    raw = await _limited_body(request, MAX_BODY_BYTES)
+    try:
+        report = await run_in_threadpool(
+            push, raw, request.headers.get("content-encoding"), ctx.repo
+        )
+    except PushTooLarge as exc:
+        raise HTTPException(413, str(exc)) from exc
+    except OpenFormatError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return report.as_dict()
 
 
 @router.get("/health/daily")

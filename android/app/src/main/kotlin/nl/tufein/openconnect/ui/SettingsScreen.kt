@@ -85,6 +85,8 @@ data class SettingsUi(
     val lockAvailable: Boolean = false,
     /** The summary for Tasker and Home Assistant is broadcast (v1.30.0). */
     val automation: Boolean = false,
+    /** The person's own OpenConnect server (v1.31.0). */
+    val homeServer: nl.tufein.openconnect.homeserver.HomeServerUi = nl.tufein.openconnect.homeserver.HomeServerUi(),
     val sources: SourcesUi = SourcesUi(),
     val look: Look = Look(),
     /** The card under the battery and the optional cards on the front page. */
@@ -169,6 +171,7 @@ fun SettingsScreen(
     onNudges: (Boolean) -> Unit = {},
     onAppLock: (Boolean) -> Unit = {},
     onAutomation: (Boolean) -> Unit = {},
+    onHomeServer: (nl.tufein.openconnect.homeserver.HomeServerAction) -> Unit = {},
     health: HealthUi = HealthUi(),
     onHealthChecked: () -> Unit = {},
     onHealthExport: () -> Unit = {},
@@ -452,6 +455,12 @@ fun SettingsScreen(
                 SwitchRow(checked = ui.automation, onCheckedChange = onAutomation, modifier = Modifier.testTag("automation-switch")) {
                     Text(stringResource(R.string.settings_automation_switch), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+        }
+        // v1.31.0 (J3): the phone writes to the person's own server; off until set up and switched on.
+        item {
+            FoldableCard("settings-home-server", stringResource(R.string.settings_home_server), initiallyOpen = false) {
+                HomeServerBody(ui.homeServer, onHomeServer)
             }
         }
         item {

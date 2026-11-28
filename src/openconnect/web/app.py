@@ -23,6 +23,7 @@ from openconnect.web.context import build_context
 
 WEB_DIR = Path(__file__).parent
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+PHONE_PUSH_PATH = "/api/phone/push"
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
@@ -37,6 +38,7 @@ def create_app(
     provider: ReportProvider | None = None,
     oauth_http: httpx.Client | None = None,
     anthropic_client: Any | None = None,
+    webhook_http: httpx.Client | None = None,
 ) -> FastAPI:
     from openconnect.web import routes_api, routes_ui
 
@@ -55,6 +57,7 @@ def create_app(
         provider=provider,
         oauth_http=oauth_http,
         anthropic_client=anthropic_client,
+        webhook_http=webhook_http,
     )
 
     # Middleware wraps in reverse order of adding: what is added first sits innermost. The login
@@ -63,15 +66,20 @@ def create_app(
     # the login check sees it.
     #
     # When a password is configured, everything except the login page and static files needs a
-    # signed cookie. Health checks stay public so a reverse proxy can still poll /healthz.
+    # signed cookie. Health checks stay public so a reverse proxy can still poll /healthz. The
+    # phone's push (v1.31.0) has no cookie: it carries its own token, checked by the route.
     if settings.password:
 
         @app.middleware("http")
         async def require_login(request: Request, call_next):
             path = request.url.path
-            if path in {"/healthz", "/login", "/ui/login", "/ui/logout"} or path.startswith(
-                "/static/"
-            ):
+            if path in {
+                "/healthz",
+                "/login",
+                "/ui/login",
+                "/ui/logout",
+                PHONE_PUSH_PATH,
+            } or path.startswith("/static/"):
                 return await call_next(request)
             cookie = request.cookies.get(SESSION_COOKIE, "")
             if not valid_session(cookie, settings.password or ""):
