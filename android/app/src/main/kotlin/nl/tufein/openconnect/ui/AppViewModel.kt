@@ -626,6 +626,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val healthConnect: StateFlow<HealthUi> = container.health.state
 
+    private val _automation = MutableStateFlow(container.settings.shareWithAutomation)
+
+    /** Whether the summary for Tasker and Home Assistant is broadcast (v1.30.0). */
+    val automation: StateFlow<Boolean> = _automation.asStateFlow()
+
+    fun setShareWithAutomation(on: Boolean) = io {
+        container.settings.shareWithAutomation = on
+        _automation.value = on
+        container.automation.reset()
+        if (on) container.publishAutomation()
+    }
+
     private val _nudges = MutableStateFlow(container.settings.nudges.enabled)
     val nudges: StateFlow<Boolean> = _nudges.asStateFlow()
 
@@ -738,6 +750,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 todayLocal,
             ),
         )
+        // v1.30.0: Home was worked out again, so Tasker and Home Assistant may have something new (only when on).
+        runCatching { container.publishAutomation(todayLocal) }
     }
 
     fun loadTrophies() = io {

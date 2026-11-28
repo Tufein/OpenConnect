@@ -20,6 +20,8 @@ enum class DataSourceKind(val key: String) {
     AI_GEMINI("ai-gemini"),
     UPDATER("updater"),
     KEY_VAULT_AND_LOCK("key-vault-lock"),
+    /** v1.30.0: the summary for Tasker and Home Assistant. */
+    AUTOMATION("automation"),
 }
 
 /**
@@ -57,6 +59,7 @@ object SourceLabels {
         DataSourceKind.AI_GEMINI,
         DataSourceKind.UPDATER,
         DataSourceKind.KEY_VAULT_AND_LOCK,
+        DataSourceKind.AUTOMATION,
         -> SourceStatus(kind)
     }
 

@@ -101,6 +101,8 @@ class AppContainer(
     /** Starts and stops the job that checks for nudges. Tests pass a fake; the app passes WorkManager. */
     private val nudgeSync: BackgroundSync = BackgroundSync { },
     nudgeSettings: NudgeSettings = settings.nudges,
+    /** Hands the summary for Tasker and Home Assistant to other apps (v1.30.0). Tests pass a fake; the app broadcasts. */
+    automationSender: nl.tufein.openconnect.automation.AutomationSender = nl.tufein.openconnect.automation.AutomationSender { },
     /** Redraws the home-screen widgets after new data arrived. */
     private val widgetRefresh: ((summary: () -> WidgetSummary) -> Unit)? = null,
     /** The phone's Health Connect. Tests pass a fake; the app passes the real one. */
@@ -173,6 +175,16 @@ class AppContainer(
     /** What the home-screen widget shows for [today]. */
     fun widgetSummary(today: LocalDate): WidgetSummary = WidgetSummary.of(repository, stats, settings.weeklyGoals, today)
 
+    /** The summary for Tasker and Home Assistant (v1.30.0); sent only while the person has it switched on. */
+    val automation = nl.tufein.openconnect.automation.AutomationBridge(automationSender) { settings.shareWithAutomation }
+
+    /** Works the summary out and sends it when it changed; nothing is worked out while the switch is off. */
+    fun publishAutomation(today: LocalDate = LocalDate.now()): Boolean {
+        if (!automation.isOn) return automation.publish(emptyMap())
+        val unwell = nl.tufein.openconnect.core.JournalBook.decode(settings.journal).unwellRecently(today)
+        return automation.publish(nl.tufein.openconnect.core.AutomationSummary.of(repository, stats, today, unwell))
+    }
+
     /** What the last syncs did, for the Settings screen. */
     val syncLog = SyncLogKeeper(load = { settings.syncLogText }, save = { settings.syncLogText = it })
     val reports = ReportService(repository, stats)
@@ -203,6 +215,8 @@ class AppContainer(
                 dataChanged.collect { runCatching { refresh { widgetSummary(LocalDate.now()) } } }
             }
         }
+        // New data from the watch or a sync: Tasker and Home Assistant hear about it too, when switched on.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { dataChanged.collect { runCatching { publishAutomation() } } }
     }
 
     /** The in-app updater: GitHub releases, checksum-verified APK in the cache, then Android's installer. */
@@ -359,6 +373,7 @@ class OpenConnectApp : Application() {
             nudgeSync = WorkManagerNudgeSync(this),
             healthConnect = AndroidHealthConnectGateway(this),
             widgetRefresh = { summary -> HomeWidget.refresh(this, summary) },
+            automationSender = nl.tufein.openconnect.automation.AndroidAutomationSender(this),
             ouraSync = nl.tufein.openconnect.sync.WorkManagerOuraSync(this),
             healthSync = nl.tufein.openconnect.sync.WorkManagerHealthSync(this),
             keeper = ForegroundLiveRecording(this),

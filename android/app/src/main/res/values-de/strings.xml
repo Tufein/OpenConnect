@@ -1705,4 +1705,10 @@
     <string name="stop_title">Stoppen vergessen?</string>
     <string name="stop_body">In den letzten %1$d Min. hast du dich kaum bewegt (innerhalb von 30 m vom Ende der Aufzeichnung). Diesen Teil abschneiden? Dauer, Strecke, Herzfrequenz und Kalorien werden aus dem Rest neu berechnet, und du kannst es rückgängig machen.</string>
     <string name="stop_cut">Abschneiden</string>
+    <string name="source_automation">Tasker und Home Assistant</string>
+    <string name="privacy_place_other_apps">andere Apps auf diesem Telefon, die zuhören</string>
+    <string name="settings_automation">Tasker und Home Assistant</string>
+    <string name="settings_automation_body">Teile eine kurze Zusammenfassung mit Automatisierungs-Apps auf diesem Telefon: Schritte, Ruhepuls, HRV, Body Battery, Bereitschaft, Schlaf, die heutige Empfehlung, die Kilometer dieser Woche und deine letzte Aktivität (Sportart, Start, Strecke, Zeit). Sie wird jedes Mal gesendet, wenn sich diese Zahlen ändern. Niemals Namen, Routen, das Tagebuch oder Schlüssel, und Cercis nimmt keine Befehle entgegen.</string>
+    <string name="settings_automation_who">Sie wird als Broadcast %1$s gesendet. Jede App auf diesem Telefon, die darauf hört, kann sie lesen, und Home Assistant leitet sie an deinen eigenen Home-Assistant-Server weiter. docs/AUTOMATION.md erklärt die Einrichtung von Tasker und Home Assistant.</string>
+    <string name="settings_automation_switch">Zusammenfassung teilen</string>
 </resources>

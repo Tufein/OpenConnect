@@ -357,6 +357,7 @@ private fun subjectName(subject: PrivacySubject): String = stringResource(
         PrivacySubject.HEALTH_CONNECT -> R.string.source_health_connect
         PrivacySubject.FILES -> R.string.privacy_subject_files
         PrivacySubject.KEYS -> R.string.source_key_vault_lock
+        PrivacySubject.AUTOMATION -> R.string.source_automation
         PrivacySubject.REMOVED -> R.string.privacy_subject_removed
     },
 )
@@ -385,6 +386,7 @@ private fun placeLabel(place: PrivacyPlace): String = stringResource(
         PrivacyPlace.THIS_PHONE -> R.string.privacy_place_this_phone
         PrivacyPlace.FILE_YOU_CHOOSE -> R.string.privacy_place_file_you_choose
         PrivacyPlace.APP_YOU_CHOOSE -> R.string.privacy_place_app_you_choose
+        PrivacyPlace.OTHER_APPS -> R.string.privacy_place_other_apps
     },
 )
 

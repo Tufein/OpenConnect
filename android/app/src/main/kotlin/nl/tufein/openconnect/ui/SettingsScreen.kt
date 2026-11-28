@@ -83,6 +83,8 @@ data class SettingsUi(
     val nudges: Boolean = false,
     val appLock: Boolean = false,
     val lockAvailable: Boolean = false,
+    /** The summary for Tasker and Home Assistant is broadcast (v1.30.0). */
+    val automation: Boolean = false,
     val sources: SourcesUi = SourcesUi(),
     val look: Look = Look(),
     /** The card under the battery and the optional cards on the front page. */
@@ -166,6 +168,7 @@ fun SettingsScreen(
     onClearLog: () -> Unit = {},
     onNudges: (Boolean) -> Unit = {},
     onAppLock: (Boolean) -> Unit = {},
+    onAutomation: (Boolean) -> Unit = {},
     health: HealthUi = HealthUi(),
     onHealthChecked: () -> Unit = {},
     onHealthExport: () -> Unit = {},
@@ -434,6 +437,20 @@ fun SettingsScreen(
                 }
                 SwitchRow(checked = ui.appLock, enabled = ui.lockAvailable || ui.appLock, onCheckedChange = onAppLock, modifier = Modifier.testTag("app-lock-switch")) {
                     Text(stringResource(R.string.settings_lock_switch), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        // v1.30.0 (K3): read-only, off until switched on, and it says plainly who can read it.
+        item {
+            FoldableCard("settings-automation", stringResource(R.string.settings_automation), initiallyOpen = false) {
+                Text(stringResource(R.string.settings_automation_body), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.settings_automation_who, nl.tufein.openconnect.core.AutomationSummary.ACTION),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                SwitchRow(checked = ui.automation, onCheckedChange = onAutomation, modifier = Modifier.testTag("automation-switch")) {
+                    Text(stringResource(R.string.settings_automation_switch), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

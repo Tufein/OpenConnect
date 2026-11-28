@@ -34,6 +34,7 @@ enum class PrivacySubject(val key: String) {
     HEALTH_CONNECT("health-connect"),
     FILES("files"),
     KEYS("keys"),
+    AUTOMATION("automation"),
     REMOVED("removed"),
 }
 
@@ -52,6 +53,8 @@ enum class PrivacyPlace(val key: String, val hosts: List<String> = emptyList()) 
     THIS_PHONE("this-phone"),
     FILE_YOU_CHOOSE("file-you-choose"),
     APP_YOU_CHOOSE("app-you-choose"),
+    /** v1.30.0: any app on this phone that listens for the summary broadcast (Tasker, Home Assistant). */
+    OTHER_APPS("other-apps"),
 }
 
 /** What starts an operation. Static: the app does not show live traffic here. */
@@ -203,6 +206,7 @@ object PrivacyFields {
     val WATCH_DATA = PrivacyField("WATCH_DATA", "watchFile:Activity/*.fit,Monitor/*.FIT,Sleep/*.FIT,HSA/*.FIT")
     val HEART_RATE = PrivacyField("HEART_RATE", "ble.heartRate.measurement")
     val TOKEN = PrivacyField("TOKEN", "response.access_token")
+    val AUTOMATION_SUMMARY = PrivacyField("AUTOMATION_SUMMARY", "broadcast:nl.tufein.openconnect.SUMMARY (extras)")
 
     /** Every field once, for tests that check stable keys and wire paths. */
     val all: List<PrivacyField> = listOf(
@@ -213,7 +217,7 @@ object PrivacyFields {
         NOTIFICATION_CATEGORY, NOTIFICATION_FLAGS, WORKOUT_SPEC, HEALTH_READ_TYPES, HEALTH_WRITE_TYPES, FILE_CONTENT,
         DIAGNOSTICS, DAILY_METRICS, ACTIVITY_FILE,
         SLEEP_DATA, READINESS_DATA, ACTIVITY_DATA, SPO2_DATA, WORKOUT_DATA, RING_BATTERY, AI_TEXT, RELEASE_JSON,
-        APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN,
+        APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN, AUTOMATION_SUMMARY,
     )
 }
 
@@ -231,6 +235,7 @@ object PrivacyRegister {
         healthConnect(),
         files(),
         keys(),
+        automation(),
         removed(),
     )
 
@@ -473,6 +478,31 @@ object PrivacyRegister {
         ),
         stores = listOf(PrivacyStore.MEMORY, PrivacyStore.PLAIN_PREFS),
         requirements = listOf(PrivacyRequirement.NOTIFICATION_ACCESS, PrivacyRequirement.WATCH_CONNECTION),
+    )
+
+    /**
+     * v1.30.0 (K3): the summary for Tasker and Home Assistant. It goes to other apps on this phone, not to a server of
+     * ours, but those apps can pass it on (Home Assistant sends it to your own Home Assistant server), so it counts as
+     * leaving. Off until switched on; the switch is the only requirement.
+     */
+    private fun automation() = PrivacySubjectSpec(
+        subject = PrivacySubject.AUTOMATION,
+        group = PrivacyGroup.LEAVES_PHONE,
+        dataSources = setOf(DataSourceKind.AUTOMATION),
+        operations = listOf(
+            PrivacyOperation(
+                id = "BROADCAST",
+                trigger = PrivacyTrigger.APP_OPEN,
+                destination = PrivacyPlace.OTHER_APPS,
+                sends = listOf(PrivacyFields.AUTOMATION_SUMMARY),
+                never = listOf(
+                    PrivacyNever.GPS_POINTS, PrivacyNever.LOCATION, PrivacyNever.JOURNAL, PrivacyNever.NOTES,
+                    PrivacyNever.OWN_WORKOUT_TEXT, PrivacyNever.OTHER_KEYS, PrivacyNever.CONTACTS,
+                ),
+            ),
+        ),
+        stores = listOf(PrivacyStore.PLAIN_PREFS, PrivacyStore.MEMORY),
+        requirements = listOf(PrivacyRequirement.USER_ACTION),
     )
 
     private fun workouts() = PrivacySubjectSpec(

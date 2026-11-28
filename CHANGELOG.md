@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.30.0: koppelbaar: Tasker en Home Assistant, een hele export op de server, en Python 3.14
+
+Spoor K (open en koppelbaar) en spoor J (de server) krijgen er drie bij. **Tasker en Home Assistant** kunnen een korte samenvatting van je dag lezen als jij dat aanzet (K3). Op de server leest **`openconnect import export.zip`** een hele Garmin- of Strava-export met precies de regels van de app (J2). En de server wordt nu ook op **Python 3.14** getest (J4). Er is geen schemawijziging.
+
+[Release notes](docs/releases/v1.30.0.md)
+
 ## v1.29.0: geschiedenis heel: dubbele trainingen samenvoegen en een vergeten stop eraf knippen
 
 Spoor E (je geschiedenis is van jou) krijgt E3 en E6. Wie een horloge, een Garmin-account, een ring en een archief-import naast elkaar gebruikt, heeft vroeg of laat dezelfde training twee keer. En iedereen is weleens vergeten op stop te drukken. Deze release laat zien wat dubbel lijkt, voegt het samen als jij dat wilt, en knipt een doorgelopen opname bij. Alles kan ongedaan worden gemaakt, en er …

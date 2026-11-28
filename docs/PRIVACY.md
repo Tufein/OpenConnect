@@ -48,6 +48,7 @@ radio/on-device connections):
 | **Health Connect** | you switch it on and grant types | on this phone only | exercise session, distance and calories when you ask to save an activity | steps, sleep and weight, only where Cercis has no data yet |
 | **Files you choose** | you import, back up, export everything or share diagnostics | a file or app you choose | a FIT/GPX/TCX/gzip/ZIP import, a backup, an export, or the diagnostics text | a file you pick; no server is involved |
 | **Keys and app lock** | you save a key or turn on the lock | this phone only | nothing | nothing; keys stay in the Keystore-backed preferences |
+| **Tasker and Home Assistant** (since v1.30.0, off unless you switch it on) | the app opens or new data arrives, and the numbers changed | other apps on this phone that listen for the broadcast `nl.tufein.openconnect.SUMMARY`; Home Assistant passes it on to your own server | steps, resting heart rate, HRV, Body Battery, readiness, sleep minutes and score, today's advice, this week's kilometres and activities, and the sport, start, distance and duration of your last activity ([docs/AUTOMATION.md](AUTOMATION.md)); never names, routes, the journal or keys | nothing; Cercis takes no commands |
 | **Removed WHOOP and Hume** | you open an old installation | this phone only | nothing; those integrations no longer run | old rows that were already on the phone |
 
 **AI facts, precisely.** The JSON sent to Claude or Gemini can contain activity names, sport, date, duration, distance,
@@ -156,6 +157,7 @@ zijn lokale radio- of toestelverbindingen):
 | **Health Connect** | je zet het aan en geeft soorten toestemming | alleen op deze telefoon | training, afstand en calorieën als je een activiteit opslaat | stappen, slaap en gewicht, alleen waar Cercis nog niets heeft |
 | **Bestanden die jij kiest** | je importeert, maakt een back-up, exporteert alles of deelt diagnostiek | een bestand of app die jij kiest | een FIT/GPX/TCX/gzip/ZIP-import, een back-up, een export of de diagnosetekst | een bestand dat jij kiest; geen server |
 | **Sleutels en app-vergrendeling** | je bewaart een sleutel of zet de vergrendeling aan | alleen op deze telefoon | niets | niets; sleutels blijven in de Keystore-opslag |
+| **Tasker en Home Assistant** (sinds v1.30.0, uit tenzij je het aanzet) | de app opent of er komen nieuwe gegevens binnen, en de cijfers zijn veranderd | andere apps op deze telefoon die luisteren naar de broadcast `nl.tufein.openconnect.SUMMARY`; Home Assistant stuurt hem door naar je eigen server | stappen, rusthartslag, HRV, Body Battery, paraatheid, slaapminuten en -score, het advies van vandaag, de kilometers en activiteiten van deze week, en sport, start, afstand en duur van je laatste activiteit ([docs/AUTOMATION.md](AUTOMATION.md)); nooit namen, routes, het journaal of sleutels | niets; Cercis neemt geen opdrachten aan |
 | **Verwijderde WHOOP en Hume** | je opent een oude installatie | alleen op deze telefoon | niets; die integraties draaien niet meer | oude rijen die al op de telefoon stonden |
 
 **AI-feiten, precies.** De JSON naar Claude of Gemini kan bevatten: activiteitsnamen, sport, datum, duur, afstand,
