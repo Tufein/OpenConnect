@@ -1637,4 +1637,25 @@
     <string name="breathing_lowest">Laagste bloedzuurstof deze week: %1$d procent.</string>
     <string name="breathing_low_days">Dagen deze week met een meting onder 90 procent: %1$d.</string>
     <string name="breathing_note">Een polssensor is een ruw instrument, dus één lage meting zegt weinig; een verandering over dagen zegt meer. Waarden die geen lichaam kan hebben worden weggelaten. Dit is een trend, geen diagnose en geen medisch advies: maak je je zorgen, praat dan met een arts.</string>
+    <string name="coach_off_title">Coach zonder AI</string>
+    <string name="coach_off_intro">Deze notities komen uit regels over je eigen cijfers, op deze telefoon. Er wordt niets verstuurd en bij elke notitie staat waar die vandaan komt.</string>
+    <string name="coach_off_nothing">Nog niets om op terug te kijken. Zodra je een trainingsplan hebt, of twee weken aan activiteiten, wordt dit gevuld.</string>
+    <string name="coach_off_lookback">Terugblik</string>
+    <string name="coach_off_today">Vandaag</string>
+    <string name="coach_off_careful">Let op</string>
+    <string name="coach_off_plan_ahead">Week %1$d van je plan: je liep meer dan gepland. Goed, maar houd de rustige loopjes rustig zodat het vol te houden blijft.</string>
+    <string name="coach_off_plan_on">Week %1$d van je plan: je hield je aan het plan. Blijf dit precies zo doen.</string>
+    <string name="coach_off_plan_slightly">Week %1$d van je plan: een beetje achter. Haal het niet in één week in; ga door met het plan of kijk naar het voorstel onder Plan.</string>
+    <string name="coach_off_plan_far">Week %1$d van je plan: ver achter. Dat gebeurt bij ziekte of een drukke week. Begin rustig opnieuw en kijk naar het voorstel onder Plan.</string>
+    <string name="coach_off_goals">Deze week tot nu toe: %1$d van %2$d weekdoelen gehaald.</string>
+    <string name="coach_off_advice">%1$s. %2$s</string>
+    <string name="coach_src_plan">Bron: je trainingsplan, week %1$d: %2$.1f van %3$.1f km gelopen.</string>
+    <string name="coach_src_goals">Bron: je weekdoelen (intensieve minuten, afstand en aantal activiteiten).</string>
+    <string name="coach_src_load">Bron: je trainingsbelasting, deze week %1$.1f× je gemiddelde van vier weken.</string>
+    <string name="coach_src_ramp">Bron: je trainingsbelasting, deze week %1$.1f× je gebruikelijke week.</string>
+    <string name="coach_src_advice">Bron: je gereedheid en je vorm van vandaag; de zwakste van de twee telt.</string>
+    <string name="coach_src_status">Bron: je trainingsbelasting (%1$.1f× je gemiddelde) en de trend van je VO2max-schattingen.</string>
+    <string name="coach_src_warning">Bron: je rusthartslag en HRV van de laatste %1$d dagen tegenover je eigen vier weken.</string>
+    <string name="coach_disclose_title">Wat gaat er naar de AI?</string>
+    <string name="coach_disclose_intro">Dit is de exacte tekst die de volgende vraag naar Claude of Gemini stuurt: de regels voor de coach, je eerdere berichten in dit gesprek, en je vraag met de cijfers van je plan. Hij volgt wat je in het vak typt.</string>
 </resources>

@@ -1637,4 +1637,25 @@
     <string name="breathing_lowest">Lowest blood oxygen this week: %1$d percent.</string>
     <string name="breathing_low_days">Days this week with a reading under 90 percent: %1$d.</string>
     <string name="breathing_note">A wrist sensor is a rough instrument, so a single low reading says little; a change over days says more. Values no body can have are left out. This is a trend, not a diagnosis and not medical advice: if you are worried, talk to a doctor.</string>
+    <string name="coach_off_title">Coach without an AI</string>
+    <string name="coach_off_intro">These notes come from rules over your own numbers, on this phone. Nothing is sent anywhere, and each note says where it comes from.</string>
+    <string name="coach_off_nothing">Nothing to look back on yet. Once you have a training plan, or two weeks of activities, this fills in.</string>
+    <string name="coach_off_lookback">Looking back</string>
+    <string name="coach_off_today">Today</string>
+    <string name="coach_off_careful">Take care</string>
+    <string name="coach_off_plan_ahead">Week %1$d of your plan: you ran more than planned. Good, but keep the easy runs easy so it stays sustainable.</string>
+    <string name="coach_off_plan_on">Week %1$d of your plan: you kept to the plan. Keep doing exactly this.</string>
+    <string name="coach_off_plan_slightly">Week %1$d of your plan: a bit behind. Do not squeeze it all into one week; carry on with the plan or look at the proposal under Plan.</string>
+    <string name="coach_off_plan_far">Week %1$d of your plan: well behind. That happens with illness or a busy week. Restart gently and look at the proposal under Plan.</string>
+    <string name="coach_off_goals">This week so far: %1$d of %2$d weekly goals reached.</string>
+    <string name="coach_off_advice">%1$s. %2$s</string>
+    <string name="coach_src_plan">Source: your training plan, week %1$d: %2$.1f of %3$.1f km run.</string>
+    <string name="coach_src_goals">Source: your weekly goals (minutes of intensity, distance and number of activities).</string>
+    <string name="coach_src_load">Source: your training load, this week %1$.1f× your average of four weeks.</string>
+    <string name="coach_src_ramp">Source: your training load, this week %1$.1f× your usual week.</string>
+    <string name="coach_src_advice">Source: your readiness and your form today; the weaker of the two decides.</string>
+    <string name="coach_src_status">Source: your training load (%1$.1f× your average) and the trend of your VO2max estimates.</string>
+    <string name="coach_src_warning">Source: your resting heart rate and HRV of the last %1$d days against your own last four weeks.</string>
+    <string name="coach_disclose_title">What goes to the AI?</string>
+    <string name="coach_disclose_intro">This is the exact text the next question sends to Claude or Gemini: the rules the coach gets, your earlier messages in this chat, and your question with the plan numbers. It follows what you type in the box.</string>
 </resources>

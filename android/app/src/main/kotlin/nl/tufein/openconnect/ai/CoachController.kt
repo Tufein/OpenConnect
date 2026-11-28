@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import nl.tufein.openconnect.core.reports.ChatTurn
+import nl.tufein.openconnect.core.reports.CoachDisclosure
 import nl.tufein.openconnect.core.reports.CoachFacts
 import nl.tufein.openconnect.core.reports.CoachService
 import nl.tufein.openconnect.core.reports.ReportError
@@ -80,6 +81,13 @@ class CoachController(
             busy.set(false)
         }
     }
+
+    /**
+     * Exactly what the next question would send to the AI, with [question] as typed so far (v1.22.0, F2). It uses the same
+     * facts, history and language as [ask], and the same functions the providers use to build the request.
+     */
+    fun disclosure(question: String): CoachDisclosure =
+        CoachDisclosure.preview(facts(), _state.value.messages.map { ChatTurn(it.role, it.text) }, question, ai.language)
 
     /** Starts a new conversation. An answer that was still on its way is dropped. */
     fun clear() {

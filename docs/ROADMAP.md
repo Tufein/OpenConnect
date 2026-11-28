@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.21.0, 2026-11-28)
+## 1. Waar we staan (v1.22.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -59,6 +59,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   trainingsstatus (productief, onderhoud, herstel, onproductief, te veel, te weinig).
 - **Sinds v1.21.0: gezondheid door de jaren.** Onder de grafieken van Gezondheid: je HRV tegenover je eigen normale band,
   ademhaling en bloedzuurstof als trend (met een "te weinig metingen"-regel) en stappen, slaap en rusthartslag jaar op jaar.
+- **Sinds v1.22.0: eerlijke coach.** De Coach-tab werkt ook zonder AI-sleutel: een terugblik op je laatste afgeronde
+  planweek, je weekdoelen, je belasting en je stijging, en advies voor vandaag, elke zin met de bron en de cijfers eronder.
+  Met een sleutel staat er een ingeklapte kaart *Wat gaat er naar de AI?* met de exacte tekst van de volgende vraag.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -212,8 +215,8 @@ versie waarin het uitkwam.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| F1 | **Coach zonder AI:** een weekterugblik en een advies voor vandaag uit regels, offline, met de bron per zin | Tabeltests op de regels | M | — |
-| F2 | **Zien wat er weggaat:** vóór een AI-vraag de exacte tekst tonen die naar Claude of Gemini gaat | Test dat het voorbeeld en het verzoek gelijk zijn | S | — |
+| F1 | ✅ v1.22.0 **Coach zonder AI:** een weekterugblik en een advies voor vandaag uit regels, offline, met de bron per zin | Tabeltests op de regels | M | — |
+| F2 | ✅ v1.22.0 **Zien wat er weggaat:** vóór een AI-vraag de exacte tekst tonen die naar Claude of Gemini gaat | Test dat het voorbeeld en het verzoek gelijk zijn | S | — |
 | F3 | **"Waarom zegt de app dit?"** bij elke tegel: bron, berekening en de cijfers erachter (P4) | Elke tegel heeft een uitleg; een test faalt op een tegel zonder | M | — |
 | F4 | **Modellen bij:** de nieuwste Claude- en Gemini-modellen als standaard, met een test die de lijst bewaakt | Unit-test op de modellijst | S | — |
 | F5 | **Kosten per vraag** (tokens in en uit) in de coach | Tests op het tellen | S | F4 |
@@ -312,9 +315,10 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.20.0** ✅ | Drempel | Drempelschatting (C3), tempozones en trainingstempo's (C4), trainingsstatus (C5) | M |
 | **v1.21.0** ✅ | Gezondheid door de jaren | Jaar op jaar (D1), HRV-band (D2), ademhaling en SpO2 (D6) | M |
 | **later** | Slaap en ziekte | Slaapregelmaat (D3, wacht op slaaptijden), ziek of geblesseerd (D4) | M |
-| **v1.22.0** | Open formaat | Open JSON (K1), schema als agenda (K2), prullenbak (E4), achteraf bewerken (E5) | M |
-| **v1.23.0** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
-| **v1.24.0** | Eerlijke coach | Coach zonder AI (F1), zien wat er weggaat (F2), "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
+| **v1.22.0** ✅ | Eerlijke coach, deel 1 | Coach zonder AI (F1), zien wat er weggaat (F2) | M |
+| **v1.23.0** | Open formaat | Open JSON (K1), schema als agenda (K2), prullenbak (E4), achteraf bewerken (E5) | M |
+| **v1.24.0** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
+| **later** | Eerlijke coach, deel 2 | "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
 | **v1.25.0** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
 | **v1.26.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.27.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
@@ -475,6 +479,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.19.0 | Looptechniek: tempo op vlak (GAP, Minetti-kostencurve), cadans en paslengte (Garmin per voet wordt verdubbeld), je kilometers naast je beste en je vorige run op dezelfde route, en intervallen herkend uit de snelheid (warming-up, snelle blokken, rust, cooldown); alles uit het spoor, zonder schemawijziging |
 | v1.20.0 | Drempel: drempel-hartslag uit je beste 20 minuten van de laatste 90 dagen (95 procent, een ondergrens als de run niet hard was), tempozones en trainingstempo's uit je VO2max (Daniels), de tijd per tempozone van een run en een trainingsstatus als regeltabel van belasting tegen VO2max-trend; alles uit de opgeslagen activiteiten |
 | v1.21.0 | Gezondheid door de jaren: stappen, slaap en rusthartslag per jaar, je HRV tegenover je eigen normale band (28 nachten ervoor, een standaarddeviatie) en ademhaling en bloedzuurstof als trend met een regel voor te weinig metingen; D3 (slaapregelmaat) wacht op slaaptijden |
+| v1.22.0 | Eerlijke coach, deel 1: de Coach-tab werkt zonder AI-sleutel (terugblik op je laatste planweek, weekdoelen, belasting en stijging, en advies voor vandaag uit regels, elke zin met zijn bron) en toont met een sleutel de exacte tekst die de volgende vraag naar Claude of Gemini stuurt; F3 en F4 blijven staan |
 
 ## 9. Hoe releases werken
 

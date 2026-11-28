@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -71,6 +72,8 @@ fun InsightsScreen(
     onClearCoach: () -> Unit,
     onOpenAiSettings: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
+    home: HomeState = HomeState(),
+    onDiscloseCoach: ((String) -> nl.tufein.openconnect.core.reports.CoachDisclosure)? = null,
     onOpenHealth: (nl.tufein.openconnect.core.ChartMetric) -> Unit = {},
     onOpenActivities: () -> Unit = {},
     onRace: (RaceAction) -> Unit = {},
@@ -128,7 +131,21 @@ fun InsightsScreen(
             InsightsTab.Week -> WeekContent(reports, busy, active, onShiftWeek, onPeriod, onGenerate, onOpenActivity, contentPadding, onOpenHealth, onOpenActivities)
             InsightsTab.Day -> DayContent(day, contentPadding, onOpenActivity)
             InsightsTab.Trophies -> TrophiesContent(trophies, contentPadding, reports.hiScores, reports.initials, onInitials, onOpenActivity)
-            InsightsTab.Coach -> CoachContent(coach, active, onAsk, onClearCoach, onOpenAiSettings, contentPadding)
+            InsightsTab.Coach -> {
+                // The coach without an AI works from the same numbers the cards show; it is worked out here, not stored.
+                val notes = remember(plan.progress, home, advice, ramp, trainingStatus) {
+                    nl.tufein.openconnect.core.OfflineCoach.review(
+                        progress = plan.progress,
+                        goals = home.goalProgress,
+                        load = home.load,
+                        ramp = ramp,
+                        advice = advice,
+                        status = trainingStatus,
+                        warning = home.warning,
+                    )
+                }
+                CoachContent(coach, active, onAsk, onClearCoach, onOpenAiSettings, contentPadding, notes, onDiscloseCoach)
+            }
             InsightsTab.Plan -> PlanContent(
                 state = plan,
                 onCreate = onCreatePlan,

@@ -28,6 +28,9 @@ fun AppViewModel.askCoach(question: String) = container.coach.ask(question)
 
 fun AppViewModel.clearCoach() = container.coach.clear()
 
+/** What the next coach question would send, as typed so far (v1.22.0). */
+fun AppViewModel.coachDisclosure(question: String) = container.coach.disclosure(question)
+
 fun AppViewModel.refreshWatches() = container.watch.refreshUsb()
 
 fun AppViewModel.readWatch(info: WatchInfo) = container.watch.syncUsb(info)
