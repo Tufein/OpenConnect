@@ -107,9 +107,16 @@ interface GarminBleLink {
 interface GarminBleOptions {
     var archiveAfterRead: Boolean
     var background: Boolean
+
+    /** v1.33.0 (B5): the phone rings when the watch looks for it. On by default: the watch's own menu asks for it. */
+    var findPhone: Boolean
 }
 
-class InMemoryGarminBleOptions(override var archiveAfterRead: Boolean = false, override var background: Boolean = false) : GarminBleOptions
+class InMemoryGarminBleOptions(
+    override var archiveAfterRead: Boolean = false,
+    override var background: Boolean = false,
+    override var findPhone: Boolean = true,
+) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */
 interface GarminWatchMemory {

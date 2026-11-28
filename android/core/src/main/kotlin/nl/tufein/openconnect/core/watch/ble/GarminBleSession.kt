@@ -95,6 +95,13 @@ class GarminBleSession(
     @Volatile
     var onBatteryReported: (Int) -> Unit = {}
 
+    /**
+     * v1.33.0 (B5): the watch's *Find my phone* (true) and its cancel (false), each after the watch got its ACK. A
+     * listener that fails is logged and never costs the watch its answer or the link.
+     */
+    @Volatile
+    var onFindPhone: (Boolean) -> Unit = {}
+
     private val heartRateReady = CompletableFuture<Unit>()
     private var heartRateHandle: Int? = null
 
@@ -468,8 +475,18 @@ class GarminBleSession(
             // the watch asks which music commands we can do: none, but it gets its answer (Gadgetbridge answers with its list)
             GfdiType.MUSIC_CONTROL_CAPABILITIES -> send(GfdiMessage.response(message.type) { byte(0) })
             GfdiType.BATTERY_STATUS, GfdiType.FILE_AVAILABLE, GfdiType.SYNCHRONIZATION, GfdiType.WEATHER_REQUEST,
-            GfdiType.FIND_MY_PHONE_REQUEST, GfdiType.FIND_MY_PHONE_CANCEL,
             -> send(GfdiMessage.response(message.type))
+            GfdiType.FIND_MY_PHONE_REQUEST, GfdiType.FIND_MY_PHONE_CANCEL -> {
+                send(GfdiMessage.response(message.type))
+                val start = message.type == GfdiType.FIND_MY_PHONE_REQUEST
+                // the payload's meaning is not confirmed on a fenix 8 yet: its size goes in the log, to compare
+                log(if (start) "the watch is looking for the phone (${message.payload.size} bytes)" else "the watch stopped looking for the phone")
+                try {
+                    onFindPhone(start)
+                } catch (e: Exception) {
+                    log("find my phone: ${e::class.java.simpleName}")
+                }
+            }
             // every message gets an answer, as Gadgetbridge does: one we do not handle gets "unsupported", never silence
             else -> send(GfdiMessage.response(message.type, GfdiStatus.UNSUPPORTED))
         }

@@ -1746,4 +1746,10 @@
     <string name="home_server_status_remaining">%1$d de plus partiront la prochaine fois.</string>
     <string name="source_home_server">Votre propre serveur</string>
     <string name="privacy_place_own_server">votre propre serveur OpenConnect, à l\'adresse que vous avez saisie</string>
+    <string name="watch_find_phone">Trouver mon téléphone</string>
+    <string name="watch_find_phone_note">Quand tu choisis Trouver mon téléphone sur la montre, le téléphone joue son son d’alarme, même en mode silencieux, jusqu’à ce que tu touches Arrêter, que la montre arrête de chercher ou que deux minutes soient passées. Fonctionne tant que la montre est connectée : pendant une synchronisation, la fréquence cardiaque en direct, ou avec les notifications sur la montre activées.</string>
+    <string name="find_phone_channel">Trouver mon téléphone</string>
+    <string name="find_phone_title">Ta montre cherche ce téléphone</string>
+    <string name="find_phone_text">Touche Arrêter quand tu l’as trouvé.</string>
+    <string name="find_phone_stop">Arrêter</string>
 </resources>

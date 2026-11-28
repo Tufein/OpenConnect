@@ -103,6 +103,9 @@ class FakeGarminWatch(
         send(GfdiMessage.build(GfdiType.NOTIFICATION_CONTROL) { byte(1); bytes(pkg.toByteArray()); byte(0); byte(0) })
     }
 
+    /** The watch sends one message of its own, such as *Find my phone* (v1.33.0). */
+    fun say(message: GfdiMessage) = thread.execute { send(message) }
+
     /** Waits until everything queued so far has been handled. */
     fun drain() {
         repeat(3) { thread.submit {}.get(5, TimeUnit.SECONDS) }

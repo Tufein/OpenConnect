@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.33.0: zoek mijn telefoon vanaf je Garmin
+
+Telefoon kwijt in de bank? Kies **Find my phone** in het bedieningsmenu van je horloge en de telefoon **speelt zijn alarmgeluid, ook op stil en op trillen** (B5). Hij stopt zodra je op *Stop* tikt, het horloge stopt met zoeken, of na twee minuten. Het horloge vroeg hier al om sinds de Bluetooth-sync, maar de app zei alleen "begrepen" en deed niets. Er is geen schemawijziging en er gaat niets het …
+
+[Release notes](docs/releases/v1.33.0.md)
+
 ## v1.32.0: herkomst: een stuklijst bij elke release, vastgepinde Actions en een test die elk netwerkpad kent
 
 Een release voor wie wil weten **waar de app van gemaakt is en waar hij mee praat**. Elke release krijgt een **stuklijst** (H7): een bestand dat elke bibliotheek in de APK en elk pakket van de server noemt, met versie, zodat iedereen een release tegen een kwetsbaarhedendatabank kan houden zonder iets te bouwen. **Elke GitHub Action is vastgepind op een commit** (H6), want de release-job heeft de …

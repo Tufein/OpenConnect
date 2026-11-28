@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.res.stringResource
@@ -67,6 +68,7 @@ fun WatchScreen(
     onSyncGarmin: (GarminBleWatch) -> Unit = {},
     onForgetGarmin: () -> Unit = {},
     onGarminArchive: (Boolean) -> Unit = {},
+    onGarminFindPhone: (Boolean) -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
     /** What forwarding did, line by line, for "What is happening?". */
@@ -136,6 +138,7 @@ fun WatchScreen(
                     onSync = { watch -> withBluetooth { onSyncGarmin(watch) } },
                     onForget = onForgetGarmin,
                     onArchive = onGarminArchive,
+                    onFindPhone = onGarminFindPhone,
                     onBackground = onGarminBackground,
                 )
             }
@@ -503,6 +506,7 @@ private fun GarminBleControls(
     onForget: () -> Unit,
     onArchive: (Boolean) -> Unit,
     onBackground: (Boolean) -> Unit,
+    onFindPhone: (Boolean) -> Unit,
 ) {
     val g = ui.garmin
     val running = ui.sync is SyncStatus.Running
@@ -558,6 +562,10 @@ private fun GarminBleControls(
     SwitchRow(checked = g.background, onCheckedChange = onBackground, enabled = g.remembered != null) {
         Text(stringResource(R.string.watch_ble_background), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.watch_ble_background_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    SwitchRow(checked = g.findPhone, onCheckedChange = onFindPhone, modifier = Modifier.testTag("watch-find-phone")) {
+        Text(stringResource(R.string.watch_find_phone), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.watch_find_phone_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }
