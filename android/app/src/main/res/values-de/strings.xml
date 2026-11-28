@@ -1691,4 +1691,6 @@
     <string name="advice_reason_ill">Du hast dich als krank oder verletzt markiert. Ruh dich aus und lass es vorübergehen.</string>
     <string name="plan_adjustment_excused">Woche %1$d entschuldigt: %2$d Tage krank oder verletzt</string>
     <string name="plan_adjustment_excused_note">Keine verpassten Wochen. Eine Woche, in der du krank oder verletzt warst, zählt nicht gegen den Plan, und dafür wird nichts verschoben.</string>
+    <string name="coach_usage">%1$s Tokens hinein, %2$s heraus</string>
+    <string name="coach_usage_total">Dieses Gespräch bisher: %1$s Tokens hinein, %2$s heraus. Tokens, kein Preis: was sie kosten, hängt von deinem Modell und deinem Konto ab.</string>
 </resources>

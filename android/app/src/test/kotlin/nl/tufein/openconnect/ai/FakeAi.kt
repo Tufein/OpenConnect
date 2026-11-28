@@ -17,9 +17,11 @@ class FakeAiTransport(var handler: (Call) -> HttpResult = { gemini("OK") }) : Ht
     }
 
     companion object {
-        fun gemini(text: String) = HttpResult(
+        fun gemini(text: String, promptTokens: Int? = null, answerTokens: Int? = null) = HttpResult(
             200, emptyMap(),
-            """{"candidates":[{"content":{"role":"model","parts":[{"text":${quote(text)}}]},"finishReason":"STOP"}],"modelVersion":"gemini-fake"}""",
+            """{"candidates":[{"content":{"role":"model","parts":[{"text":${quote(text)}}]},"finishReason":"STOP"}],"modelVersion":"gemini-fake"${
+                if (promptTokens != null && answerTokens != null) ""","usageMetadata":{"promptTokenCount":$promptTokens,"candidatesTokenCount":$answerTokens}""" else ""
+            }}""",
         )
 
         fun claude(text: String) = HttpResult(

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import nl.tufein.openconnect.ai.ActiveAi
+import nl.tufein.openconnect.ai.CoachMessage
 import nl.tufein.openconnect.ai.CoachUi
 import nl.tufein.openconnect.core.AdviceLevel
 import nl.tufein.openconnect.core.AdviceLimit
@@ -26,6 +27,7 @@ import nl.tufein.openconnect.core.reports.CoachDisclosure
 import nl.tufein.openconnect.core.reports.CoachFacts
 import nl.tufein.openconnect.core.reports.CoachProposalFacts
 import nl.tufein.openconnect.core.reports.CoachWeekFacts
+import nl.tufein.openconnect.core.reports.TokenUsage
 import nl.tufein.openconnect.ui.CoachContent
 import nl.tufein.openconnect.ui.OpenConnectTheme
 import org.junit.Rule
@@ -104,6 +106,43 @@ class OfflineCoachScreenTest {
         scrollToText("Nothing to look back on yet", substring = true)
         assertFalse(hasText("Source:", substring = true))
         assertFalse(hasText("Looking back", substring = false))
+    }
+
+    private fun showChat(vararg messages: CoachMessage) {
+        rule.setContent {
+            OpenConnectTheme {
+                CoachContent(
+                    state = CoachUi(messages = messages.toList(), canAsk = true),
+                    active = ActiveAi.CLAUDE,
+                    onAsk = {},
+                    onClear = {},
+                    onOpenAiSettings = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun anAnswerSaysHowManyTokensItTookAndTheChatAddsThemUp() {
+        showChat(
+            CoachMessage("user", "How was my week?"),
+            CoachMessage("assistant", "Fine.", "anthropic", "claude-opus-5-5", TokenUsage(1240, 310)),
+            CoachMessage("user", "And next week?"),
+            CoachMessage("assistant", "Easy.", "anthropic", "claude-opus-5-5", TokenUsage(2000, 400)),
+        )
+        scrollToText("1,240 tokens in, 310 out")
+        scrollToText("2,000 tokens in, 400 out")
+        scrollToText("This chat so far: 3,240 tokens in, 710 out", substring = true)
+        // Tokens, never a price: prices change and differ per account.
+        assertFalse(hasText("$", substring = true))
+        assertFalse(hasText("€", substring = true))
+    }
+
+    @Test
+    fun withoutUsageNothingIsShownAboutTokens() {
+        showChat(CoachMessage("user", "Hi"), CoachMessage("assistant", "Hello.", "anthropic", "claude-opus-5-5"))
+        scrollToText("Hello.")
+        assertFalse(hasText("tokens", substring = true))
     }
 
     @Test

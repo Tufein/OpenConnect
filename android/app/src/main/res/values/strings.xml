@@ -1691,4 +1691,6 @@
     <string name="advice_reason_ill">You marked yourself ill or injured. Rest and let it pass.</string>
     <string name="plan_adjustment_excused">Week %1$d excused: %2$d days ill or injured</string>
     <string name="plan_adjustment_excused_note">No missed weeks. A week you were ill or injured is not held against the plan, and nothing is moved for it.</string>
+    <string name="coach_usage">%1$s tokens in, %2$s out</string>
+    <string name="coach_usage_total">This chat so far: %1$s tokens in, %2$s out. Tokens, not a price: what they cost depends on your model and your account.</string>
 </resources>

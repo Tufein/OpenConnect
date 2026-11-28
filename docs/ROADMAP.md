@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.27.0, 2026-11-28)
+## 1. Waar we staan (v1.28.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -78,6 +78,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.27.0: Retro-heatmap en Obtainium.** In de stijl Retro is de heatmap van al je routes een blokjeskaart (drie bij drie
   vierkantjes per blok, vier vaste tinten, een kader); de andere stijlen houden de vierkantjes. De installatiegids heeft een
   `obtainium://`-link die Obtainium met de repository al ingevuld opent, en een test bewaakt dat het filter alleen de APK pakt.
+- **Sinds v1.28.0: eerlijke coach, deel 2.** Elk antwoord van de coach zegt hoeveel tokens het kostte (erin en eruit, zoals de
+  aanbieder het meldt, ook het denkwerk van Gemini) en de kaart bovenaan telt het gesprek op; nooit een prijs, want die
+  verschilt per account. Bij Claude staat het nieuwste model (`claude-fable-5-2`) vooraan in de keuze; de standaard blijft
+  `claude-opus-5-5`, en een test bewaakt dat de app en de server dezelfde standaard houden.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -234,8 +238,8 @@ versie waarin het uitkwam.
 | F1 | ✅ v1.22.0 **Coach zonder AI:** een weekterugblik en een advies voor vandaag uit regels, offline, met de bron per zin | Tabeltests op de regels | M | — |
 | F2 | ✅ v1.22.0 **Zien wat er weggaat:** vóór een AI-vraag de exacte tekst tonen die naar Claude of Gemini gaat | Test dat het voorbeeld en het verzoek gelijk zijn | S | — |
 | F3 | **"Waarom zegt de app dit?"** bij elke tegel: bron, berekening en de cijfers erachter (P4) | Elke tegel heeft een uitleg; een test faalt op een tegel zonder | M | — |
-| F4 | **Modellen bij:** de nieuwste Claude- en Gemini-modellen als standaard, met een test die de lijst bewaakt | Unit-test op de modellijst | S | — |
-| F5 | **Kosten per vraag** (tokens in en uit) in de coach | Tests op het tellen | S | F4 |
+| F4 | ✅ v1.28.0 **Modellen bij:** het nieuwste Claude-model vooraan in de keuze (de standaard blijft `claude-opus-5-5`; de Gemini-lijst kon hier niet worden nagekeken), met een test die de lijst bewaakt | Unit-test op de modellijst | S | — |
+| F5 | ✅ v1.28.0 **Kosten per vraag** (tokens in en uit) in de coach | Tests op het tellen | S | F4 |
 | F6 | AI met echte sleutels proberen | Gedateerde rij in het register | S | ❓ Stefan |
 
 ### G. Uiterlijk en gevoel, met een retro-hart
@@ -336,16 +340,17 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.25.0** ✅ | Back-up met wachtwoord | Versleutelde back-up (H4) | M |
 | **v1.26.0** ✅ | Ziek of geblesseerd | Dagboeklabel Geblesseerd, vrijgestelde planweek, rust als advies (D4) | M |
 | **v1.27.0** ✅ | Retro heatmap en Obtainium | Pixel-heatmap als blokjeskaart (G7), Obtainium in één tik (I6) | S |
+| **v1.28.0** ✅ | Eerlijke coach, deel 2 | Tokens per antwoord en per gesprek (F5), modellenlijst met het nieuwste Claude-model en een test die haar bewaakt (F4) | S |
 | **later** | Prullenbak en bewerken | Prullenbak (E4) en achteraf bewerken (E5): beide raken het schema en moeten een herimport van het horloge overleven | M |
 | **later** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
-| **later** | Eerlijke coach, deel 2 | "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
+| **later** | Eerlijke coach, deel 3 | "Waarom zegt de app dit?" (F3) | M |
 | **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
-| **v1.28.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
-| **v1.29.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
-| **v1.30.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
-| **v1.31.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
-| **v1.32.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.33.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.29.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
+| **v1.30.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
+| **v1.31.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
+| **v1.32.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
+| **v1.33.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.34.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -371,13 +376,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.32.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.32.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.33.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.33.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
 | Bij v1.23.0 | Agenda, zoek mijn telefoon en muziekbediening op de fenix 8 proberen (B4 tot en met B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.33.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.34.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -505,6 +510,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.25.0 | Back-up met wachtwoord: de back-up kan in een AES-256-GCM-envelop met een sleutel uit PBKDF2-HMAC-SHA256 (600 000 rondes, zout en nonce per bestand, de kop als associated data, wachtwoord NFKC en UTF-8, PBKDF2 zelf uitgeschreven zodat de sleutel overal gelijk is); herstellen vraagt in de kaart om het wachtwoord en raakt niets aan tot het klopt; de envelop staat in docs/OPEN-FORMAT.md en een Python-bestand is de test; er is geen weg terug bij een vergeten wachtwoord |
 | v1.26.0 | Ziek of geblesseerd: het dagboek kent Geblesseerd naast Ziek; een planweek met drie of meer van die dagen is vrijgesteld (geen gemiste week, geen voorstel om te verschuiven, de coach zonder AI zwijgt erover) en het advies voor vandaag is rust zolang vandaag of gisteren zo staat; de grens van drie dagen is een keuze in één constante; de vormberekening zelf pauzeert niet |
 | v1.27.0 | Retro-heatmap en Obtainium: in de stijl Retro is de heatmap een blokjeskaart (`HeatGrid.coarsen`: drie bij drie vierkantjes worden één blok, het drukste vierkantje bepaalt de tint; vier vaste tinten, een kader); de installatiegids heeft een `obtainium://add/`-link en een test dat het filter de APK houdt en de checksum en Python-bestanden laat vallen; de QR-code is weggelaten omdat de link op de telefoon zelf te openen is |
+| v1.28.0 | Eerlijke coach, deel 2: een antwoord van de coach draagt `TokenUsage` (Claude: invoer inclusief de gecachte delen en uitvoer; Gemini: prompt en kandidaat plus het denkwerk, dat ook betaald wordt), de Coach-tab toont het onder elk antwoord en bovenaan voor het hele gesprek, in tokens en nooit in geld; onleesbare of negatieve getallen geven geen telling en nooit een fout; `claude-fable-5-2` staat vooraan in de modellenkeuze, de standaard blijft `claude-opus-5-5` omdat niet elke sleutel het nieuwste model mag gebruiken; F3 blijft open |
 
 ## 9. Hoe releases werken
 

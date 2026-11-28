@@ -109,6 +109,13 @@ fun CoachContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(stringResource(R.string.coach_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    state.usage?.let { used ->
+                        Text(
+                            stringResource(R.string.coach_usage_total, tokenCount(used.input), tokenCount(used.output)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             if (disclose != null) {
@@ -179,8 +186,18 @@ private fun Bubble(message: CoachMessage) {
                             color = colors.onSurfaceVariant,
                         )
                     }
+                    message.usage?.let { used ->
+                        Text(
+                            stringResource(R.string.coach_usage, tokenCount(used.input), tokenCount(used.output)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** A token count with the grouping of the person's language: 1,240 or 1.240. */
+private fun tokenCount(n: Int): String = java.text.NumberFormat.getIntegerInstance().format(n)
