@@ -116,32 +116,71 @@ def screen():
     """The nodes on screen now. uiautomator sometimes cannot get an idle state, so it is tried a few times.
 
     A freshly booted emulator can be slow enough for one of its own apps (the launcher) to be reported as not responding;
-    that dialog covers the app and is not about it, so it is answered with Wait. The same dialog about this app fails."""
+    that dialog covers the app and is not about it, so it is answered with Wait. The same dialog about this app fails.
+
+    Wait is only pressed when the dialog is still there at a second look straight after the first (v1.25.0): a launcher
+    that recovers on its own takes its dialog away, and a tap on where Wait was then lands on the app underneath. That
+    is how a walk once ended up on the Garmin key page instead of Home."""
     dialog = None
-    for _ in range(6):
-        # Remove the old dump first: if the device is briefly offline, cat must not return the previous screen.
-        adb("shell", "rm", "-f", "/sdcard/ui.xml", check=False)
-        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
-        xml = adb("shell", "cat", "/sdcard/ui.xml", check=False)
-        start = xml.find("<?xml")
-        if start >= 0:
-            try:
-                nodes = [Node(e) for e in ET.fromstring(xml[start:]).iter("node")]
-            except ET.ParseError:
-                nodes = None
-            if nodes is not None:
-                dialog = not_responding(nodes)
-                if dialog is None:
-                    return nodes
-                if dialog.split(" is", 1)[0] in APP_NAMES:
-                    raise Smoke(f"the app stopped answering: {dialog}")
-                wait = find(nodes, "Wait")
-                if wait is not None:
-                    print(f"Answered a system dialog with Wait: {dialog}")
-                    x, y = wait.centre
-                    adb("shell", "input", "tap", str(x), str(y), check=False)
+    seen_before = False
+    for _ in range(12):
+        nodes = _dump()
+        if nodes is not None:
+            dialog = not_responding(nodes)
+            if dialog is None:
+                return nodes
+            if dialog.split(" is", 1)[0] in APP_NAMES:
+                raise Smoke(f"the app stopped answering: {dialog}")
+            wait = find(nodes, "Wait")
+            if wait is not None and seen_before:
+                print(f"Answered a system dialog with Wait: {dialog}")
+                x, y = wait.centre
+                adb("shell", "input", "tap", str(x), str(y), check=False)
+                seen_before = False
+                time.sleep(1)
+                continue
+            # First sighting: look again at once before touching anything.
+            seen_before = wait is not None
+            if seen_before:
+                continue
+        else:
+            seen_before = False
         time.sleep(1)
     raise Smoke(f"a system dialog did not go away: {dialog}" if dialog else "could not read the screen")
+
+
+def _dump():
+    """One uiautomator dump as nodes, or None when it could not be read."""
+    # Remove the old dump first: if the device is briefly offline, cat must not return the previous screen.
+    adb("shell", "rm", "-f", "/sdcard/ui.xml", check=False)
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+    xml = adb("shell", "cat", "/sdcard/ui.xml", check=False)
+    start = xml.find("<?xml")
+    if start < 0:
+        return None
+    try:
+        return [Node(e) for e in ET.fromstring(xml[start:]).iter("node")]
+    except ET.ParseError:
+        return None
+
+
+def open_tab(run, tab, expect, contains=False, tries=3):
+    """Taps a bottom tab and waits for what that tab shows (v1.25.0).
+
+    A tap can be swallowed by a system dialog that appears at that moment (the emulator's launcher reporting itself
+    as not responding), and then the tab never opens. The tab is tapped again, up to [tries] times, before the walk
+    fails. A lost emulator is never retried."""
+    for attempt in range(1, tries + 1):
+        run.tap(run.wait(tab))
+        try:
+            return run.wait(*expect, contains=contains, timeout=30 if attempt < tries else 90)
+        except DeviceLost:
+            raise
+        except Smoke as problem:
+            if attempt == tries:
+                raise
+            print(f"Try {attempt}: {tab} did not open ({problem}); tapping it again")
+    raise AssertionError("unreachable")
 
 
 def labels(nodes):
@@ -347,8 +386,7 @@ def main(apk, out):
             ("Insights", ("Week of",), True),
             ("Settings", ("Appearance",), False),
         ):
-            run.tap(run.wait(tab))
-            run.wait(*expect, contains=contains)
+            open_tab(run, tab, expect, contains)
             run.shot(tab.lower())
             print(f"{tab}: ok")
 
