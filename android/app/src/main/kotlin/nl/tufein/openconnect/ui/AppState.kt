@@ -5,7 +5,13 @@ import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.ActivityAround
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.LookBackReport
+import nl.tufein.openconnect.core.DanielsPace
 import nl.tufein.openconnect.core.Intervals
+import nl.tufein.openconnect.core.PaceZoneRange
+import nl.tufein.openconnect.core.PaceZoneTimes
+import nl.tufein.openconnect.core.ThresholdEstimate
+import nl.tufein.openconnect.core.TrainingStatus
+import nl.tufein.openconnect.core.WeekPaceZones
 import nl.tufein.openconnect.core.OnThisDayYear
 import nl.tufein.openconnect.core.RunningForm
 import nl.tufein.openconnect.core.SplitComparison
@@ -101,6 +107,8 @@ data class HomeState(
     val restingHrTrend: RestingHrTrend? = null,
     /** What was done on today's date in earlier years, nearest first; empty when nothing was. */
     val onThisDay: List<OnThisDayYear> = emptyList(),
+    /** What the last weeks of training did for you (v1.20.0): load against fitness trend; null until there are two weeks of activities. */
+    val trainingStatus: TrainingStatus? = null,
 )
 
 data class TrophiesState(val loaded: Boolean = false, val achievements: Achievements? = null)
@@ -128,6 +136,9 @@ data class DetailState(
     /** Time per heart-rate zone of this activity, and the maximum the zones were worked out from. */
     val zones: ActivityZones? = null,
     val zonesMaxHr: Int = 0,
+    /** Time per pace zone of this run and the threshold pace (s/km) the zones came from (v1.20.0); null without a VO2max estimate or a track. */
+    val paceZones: PaceZoneTimes? = null,
+    val paceThreshold: Double? = null,
     /** The other runs on the same route, when there are any. */
     val route: RouteHistory? = null,
     /** The pair of shoes this activity went on, the pairs it could be put on, and whether it was chosen by hand. */
@@ -256,6 +267,15 @@ data class GearState(val loaded: Boolean = false, val usage: List<ShoeUsage> = e
 data class ZonesState(
     val loaded: Boolean = false,
     val overview: ZoneOverview = ZoneOverview(MaxHr(0, MaxHrSource.NONE), emptyList(), emptyList(), null, ZoneVerdict.NO_DATA),
+    /** The heart rate at threshold from the hardest 20 minutes of the last 90 days (v1.20.0); null without such a run. */
+    val threshold: ThresholdEstimate? = null,
+    /** The VO2max estimate the paces below come from; null with fewer than two suitable runs. */
+    val vo2max: Double? = null,
+    /** Threshold pace in seconds per kilometre, the five pace zones, the training paces and the last four weeks in the pace zones. */
+    val thresholdPace: Double? = null,
+    val paceRanges: List<PaceZoneRange> = emptyList(),
+    val paces: List<DanielsPace> = emptyList(),
+    val paceWeeks: List<WeekPaceZones> = emptyList(),
 )
 
 /** The training plan on the Plan tab: nothing chosen yet ([plan] is null) or the plan and how far it has got. */

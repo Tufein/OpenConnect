@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.19.0.** **New in v1.19.0:** running form on every run: grade-adjusted pace (what your pace is worth on flat
+> **Status: v1.20.0.** **New in v1.20.0:** your threshold heart rate from your own best 20 minutes, pace zones and
+> training paces from your VO2max, the time a run spent in each pace zone, and a training status (productive,
+> maintaining, recovery, unproductive, overreaching, detraining) that says what your last weeks did for you
+> ([release notes](docs/releases/v1.20.0.md)).
+> **Since v1.19.0:** running form on every run: grade-adjusted pace (what your pace is worth on flat
 > ground), cadence and stride length, your kilometres against your best and your last run on the same route, and fast and
 > slow blocks found in an interval session ([release notes](docs/releases/v1.19.0.md)).
 > **Since v1.18.0:** every trophy is a 16 by 16 pixel coin with a little picture of its own (gold once won, a dim outline

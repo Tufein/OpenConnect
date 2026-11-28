@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.19.0, 2026-11-28)
+## 1. Waar we staan (v1.20.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -54,6 +54,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   staat wat je op deze datum in eerdere jaren deed.
 - **Sinds v1.19.0: looptechniek.** Elke run toont tempo op vlak (GAP), cadans en paslengte, je kilometers naast je beste
   en je vorige run op dezelfde route, en herkende intervallen.
+- **Sinds v1.20.0: drempel.** Op de tab Zones staan je drempel-hartslag (uit je beste 20 minuten van de laatste 90 dagen),
+  tempozones en trainingstempo's (uit je VO2max); een run toont zijn tijd per tempozone en de tab Vorm geeft een
+  trainingsstatus (productief, onderhoud, herstel, onproductief, te veel, te weinig).
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -168,9 +171,9 @@ versie waarin het uitkwam.
 |---|-----|----------------------------|------|----------|
 | C1 | ✅ v1.19.0 **Grade-adjusted pace** (tempo gecorrigeerd voor helling) per activiteit en per kilometer | Zuivere functie met bekende hellingen en een gepubliceerde energiecurve | M | — |
 | C2 | ✅ v1.19.0 (intervallen uit de snelheid; de rondes van het horloge zelf volgen als er een echte FIT is) **Rondes en intervallen:** de rondes uit de FIT tonen, en snelle en rustige blokken automatisch herkennen als er geen rondes zijn | Vaste FIT-bestanden met en zonder rondes | M | — |
-| C3 | **Drempelschatting:** een lactaatdrempel-hartslag uit je eigen inspanningen van 20 tot 60 minuten, als voorstel voor de zones | Tests op gegenereerde inspanningen; het blijft een vuistregel en dat staat erbij | M | — |
-| C4 | **Tempozones** naast de hartslagzones, per activiteit en per week | Tests zoals bij de hartslagzones | S | C3 |
-| C5 | **Trainingsstatus** (productief, onderhoud, te veel, te weinig) uit je eigen belasting en de trend van VO2max | Tabeltest per toestand; uitleg bij elke uitkomst | M | — |
+| C3 | ✅ v1.20.0 **Drempelschatting:** een lactaatdrempel-hartslag uit je eigen inspanningen van 20 tot 60 minuten, als voorstel voor de zones | Tests op gegenereerde inspanningen; het blijft een vuistregel en dat staat erbij | M | — |
+| C4 | ✅ v1.20.0 (met trainingstempo's naar Daniels) **Tempozones** naast de hartslagzones, per activiteit en per week | Tests zoals bij de hartslagzones | S | C3 |
+| C5 | ✅ v1.20.0 **Trainingsstatus** (productief, onderhoud, te veel, te weinig) uit je eigen belasting en de trend van VO2max | Tabeltest per toestand; uitleg bij elke uitkomst | M | — |
 | C6 | ✅ v1.19.0 **Cadans en paslengte** als de FIT ze heeft, met een trend | Vaste FIT; leeg als het veld ontbreekt | S | — |
 | C7 | **Zwemmen:** baantjes en slagen uit een zwembad-FIT | Vaste FIT | M | ❓ een echte zwem-FIT |
 | C8 | **Kracht:** sets en herhalingen uit de FIT | Vaste FIT | M | ❓ een echte kracht-FIT |
@@ -304,19 +307,18 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.19.0** ✅ | Looptechniek | Grade-adjusted pace (C1), cadans en paslengte (C6), intervallen (C2), splits op dezelfde route (C10) | M |
 | **later** ❓ | Zonder waarschuwingen | Eigen sleutelkluis (H3), nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon, omdat een fout in de migratie zijn sleutels kost | M |
 | **later** | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
-| **v1.20.0** | Looptechniek | Grade-adjusted pace (C1), rondes en intervallen (C2), cadans en paslengte (C6), splits op dezelfde route (C10) | M |
-| **v1.21.0** | Drempel | Drempelschatting (C3), tempozones (C4), trainingsstatus (C5) | M |
-| **v1.22.0** | Gezondheid door de jaren | Jaar op jaar (D1), HRV-nacht (D2), slaapregelmaat (D3), ziek of geblesseerd (D4), ademhaling en SpO2 (D6) | M |
-| **v1.23.0** | Open formaat | Open JSON (K1), schema als agenda (K2), prullenbak (E4), achteraf bewerken (E5) | M |
-| **v1.24.0** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
-| **v1.25.0** | Eerlijke coach | Coach zonder AI (F1), zien wat er weggaat (F2), "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
-| **v1.26.0** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
-| **v1.27.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6), op deze dag (E7) | M |
-| **v1.28.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
-| **v1.29.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4), versleutelde back-up (H4) | L |
-| **v1.30.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
-| **v1.31.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.32.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.20.0** ✅ | Drempel | Drempelschatting (C3), tempozones en trainingstempo's (C4), trainingsstatus (C5) | M |
+| **v1.21.0** | Gezondheid door de jaren | Jaar op jaar (D1), HRV-nacht (D2), slaapregelmaat (D3), ziek of geblesseerd (D4), ademhaling en SpO2 (D6) | M |
+| **v1.22.0** | Open formaat | Open JSON (K1), schema als agenda (K2), prullenbak (E4), achteraf bewerken (E5) | M |
+| **v1.23.0** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
+| **v1.24.0** | Eerlijke coach | Coach zonder AI (F1), zien wat er weggaat (F2), "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
+| **v1.25.0** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
+| **v1.26.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
+| **v1.27.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
+| **v1.28.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4), versleutelde back-up (H4) | L |
+| **v1.29.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
+| **v1.30.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.31.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -342,13 +344,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.31.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.31.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.30.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.30.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
-| Bij v1.24.0 | Agenda, zoek mijn telefoon en muziekbediening op de fenix 8 proberen (B4 tot en met B6) | Het protocol is alleen op een echt horloge te bevestigen |
+| Bij v1.23.0 | Agenda, zoek mijn telefoon en muziekbediening op de fenix 8 proberen (B4 tot en met B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.32.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.31.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |

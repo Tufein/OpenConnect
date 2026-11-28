@@ -90,6 +90,7 @@ fun InsightsScreen(
     journal: JournalState = JournalState(),
     monotony: nl.tufein.openconnect.core.MonotonyResult? = null,
     ramp: nl.tufein.openconnect.core.RampRate? = null,
+    trainingStatus: nl.tufein.openconnect.core.TrainingStatus? = null,
     map: MapState = MapState(),
     score: ScoreState = ScoreState(),
     onScoreYear: (Int) -> Unit = {},
@@ -143,7 +144,7 @@ fun InsightsScreen(
             InsightsTab.Zones -> ZonesContent(zones, onZones, contentPadding)
             InsightsTab.Shoes -> GearContent(gear, onGear, contentPadding)
             InsightsTab.Calendar -> CalendarContent(calendar, onShiftCalendar, onOpenActivity, contentPadding)
-            InsightsTab.Form -> FormContent(form, advice, monotony, ramp, contentPadding)
+            InsightsTab.Form -> FormContent(form, advice, monotony, ramp, trainingStatus, contentPadding)
             InsightsTab.Journal -> JournalContent(journal, contentPadding)
             InsightsTab.HeatMap -> MapContent(map, contentPadding)
             InsightsTab.Score -> ScoreContent(score, onScoreYear, contentPadding)

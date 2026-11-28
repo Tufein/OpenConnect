@@ -311,6 +311,7 @@ fun ActivityDetailScreen(
             }
         }
         state.zones?.let { zones -> item { ActivityZonesCard(zones, state.zonesMaxHr) } }
+        state.paceZones?.let { times -> state.paceThreshold?.let { pace -> item { ActivityPaceZonesCard(times, pace) } } }
         if (state.shoeChoices.isNotEmpty()) item { ActivityShoesCard(state, onShoe) }
         val ele = activity.track.map { it.ele }
         if (ele.count { it != null } >= 2) {
