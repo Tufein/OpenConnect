@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.27.0: de heatmap als blokjeskaart in Retro, en Obtainium in één tik
+
+Twee kleine dingen in één release. In de stijl **Retro** is de heatmap van al je routes nu een **blokjeskaart** (G7), en de installatiegids heeft een **link die Obtainium opent met de repository al ingevuld** (I6). Er is geen schemawijziging en er gaat niets het netwerk op; de heatmap kent nog steeds geen achtergrondkaart, dus geen kaartaanbieder ziet waar je loopt.
+
+[Release notes](docs/releases/v1.27.0.md)
+
 ## v1.26.0: ziek of geblesseerd pauzeert het schema in plaats van je te straffen
 
 Een week waarin je ziek was is geen gemiste week. Het dagboek kent nu naast *Ziek* ook **Geblesseerd** (D4), en die twee dagen doen iets: het trainingsplan **telt een week met drie of meer van zulke dagen niet meer mee tegen je** (geen voorstel om het schema te verschuiven, de coach zonder AI zwijgt erover) en het advies voor vandaag is **rust**, hoe goed je cijfers ook zijn. Er is geen …

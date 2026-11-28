@@ -21,6 +21,24 @@ data class HeatGrid(val cols: Int, val rows: Int, val cells: List<HeatCell>, val
         if (maxCount <= 1) return 1
         return min(4, 1 + floor(3.0 * ln(count.toDouble()) / ln(maxCount.toDouble())).toInt())
     }
+
+    /**
+     * The same map in chunkier blocks (v1.27.0, for the Retro style): every [factor] by [factor] group of squares becomes one
+     * block, as hot as the busiest square in it. The busiest count and the number of routes stay as they were.
+     */
+    fun coarsen(factor: Int): HeatGrid {
+        require(factor >= 1) { "factor must be at least 1, was $factor" }
+        if (factor == 1) return this
+        val blocks = HashMap<Pair<Int, Int>, Int>()
+        for (cell in cells) blocks.merge(cell.x / factor to cell.y / factor, cell.count, ::max)
+        return HeatGrid(
+            cols = (cols + factor - 1) / factor,
+            rows = (rows + factor - 1) / factor,
+            cells = blocks.map { (at, n) -> HeatCell(at.first, at.second, n) },
+            maxCount = blocks.values.maxOrNull() ?: 0,
+            routes = routes,
+        )
+    }
 }
 
 /**

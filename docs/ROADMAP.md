@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.26.0, 2026-11-28)
+## 1. Waar we staan (v1.27.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -75,6 +75,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.26.0: ziek of geblesseerd.** Het dagboek kent *Geblesseerd* naast *Ziek*. Een planweek met drie of meer van die
   dagen telt niet als gemist (geen voorstel om te verschuiven, de coach zwijgt erover), en het advies voor vandaag is rust zolang
   vandaag of gisteren zo gemarkeerd staat.
+- **Sinds v1.27.0: Retro-heatmap en Obtainium.** In de stijl Retro is de heatmap van al je routes een blokjeskaart (drie bij drie
+  vierkantjes per blok, vier vaste tinten, een kader); de andere stijlen houden de vierkantjes. De installatiegids heeft een
+  `obtainium://`-link die Obtainium met de repository al ingevuld opent, en een test bewaakt dat het filter alleen de APK pakt.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -249,7 +252,7 @@ de contrasttest.
 | G4 | ✅ v1.16.0 voor trofeeën en levels, v1.24.0 voor record en weekdoel **Level-up:** een korte felicitatie bij een nieuwe trofee, een nieuw level, een nieuw record of een gehaald weekdoel | Schermtest; geen animatie, dus niets uit te zetten bij *Animaties verwijderen*; TalkBack leest de melding voor | S | — |
 | G5 | ✅ v1.15.0 en v1.16.0 (bij een sync, een trofee en een level) **8-bit-geluidjes** bij een record of een afgeronde sync, op de telefoon zelf opgewekt (geen geluidsbestanden), standaard uit | Test op de toongenerator; geluid alleen als het aan staat | S | — |
 | G6 | ✅ v1.24.0 **"Continue?"** na een gemiste week: het voorstel van het schema dat meedenkt, als speels scherm met Toepassen of Niet nu | Schermtest op beide knoppen | S | — |
-| G7 | **Pixel-heatmap:** de heatmap als blokjeskaart in de stijl Retro | Schermtest | S | — |
+| G7 | ✅ v1.27.0 **Pixel-heatmap:** de heatmap als blokjeskaart in de stijl Retro | Schermtest | S | — |
 | G8 | **Widgets in elke stijl,** ook Retro en LCD | Glance-test per stijl | S | G3 |
 | G9 | ✅ v1.17.0 (als *Eregalerij* op de tab Trofeeën; de naam Hi-score was al van de jaarkaart) **Highscore-tabel per afstand** met initialen die je zelf kiest (drie letters), naast de bestaande records | Schermtest; back-up bewaart de initialen | S | — |
 | G10 | Echte schermafbeeldingen en een TalkBack-proef (T14) | Gedateerde rij in `PUBLIC_RELEASE.md` | S | ❓ Stefan |
@@ -276,7 +279,7 @@ de contrasttest.
 | I3 | **F-Droid:** metadata en een reproduceerbare build | F-Droid-build slaagt | M/L | H8 |
 | I4 | Duits en Frans **native nagekeken** | Lijst met nagekeken schermen in `LANGUAGES.md` | M | ❓ moedertaalsprekers |
 | I5 | Installatiegids met schermafbeeldingen van een echte telefoon | `INSTALL.md` met echte beelden | S | ❓ Stefan |
-| I6 | **Obtainium in één tik:** een link en QR-code die de repository en de juiste APK al invullen | Test op de link | S | — |
+| I6 | ✅ v1.27.0 **Obtainium in één tik:** een link die de repository al invult, en een filter voor de juiste APK dat een test bewaakt (de QR-code is weggelaten: de link werkt op de telefoon zelf) | Test op de link | S | — |
 | I7 | Engelstalige korte versie van dit plan in de README | Linkcontrole | S | — |
 
 ### J. De server
@@ -332,16 +335,17 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.24.0** ✅ | Retro, deel 5 | Level-up bij een record en een gehaald weekdoel (rest van G4), "Continue?" (G6) | S |
 | **v1.25.0** ✅ | Back-up met wachtwoord | Versleutelde back-up (H4) | M |
 | **v1.26.0** ✅ | Ziek of geblesseerd | Dagboeklabel Geblesseerd, vrijgestelde planweek, rust als advies (D4) | M |
+| **v1.27.0** ✅ | Retro heatmap en Obtainium | Pixel-heatmap als blokjeskaart (G7), Obtainium in één tik (I6) | S |
 | **later** | Prullenbak en bewerken | Prullenbak (E4) en achteraf bewerken (E5): beide raken het schema en moeten een herimport van het horloge overleven | M |
 | **later** | Horloge praat terug | Agenda (B4), zoek mijn telefoon (B5), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
 | **later** | Eerlijke coach, deel 2 | "Waarom zegt de app dit?" (F3), modellen bij (F4) | M |
 | **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
-| **v1.27.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
-| **v1.28.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
-| **v1.29.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
-| **v1.30.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
-| **v1.31.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.32.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.28.0** | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
+| **v1.29.0** | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
+| **v1.30.0** | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
+| **v1.31.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
+| **v1.32.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.33.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -367,13 +371,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.31.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.31.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.32.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.32.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
 | Bij v1.23.0 | Agenda, zoek mijn telefoon en muziekbediening op de fenix 8 proberen (B4 tot en met B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.32.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.33.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -500,6 +504,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.24.0 | Retro, deel 5: de level-up-melding noemt ook een nieuw persoonlijk record (sport, soort en waarde; een run die al in de lijst stond of een oude run die laat binnenkomt telt niet, en een verwijderde beste run maakt de volgende geen record) en een weekdoel dat net gehaald is (alleen als de doelen zelf niet veranderd zijn en een nieuwe week begint bij nul); steeds één melding, in de volgorde trofee, level, record, weekdoel; in de stijl Retro heet de planvoorstelkaart *CONTINUE?* met dezelfde knoppen |
 | v1.25.0 | Back-up met wachtwoord: de back-up kan in een AES-256-GCM-envelop met een sleutel uit PBKDF2-HMAC-SHA256 (600 000 rondes, zout en nonce per bestand, de kop als associated data, wachtwoord NFKC en UTF-8, PBKDF2 zelf uitgeschreven zodat de sleutel overal gelijk is); herstellen vraagt in de kaart om het wachtwoord en raakt niets aan tot het klopt; de envelop staat in docs/OPEN-FORMAT.md en een Python-bestand is de test; er is geen weg terug bij een vergeten wachtwoord |
 | v1.26.0 | Ziek of geblesseerd: het dagboek kent Geblesseerd naast Ziek; een planweek met drie of meer van die dagen is vrijgesteld (geen gemiste week, geen voorstel om te verschuiven, de coach zonder AI zwijgt erover) en het advies voor vandaag is rust zolang vandaag of gisteren zo staat; de grens van drie dagen is een keuze in één constante; de vormberekening zelf pauzeert niet |
+| v1.27.0 | Retro-heatmap en Obtainium: in de stijl Retro is de heatmap een blokjeskaart (`HeatGrid.coarsen`: drie bij drie vierkantjes worden één blok, het drukste vierkantje bepaalt de tint; vier vaste tinten, een kader); de installatiegids heeft een `obtainium://add/`-link en een test dat het filter de APK houdt en de checksum en Python-bestanden laat vallen; de QR-code is weggelaten omdat de link op de telefoon zelf te openen is |
 
 ## 9. Hoe releases werken
 
