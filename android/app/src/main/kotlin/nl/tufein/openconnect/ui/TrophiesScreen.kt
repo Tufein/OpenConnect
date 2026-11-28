@@ -66,27 +66,6 @@ private fun trophyBody(key: TrophyKey): Int = when (key) {
     TrophyKey.CONSISTENT_4 -> R.string.trophy_consistent_4_body
 }
 
-/** A short tag for the badge, in the same arcade style as the sport badges. */
-private fun trophyTag(key: TrophyKey): String = when (key) {
-    TrophyKey.FIRST_ACTIVITY -> "1UP"
-    TrophyKey.RUN_5K -> "5K"
-    TrophyKey.RUN_10K -> "10K"
-    TrophyKey.RUN_HALF -> "21K"
-    TrophyKey.RIDE_50K -> "50K"
-    TrophyKey.DISTANCE_100 -> "100"
-    TrophyKey.DISTANCE_500 -> "500"
-    TrophyKey.DISTANCE_1000 -> "1K"
-    TrophyKey.CLIMB_EVEREST -> "8849"
-    TrophyKey.STEP_STREAK_7 -> "x7"
-    TrophyKey.STEP_STREAK_30 -> "x30"
-    TrophyKey.STEPS_MILLION -> "1M"
-    TrophyKey.SLEEP_STREAK_7 -> "ZZZ"
-    TrophyKey.VARIETY_3 -> "MIX"
-    TrophyKey.WEEK_150 -> "150"
-    TrophyKey.EARLY_BIRD -> "AM"
-    TrophyKey.CONSISTENT_4 -> "4WK"
-}
-
 /** "4.9 / 5 km", "3 / 7 days": how far along, in the unit the trophy counts in. */
 @Composable
 private fun progressText(trophy: Trophy): String {
@@ -160,16 +139,10 @@ private fun LevelCard(player: PlayerLevel, won: Int, total: Int) {
 @Composable
 private fun TrophyCard(trophy: Trophy) {
     val gold = MaterialTheme.colorScheme.secondary
-    val dim = MaterialTheme.colorScheme.outline
-    val tint = if (trophy.unlocked) gold else dim
     SurfaceCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(
-                Modifier.size(52.dp).background(tint.copy(alpha = if (trophy.unlocked) 0.25f else 0.1f), MaterialTheme.shapes.small).border(lineWidth(), tint, MaterialTheme.shapes.small),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(trophyTag(trophy.key), style = MaterialTheme.typography.titleMedium, color = tint, maxLines = 1)
-            }
+            // The pixel coin (v1.18.0); the short tag it replaced is now only what a screen reader would have heard anyway.
+            TrophyBadge(trophy.key, trophy.unlocked)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(trophyTitle(trophy.key)), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(trophyBody(trophy.key)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

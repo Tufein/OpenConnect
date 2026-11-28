@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.18.0: retro, deel 4: pixel-trofeeën, en "Op deze dag"
+
+Het vierde deel van het retro-pakket (spoor G, onderdeel G1) en een kleine terugblik op de voorpagina (spoor E, onderdeel E7): elke trofee is nu een **pixelmunt** met een eigen plaatje, en op Home staat wat je **op deze datum in eerdere jaren** deed.
+
+[Release notes](docs/releases/v1.18.0.md)
+
 ## v1.17.0: retro, deel 3: de eregalerij (en je workouts in de back-up)
 
 Het derde deel van het retro-pakket (spoor G, onderdeel G9): een **eregalerij** op de tab Trofeeën, met per afstand je vijf snelste runs en drie letters die je zelf kiest, zoals de tabel op een arcadekast tussen twee spelletjes door. En een fout die bij het bouwen boven kwam: **de back-up bewaarde je zelfgemaakte workouts niet.**

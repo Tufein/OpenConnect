@@ -489,6 +489,7 @@ fun OpenConnectRoot(
                     onHomeMetric = vm::setHomeMetric,
                     onHomeBattery = vm::setHomeBattery,
                     onHomeJournal = vm::setHomeJournal,
+                    onHomeOnThisDay = vm::setHomeOnThisDay,
                     onHomeLast7 = vm::setHomeLast7,
                     onHomeLive = vm::setHomeLive,
                     onLetters = vm::setLetters,

@@ -1531,4 +1531,11 @@
     <string name="privacy_needs_watch_connection">Une montre connectée</string>
     <string name="privacy_needs_health_connect_permission">Autorisation Health Connect</string>
     <string name="privacy_needs_user_action">Une action de votre part</string>
+    <string name="on_this_day_title">Ce jour-là</string>
+    <string name="home_switch_on_this_day">Ce jour-là</string>
+    <plurals name="on_this_day_years_ago">
+        <item quantity="one">Il y a %1$d an</item>
+        <item quantity="many">Il y a %1$d ans</item>
+        <item quantity="other">Il y a %1$d ans</item>
+    </plurals>
 </resources>
