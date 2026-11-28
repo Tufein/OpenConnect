@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.23.0.** **New in v1.23.0:** your data in an open format: everything the app holds as plain, documented JSON
+> **Status: v1.24.0.** **New in v1.24.0:** the retro pack's level-up now also cheers a new personal record and a weekly goal
+> you just reached, and in the Retro style a missed week's plan proposal is asked as "CONTINUE?" with the same two choices
+> ([release notes](docs/releases/v1.24.0.md)).
+> **Since v1.23.0:** your data in an open format: everything the app holds as plain, documented JSON
 > with one record per line (read it without the app, [docs/OPEN-FORMAT.md](docs/OPEN-FORMAT.md)), and your training plan as a
 > calendar file you can open in any calendar app ([release notes](docs/releases/v1.23.0.md)).
 > **Since v1.22.0:** a coach that needs no AI, each note with its source, and "What goes to the AI?" which shows the exact

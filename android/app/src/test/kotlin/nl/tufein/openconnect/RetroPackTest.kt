@@ -10,6 +10,7 @@ import nl.tufein.openconnect.core.ManualActivity
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.SyncLog
 import nl.tufein.openconnect.core.TrophyKey
+import nl.tufein.openconnect.core.WeeklyGoals
 import nl.tufein.openconnect.core.SyncLogEntry
 import nl.tufein.openconnect.data.SettingsStore
 import nl.tufein.openconnect.data.SqliteRepository
@@ -180,6 +181,43 @@ class RetroPackTest : AppTestBase() {
         assertEquals(2, level())
         add(ManualActivity(Sport.CYCLING, today, minutes = 90, distanceKm = 40.0))
         waitForText("Level up! You reached level 3")
+        rule.waitUntil(5_000) { played.size == 2 }
+        assertEquals(listOf("record", "goal"), played.toList())
+    }
+
+    private fun xp(): Int {
+        var xp = -1
+        scenario.onActivity { xp = it.viewModel.trophies.value.achievements?.player?.xp ?: -1 }
+        return xp
+    }
+
+    @Test
+    fun aNewRecordAndAReachedWeeklyGoalAreAnnounced() {
+        // v1.24.0: the rest of the level-up. Short runs only, so no trophy and no level gets in the way of the message.
+        launchFresh { app -> app.containerOverride = container(app) }
+        waitForText("Load demo data")
+        settings().weeklyGoals = WeeklyGoals(intensityMinutes = 0, distanceKm = 0, activities = 4)
+        val today = LocalDate.now()
+
+        // The first two runs only set the marks (and unlock Press Start), with the messages still off.
+        add(ManualActivity(Sport.RUNNING, today, minutes = 20, distanceKm = 3.0))
+        rule.waitUntil(15_000) { xp() == 135 }
+        add(ManualActivity(Sport.RUNNING, today, minutes = 30, distanceKm = 2.0))
+        rule.waitUntil(15_000) { xp() == 160 }
+        rule.waitForIdle()
+        assertTrue(played.isEmpty(), "nothing plays while the switch is off")
+        settings().retroSounds = true
+        settings().levelUps = true
+
+        // 3.5 km is further than any run so far: a record, named, with the record tune.
+        add(ManualActivity(Sport.RUNNING, today, minutes = 25, distanceKm = 3.5))
+        waitForText("New record! Running, Longest distance", substring = true)
+        rule.waitUntil(5_000) { played.isNotEmpty() }
+        assertEquals(listOf("record"), played.toList())
+
+        // The fourth run of the week reaches the goal of four, and beats nothing: the goal tune.
+        add(ManualActivity(Sport.RUNNING, today, minutes = 20, distanceKm = 2.5))
+        waitForText("Weekly goal reached: activities")
         rule.waitUntil(5_000) { played.size == 2 }
         assertEquals(listOf("record", "goal"), played.toList())
     }

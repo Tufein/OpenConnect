@@ -724,7 +724,7 @@
     <string name="look_sounds_note">Een kort deuntje als een sync iets nieuws binnenhaalt, terwijl Cercis open is. Op de telefoon zelf gemaakt, zonder geluidsbestanden; staat uit tot je het aanzet.</string>
     <string name="look_sounds_play">Deuntje afspelen</string>
     <string name="levelup_switch">Level-up-meldingen</string>
-    <string name="levelup_note">Een kort bericht als nieuwe gegevens een trofee of een nieuw level vrijspelen, met een eigen deuntje als de 8-bit-geluidjes aan staan. Een grote import blijft stil.</string>
+    <string name="levelup_note">Een kort bericht als nieuwe gegevens een trofee, een nieuw level, een nieuw record of een weekdoel opleveren, met een eigen deuntje als de 8-bit-geluidjes aan staan. Een grote import blijft stil.</string>
     <string name="levelup_trophy">Trofee vrijgespeeld: %1$s</string>
     <string name="levelup_trophies">%1$d trofeeën vrijgespeeld</string>
     <string name="levelup_level">Level up! Je bent nu level %1$d</string>
@@ -1664,4 +1664,12 @@
     <string name="plan_calendar_name">Cercis: %1$s</string>
     <string name="action_export_json">Alle gegevens (JSON)</string>
     <string name="settings_json_body">Alle gegevens (JSON) schrijft dezelfde inhoud als gewone tekst met één record per regel, beschreven in docs/OPEN-FORMAT.md van het project, zodat je het zonder deze app kunt lezen. Herstellen leest het terug, net als het back-upbestand.</string>
+    <string name="levelup_record">Nieuw record! %1$s, %2$s: %3$s</string>
+    <string name="levelup_records">%1$d nieuwe records (%2$s)</string>
+    <string name="levelup_goal_intensity">Weekdoel gehaald: intensiteitsminuten</string>
+    <string name="levelup_goal_distance">Weekdoel gehaald: afstand</string>
+    <string name="levelup_goal_activities">Weekdoel gehaald: activiteiten</string>
+    <string name="levelup_goals">%1$d weekdoelen gehaald</string>
+    <string name="plan_continue_title">DOORGAAN?</string>
+    <string name="plan_continue_body">Week %1$d is gemist. Speel hem nog een keer in week %2$d?</string>
 </resources>

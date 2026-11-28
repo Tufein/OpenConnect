@@ -7,7 +7,7 @@ from tests.fakes import FakeAnthropic
 
 
 def test_healthz(app):
-    assert app.client.get("/healthz").json() == {"status": "ok", "version": "1.23.0"}
+    assert app.client.get("/healthz").json() == {"status": "ok", "version": "1.24.0"}
 
 
 def test_password_protects_pages_and_api(make_app):

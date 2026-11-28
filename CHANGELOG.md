@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.24.0: een nieuw record en een gehaald weekdoel krijgen hun eigen felicitatie, en het plan vraagt "CONTINUE?"
+
+Retro, deel 5. De level-up-melding van v1.16.0 kende alleen een nieuwe trofee en een nieuw level. Nu feliciteert de app ook bij **een nieuw persoonlijk record** en bij **een weekdoel dat je net gehaald hebt** (G4). En in de stijl Retro stelt het plan het voorstel na een gemiste week voor als een arcadekast: **CONTINUE?** (G6). Er is geen schemawijziging, er gaat niets het netwerk op, en de …
+
+[Release notes](docs/releases/v1.24.0.md)
+
 ## v1.23.0: open formaat: al je gegevens als leesbare tekst, en je plan in je agenda
 
 Spoor K (open en koppelbaar) krijgt zijn eerste twee onderdelen. **Al je gegevens als gewone, beschreven JSON** (K1): je kunt ze lezen zonder deze app, met een teksteditor, `jq` of een paar regels Python, en de app leest het bestand ook weer in. En **je trainingsplan als agendabestand** (K2): elke geplande training als dag-evenement in elke agenda-app. Er is geen schemawijziging en er gaat niets …

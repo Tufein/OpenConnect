@@ -22,9 +22,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import nl.tufein.openconnect.R
 import nl.tufein.openconnect.core.PlayerLevel
+import nl.tufein.openconnect.core.GoalKind
 import nl.tufein.openconnect.core.Trophy
 import nl.tufein.openconnect.core.TrophyKey
 import nl.tufein.openconnect.core.TrophyUnit
+
+/** The level-up message for one weekly goal that was just reached (v1.24.0). */
+internal fun goalReachedRes(kind: GoalKind): Int = when (kind) {
+    GoalKind.INTENSITY -> R.string.levelup_goal_intensity
+    GoalKind.DISTANCE -> R.string.levelup_goal_distance
+    GoalKind.ACTIVITIES -> R.string.levelup_goal_activities
+}
 
 internal fun trophyTitle(key: TrophyKey): Int = when (key) {
     TrophyKey.FIRST_ACTIVITY -> R.string.trophy_first_activity
