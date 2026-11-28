@@ -103,6 +103,9 @@ class AppContainer(
     nudgeSettings: NudgeSettings = settings.nudges,
     /** Hands the summary for Tasker and Home Assistant to other apps (v1.30.0). Tests pass a fake; the app broadcasts. */
     automationSender: nl.tufein.openconnect.automation.AutomationSender = nl.tufein.openconnect.automation.AutomationSender { },
+    /** The network to the person's own OpenConnect server (v1.31.0). Tests pass a fake. */
+    homeServerHttp: nl.tufein.openconnect.core.homeserver.HomeServerHttp = nl.tufein.openconnect.core.homeserver.UrlConnectionHomeServerHttp(),
+    homeServerSettings: nl.tufein.openconnect.homeserver.HomeServerSettings = settings.homeServer,
     /** Redraws the home-screen widgets after new data arrived. */
     private val widgetRefresh: ((summary: () -> WidgetSummary) -> Unit)? = null,
     /** The phone's Health Connect. Tests pass a fake; the app passes the real one. */
@@ -185,6 +188,15 @@ class AppContainer(
         return automation.publish(nl.tufein.openconnect.core.AutomationSummary.of(repository, stats, today, unwell))
     }
 
+    /** The person's own server (v1.31.0): the card in Settings and the push after every sync, while switched on. */
+    val homeServer = nl.tufein.openconnect.homeserver.HomeServerController(
+        repo = repository,
+        http = homeServerHttp,
+        settings = homeServerSettings,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        io = Dispatchers.IO,
+    )
+
     /** What the last syncs did, for the Settings screen. */
     val syncLog = SyncLogKeeper(load = { settings.syncLogText }, save = { settings.syncLogText = it })
     val reports = ReportService(repository, stats)
@@ -217,6 +229,8 @@ class AppContainer(
         }
         // New data from the watch or a sync: Tasker and Home Assistant hear about it too, when switched on.
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { dataChanged.collect { runCatching { publishAutomation() } } }
+        // And the person's own server gets what it has not had yet, when switched on (v1.31.0).
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { dataChanged.collect { homeServer.autoPush() } }
     }
 
     /** The in-app updater: GitHub releases, checksum-verified APK in the cache, then Android's installer. */

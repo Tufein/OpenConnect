@@ -60,6 +60,14 @@ with Android 8 stays on v0.51.0, which will not get fixes.
   `OPENCONNECT_WEBHOOK_TOKEN` is set (`src/openconnect/web/routes_api.py`); with an empty setting, anyone who can
   reach the port can submit data. Ping/Pull callback URLs are only fetched from the HTTPS hosts in
   `OPENCONNECT_CALLBACK_HOSTS` (default `apis.garmin.com`).
+- **The phone's push is off unless configured.** `POST /api/phone/push` answers 404 until `OPENCONNECT_PHONE_TOKEN`
+  is set (at least 24 characters, refused at start-up when shorter); then it reads only a request with
+  `Authorization: Bearer <that token>`, compared in constant time, and it is the one API path that does not need the
+  sign-in cookie. Bodies are capped at 25 MB, and at 200 MB once unpacked. The app sends only over HTTPS and never
+  follows a redirect with the token, so put the server behind a reverse proxy with a real certificate.
+- **The activity webhook goes where you point it.** `OPENCONNECT_ACTIVITY_WEBHOOK_URL` receives the id, sport, name,
+  start, duration, distance and heart rate of each new activity of the last seven days, never the track. Set
+  `OPENCONNECT_ACTIVITY_WEBHOOK_SECRET` so the receiver can check `X-OpenConnect-Signature`.
 - **Paid AI calls are unthrottled.** `POST /api/reports/...?force=true` regenerates a report at provider cost, with
   no rate limit and no confirmation beyond reaching the port (and the optional sign-in).
 - **Tokens and provider keys are stored in plain text** in the SQLite database (`oauth_tokens` table); the container

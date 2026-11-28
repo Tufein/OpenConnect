@@ -57,8 +57,13 @@ class PrivacyScreenTest : AppTestBase() {
 
         // The system back from a detail returns to the index, and the arrow from the index leaves the page.
         rule.onNodeWithContentDescription("Back").performClick()
+        // Any subject row will do: which rows are composed depends on how long the list is and where it scrolls back to.
+        val subjectRow = androidx.compose.ui.test.SemanticsMatcher("a privacy subject row") { node ->
+            node.config.contains(androidx.compose.ui.semantics.SemanticsProperties.TestTag) &&
+                node.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag].startsWith("privacy-subject-")
+        }
         rule.waitUntil(15_000) {
-            rule.onAllNodes(hasTestTag("privacy-subject-notifications")).fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodes(subjectRow, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(hasText("What leaves your phone", substring = false), "the index is back, not the About screen")
     }

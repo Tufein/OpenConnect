@@ -55,6 +55,7 @@ private fun sourceName(kind: DataSourceKind): Int = when (kind) {
     DataSourceKind.UPDATER -> R.string.source_updater
     DataSourceKind.KEY_VAULT_AND_LOCK -> R.string.source_key_vault_lock
     DataSourceKind.AUTOMATION -> R.string.source_automation
+    DataSourceKind.HOME_SERVER -> R.string.source_home_server
 }
 
 /** "experimental, not tried on a real device yet", or "tested on a real device (day, version)". */

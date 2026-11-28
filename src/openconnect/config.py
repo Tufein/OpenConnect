@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 GARMIN_MODES = ("mock", "live", "personal")
 AI_PROVIDERS = ("auto", "anthropic", "template")
 AI_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+MIN_PHONE_TOKEN = 24
 
 
 class ConfigError(ValueError):
@@ -44,6 +45,10 @@ class Settings:
     ai_effort: str = "medium"
     anthropic_api_key: str | None = None
     extra_hosts: tuple[str, ...] = ()
+    # v1.31.0: the phone writes here with this token (J3); a webhook on new activities (K4).
+    phone_token: str | None = None
+    activity_webhook_url: str | None = None
+    activity_webhook_secret: str | None = None
 
     @property
     def allowed_hosts(self) -> list[str]:
@@ -98,7 +103,21 @@ class Settings:
                 for h in (env.get("OPENCONNECT_ALLOWED_HOSTS") or "").split(",")
                 if h.strip()
             ),
+            phone_token=get("OPENCONNECT_PHONE_TOKEN"),
+            activity_webhook_url=get("OPENCONNECT_ACTIVITY_WEBHOOK_URL"),
+            activity_webhook_secret=get("OPENCONNECT_ACTIVITY_WEBHOOK_SECRET"),
         )
+        if settings.phone_token is not None and len(settings.phone_token) < MIN_PHONE_TOKEN:
+            raise ConfigError(
+                f"OPENCONNECT_PHONE_TOKEN must be at least {MIN_PHONE_TOKEN} characters "
+                "(for example: python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+            )
+        if settings.activity_webhook_url is not None:
+            hook = urlparse(settings.activity_webhook_url)
+            if hook.scheme not in ("http", "https") or not hook.hostname:
+                raise ConfigError(
+                    "OPENCONNECT_ACTIVITY_WEBHOOK_URL must be an http:// or https:// address"
+                )
         if settings.garmin_mode == "live" and not (
             settings.garmin_client_id and settings.garmin_client_secret
         ):

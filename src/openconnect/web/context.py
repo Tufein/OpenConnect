@@ -16,6 +16,7 @@ from openconnect.garmin.oauth import GarminOAuth
 from openconnect.garmin.personal import PersonalApiSource
 from openconnect.services.dashboard import DashboardService
 from openconnect.services.sync import SyncService, utcnow
+from openconnect.services.webhook import ActivityWebhook
 from openconnect.storage import Database, Repository
 
 
@@ -30,6 +31,7 @@ class AppContext:
     reports: ReportService
     provider: ReportProvider
     clock: Callable[[], datetime]
+    webhook: ActivityWebhook | None = None
 
     @property
     def mode(self) -> str:
@@ -48,8 +50,18 @@ def build_context(
     provider: ReportProvider | None = None,
     oauth_http: httpx.Client | None = None,
     anthropic_client: Any | None = None,
+    webhook_http: httpx.Client | None = None,
 ) -> AppContext:
     repo = Repository(Database(settings.db_path))
+    webhook: ActivityWebhook | None = None
+    if settings.activity_webhook_url:
+        webhook = ActivityWebhook(
+            settings.activity_webhook_url,
+            settings.activity_webhook_secret,
+            http=webhook_http,
+            clock=clock,
+        )
+        repo.on_new_activity = webhook.offer
     oauth: GarminOAuth | None = None
     if settings.garmin_mode == "live":
         urls: dict[str, str] = {}
@@ -87,4 +99,5 @@ def build_context(
         reports=ReportService(repo, provider, dashboard, clock=clock, language=settings.language),
         provider=provider,
         clock=clock,
+        webhook=webhook,
     )

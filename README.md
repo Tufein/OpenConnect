@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.30.0.** **New in v1.30.0:** Tasker and Home Assistant can read a short summary (steps, readiness, sleep,
+> **Status: v1.31.0.** **New in v1.31.0:** the phone app can write to your own OpenConnect server (activities with
+> their routes, days and nights, after every sync, HTTPS only, with a token), and the server can POST a signed message
+> without the route to your own address for each new activity, for Home Assistant or n8n
+> ([docs/HOME-SERVER.md](docs/HOME-SERVER.md), [release notes](docs/releases/v1.31.0.md)).
+> **Since v1.30.0:** Tasker and Home Assistant can read a short summary (steps, readiness, sleep,
 > today's advice, this week, your last activity) when you switch it on, read-only and documented in
 > [docs/AUTOMATION.md](docs/AUTOMATION.md); `openconnect import export.zip` on the server reads a whole Garmin or Strava
 > export with the app's rules; and the server is tested on Python 3.14 too ([release notes](docs/releases/v1.30.0.md)).
@@ -206,6 +210,8 @@ Settings come from environment variables, all optional (see [`.env.example`](.en
 | `OPENCONNECT_WEBHOOK_TOKEN` | | Shared secret for `POST /api/garmin/webhook?token=…` |
 | `OPENCONNECT_CALLBACK_HOSTS` | `apis.garmin.com` | HTTPS hosts allowed for Ping/Pull callbacks |
 | `OPENCONNECT_PASSWORD` | | Enables sign-in with a signed seven-day cookie |
+| `OPENCONNECT_PHONE_TOKEN` | | Lets the phone app write to `POST /api/phone/push` (at least 24 characters, see [docs/HOME-SERVER.md](docs/HOME-SERVER.md)) |
+| `OPENCONNECT_ACTIVITY_WEBHOOK_URL` / `_SECRET` | | POSTs `activity.created` there for each new activity of the last seven days, signed with the secret |
 | `OPENCONNECT_AI_PROVIDER` | `auto` | `auto`, `anthropic` or `template` |
 | `ANTHROPIC_API_KEY` | | Enables Claude-written reports in `auto` mode |
 | `OPENCONNECT_AI_MODEL` / `OPENCONNECT_AI_EFFORT` | `claude-opus-5-5` / `medium` | Model and effort for reports |

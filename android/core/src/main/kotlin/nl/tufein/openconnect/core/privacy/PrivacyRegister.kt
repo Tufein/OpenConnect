@@ -35,6 +35,7 @@ enum class PrivacySubject(val key: String) {
     FILES("files"),
     KEYS("keys"),
     AUTOMATION("automation"),
+    HOME_SERVER("home-server"),
     REMOVED("removed"),
 }
 
@@ -55,6 +56,11 @@ enum class PrivacyPlace(val key: String, val hosts: List<String> = emptyList()) 
     APP_YOU_CHOOSE("app-you-choose"),
     /** v1.30.0: any app on this phone that listens for the summary broadcast (Tasker, Home Assistant). */
     OTHER_APPS("other-apps"),
+    /**
+     * v1.31.0: the person's own OpenConnect server, at the address they typed. Its host is theirs, so it is not listed
+     * here: the card and the privacy page show the address that was typed.
+     */
+    OWN_SERVER("own-server"),
 }
 
 /** What starts an operation. Static: the app does not show live traffic here. */
@@ -207,6 +213,9 @@ object PrivacyFields {
     val HEART_RATE = PrivacyField("HEART_RATE", "ble.heartRate.measurement")
     val TOKEN = PrivacyField("TOKEN", "response.access_token")
     val AUTOMATION_SUMMARY = PrivacyField("AUTOMATION_SUMMARY", "broadcast:nl.tufein.openconnect.SUMMARY (extras)")
+    val PHONE_TOKEN = PrivacyField("PHONE_TOKEN", "Authorization: Bearer (the server's phone token)")
+    val PUSH_DATA = PrivacyField("PUSH_DATA", "POST /api/phone/push json.activities[],json.daily[],json.sleep[] (gzip)")
+    val PUSH_COUNTS = PrivacyField("PUSH_COUNTS", "response.activities.new,response.activities.already_there")
 
     /** Every field once, for tests that check stable keys and wire paths. */
     val all: List<PrivacyField> = listOf(
@@ -217,7 +226,7 @@ object PrivacyFields {
         NOTIFICATION_CATEGORY, NOTIFICATION_FLAGS, WORKOUT_SPEC, HEALTH_READ_TYPES, HEALTH_WRITE_TYPES, FILE_CONTENT,
         DIAGNOSTICS, DAILY_METRICS, ACTIVITY_FILE,
         SLEEP_DATA, READINESS_DATA, ACTIVITY_DATA, SPO2_DATA, WORKOUT_DATA, RING_BATTERY, AI_TEXT, RELEASE_JSON,
-        APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN, AUTOMATION_SUMMARY,
+        APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN, AUTOMATION_SUMMARY, PHONE_TOKEN, PUSH_DATA, PUSH_COUNTS,
     )
 }
 
@@ -236,6 +245,7 @@ object PrivacyRegister {
         files(),
         keys(),
         automation(),
+        homeServer(),
         removed(),
     )
 
@@ -502,6 +512,32 @@ object PrivacyRegister {
             ),
         ),
         stores = listOf(PrivacyStore.PLAIN_PREFS, PrivacyStore.MEMORY),
+        requirements = listOf(PrivacyRequirement.USER_ACTION),
+    )
+
+    /**
+     * v1.31.0 (J3): the phone writes to the person's own OpenConnect server. Everything the server needs to hold the
+     * same history goes, GPS tracks included: it is the person's own server, at an address they typed, and that is
+     * the point. The journal, notes, the work-outs' text and other keys never go. Off until switched on.
+     */
+    private fun homeServer() = PrivacySubjectSpec(
+        subject = PrivacySubject.HOME_SERVER,
+        group = PrivacyGroup.LEAVES_PHONE,
+        dataSources = setOf(DataSourceKind.HOME_SERVER),
+        operations = listOf(
+            PrivacyOperation(
+                id = "PUSH",
+                trigger = PrivacyTrigger.BACKGROUND,
+                destination = PrivacyPlace.OWN_SERVER,
+                sends = listOf(PrivacyFields.PHONE_TOKEN, PrivacyFields.PUSH_DATA),
+                receives = listOf(PrivacyFields.PUSH_COUNTS),
+                never = listOf(
+                    PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OWN_WORKOUT_TEXT, PrivacyNever.OTHER_KEYS,
+                    PrivacyNever.CONTACTS, PrivacyNever.CALENDAR, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER,
+                ),
+            ),
+        ),
+        stores = listOf(PrivacyStore.ENCRYPTED_PREFS, PrivacyStore.PLAIN_PREFS),
         requirements = listOf(PrivacyRequirement.USER_ACTION),
     )
 
