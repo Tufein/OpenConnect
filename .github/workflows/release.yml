@@ -28,16 +28,16 @@ jobs:
         run: |
           echo "Manual releases must run on main (this run is on ${GITHUB_REF_NAME})."
           exit 1
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       # Same cache as the Android workflow: these tests fetch Robolectric's Android runtime from Maven Central,
       # and a failed download would fail the whole release.
       - name: Cache Robolectric's Android runtime
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('android/app/build.gradle.kts') }}
@@ -73,10 +73,21 @@ jobs:
           mkdir -p apk
           cp android/app/build/outputs/apk/github/release/app-github-release.apk "apk/openconnect-${TAG}.apk"
           (cd apk && sha256sum "openconnect-${TAG}.apk" > "openconnect-${TAG}.apk.sha256")
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk
           path: apk/
+      - name: List the libraries inside the APK
+        # What R8 can put in the APK, with the versions Gradle resolved: the app's half of the bill of materials (v1.32.0).
+        # Kept apart from apk/, which the emulator walks.
+        working-directory: android
+        run: |
+          mkdir -p ../deps
+          ./gradlew -q :app:dependencies --configuration githubReleaseRuntimeClasspath > ../deps/android-dependencies.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deps
+          path: deps/
 
   # The signed APK is started on a real Android (an emulator) and walked through before anything is published, because the
   # APK is shrunk and the JVM tests cannot see what shrinking breaks (android/scripts/emulator_smoke.py). This is a gate:
@@ -88,8 +99,8 @@ jobs:
     needs: android
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: apk
           path: apk
@@ -104,7 +115,7 @@ jobs:
       - name: Walk the signed APK on an emulator
         id: walk
         continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
@@ -114,7 +125,7 @@ jobs:
           script: python3 android/scripts/emulator_smoke.py apk/openconnect-${{ inputs.tag || github.ref_name }}.apk smoke-out
       - name: Walk the signed APK again on a fresh emulator
         if: steps.walk.outcome == 'failure'
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
@@ -124,7 +135,7 @@ jobs:
           script: python3 android/scripts/emulator_smoke.py apk/openconnect-${{ inputs.tag || github.ref_name }}.apk smoke-out-retry
       - name: Keep the screenshots and the log
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: emulator-smoke
           path: |
@@ -141,8 +152,8 @@ jobs:
         run: |
           echo "Manual releases must run on main (this run is on ${GITHUB_REF_NAME})."
           exit 1
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Verify the tag matches the package version
@@ -165,10 +176,20 @@ jobs:
         run: |
           pip install build
           python -m build
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: apk
           path: apk
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: deps
+          path: deps
+      - name: Write the software bill of materials
+        # CycloneDX 1.5 (v1.32.0, H7): every library in the APK and every package the server runs on, with its version and
+        # package URL, published next to the APK so anyone can check a release against a vulnerability database.
+        run: |
+          python tools/sbom.py --tag "$TAG" --gradle deps/android-dependencies.txt --out "apk/openconnect-${TAG}.cdx.json"
+          python tools/sbom.py --check "apk/openconnect-${TAG}.cdx.json"
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

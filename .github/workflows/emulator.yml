@@ -44,12 +44,12 @@ jobs:
           - flavor: store
             task: assembleStoreRelease
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       # Each matrix job has its own fresh runner and emulator, so no flavor can inherit an install from another one.
       - name: Build the release APK (${{ matrix.channel.flavor }}, minify=${{ matrix.minify }})
         working-directory: android
@@ -74,7 +74,7 @@ jobs:
           nohup sh -c 'while true; do echo "$(date +%T) $(free -m | sed -n 2p)"; sleep 5; done' > runner-state/memory.txt 2>&1 &
       # The same renderer as the release walk (swangle; see release.yml for why not swiftshader_indirect).
       - name: Walk the app on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
@@ -92,7 +92,7 @@ jobs:
           cp -r /tmp/android-runner/emu-crash-*.db runner-state/ 2>/dev/null || true
       - name: Keep the screenshots and the log
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: emulator-smoke-${{ matrix.channel.flavor }}-minify-${{ matrix.minify }}
           path: |
@@ -111,7 +111,7 @@ jobs:
         tag: ${{ fromJSON(inputs.published || '[""]') }}
         gpu: ${{ fromJSON(inputs.gpu || '["swangle_indirect"]') }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Download the published APK of ${{ matrix.tag }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -127,7 +127,7 @@ jobs:
           nproc > runner-state/cpus.txt
           nohup sh -c 'while true; do echo "$(date +%T) $(free -m | sed -n 2p)"; sleep 5; done' > runner-state/memory.txt 2>&1 &
       - name: Walk the published APK on an emulator (${{ matrix.gpu }})
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
@@ -144,7 +144,7 @@ jobs:
           cp -r /tmp/android-runner/emu-crash-*.db runner-state/ 2>/dev/null || true
       - name: Keep the screenshots and the log
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: emulator-smoke-published-${{ matrix.tag }}-${{ matrix.gpu }}
           path: |

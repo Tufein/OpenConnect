@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.31.0, 2026-11-28)
+## 1. Waar we staan (v1.32.0, 2026-11-28)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -97,6 +97,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   (`OPENCONNECT_PHONE_TOKEN`); de server overschrijft of verdubbelt nooit een training die hij al heeft. En de server kan
   bij elke nieuwe activiteit van de laatste zeven dagen een ondertekend bericht zonder route naar je eigen adres sturen
   (`OPENCONNECT_ACTIVITY_WEBHOOK_URL`). Beschreven in `docs/HOME-SERVER.md`.
+- **Sinds v1.32.0: herkomst.** Elke release heeft een stuklijst (`openconnect-vX.Y.Z.cdx.json`, CycloneDX) van alles
+  wat in de APK en de server zit, elke GitHub Action is vastgepind op een commit, en een test kent elk bestand dat het
+  netwerk opgaat en faalt op een nieuw bestand zonder regel in het privacyregister. Gradle-verificatie van de
+  afhankelijkheden en een reproduceerbare build (H8) staan nog open.
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -284,9 +288,9 @@ de contrasttest.
 | H2 | **Privé melden van kwetsbaarheden** aanzetten (Settings, Security) | Link in `SECURITY.md` werkt | S | ❓ Stefan |
 | H3 | **Eigen sleutelkluis** op de Android Keystore (AES-GCM) in plaats van het afgeschreven `EncryptedSharedPreferences`, met een migratie die oude sleutels meeneemt | Robolectric-test: oude kluis in, nieuwe kluis uit, niets kwijt | M | — |
 | H4 | ✅ v1.25.0 **Versleutelde back-up** met een wachtwoord (optioneel) | Test: zonder wachtwoord geen inhoud; fout wachtwoord nette fout | M | — |
-| H5 | **Netwerktest:** een test kent elke host die de app kan aanspreken en faalt op een nieuwe, gekoppeld aan *Wat verlaat je telefoon* | Unit-test over de bronnen | S/M | — |
-| H6 | **Herkomst:** GitHub Actions vastgepind op commit, Gradle-verificatie van afhankelijkheden | CI faalt op een gewijzigde afhankelijkheid | S/M | — |
-| H7 | **SBOM** (CycloneDX) als bijlage bij elke release | Release-workflow controleert dat hij er is | S | — |
+| H5 | ✅ v1.32.0 **Netwerktest:** een test kent elke host die de app kan aanspreken en faalt op een nieuwe, gekoppeld aan *Wat verlaat je telefoon* | Unit-test over de bronnen | S/M | — |
+| H6 | 🟡 v1.32.0 **Herkomst:** GitHub Actions vastgepind op commit (✅), Gradle-verificatie van afhankelijkheden (nog niet) | CI faalt op een gewijzigde afhankelijkheid | S/M | — |
+| H7 | ✅ v1.32.0 **SBOM** (CycloneDX) als bijlage bij elke release | Release-workflow controleert dat hij er is | S | — |
 | H8 | **Reproduceerbare build:** dezelfde bron geeft dezelfde APK-bytes (op de handtekening na) | Twee builds in CI vergeleken | L | — |
 
 ### I. Bereik en verspreiding
@@ -363,7 +367,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.29.0** ✅ | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.30.0** ✅ | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
 | **v1.31.0** ✅ | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
-| **v1.32.0** | Herkomst | Netwerktest (H5), vastgepinde Actions en verificatie (H6), SBOM (H7), reproduceerbare build (H8) | M/L |
+| **v1.32.0** ✅ | Herkomst | Netwerktest (H5), vastgepinde Actions (H6, deels), SBOM (H7); Gradle-verificatie en reproduceerbare build (H8) nog open | M/L |
 | **v1.33.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **v1.34.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
@@ -529,6 +533,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.29.0 | Geschiedenis heel: `Duplicates.find` groepeert activiteiten die binnen 90 seconden van de eerste van de groep beginnen (dezelfde regel als de archief-import), nieuwste eerst; *Niet dezelfde* onthoudt de groep op zijn sleutel tot er een derde opname bij komt; `ActivityMerge` houdt de opname met GPS (dan het langste spoor, dan hartslag, dan de langste, dan de kleinste id) en neemt van de andere alleen wat ontbreekt, hartslag, cadans en vermogen per punt op hoogstens 5 seconden; een met de hand gekozen schoen verhuist mee; `ForgottenStop` vindt een staart van minstens vijf minuten binnen 30 m van het laatste GPS-punt en knipt die eraf (duur, afstand, hartslag, calorieën opnieuw); ongedaan maken zet alles terug zoals het was, tot de volgende ingreep of tot de app sluit; geen schemawijziging |
 | v1.30.0 | Koppelbaar: `AutomationSummary` bouwt de samenvatting (alleen wat bekend is, nooit nul in plaats van onbekend, nooit namen, routes, journaal of sleutels), `AutomationBridge` stuurt hem als impliciete broadcast `nl.tufein.openconnect.SUMMARY` alleen met de schakelaar aan en alleen bij een verandering, ook na een sync in de achtergrond; geen ontvanger, dus geen opdrachten terug; nieuw onderwerp in het privacyregister (andere apps op deze telefoon, telt als vertrekken omdat Home Assistant doorstuurt); `docs/AUTOMATION.md` met Tasker en Home Assistant; server: `services/archive.py` loopt door ZIP's (drie diep), gzip-leden en FIT/GPX/TCX met de 90-secondenregel, grenzen tegen een ZIP-bom en een rapport, via `openconnect import`; Python 3.14 in de CI-matrix |
 | v1.31.0 | Thuisbasis: `HomeServerPush` stuurt wat de server nog niet heeft in het open formaat (`Backup.writePart`), gzip, in pakketjes van 20 (minder bij 413), met een grootboek van verstuurde ids en de laatste twee dagen opnieuw; alleen HTTPS, token versleuteld, nooit een doorverwijzing volgen; kaart *Je eigen server* met een uitkomst per antwoord; server: `POST /api/phone/push` met `OPENCONNECT_PHONE_TOKEN` (eigen token, langs de inlogcookie), zelfde id werkt bij, andere bron binnen 90 s nooit overschreven, een dag houdt wat alleen de server weet; `ActivityWebhook` met HMAC-handtekening voor nieuwe activiteiten van de laatste zeven dagen via `Repository.on_new_activity`; één voorbeeldbestand `docs/examples/phone-push-v1.json` dat beide kanten testen |
+| v1.32.0 | Herkomst: `tools/sbom.py` schrijft bij elke release een CycloneDX-stuklijst (`openconnect-vX.Y.Z.cdx.json`) van de bibliotheken die Gradle voor de release-APK oplost en de pakketten die de server installeert (extra's alleen als ze gevraagd worden), en de release weigert zonder beide helften; pull-requests controleren de app-helft; elke `uses:` in de workflows vastgepind op een commit-SHA met `# vX.Y.Z` (test); `NetworkSeamTest` koppelt de vijf netwerkbestanden aan hun privacy-onderwerp en faalt op een nieuw bestand dat verbinding maakt |
 
 ## 9. Hoe releases werken
 
