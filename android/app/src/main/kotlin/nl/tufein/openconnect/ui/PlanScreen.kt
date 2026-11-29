@@ -64,6 +64,7 @@ fun PlanContent(
     onApplyPlanChange: (String) -> Unit = {},
     onDismissPlanChange: (String) -> Unit = {},
     onExportCalendar: () -> Unit = {},
+    routes: RouteActions = RouteActions(),
 ) {
     // Creating or deleting the plan changes the list a lot: start from the top again instead of landing somewhere in the middle.
     val listState = remember(state.plan == null) { LazyListState() }
@@ -80,6 +81,7 @@ fun PlanContent(
         if (result != null) item { RaceResultCard(result) } else if (week != null) item { RaceWeekCard(week) }
         item { RaceCard(state.race, onRace) }
         item { OwnWorkoutsCard(state.ownWorkouts, onSaveWorkout, onDeleteWorkout) }
+        item { RouteCard(state.route, routes) }
         val plan = state.plan
         val progress = state.progress
         if (plan == null || progress == null) {

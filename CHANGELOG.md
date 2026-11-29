@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.39.0: routes naar het horloge
+
+Een route die je ergens anders vond, in een routeplanner, op een wedstrijdsite of van een vriend, kun je nu **als parcours naar je horloge sturen** (B8). Kies op het tabblad *Plan* een GPX-bestand, zeg voor welke sport het is en tik op *Naar het horloge (USB)*, of sla het op als FIT-bestand om zelf te kopiëren. Ook **een eigen activiteit met GPS** kan als parcours naar het horloge: handig om een …
+
+[Release notes](docs/releases/v1.39.0.md)
+
 ## v1.38.0: de server als kant-en-klaar Docker-image, ook voor een Raspberry Pi
 
 Wie de OpenConnect-server zelf host, hoeft hem niet meer te bouwen: **bij elke release staat de server als Docker-image voor `amd64` en voor `arm64`** (een Raspberry Pi 4 of 5 met een 64-bit systeem), met een checksum (J5). Elke pull-request bouwt en start het image nu ook op een arm64-machine, zodat een pakket zonder arm64-versie meteen opvalt en niet pas op de releasedag. In de app verandert …

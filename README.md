@@ -7,11 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.38.0.** **New in v1.38.0:** the server as a ready Docker image for amd64 and arm64 (a Raspberry Pi) on
+> **Status: v1.39.0.** **New in v1.39.0:** routes to the watch: a GPX route from a route planner or a race website, or the
+> route of one of your own activities, becomes a FIT course your watch can follow, sent over USB or saved as a file
+> ([release notes](docs/releases/v1.39.0.md)).
+> **Since v1.38.0:** the server as a ready Docker image for amd64 and arm64 (a Raspberry Pi) on
 > every release, and every pull request builds and starts it on arm64 too ([release notes](docs/releases/v1.38.0.md)).
-> **Since v1.37.0:** race day: a week before your race goal the Plan tab shows a race week card with
-> a countdown and a pace band per kilometre, the week after it your race-day run against the target, and the plan that
-> thinks along no longer moves missed training into your taper ([release notes](docs/releases/v1.37.0.md)).
 > **Since v1.36.0:** the home screen widget follows the app's look: the pixel letters with readiness
 > as an arcade score (`072`), a square frame in the accent colour in the Retro style, and the palette's colours, LCD too
 > ([release notes](docs/releases/v1.36.0.md)).
@@ -171,7 +171,7 @@ hardware is another matter.** The register of what has and has not been checked 
 | Source | State |
 |--------|-------|
 | Garmin account with your own key (daily data, sleep, HRV, SpO2, Body Battery) | tried once against a real account |
-| Garmin watch over USB, over Bluetooth, live heart rate with the screen off, workouts to the watch | **not tried on a real watch or phone** |
+| Garmin watch over USB, over Bluetooth, live heart rate with the screen off, workouts and routes to the watch | **not tried on a real watch or phone** |
 | Health Connect | **not tried on a real phone** |
 | Oura Ring | **never run against the real service** |
 | Claude and Gemini | **no live calls with a real key** |

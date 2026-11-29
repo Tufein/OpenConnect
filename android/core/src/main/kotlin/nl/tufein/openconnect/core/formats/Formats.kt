@@ -19,14 +19,22 @@ object Formats {
             "fit" -> Fit.export(activity) to "application/vnd.ant.fit"
             "gpx" -> Gpx.export(activity) to "application/gpx+xml"
             "tcx" -> Tcx.export(activity) to "application/vnd.garmin.tcx+xml"
+            // v1.39.0 (B8): the activity's track as a course the watch can follow.
+            "course" -> {
+                val course = nl.tufein.openconnect.core.Courses.fromActivity(activity) ?: throw FormatError("This activity has no route")
+                nl.tufein.openconnect.core.Courses.toFit(course, java.time.Instant.now()) to "application/vnd.ant.fit"
+            }
             else -> throw FormatError("Unsupported export format '$format'; use one of $SUPPORTED")
         }
         return Exported(bytes, type, filename(activity, fmt))
     }
 
     /** `running-20260502-070000.gpx`: the file name an exported activity gets. */
-    fun filename(activity: Activity, format: String): String =
-        "${activity.sport.key}-${STAMP.format(activity.startTime)}.${format.lowercase().trimStart('.')}"
+    fun filename(activity: Activity, format: String): String {
+        val fmt = format.lowercase().trimStart('.')
+        // A course is a FIT file too: `running-20260502-070000-route.fit`.
+        return if (fmt == "course") "${activity.sport.key}-${STAMP.format(activity.startTime)}-route.fit" else "${activity.sport.key}-${STAMP.format(activity.startTime)}.$fmt"
+    }
 
     /** Detect by content first (reliable), falling back to the file extension. */
     fun detect(data: ByteArray, filename: String = ""): String {

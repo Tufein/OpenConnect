@@ -116,6 +116,12 @@ class MainActivity : AppCompatActivity() {
                 val exportAllPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
                     if (uri != null) viewModel.exportAll(uri)
                 }
+                val routePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                    if (uri != null) viewModel.loadRoute(uri)
+                }
+                val routeSavePicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+                    if (uri != null) viewModel.saveRoute(uri)
+                }
                 val restorePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                     if (uri != null) viewModel.restore(uri)
                 }
@@ -158,6 +164,8 @@ class MainActivity : AppCompatActivity() {
                         csvPicker.launch(viewModel.csvFileName(kind))
                     },
                     onExportPlanCalendar = { planCalendarPicker.launch(viewModel.planCalendarFileName()) },
+                    onPickRoute = { routePicker.launch(arrayOf("*/*")) },
+                    onSaveRoute = { routeSavePicker.launch(viewModel.routeFileName()) },
                 )
             }
         }

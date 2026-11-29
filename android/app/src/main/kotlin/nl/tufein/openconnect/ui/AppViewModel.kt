@@ -1271,6 +1271,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             season = seasonFor(today),
             raceWeek = RaceDay.week(RaceGoal.decode(container.settings.raceGoal), today),
             raceResult = RaceDay.result(RaceGoal.decode(container.settings.raceGoal), snapshot.runs, today),
+            route = previous.route,
             ownWorkouts = WorkoutBook.decode(container.settings.workouts).workouts,
         )
         _plan.value = state
@@ -1723,6 +1724,59 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         tell(message)
+    }
+
+    // ------------------------------------------------------------------------------- routes (v1.39.0, B8)
+
+    /** Reads a GPX route (times not needed) picked on the Plan tab; it waits there to go to the watch or into a file. */
+    fun loadRoute(uri: Uri) = io {
+        val name = displayName(uri).substringBeforeLast('.').ifBlank { "Route" }
+        try {
+            val bytes = getApplication<Application>().contentResolver.openInputStream(uri)?.use { readLimited(it) }
+                ?: throw IOException("unreadable")
+            val course = nl.tufein.openconnect.core.Courses.fromGpx(bytes, name)
+            _plan.update { it.copy(route = course) }
+        } catch (e: nl.tufein.openconnect.core.formats.FormatError) {
+            tell(text(R.string.course_unreadable, e.message ?: ""))
+        } catch (e: IOException) {
+            tell(text(R.string.course_unreadable, e.message ?: ""))
+        }
+    }
+
+    fun setRouteSport(sport: Sport) = _plan.update { state -> state.copy(route = state.route?.copy(sport = sport)) }
+
+    fun clearRoute() = _plan.update { it.copy(route = null) }
+
+    fun routeFileName(): String = _plan.value.route?.let { nl.tufein.openconnect.core.Courses.fileName(it) } ?: "route.fit"
+
+    fun saveRoute(target: Uri) = io {
+        val course = _plan.value.route ?: return@io
+        val out = getApplication<Application>().contentResolver.openOutputStream(target) ?: throw IOException("unwritable")
+        out.use { it.write(nl.tufein.openconnect.core.Courses.toFit(course, Instant.now())) }
+        tell(text(R.string.exported_as, nl.tufein.openconnect.core.Courses.fileName(course)))
+    }
+
+    fun sendRouteToWatch() = io {
+        _plan.value.route?.let { tell(courseToWatch(it)) }
+    }
+
+    /** The track of a stored activity as a course on the watch. */
+    fun sendActivityRouteToWatch(id: String) = io {
+        val course = repo.getActivity(id)?.let(nl.tufein.openconnect.core.Courses::fromActivity)
+        tell(if (course == null) text(R.string.course_no_track) else courseToWatch(course))
+    }
+
+    /** Into GARMIN/NewFiles over USB, like the workouts; the watch adds it to its courses. */
+    private suspend fun courseToWatch(course: nl.tufein.openconnect.core.Course): String = try {
+        val file = nl.tufein.openconnect.core.Courses.file(course, Instant.now())
+        val watch = container.usb.attached().firstOrNull()
+            ?: throw nl.tufein.openconnect.core.watch.WatchWriteException(nl.tufein.openconnect.core.watch.WatchWriteException.Kind.NO_USB_WATCH)
+        val result = container.usb.open(watch).use { Workouts.send(it.source, listOf(file)) }
+        if (result.sent.isNotEmpty()) text(R.string.course_sent, course.name) else text(R.string.course_already)
+    } catch (e: nl.tufein.openconnect.core.watch.WatchWriteException) {
+        text(if (e.kind == nl.tufein.openconnect.core.watch.WatchWriteException.Kind.NO_USB_WATCH) R.string.watch_no_usb else R.string.watch_cannot_write)
+    } catch (e: nl.tufein.openconnect.watch.WatchLinkException) {
+        text(R.string.watch_cannot_write)
     }
 
     /** Adds a work-out made in the app to the ones that go to the watch with [sendPlanToWatch]; it replaces one with the same id. */
