@@ -1808,4 +1808,21 @@
     <string name="course_no_track">Cette activité n\'a pas de parcours à suivre.</string>
     <string name="activity_route_save">Parcours (FIT)</string>
     <string name="activity_route_send">Parcours vers montre</string>
+    <string name="why_show">Pourquoi l\'app dit-elle cela ?</string>
+    <string name="why_hide">Masquer l\'explication</string>
+    <string name="why_basis_watch">D\'où ça vient : ta montre, ton compte Garmin, Health Connect ou un fichier importé, tel quel. L\'app ne change pas le chiffre.</string>
+    <string name="why_basis_device">D\'où ça vient : %1$s, tel quel. L\'app ne change pas le chiffre.</string>
+    <string name="why_basis_app">D\'où ça vient : l\'app le calcule elle-même, à partir du sommeil (%1$d%%), de la Body Battery (%2$d%%), de la VFC (%3$d%%), de la fréquence au repos (%4$d%%) et du stress (%5$d%%). La VFC et la fréquence au repos comptent par rapport à ta normale des %6$d derniers jours ; une partie sans valeur est ignorée. Ce n\'est pas le Training Readiness de Garmin.</string>
+    <string name="why_rule_average">%2$s, car ta moyenne est de %1$s. Bonne plage : %3$s. Correct : %4$s. Sinon : à surveiller.</string>
+    <string name="why_rule_distance">%2$s, car ta moyenne est à %1$s de ta normale. Bonne plage : %3$s dans un sens ou l\'autre. Correct : %4$s. Sinon : à surveiller.</string>
+    <string name="why_rule_own">%3$s : la variabilité cardiaque est personnelle, ta dernière valeur (%1$s) est donc comparée à ta propre moyenne (%2$s). Bonne plage à partir de %4$d%% de celle-ci, correct à partir de %5$d%%.</string>
+    <string name="why_at_most">%1$s ou moins</string>
+    <string name="why_at_least">%1$s ou plus</string>
+    <string name="why_between">%1$s à %2$s</string>
+    <plurals name="why_numbers">
+        <item quantity="one">Calculé sur %1$d jour avec une valeur, du %2$s au %3$s. La dernière : %4$s.</item>
+        <item quantity="many">Calculé sur %1$d jours avec une valeur, du %2$s au %3$s. La dernière : %4$s.</item>
+        <item quantity="other">Calculé sur %1$d jours avec une valeur, du %2$s au %3$s. La dernière : %4$s.</item>
+    </plurals>
+    <string name="why_trend">La tendance compare la moyenne des %1$d dernières mesures aux %1$d d\'avant ; moins de %2$d%% de changement est stable.</string>
 </resources>

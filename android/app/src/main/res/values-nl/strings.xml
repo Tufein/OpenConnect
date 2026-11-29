@@ -1802,4 +1802,20 @@
     <string name="course_no_track">Deze activiteit heeft geen route om te volgen.</string>
     <string name="activity_route_save">Route (FIT)</string>
     <string name="activity_route_send">Route naar horloge</string>
+    <string name="why_show">Waarom zegt de app dit?</string>
+    <string name="why_hide">Uitleg verbergen</string>
+    <string name="why_basis_watch">Waar het vandaan komt: je horloge, je Garmin-account, Health Connect of een geïmporteerd bestand, zoals het binnenkwam. De app verandert het getal niet.</string>
+    <string name="why_basis_device">Waar het vandaan komt: %1$s, zoals het binnenkwam. De app verandert het getal niet.</string>
+    <string name="why_basis_app">Waar het vandaan komt: de app berekent dit zelf, uit slaap (%1$d%%), Body Battery (%2$d%%), HRV (%3$d%%), rusthartslag (%4$d%%) en stress (%5$d%%). HRV en rusthartslag tellen tegen je eigen normaal van de laatste %6$d dagen; een deel zonder waarde valt weg. Het is niet Garmins Training Readiness.</string>
+    <string name="why_rule_average">%2$s, omdat je gemiddelde %1$s is. Goed bereik: %3$s. Redelijk: %4$s. Daarbuiten: let hier op.</string>
+    <string name="why_rule_distance">%2$s, omdat je gemiddelde %1$s van je normaal ligt. Goed bereik: %3$s naar boven of beneden. Redelijk: %4$s. Daarbuiten: let hier op.</string>
+    <string name="why_rule_own">%3$s: hartslagvariabiliteit is persoonlijk, dus je laatste waarde (%1$s) wordt naast je eigen gemiddelde (%2$s) gelegd. Goed bereik vanaf %4$d%% daarvan, redelijk vanaf %5$d%%.</string>
+    <string name="why_at_most">%1$s of lager</string>
+    <string name="why_at_least">%1$s of meer</string>
+    <string name="why_between">%1$s tot %2$s</string>
+    <plurals name="why_numbers">
+        <item quantity="one">Berekend uit %1$d dag met een waarde, van %2$s tot %3$s. De laatste: %4$s.</item>
+        <item quantity="other">Berekend uit %1$d dagen met een waarde, van %2$s tot %3$s. De laatste: %4$s.</item>
+    </plurals>
+    <string name="why_trend">De trend legt het gemiddelde van de laatste %1$d metingen naast de %1$d ervoor; minder dan %2$d%% verschil heet stabiel.</string>
 </resources>

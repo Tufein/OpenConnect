@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.39.0.** **New in v1.39.0:** routes to the watch: a GPX route from a route planner or a race website, or the
+> **Status: v1.40.0.** **New in v1.40.0:** "Why does the app say this?" under every chart: where the number comes from,
+> the limits of *good*, *fair* and *worth watching* next to your own average, the days it was worked out from and what
+> the trend compares ([release notes](docs/releases/v1.40.0.md)).
+> **Since v1.39.0:** routes to the watch: a GPX route from a route planner or a race website, or the
 > route of one of your own activities, becomes a FIT course your watch can follow, sent over USB or saved as a file
 > ([release notes](docs/releases/v1.39.0.md)).
 > **Since v1.38.0:** the server as a ready Docker image for amd64 and arm64 (a Raspberry Pi) on

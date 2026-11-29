@@ -1809,4 +1809,21 @@
     <string name="course_no_track">This activity has no route to follow.</string>
     <string name="activity_route_save">Route (FIT)</string>
     <string name="activity_route_send">Route to watch</string>
+    <!-- v1.40.0 F3 why does the app say this -->
+    <string name="why_show">Why does the app say this?</string>
+    <string name="why_hide">Hide the explanation</string>
+    <string name="why_basis_watch">Where it comes from: your watch, your Garmin account, Health Connect or an imported file, as it came in. The app does not change the number.</string>
+    <string name="why_basis_device">Where it comes from: %1$s, as it came in. The app does not change the number.</string>
+    <string name="why_basis_app">Where it comes from: the app works this out itself, from sleep (%1$d%%), Body Battery (%2$d%%), HRV (%3$d%%), resting heart rate (%4$d%%) and stress (%5$d%%). HRV and resting heart rate count against your own normal of the last %6$d days; a part without a value is left out. It is not Garmin\'s Training Readiness.</string>
+    <string name="why_rule_average">%2$s, because your average is %1$s. In a good range: %3$s. Fair: %4$s. Otherwise: worth watching.</string>
+    <string name="why_rule_distance">%2$s, because your average is %1$s from your normal. In a good range: %3$s either way. Fair: %4$s. Otherwise: worth watching.</string>
+    <string name="why_rule_own">%3$s: heart-rate variability is personal, so your latest value (%1$s) is held against your own average (%2$s). In a good range from %4$d%% of it, fair from %5$d%%.</string>
+    <string name="why_at_most">%1$s or lower</string>
+    <string name="why_at_least">%1$s or more</string>
+    <string name="why_between">%1$s to %2$s</string>
+    <plurals name="why_numbers">
+        <item quantity="one">Worked out from %1$d day with a value, from %2$s to %3$s. The latest: %4$s.</item>
+        <item quantity="other">Worked out from %1$d days with a value, from %2$s to %3$s. The latest: %4$s.</item>
+    </plurals>
+    <string name="why_trend">The trend compares the average of the last %1$d readings with the %1$d before; a change under %2$d%% is stable.</string>
 </resources>
