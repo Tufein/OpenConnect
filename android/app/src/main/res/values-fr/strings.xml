@@ -1776,4 +1776,23 @@
     <string name="trash_empty_question">Tout ce qui est dans la corbeille disparaît pour de bon, avec les notes. C\'est irréversible.</string>
     <string name="trash_empty_sure">Supprimer pour de bon</string>
     <string name="trash_empty_cancel">Les garder</string>
+    <string name="race_day_title">Semaine de course</string>
+    <plurals name="race_day_countdown">
+        <item quantity="one">Demain : ton %2$s</item>
+        <item quantity="many">Encore %1$d jours avant ton %2$s</item>
+        <item quantity="other">Encore %1$d jours avant ton %2$s</item>
+    </plurals>
+    <string name="race_day_today">Aujourd\'hui : ton %1$s. Bonne chance !</string>
+    <string name="race_day_goal">Objectif %1$s, %2$s par km. Mi-course à %3$s.</string>
+    <string name="race_day_band">Bande d\'allure : quand tu passes chaque repère à allure régulière</string>
+    <string name="race_day_mark">%1$s km</string>
+    <string name="race_day_finish">Arrivée</string>
+    <string name="race_day_tips">Règles de base pour cette semaine : moins de kilomètres, quelques accélérations courtes pour rester vif, repos la veille, et rien de nouveau le jour de la course (chaussures, repas, allure). Ne pars pas plus vite que la bande.</string>
+    <string name="race_day_taper">Le plan qui s\'adapte ne déplace aucun entraînement manqué dans ton affûtage ni dans la semaine après la course.</string>
+    <string name="race_result_title">Ta course</string>
+    <string name="race_result_line">%1$s le %2$s : %3$s pour %4$s km (objectif %5$s)</string>
+    <string name="race_result_faster">%1$s plus vite que ton objectif. Bien couru !</string>
+    <string name="race_result_equal">Pile sur ton objectif. Bien couru !</string>
+    <string name="race_result_slower">%1$s plus lent que ton objectif. Finir, c\'est ce qui compte ; récupère cette semaine.</string>
+    <string name="race_result_none">Pas encore de course d\'environ %1$s le %2$s. Synchronise ta montre ou saisis-la à la main, et elle s\'affiche ici une semaine.</string>
 </resources>

@@ -43,6 +43,7 @@ import nl.tufein.openconnect.core.PlanDecision
 import nl.tufein.openconnect.core.PlanGoal
 import nl.tufein.openconnect.core.PlanProgress
 import nl.tufein.openconnect.core.PlanProposal
+import nl.tufein.openconnect.core.RaceDay
 import nl.tufein.openconnect.core.RaceGoal
 import nl.tufein.openconnect.core.RaceState
 import nl.tufein.openconnect.core.Races
@@ -1216,8 +1217,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             PlanAssessment(emptyList())
         }
+        // Catching up never lands in the taper before the race goal or the week after it (v1.37.0).
+        val protect = RaceDay.protectedDays(RaceGoal.decode(container.settings.raceGoal))
         val proposal = if (plan != null) {
-            PlanAdaptation.propose(plan, assessment, PlanAdaptation.effectiveDecisions(plan, plan.config.decisions), today)
+            PlanAdaptation.propose(plan, assessment, PlanAdaptation.effectiveDecisions(plan, plan.config.decisions), today, protect)
         } else {
             null
         }
@@ -1266,6 +1269,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             shapes = RaceDistance.entries.mapNotNull { RaceShapeCalculator.compute(snapshot.runs, it, today) },
             vo2 = Vo2Max.summary(snapshot.runs, maxHr, today),
             season = seasonFor(today),
+            raceWeek = RaceDay.week(RaceGoal.decode(container.settings.raceGoal), today),
+            raceResult = RaceDay.result(RaceGoal.decode(container.settings.raceGoal), snapshot.runs, today),
             ownWorkouts = WorkoutBook.decode(container.settings.workouts).workouts,
         )
         _plan.value = state
@@ -1281,7 +1286,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Works out the race predictions and outlook again, after the efforts or the goal changed. */
     private fun publishRace() {
         val today = LocalDate.now(ZoneOffset.UTC)
-        _plan.update { it.copy(race = raceState(today), season = seasonFor(today)) }
+        val goal = RaceGoal.decode(container.settings.raceGoal)
+        _plan.update {
+            it.copy(
+                race = raceState(today),
+                season = seasonFor(today),
+                raceWeek = RaceDay.week(goal, today),
+                // The result needs the runs: the reload below brings it for a changed goal.
+                raceResult = it.raceResult?.takeIf { result -> result.goal == goal },
+            )
+        }
     }
 
     /** A change to the race goal: start one, move its date by weeks, move its target by seconds, or remove it. */
@@ -1298,6 +1312,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         container.settings.raceGoal = next?.encode().orEmpty()
         publishRace()
+        // The taper the plan keeps free and the race result follow the goal (v1.37.0).
+        loadPlan()
     }
 
     /** Builds a plan that starts next Monday from what you run now. */

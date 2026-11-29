@@ -36,11 +36,16 @@ object PlanAdaptation {
         return PlanAssessment(behind, excused)
     }
 
+    /**
+     * The next suggestion, or null. Since v1.37.0 (C9) a target week never overlaps [protect]: the taper before a race goal
+     * and the week after it ([RaceDay.protectedDays]), so catching up never takes away fresh legs on race day.
+     */
     fun propose(
         plan: TrainingPlan,
         assessment: PlanAssessment,
         decisions: List<PlanDecision>,
         today: LocalDate,
+        protect: ClosedRange<LocalDate>? = null,
     ): PlanProposal? {
         val monday = TrainingPlans.mondayOf(today)
         val persisted = effectiveDecisions(plan, decisions).filter { decision ->
@@ -62,6 +67,7 @@ object PlanAdaptation {
 
         val target = plan.weeks.asSequence()
             .filter { it.start.isAfter(monday) && !it.race && !it.recovery }
+            .filter { protect == null || it.end < protect.start || it.start > protect.endInclusive }
             .filter { it.number !in resolvedTargets }
             .filter { it.sessions.size == sessionTypes.size }
             .filter { it.sessionTypes() != sessionTypes }

@@ -1771,4 +1771,22 @@
     <string name="trash_empty_question">Alles im Papierkorb wird endgültig gelöscht, samt Notizen. Das lässt sich nicht rückgängig machen.</string>
     <string name="trash_empty_sure">Endgültig löschen</string>
     <string name="trash_empty_cancel">Behalten</string>
+    <string name="race_day_title">Rennwoche</string>
+    <plurals name="race_day_countdown">
+        <item quantity="one">Morgen: dein %2$s</item>
+        <item quantity="other">Noch %1$d Tage bis zu deinem %2$s</item>
+    </plurals>
+    <string name="race_day_today">Heute: dein %1$s. Viel Erfolg!</string>
+    <string name="race_day_goal">Ziel %1$s, %2$s pro km. Halbzeit bei %3$s.</string>
+    <string name="race_day_band">Tempoband: wann du jede Marke bei gleichmäßigem Tempo passierst</string>
+    <string name="race_day_mark">%1$s km</string>
+    <string name="race_day_finish">Ziel</string>
+    <string name="race_day_tips">Faustregeln für diese Woche: weniger Kilometer, ein paar kurze Steigerungen, um frisch zu bleiben, Ruhe am Tag davor und nichts Neues am Renntag (Schuhe, Essen, Tempo). Starte nicht schneller als das Band.</string>
+    <string name="race_day_taper">Der mitdenkende Plan schiebt kein verpasstes Training in dein Tapering oder in die Woche nach dem Rennen.</string>
+    <string name="race_result_title">Dein Rennen</string>
+    <string name="race_result_line">%1$s am %2$s: %3$s für %4$s km (Ziel %5$s)</string>
+    <string name="race_result_faster">%1$s schneller als dein Ziel. Stark gelaufen!</string>
+    <string name="race_result_equal">Genau im Ziel. Stark gelaufen!</string>
+    <string name="race_result_slower">%1$s langsamer als dein Ziel. Ankommen zählt; erhol dich diese Woche.</string>
+    <string name="race_result_none">Noch kein Lauf von etwa %1$s am %2$s. Synchronisiere deine Uhr oder trag ihn von Hand ein, dann steht er hier eine Woche.</string>
 </resources>

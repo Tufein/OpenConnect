@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.37.0: racedag: een raceweek met tempoband, je uitslag, en een afbouw die vrij blijft
+
+Heb je een **racedoel** gezet (tab Plan, kaart *Racedoel*), dan staat er vanaf zeven dagen ervoor een kaart **Raceweek** bovenaan: hoeveel dagen nog, je doeltijd met tempo en halverwegetijd, en een **tempoband** die zegt wanneer je elke kilometer passeert op een gelijkmatig tempo (C9). Na de race zoekt de app **de loop op racedag** en zet hem naast je doel. En **het schema dat meedenkt schuift …
+
+[Release notes](docs/releases/v1.37.0.md)
+
 ## v1.36.0: de widget in elke stijl, ook Retro en LCD
 
 De widget op je beginscherm **volgt nu de look van de app** (G8). Kies je in *Uiterlijk* de **pixelletters**, dan staat de widget ook in pixelletters en staat je readiness er als **arcadescore: `072`**. Kies je de stijl **Retro**, dan krijgt de widget een **vierkant kader in de accentkleur** rond het scherm, zoals de kaarten in de app. Samen met het **LCD-palet** (v1.15.0) is de widget een klein …

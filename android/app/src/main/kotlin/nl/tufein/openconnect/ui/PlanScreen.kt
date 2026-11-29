@@ -74,6 +74,10 @@ fun PlanContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!state.loaded) return@LazyColumn
+        // v1.37.0: in race week and the week after, race day comes first.
+        val result = state.raceResult
+        val week = state.raceWeek
+        if (result != null) item { RaceResultCard(result) } else if (week != null) item { RaceWeekCard(week) }
         item { RaceCard(state.race, onRace) }
         item { OwnWorkoutsCard(state.ownWorkouts, onSaveWorkout, onDeleteWorkout) }
         val plan = state.plan
@@ -663,7 +667,7 @@ sealed interface RaceAction {
     data object Clear : RaceAction
 }
 
-private fun raceDistanceName(d: RaceDistance): Int = when (d) {
+internal fun raceDistanceName(d: RaceDistance): Int = when (d) {
     RaceDistance.K5 -> R.string.race_d_5k
     RaceDistance.K10 -> R.string.race_d_10k
     RaceDistance.HALF -> R.string.race_d_half
