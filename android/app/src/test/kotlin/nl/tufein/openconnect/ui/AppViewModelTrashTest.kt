@@ -104,8 +104,10 @@ class AppViewModelTrashTest {
         val vm = launch(run, ride) { db ->
             db.trashActivity("garmin:1", Instant.now().minus(Duration.ofDays(31)))
             db.trashActivity("watch:2", Instant.now().minus(Duration.ofDays(29)))
+            // The notes are in place before the view model exists: its first load (started in init) already purges, and
+            // notes written after that load has run would never be looked at again, which made this test wobble on CI.
+            settings.activityNotes = ActivityNotes().with("garmin:1", "old").with("watch:2", "recent").encode()
         }
-        settings.activityNotes = ActivityNotes().with("garmin:1", "old").with("watch:2", "recent").encode()
         vm.refreshAll()
         await("the purge") { vm.activities.value.loaded && vm.activities.value.trash.map { it.activity.id } == listOf("watch:2") }
         assertTrue(repo.listTrash().none { it.activity.id == "garmin:1" })

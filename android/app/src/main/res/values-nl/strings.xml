@@ -1283,6 +1283,7 @@
     <string name="privacy_host_claude">Claude (api.anthropic.com): een korte samenvatting van je cijfers en activiteitsnamen, nooit je route, en wat je aan de coach typt, als je een Claude-sleutel toevoegt.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): hetzelfde, als je een Gemini-sleutel toevoegt.</string>
     <string name="privacy_host_github">GitHub (api.github.com, github.com): de updater vraagt de nieuwste release op en haalt hem binnen. Er gaat niets over jou mee, maar GitHub ziet je netwerkadres, zoals elke website.</string>
+    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com): alleen als het horloge om weer vraagt en de schakelaar aan staat. Het krijgt de plek die het horloge noemt, afgerond op ongeveer een kilometer, en niets anders: geen account, geen sleutel. Open-Meteo ziet je netwerkadres, zoals elke website.</string>
     <string name="about_privacy_statement">Lees de volledige privacyverklaring</string>
 
     <!-- Notifications on the watch (v1.0.0-rc.3) -->
@@ -1484,6 +1485,7 @@
     <string name="privacy_place_anthropic">Anthropic (Claude)</string>
     <string name="privacy_place_google">Google (Gemini)</string>
     <string name="privacy_place_github">GitHub</string>
+    <string name="privacy_place_open_meteo">Open-Meteo</string>
     <string name="privacy_place_your_watch">je horloge</string>
     <string name="privacy_place_health_connect">Health Connect</string>
     <string name="privacy_place_this_phone">deze telefoon</string>
@@ -1852,6 +1854,12 @@
     <string name="watch_music">Muziekbediening op het horloge</string>
     <string name="watch_music_note">De muziekknoppen van het horloge spelen, pauzeren en verspringen de muziek op deze telefoon en zetten het volume harder of zachter. Met toegang tot meldingen (dezelfde als bij Meldingen op het horloge) toont het horloge ook titel, artiest en album van wat er speelt, via Bluetooth en verder nergens heen. Werkt vanaf de volgende verbinding. Nog niet op een echt horloge geprobeerd.</string>
     <string name="privacy_subject_music">Muziek op het horloge</string>
+    <string name="watch_weather">Weer op het horloge</string>
+    <string name="watch_weather_note">De weerwidget van het horloge krijgt het weer voor de plek die het horloge zelf noemt (op een kilometer nauwkeurig), opgezocht vanaf deze telefoon bij Open-Meteo, waarvoor je geen account nodig hebt. Er gaat verder niets over jou mee. Werkt vanaf de volgende verbinding. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="watch_weather_none">Er is nog geen weer naar het horloge gestuurd. Open na het verbinden de weerwidget op het horloge.</string>
+    <string name="watch_weather_last">Laatst naar het horloge gestuurde weer: %1$d °C, %2$s, om %3$s</string>
+    <string name="watch_weather_last_plain">Laatst naar het horloge gestuurde weer: %1$d °C, om %2$s</string>
+    <string name="privacy_subject_weather">Weer op het horloge</string>
     <string name="sleep_regularity_line">Regelmaat %1$d van 100: %2$s. Meestal in slaap rond %3$s en op rond %4$s (%5$d paren van dagen).</string>
     <string name="sleep_regularity_regular">regelmatig</string>
     <string name="sleep_regularity_mixed">wisselend</string>

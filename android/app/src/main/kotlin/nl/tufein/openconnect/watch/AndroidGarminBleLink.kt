@@ -77,6 +77,12 @@ class AndroidGarminBleLink(
     private val calendar: (java.time.Instant, java.time.Instant) -> List<nl.tufein.openconnect.core.watch.ble.CalendarItem> = { _, _ -> emptyList() },
     /** v1.45.0 (B6): the phone's music for this connection, or null while the switch is off; asked once per connection. */
     private val music: () -> nl.tufein.openconnect.core.watch.ble.PhoneMusic? = { null },
+    /** v1.51.0: where the watch's weather comes from, or null while the switch is off; asked once per connection. */
+    private val weather: () -> nl.tufein.openconnect.core.watch.ble.PhoneWeather? = { null },
+    /** The words a weather description is written in, from the app's language; asked once per connection. */
+    private val weatherWords: () -> nl.tufein.openconnect.core.weather.WeatherWords = { nl.tufein.openconnect.core.weather.WeatherWords.ENGLISH },
+    /** The watch was given weather; the app keeps what and when. Called off the Bluetooth thread. */
+    private val onWeather: (nl.tufein.openconnect.core.weather.Weather) -> Unit = {},
 ) : GarminBleLink {
     companion object {
         private val CLIENT_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -341,6 +347,9 @@ class AndroidGarminBleLink(
         session.onFindPhone = { start -> Handler(Looper.getMainLooper()).post { onFindPhone(start) } }
         session.calendar = calendar
         session.music = runCatching { music() }.getOrNull()
+        session.weather = runCatching { weather() }.getOrNull()
+        session.weatherWords = runCatching { weatherWords() }.getOrDefault(nl.tufein.openconnect.core.weather.WeatherWords.ENGLISH)
+        session.onWeatherSent = { given -> CompletableFuture.runAsync { onWeather(given) } }
         connection.onNotification = session::onNotification
         connection.onLost = { session.onDisconnected() }
         try {

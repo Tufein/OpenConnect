@@ -526,6 +526,28 @@ class SettingsStore(
         override var music: Boolean
             get() = prefs.getBoolean(KEY_BLE_MUSIC, false)
             set(value) = prefs.edit().putBoolean(KEY_BLE_MUSIC, value).apply()
+        override var weather: Boolean
+            get() = prefs.getBoolean(KEY_BLE_WEATHER, false)
+            set(value) = prefs.edit().putBoolean(KEY_BLE_WEATHER, value).apply()
+        override var lastWeather: nl.tufein.openconnect.watch.LastWeather?
+            get() {
+                val at = prefs.getLong(KEY_BLE_WEATHER_AT, 0L)
+                if (at <= 0L) return null
+                return nl.tufein.openconnect.watch.LastWeather(
+                    prefs.getInt(KEY_BLE_WEATHER_TEMP, 0),
+                    prefs.getString(KEY_BLE_WEATHER_SKY, null)?.takeIf { it.isNotEmpty() },
+                    at,
+                )
+            }
+            set(value) {
+                val edit = prefs.edit()
+                if (value == null) {
+                    edit.remove(KEY_BLE_WEATHER_AT).remove(KEY_BLE_WEATHER_TEMP).remove(KEY_BLE_WEATHER_SKY)
+                } else {
+                    edit.putLong(KEY_BLE_WEATHER_AT, value.atMillis).putInt(KEY_BLE_WEATHER_TEMP, value.tempC).putString(KEY_BLE_WEATHER_SKY, value.skyKey ?: "")
+                }
+                edit.apply()
+            }
     }
 
     /** The sensor that last streamed a live heart rate, and whether the app starts it by itself. */
@@ -693,6 +715,10 @@ class SettingsStore(
         private const val KEY_BLE_FIND_PHONE = "ble_find_phone"
         private const val KEY_BLE_CALENDAR = "ble_calendar"
         private const val KEY_BLE_MUSIC = "ble_music"
+        private const val KEY_BLE_WEATHER = "ble_weather"
+        private const val KEY_BLE_WEATHER_AT = "ble_weather_at"
+        private const val KEY_BLE_WEATHER_TEMP = "ble_weather_temp"
+        private const val KEY_BLE_WEATHER_SKY = "ble_weather_sky"
         private const val KEY_BLE_BACKGROUND = "ble_background"
         private const val KEY_LIVE_ADDRESS = "live_sensor_address"
         private const val KEY_LIVE_NAME = "live_sensor_name"

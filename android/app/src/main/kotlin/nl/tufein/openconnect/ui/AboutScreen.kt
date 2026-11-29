@@ -85,6 +85,7 @@ private fun privacyHostText(key: String): String = stringResource(
         "oura" -> R.string.privacy_host_oura
         "claude" -> R.string.privacy_host_claude
         "gemini" -> R.string.privacy_host_gemini
+        "weather" -> R.string.privacy_host_weather
         else -> R.string.privacy_host_github
     },
 )

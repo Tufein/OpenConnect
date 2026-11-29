@@ -18,6 +18,11 @@ object Licences {
             "The Bluetooth sync is ported from Gadgetbridge. Copyright (C) 2023-2026 Petr Kadlec, Daniele Gobbetti, José Rebelo, Thomas Kuehne and other Gadgetbridge contributors.",
             "https://codeberg.org/Freeyourgadget/Gadgetbridge",
         ),
+        Licence(
+            "Open-Meteo (weather data)", "CC BY 4.0",
+            "Weather data by Open-Meteo.com, for the weather on the watch. No account and no key; the place is rounded to about a kilometre.",
+            "https://open-meteo.com",
+        ),
         Licence("Jersey 10 (typeface)", "SIL Open Font License 1.1", "Copyright 2023 The Soft Type Project Authors.", "https://github.com/scfried/soft-type-jersey"),
         Licence("IBM Plex Sans and IBM Plex Mono (typefaces)", "SIL Open Font License 1.1", "Copyright 2017 IBM Corp.", "https://github.com/IBM/plex"),
         Licence("Instrument Serif (typeface)", "SIL Open Font License 1.1", "Copyright 2022 The Instrument Serif Project Authors.", "https://github.com/Instrument/instrument-serif"),

@@ -542,6 +542,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { container.ai.state.collect { container.coach.refresh() } }
         // The watch may answer its battery question after the sync has already finished; re-read it then too.
         viewModelScope.launch { container.batteryChanges.collect { refreshBattery() } }
+        // The watch was given weather (v1.51.0): the Watch card shows what and when.
+        viewModelScope.launch { container.weatherChanges.collect { container.watch.refreshWeather() } }
         autoStartLive()
         container.garmin.autoSyncIfDue()
     }

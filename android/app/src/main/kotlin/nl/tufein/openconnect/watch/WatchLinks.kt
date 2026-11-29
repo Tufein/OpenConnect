@@ -116,7 +116,16 @@ interface GarminBleOptions {
 
     /** v1.45.0 (B6): the watch's music buttons work the phone's player and its music screen shows what plays. Off until switched on. */
     var music: Boolean
+
+    /** v1.51.0: the watch's weather widget gets weather for the place the watch names, looked up on the phone. Off until switched on. */
+    var weather: Boolean
+
+    /** v1.51.0: the last weather the watch was given (temperature, sky and when), for the line on the watch card. No place. */
+    var lastWeather: LastWeather?
 }
+
+/** What the watch card shows about the last weather sent: whole degrees, the sky's key (see `Sky.key`) and the time in milliseconds. */
+data class LastWeather(val tempC: Int, val skyKey: String?, val atMillis: Long)
 
 class InMemoryGarminBleOptions(
     override var archiveAfterRead: Boolean = false,
@@ -124,6 +133,8 @@ class InMemoryGarminBleOptions(
     override var findPhone: Boolean = true,
     override var calendar: Boolean = false,
     override var music: Boolean = false,
+    override var weather: Boolean = false,
+    override var lastWeather: LastWeather? = null,
 ) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */

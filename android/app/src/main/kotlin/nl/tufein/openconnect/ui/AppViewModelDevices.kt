@@ -85,6 +85,9 @@ fun AppViewModel.setGarminCalendar(on: Boolean) = container.watch.setGarminCalen
 /** v1.45.0 (B6): the watch's music controls; the track on the watch needs the notification access forwarding uses. */
 fun AppViewModel.setGarminMusic(on: Boolean) = container.watch.setGarminMusic(on)
 
+/** v1.51.0: the weather for the watch's weather widget, looked up on the phone (Open-Meteo); needs no permission, the watch names the place. */
+fun AppViewModel.setGarminWeather(on: Boolean) = container.watch.setGarminWeather(on)
+
 fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
 
 /** Where forwarding stands, the person's choices and what was sent; lives in [AppContainer.forwarding]. */

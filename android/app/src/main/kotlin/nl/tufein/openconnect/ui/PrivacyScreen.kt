@@ -355,6 +355,7 @@ private fun subjectName(subject: PrivacySubject): String = stringResource(
         PrivacySubject.WORKOUTS -> R.string.source_workouts_to_watch
         PrivacySubject.CALENDAR -> R.string.privacy_subject_calendar
         PrivacySubject.MUSIC -> R.string.privacy_subject_music
+        PrivacySubject.WEATHER -> R.string.privacy_subject_weather
         PrivacySubject.WATCH -> R.string.source_watch
         PrivacySubject.HEALTH_CONNECT -> R.string.source_health_connect
         PrivacySubject.FILES -> R.string.privacy_subject_files
@@ -384,6 +385,7 @@ private fun placeLabel(place: PrivacyPlace): String = stringResource(
         PrivacyPlace.ANTHROPIC -> R.string.privacy_place_anthropic
         PrivacyPlace.GOOGLE -> R.string.privacy_place_google
         PrivacyPlace.GITHUB -> R.string.privacy_place_github
+        PrivacyPlace.OPEN_METEO -> R.string.privacy_place_open_meteo
         PrivacyPlace.YOUR_WATCH -> R.string.privacy_place_your_watch
         PrivacyPlace.HEALTH_CONNECT -> R.string.privacy_place_health_connect
         PrivacyPlace.THIS_PHONE -> R.string.privacy_place_this_phone

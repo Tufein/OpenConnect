@@ -1283,6 +1283,7 @@
     <string name="privacy_host_claude">Claude (api.anthropic.com): a short summary of your numbers and activity names, never your route, and what you type to the coach, when you add a Claude key.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): the same, when you add a Gemini key.</string>
     <string name="privacy_host_github">GitHub (api.github.com, github.com): the updater asks for the newest release and downloads it. It sends nothing about you, but GitHub sees your network address, like any website does.</string>
+    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com): only when the watch asks for weather and the switch is on. It gets the place the watch names, rounded to about a kilometre, and nothing else: no account, no key. Open-Meteo sees your network address, like any website does.</string>
     <string name="about_privacy_statement">Read the full privacy statement</string>
 
     <!-- Notifications on the watch (v1.0.0-rc.3) -->
@@ -1484,6 +1485,7 @@
     <string name="privacy_place_anthropic">Anthropic (Claude)</string>
     <string name="privacy_place_google">Google (Gemini)</string>
     <string name="privacy_place_github">GitHub</string>
+    <string name="privacy_place_open_meteo">Open-Meteo</string>
     <string name="privacy_place_your_watch">your watch</string>
     <string name="privacy_place_health_connect">Health Connect</string>
     <string name="privacy_place_this_phone">this phone</string>
@@ -1864,6 +1866,12 @@
     <string name="watch_music">Music controls on the watch</string>
     <string name="watch_music_note">The watch\'s music buttons play, pause, skip and change the volume of the music on this phone. With notification access (the same as Notifications on the watch) the watch also shows the title, artist and album of what plays, over Bluetooth and nothing else. Takes effect at the next connection. Not tried on a real watch yet.</string>
     <string name="privacy_subject_music">Music on the watch</string>
+    <string name="watch_weather">Weather on the watch</string>
+    <string name="watch_weather_note">The watch\'s weather widget gets the weather for the place the watch itself names (about a kilometre exact), looked up on this phone at Open-Meteo, which needs no account. Nothing else about you goes along. Takes effect at the next connection. Not tried on a real watch yet.</string>
+    <string name="watch_weather_none">No weather sent to the watch yet. After connecting, open the weather widget on the watch.</string>
+    <string name="watch_weather_last">Last weather sent to the watch: %1$d °C, %2$s, at %3$s</string>
+    <string name="watch_weather_last_plain">Last weather sent to the watch: %1$d °C, at %2$s</string>
+    <string name="privacy_subject_weather">Weather on the watch</string>
     <!-- v1.46.0 D3 sleep regularity -->
     <string name="sleep_regularity_line">Regularity %1$d of 100: %2$s. Usually asleep around %3$s and up around %4$s (%5$d pairs of days).</string>
     <string name="sleep_regularity_regular">regular</string>

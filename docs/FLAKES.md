@@ -26,4 +26,5 @@ Een rij gaat pas dicht met een oorzaak en een wijziging die haar wegneemt; "slaa
 |---|---|---|---|
 | Rooktest op de emulator | v1.11.0 tot v1.13.1 | De standaardrenderer `swiftshader_indirect` liet de emulator verdwijnen bij de eerste veeg op Home | v1.13.2: renderer `swangle_indirect` |
 | Schermtests met Compose 1.13 | v1.13.0 | De v1-testregel liet verzamelaars ongebonden op IO-threads lopen, zodat een test bleef hangen | v1.13.3: de v2-testregel |
+| `AppViewModelTrashTest` (*what was deleted thirty days ago is gone for good*) | v1.51.0 (CI, store-kanaal) | De test schreef de notities pas nadat de eerste load van het view model (gestart in `init`) de prullenbak al had opgeruimd; wat daarna werd geschreven keek niemand meer na, dus *Timed out waiting for the old note*. Een fout in de test, niet in de app | v1.51.0: de notities staan er al voordat het view model bestaat |
 | `AppSmokeTest` | v0.44.0 | Eén herkansing nodig op CI; daarna niet meer gezien | Robolectric-runtime in de cache (`android.yml`) |

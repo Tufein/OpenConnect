@@ -158,13 +158,20 @@ object GarminProtobuf {
         }
     }
 
-    /** The answer [smart] to request [requestId], in one piece (they are all far below Gadgetbridge's 375-byte chunks). */
-    fun response(requestId: Int, smart: ByteArray): GfdiMessage = GfdiMessage.build(GfdiType.PROTOBUF_RESPONSE) {
+    /** The answer [smart] to request [requestId], in one piece (the calendar and "nothing" answers are far below 375 bytes). */
+    fun response(requestId: Int, smart: ByteArray): GfdiMessage = responseChunk(requestId, smart, 0, smart.size)
+
+    /**
+     * The piece of the answer [smart] that starts at [offset] and is at most [size] bytes (v1.51.0: a weather answer is
+     * longer than one piece). A message says the request, where this piece starts, the whole length and this piece's length.
+     */
+    fun responseChunk(requestId: Int, smart: ByteArray, offset: Int, size: Int): GfdiMessage = GfdiMessage.build(GfdiType.PROTOBUF_RESPONSE) {
+        val end = minOf(smart.size, offset + size)
         short(requestId)
-        int(0)
+        int(offset)
         int(smart.size)
-        int(smart.size)
-        bytes(smart)
+        int(end - offset)
+        bytes(smart.copyOfRange(offset, end))
     }
 
     /** Field [number] holding the message [inner] (wire type 2). */
