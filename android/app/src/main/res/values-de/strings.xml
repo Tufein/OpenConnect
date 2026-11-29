@@ -1789,4 +1789,17 @@
     <string name="race_result_equal">Genau im Ziel. Stark gelaufen!</string>
     <string name="race_result_slower">%1$s langsamer als dein Ziel. Ankommen zählt; erhol dich diese Woche.</string>
     <string name="race_result_none">Noch kein Lauf von etwa %1$s am %2$s. Synchronisiere deine Uhr oder trag ihn von Hand ein, dann steht er hier eine Woche.</string>
+    <string name="course_title">Routen für deine Uhr</string>
+    <string name="course_intro">Wähle eine GPX-Route aus einem Routenplaner oder von einer Wettkampfseite. Die App macht daraus eine Strecke, der deine Uhr folgen kann, per USB oder als FIT-Datei.</string>
+    <string name="course_pick">GPX-Route wählen</string>
+    <string name="course_loaded">%1$s: %2$s km, %3$d Punkte</string>
+    <string name="course_send">Auf die Uhr (USB)</string>
+    <string name="course_save">Als FIT-Datei speichern</string>
+    <string name="course_clear">Andere Route wählen</string>
+    <string name="course_sent">%1$s ist auf der Uhr. Du findest sie unter Navigation, Strecken.</string>
+    <string name="course_already">Diese Route liegt schon auf der Uhr bereit.</string>
+    <string name="course_unreadable">Die Route ist nicht lesbar: %1$s</string>
+    <string name="course_no_track">Diese Aktivität hat keine Route zum Folgen.</string>
+    <string name="activity_route_save">Route (FIT)</string>
+    <string name="activity_route_send">Route auf Uhr</string>
 </resources>

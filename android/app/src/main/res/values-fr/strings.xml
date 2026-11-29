@@ -1795,4 +1795,17 @@
     <string name="race_result_equal">Pile sur ton objectif. Bien couru !</string>
     <string name="race_result_slower">%1$s plus lent que ton objectif. Finir, c\'est ce qui compte ; récupère cette semaine.</string>
     <string name="race_result_none">Pas encore de course d\'environ %1$s le %2$s. Synchronise ta montre ou saisis-la à la main, et elle s\'affiche ici une semaine.</string>
+    <string name="course_title">Parcours pour ta montre</string>
+    <string name="course_intro">Choisis un parcours GPX d\'un planificateur ou d\'un site de course. L\'app en fait un parcours que ta montre peut suivre, par USB ou en fichier FIT.</string>
+    <string name="course_pick">Choisir un parcours GPX</string>
+    <string name="course_loaded">%1$s : %2$s km, %3$d points</string>
+    <string name="course_send">Vers la montre (USB)</string>
+    <string name="course_save">Enregistrer en fichier FIT</string>
+    <string name="course_clear">Choisir un autre parcours</string>
+    <string name="course_sent">%1$s est sur la montre. Tu le trouves sous Navigation, Parcours.</string>
+    <string name="course_already">Ce parcours attend déjà sur la montre.</string>
+    <string name="course_unreadable">Impossible de lire le parcours : %1$s</string>
+    <string name="course_no_track">Cette activité n\'a pas de parcours à suivre.</string>
+    <string name="activity_route_save">Parcours (FIT)</string>
+    <string name="activity_route_send">Parcours vers montre</string>
 </resources>

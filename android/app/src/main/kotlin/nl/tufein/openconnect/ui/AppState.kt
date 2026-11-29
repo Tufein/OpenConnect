@@ -340,6 +340,8 @@ data class PlanState(
     val raceWeek: RaceWeek? = null,
     /** The week after the race goal: the run on race day against the target (v1.37.0); null otherwise. */
     val raceResult: RaceResult? = null,
+    /** A GPX route picked to go to the watch as a course (v1.39.0); null until one is picked. */
+    val route: nl.tufein.openconnect.core.Course? = null,
     /** Work-outs made in the app; they go to the watch together with the plan. */
     val ownWorkouts: List<OwnWorkout> = emptyList(),
 )

@@ -1789,4 +1789,17 @@
     <string name="race_result_equal">Precies op je doel. Goed gelopen!</string>
     <string name="race_result_slower">%1$s langzamer dan je doel. Finishen telt; herstel deze week.</string>
     <string name="race_result_none">Nog geen loop van ongeveer %1$s op %2$s. Synchroniseer je horloge of voer hem met de hand in, dan staat hij hier een week.</string>
+    <string name="course_title">Routes naar je horloge</string>
+    <string name="course_intro">Kies een GPX-route uit een routeplanner of van een wedstrijdsite. De app maakt er een parcours van dat je horloge kan volgen, via USB of als FIT-bestand.</string>
+    <string name="course_pick">Kies een GPX-route</string>
+    <string name="course_loaded">%1$s: %2$s km, %3$d punten</string>
+    <string name="course_send">Naar het horloge (USB)</string>
+    <string name="course_save">Opslaan als FIT-bestand</string>
+    <string name="course_clear">Andere route kiezen</string>
+    <string name="course_sent">%1$s staat op het horloge. Je vindt hem onder Navigatie, Parcours.</string>
+    <string name="course_already">Deze route staat al klaar op het horloge.</string>
+    <string name="course_unreadable">De route is niet te lezen: %1$s</string>
+    <string name="course_no_track">Deze activiteit heeft geen route om te volgen.</string>
+    <string name="activity_route_save">Route (FIT)</string>
+    <string name="activity_route_send">Route naar horloge</string>
 </resources>

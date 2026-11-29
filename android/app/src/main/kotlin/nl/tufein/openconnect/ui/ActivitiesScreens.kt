@@ -23,6 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
@@ -270,6 +272,7 @@ fun ActivityDetailScreen(
     onCutStop: () -> Unit = {},
     onUndo: () -> Unit = {},
     onEdit: (name: String, sport: Sport, note: String) -> Unit = { _, _, _ -> },
+    onSendRoute: () -> Unit = {},
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     LazyColumn(
@@ -382,6 +385,18 @@ fun ActivityDetailScreen(
                 for (format in listOf("fit", "gpx", "tcx")) {
                     SecondaryButton(onClick = { onExport(format) }, enabled = format != "gpx" || positions.isNotEmpty()) {
                         Text(format.uppercase())
+                    }
+                }
+            }
+            // v1.39.0 (B8): the track as a course to follow on the watch, as a file or straight over USB.
+            if (positions.size >= 2) {
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton(onClick = { onExport("course") }, modifier = Modifier.testTag("activity-route-save")) {
+                        Text(stringResource(R.string.activity_route_save))
+                    }
+                    SecondaryButton(onClick = onSendRoute, modifier = Modifier.testTag("activity-route-send")) {
+                        Text(stringResource(R.string.activity_route_send))
                     }
                 }
             }

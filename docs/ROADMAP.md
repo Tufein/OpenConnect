@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.38.0, 2026-11-29)
+## 1. Waar we staan (v1.39.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -118,6 +118,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   training naar de afbouw of de week na de race (C9).
 - **Sinds v1.38.0: de server als image, ook voor een Raspberry Pi.** Bij elke release staat de server als Docker-image
   voor amd64 en arm64 met checksum; elke pull-request bouwt en start het ook op arm64 (J5).
+- **Sinds v1.39.0: routes naar het horloge.** Een GPX-route (uit een routeplanner of van een wedstrijdsite) of de route
+  van een eigen activiteit wordt een FIT-parcours; via USB in `GARMIN/NewFiles` of als bestand om zelf te kopiëren.
+  Bluetooth volgt later, en een echte fenix 8 moet het parcours nog accepteren (B8).
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -220,7 +223,7 @@ versie waarin het uitkwam.
 | B5 | ✅ v1.33.0 (op de fenix 8 te bevestigen) **Zoek mijn telefoon** vanaf het horloge: de telefoon gaat over, ook op stil | Nepwatch stuurt het verzoek; de app start het geluid | S/M | protocol bevestigen op fenix 8 |
 | B6 | **Muziekbediening** van de telefoon vanaf het horloge (afspelen, volgende, volume) | Nepwatch; Android MediaSession in Robolectric | M | bevestiging op fenix 8 |
 | B7 | **Weer op het horloge** via Open-Meteo (geen sleutel), standaard uit, alleen een afgeronde locatie | Neptijdserver; privacytest op velden | M | ❓ Stefan kiest of dit mag (netwerk) |
-| B8 | **Routes naar het horloge:** een GPX wordt een FIT-course en gaat via Bluetooth of USB naar het horloge | Course-FIT tegen de FIT-specificatie; echte proef | L | ❓ of een fenix 8 de course accepteert |
+| B8 | ✅ v1.39.0 (via USB en als FIT-bestand; via Bluetooth nog niet) **Routes naar het horloge:** een GPX wordt een FIT-course en gaat via Bluetooth of USB naar het horloge | Course-FIT tegen de FIT-specificatie; echte proef | L | ❓ of een fenix 8 de course accepteert |
 | B9 | Garmin's nieuwere **protobuf-bestandssync** naast de bestaande GFDI-sync | Nepwatch met opgenomen berichten | L | ❓ een opname van Stefans horloge |
 | B10 | **Profiel en zones uit het horloge** lezen (gewicht, maximale hartslag, zones) en voorstellen om ze over te nemen | Nepwatch; nooit stil overschrijven | M | bevestiging op fenix 8 |
 | B11 | **Meer dan één horloge:** wisselen zonder opnieuw te koppelen, met per horloge een eigen batterij en log | Twee nepwatches in één test | M | — |
@@ -390,8 +393,9 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.36.0** ✅ | Widget in elke stijl | Pixelletters met readiness als arcadescore en het Retro-kader in de accentkleur, in alle drie de formaten, kleuren uit het palet (G8) | S |
 | **v1.37.0** ✅ | Racedag | Raceweek met aftellen en tempoband, uitslag van de loop op racedag, inhalen nooit in de afbouw of de week erna (C9) | M |
 | **v1.38.0** ✅ | Server op een Pi | Docker-image voor amd64 en arm64 als release-bijlage, gebouwd en gestart op eigen hardware; arm64 ook in elke pull-request (J5) | S/M |
-| **v1.39.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.40.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.39.0** ✅ | Routes naar het horloge | Een GPX-route of een eigen opgenomen activiteit wordt een FIT-parcours, via USB naar het horloge of als bestand; via Bluetooth nog niet (B8) | M |
+| **v1.40.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.41.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -407,7 +411,7 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 
 | Versie | Richting | Wat |
 |--------|----------|-----|
-| **v2.x** | Verdiepen | De onderdelen die op ❓ bleven wachten; routes naar het horloge (B8), protobuf-sync (B9), profiel uit het horloge (B10), weer (B7) als Stefan daarvoor kiest, zwemmen en kracht (C7, C8) |
+| **v2.x** | Verdiepen | De onderdelen die op ❓ bleven wachten; routes via Bluetooth (B8, deel 2), protobuf-sync (B9), profiel uit het horloge (B10), weer (B7) als Stefan daarvoor kiest, zwemmen en kracht (C7, C8) |
 | **v2.x** | Kwaliteit | Mutatietests (A8), opstartprofiel (A9), nachtelijke fuzz (A7), wiebelregister (A12) |
 | **v3.0.0** | Je eigen sportlab | Eind-tot-eind versleuteld bijhouden tussen je eigen apparaten, analyses als gedocumenteerde bouwstenen, een coach die op de telefoon blijft; zie paragraaf 2 |
 
@@ -417,13 +421,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.39.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.39.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.40.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.40.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
-| Nu (v1.38.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
+| Nu (v1.39.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Een route via USB naar het horloge sturen en zeggen of hij onder *Navigatie, Parcours* staat en te volgen is (B8). Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.40.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.41.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -563,6 +567,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.36.0 | Widget in elke stijl: `WidgetLook` (pixel bij letters `pixel`, kader bij stijl `retro`) kiest een van zes RemoteViews-layouts, want een lettertype is in een widget alleen via de layout te zetten; drie pixel-layouts met Jersey; `widget_root` is het kader (accentkleur en 3 dp opvulling in Retro) rond `widget_screen`; readiness als drie cijfers met de pixelletters; `setLetters` tekent de widget opnieuw; geen schemawijziging |
 | v1.37.0 | Racedag: `RaceDay.week` (0 tot 7 dagen vóór het racedoel) met een tempoband per km tot 10 km en anders per 5 km, de finish precies op de doeltijd; `RaceDay.result` neemt in de week erna de hardloopactiviteit op racedag die minstens 95% van de afstand haalde en er het dichtst bij zit, en vergelijkt de geregistreerde tijd; `RaceDay.protectedDays` (afbouw volgens `SeasonPlanner.taperWeeks` plus zeven dagen herstel) gaat naar `PlanAdaptation.propose`, dat geen doelweek kiest die die dagen raakt; beleidsversie en bestaande beslissingen ongewijzigd; geen schemawijziging |
 | v1.38.0 | Server op een Pi: `docker-images.yml` (*Server images*, met de hand of vanuit de release met een tag) bouwt het image op `ubuntu-latest` en `ubuntu-24.04-arm`, controleert de architectuur, start het tot `/healthz` antwoordt en hangt `docker save` (versie en `latest`) met `sha256` aan de release; `release.yml` start het na het publiceren met `continue-on-error` en `actions: write`; `ci.yml` kreeg `docker-arm64` naast het ongewijzigde `docker` |
+| v1.39.0 | Routes naar het horloge: `Fit.exportCourse` schrijft een FIT-parcours (file_id type 6, `course` met sport en naam, één lap, timer start, de punten als records met afstand en tijd, timer stop); `Courses.fromGpx` leest trk of rte, `Courses.fromActivity` neemt de punten met een plaats, `thin` houdt hoogstens 3000 punten met de uiteinden, de tijden volgen een rustig tempo per sport; exportformaat `course` op het detailscherm; `RouteCard` op het tabblad Plan met GPX-kiezer, sport, USB en opslaan; via `Workouts.send` naar `GARMIN/NewFiles`; geen schemawijziging en niets via het netwerk |
 
 ## 9. Hoe releases werken
 

@@ -211,6 +211,58 @@ internal object Fit {
         return finish(w)
     }
 
+    // v1.39.0 (B8): a course, the file a Garmin watch follows as a route.
+    private val COURSE = listOf(FieldDef(4, ENUM), FieldDef(5, STRING, 16))
+    private val COURSE_LAP = listOf(
+        FieldDef(253, UINT32), FieldDef(2, UINT32), FieldDef(3, SINT32), FieldDef(4, SINT32), FieldDef(5, SINT32),
+        FieldDef(6, SINT32), FieldDef(7, UINT32), FieldDef(8, UINT32), FieldDef(9, UINT32),
+    )
+    private val EVENT = listOf(FieldDef(253, UINT32), FieldDef(0, ENUM), FieldDef(1, ENUM), FieldDef(4, UINT8))
+    private val COURSE_RECORD = listOf(FieldDef(253, UINT32), FieldDef(0, SINT32), FieldDef(1, SINT32), FieldDef(2, UINT16), FieldDef(5, UINT32))
+
+    /** One point of a course: where, how high, how far from the start, and when at the course's own pace. */
+    class CourseRecord(val time: Instant, val lat: Double, val lon: Double, val ele: Double?, val distanceM: Double)
+
+    /**
+     * A course as Garmin's own course files are laid out: file_id (type course), course (sport and a name of at most 15
+     * bytes), one lap with start, end and totals, a timer start event, the records and a stop event.
+     */
+    fun exportCourse(name: String, sport: Sport, records: List<CourseRecord>, created: Instant): ByteArray {
+        require(records.size >= 2) { "a course needs at least two points" }
+        val w = Writer()
+        val first = records.first()
+        val last = records.last()
+        val startTs = fitTs(first.time)
+        val endTs = fitTs(last.time)
+        val elapsedMs = (last.time.toEpochMilli() - first.time.toEpochMilli()).coerceAtLeast(0)
+        val distanceCm = Math.rint(last.distanceM * 100).toLong()
+        w.define(0, 0, FILE_ID)
+        w.data(0, FILE_ID, listOf(6, 255, 0, 1, fitTs(created))) // type=course, manufacturer=development
+        w.define(1, 31, COURSE)
+        w.data(1, COURSE, listOf(SPORT_TO_FIT.getValue(sport).first, text(name)))
+        w.define(2, 19, COURSE_LAP)
+        w.data(
+            2,
+            COURSE_LAP,
+            listOf(
+                endTs, startTs, semicircles(first.lat), semicircles(first.lon), semicircles(last.lat), semicircles(last.lon),
+                elapsedMs, elapsedMs, distanceCm,
+            ),
+        )
+        w.define(3, 21, EVENT)
+        w.data(3, EVENT, listOf(startTs, 0, 0, 0)) // timer, start
+        w.define(4, 20, COURSE_RECORD)
+        for (r in records) {
+            w.data(
+                4,
+                COURSE_RECORD,
+                listOf(fitTs(r.time), semicircles(r.lat), semicircles(r.lon), r.ele?.let { clamp((it + 500) * 5, 0, 0xFFFE) }, Math.rint(r.distanceM * 100).toLong()),
+            )
+        }
+        w.data(3, EVENT, listOf(endTs, 0, 9, 0)) // timer, stop_disable_all
+        return finish(w)
+    }
+
     private fun finish(w: Writer): ByteArray {
         val body = w.buf.toByteArray()
         val header = ByteArray(14)

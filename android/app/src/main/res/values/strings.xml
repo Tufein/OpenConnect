@@ -1795,4 +1795,18 @@
     <string name="race_result_equal">Exactly on your target. Well run!</string>
     <string name="race_result_slower">%1$s slower than your target. Finishing is what counts; recover this week.</string>
     <string name="race_result_none">No run of about %1$s on %2$s yet. Sync your watch or enter it by hand, and it shows here for a week.</string>
+    <!-- v1.39.0 B8 routes to the watch -->
+    <string name="course_title">Routes for your watch</string>
+    <string name="course_intro">Pick a GPX route from a route planner or a race website. The app turns it into a course your watch can follow, over USB or as a FIT file.</string>
+    <string name="course_pick">Pick a GPX route</string>
+    <string name="course_loaded">%1$s: %2$s km, %3$d points</string>
+    <string name="course_send">To the watch (USB)</string>
+    <string name="course_save">Save as FIT file</string>
+    <string name="course_clear">Pick another route</string>
+    <string name="course_sent">%1$s is on the watch. Find it under Navigation, Courses.</string>
+    <string name="course_already">This route is already waiting on the watch.</string>
+    <string name="course_unreadable">Could not read the route: %1$s</string>
+    <string name="course_no_track">This activity has no route to follow.</string>
+    <string name="activity_route_save">Route (FIT)</string>
+    <string name="activity_route_send">Route to watch</string>
 </resources>
