@@ -125,6 +125,10 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
           script: python3 android/scripts/emulator_smoke.py apk/openconnect-${{ inputs.tag || github.ref_name }}.apk smoke-out
+      # v1.48.0 (A12): a second walk that goes green hides a wobbly test; say so in the run, for docs/FLAKES.md
+      - name: Note that the walk needed a second try
+        if: steps.walk.outcome == 'failure'
+        run: echo "::warning title=Wobbly test::The emulator walk failed once and is walked again. If the second walk is green, add it to docs/FLAKES.md."
       - name: Walk the signed APK again on a fresh emulator
         if: steps.walk.outcome == 'failure'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0

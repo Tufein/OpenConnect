@@ -1,6 +1,7 @@
 // OpenConnect, SPDX-License-Identifier: AGPL-3.0-or-later
 package nl.tufein.openconnect.core.watch.ble
 
+import nl.tufein.openconnect.core.FuzzRun
 import nl.tufein.openconnect.core.watch.HeartRateMeasurement
 import java.time.Instant
 import java.time.ZoneId
@@ -37,7 +38,7 @@ class BleFuzzTest {
         }
     }
 
-    private fun assertClean() = assertTrue(problems.isEmpty(), "${problems.size} kinds of unexpected exceptions:\n" + problems.values.joinToString("\n"))
+    private fun assertClean() = assertTrue(problems.isEmpty(), "${problems.size} kinds of unexpected exceptions (${FuzzRun.describe()}):\n" + problems.values.joinToString("\n"))
 
     private val types: List<Int> = GfdiType.KNOWN.toList() + listOf(0, 1, 4999, 5067, 5100, 0x7FFF, 0x8000 or 24, 0xFFFF)
 
@@ -52,9 +53,9 @@ class BleFuzzTest {
 
     @Test
     fun `the message readers refuse rubbish with their own error`() {
-        val rnd = Random(11)
+        val rnd = FuzzRun.random(11)
         val own = { e: Throwable -> e is GfdiFormatException }
-        repeat(20_000) {
+        repeat(FuzzRun.count(20_000)) {
             val raw = randomPayload(rnd)
             probe("GfdiMessage.parse", own) { GfdiMessage.parse(raw) }
             probe("Cobs.decodeBody") { Cobs.decodeBody(raw) }
@@ -72,7 +73,7 @@ class BleFuzzTest {
             probe("GfdiMessage round trip", own) { GfdiMessage.parse(message.encode()) }
         }
         val stream = CobsStream(maxBuffered = 4096)
-        repeat(5_000) { probe("CobsStream.feed") { stream.feed(randomPayload(rnd)) } }
+        repeat(FuzzRun.count(5_000)) { probe("CobsStream.feed") { stream.feed(randomPayload(rnd)) } }
         assertClean()
     }
 
@@ -93,7 +94,7 @@ class BleFuzzTest {
 
     private fun fuzzSession(session: GarminBleSession, rnd: Random, label: String) {
         // The fake watch runs without MLR, so GFDI travels on plain handle 1 (see FakeGarminWatch).
-        repeat(4_000) {
+        repeat(FuzzRun.count(4_000)) {
             val packet = when (rnd.nextInt(5)) {
                 // a well-formed GFDI message of any type with a random payload: reaches every handler
                 0, 1 -> byteArrayOf(1) + Cobs.encode(GfdiMessage(types[rnd.nextInt(types.size)], randomPayload(rnd)).encode())
@@ -109,13 +110,13 @@ class BleFuzzTest {
 
     @Test
     fun `a sync session survives any packet the watch could send`() {
-        fuzzSession(session(notifications = false), Random(12), "sync session")
+        fuzzSession(session(notifications = false), FuzzRun.random(12), "sync session")
         assertClean()
     }
 
     @Test
     fun `a notification session survives any packet the watch could send`() {
-        fuzzSession(session(notifications = true), Random(13), "notification session")
+        fuzzSession(session(notifications = true), FuzzRun.random(13), "notification session")
         assertClean()
     }
 }

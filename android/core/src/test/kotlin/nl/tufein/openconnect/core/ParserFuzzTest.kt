@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * declares ([FormatError]); any other exception (an index out of range, a number that cannot be rounded, an overflow)
  * is a crash waiting for the one real file that triggers it. This test feeds every parser the real fixtures damaged in
  * a few thousand ways (cut short, bytes changed, numbers replaced by the awkward ones) from a fixed seed, so a failure
- * can be repeated, and lists every kind of unexpected exception once with where it came from.
+ * can be repeated (each night with a new one too, see [FuzzRun]), and lists every kind of unexpected exception once with where it came from.
  */
 class ParserFuzzTest {
     private class Finding(val label: String, val error: Throwable) {
@@ -60,7 +60,7 @@ class ParserFuzzTest {
             val where = f.error.stackTrace.take(4).joinToString(" <- ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
             "  ${f.label}: ${f.error::class.qualifiedName}: ${f.error.message} at $where"
         }
-        assertTrue(findings.isEmpty(), "${findings.size} kinds of unexpected exceptions in $tried tries:\n$report")
+        assertTrue(findings.isEmpty(), "${findings.size} kinds of unexpected exceptions in $tried tries (${FuzzRun.describe()}):\n$report")
     }
 
     // ---------------------------------------------------------------------------------------------- byte mutations
@@ -68,7 +68,7 @@ class ParserFuzzTest {
     private val nasty = byteArrayOf(0x00, 0x01, 0x7F, 0x80.toByte(), 0xFE.toByte(), 0xFF.toByte())
 
     private fun mutants(seed: ByteArray, rnd: Random, count: Int, from: Int = 0, to: Int = seed.size): Sequence<ByteArray> = sequence {
-        for (i in 0 until count) {
+        for (i in 0 until FuzzRun.count(count)) {
             val copy = seed.copyOf()
             val edits = 1 + rnd.nextInt(4)
             repeat(edits) {
@@ -114,14 +114,14 @@ class ParserFuzzTest {
 
     @Test
     fun `an activity FIT file damaged in any way is read or refused with a FormatError`() {
-        fitFuzz("Fit.parse", fixture("/fixtures/python-run.fit"), Random(1), { it is FormatError }) { sane("Fit.parse", Fit.parse(it)) }
+        fitFuzz("Fit.parse", fixture("/fixtures/python-run.fit"), FuzzRun.random(1), { it is FormatError }) { sane("Fit.parse", Fit.parse(it)) }
         assertClean()
     }
 
     @Test
     fun `a watch FIT file damaged in any way is read or refused with a FormatError`() {
         for (name in listOf("monitoring.fit", "sleep.fit", "hsa.fit", "wrap.fit")) {
-            fitFuzz("WatchFit.parse $name", fixture("/watch/$name"), Random(name.hashCode().toLong()), { it is FormatError }) { WatchFit.parse(it) }
+            fitFuzz("WatchFit.parse $name", fixture("/watch/$name"), FuzzRun.random(name.hashCode().toLong()), { it is FormatError }) { WatchFit.parse(it) }
         }
         assertClean()
     }
@@ -137,7 +137,7 @@ class ParserFuzzTest {
 
     private fun textMutants(seed: String, rnd: Random, count: Int): Sequence<String> = sequence {
         val numbers = number.findAll(seed).toList()
-        for (i in 0 until count) {
+        for (i in 0 until FuzzRun.count(count)) {
             when (rnd.nextInt(4)) {
                 0 -> yield(seed.substring(0, rnd.nextInt(seed.length + 1))) // cut short
                 1 -> if (numbers.isNotEmpty()) { // one number replaced by an awkward one
@@ -165,7 +165,7 @@ class ParserFuzzTest {
     fun `a GPX file damaged in any way is read or refused with a FormatError`() {
         val seed = String(fixture("/fixtures/python-run.gpx"), Charsets.UTF_8)
         val allowed = { e: Throwable -> e is FormatError }
-        for (m in textMutants(seed, Random(2), 2500)) probe("Gpx", allowed) { sane("Gpx", Formats.import(m.toByteArray(Charsets.UTF_8), "run.gpx")) }
+        for (m in textMutants(seed, FuzzRun.random(2), 2500)) probe("Gpx", allowed) { sane("Gpx", Formats.import(m.toByteArray(Charsets.UTF_8), "run.gpx")) }
         assertClean()
     }
 
@@ -173,7 +173,7 @@ class ParserFuzzTest {
     fun `a TCX file damaged in any way is read or refused with a FormatError`() {
         val seed = String(fixture("/fixtures/python-run.tcx"), Charsets.UTF_8)
         val allowed = { e: Throwable -> e is FormatError }
-        for (m in textMutants(seed, Random(3), 2500)) probe("Tcx", allowed) { sane("Tcx", Formats.import(m.toByteArray(Charsets.UTF_8), "run.tcx")) }
+        for (m in textMutants(seed, FuzzRun.random(3), 2500)) probe("Tcx", allowed) { sane("Tcx", Formats.import(m.toByteArray(Charsets.UTF_8), "run.tcx")) }
         assertClean()
     }
 
@@ -181,7 +181,7 @@ class ParserFuzzTest {
 
     @Test
     fun `a Garmin answer in any layout gives fewer values, never an exception`() {
-        val rnd = Random(4)
+        val rnd = FuzzRun.random(4)
         val none = { _: Throwable -> false }
         for (name in listOf("dailysummaries", "sleep", "steps", "stress", "hrv", "bodybattery")) {
             val seed = String(fixture("/garmin/$name.json"), Charsets.UTF_8)
@@ -229,7 +229,7 @@ class ParserFuzzTest {
 
     @Test
     fun `a damaged export archive is reported file by file, never thrown`() {
-        val rnd = Random(5)
+        val rnd = FuzzRun.random(5)
         val csv = "Activity ID,Activity Date,Activity Name,Activity Type,Filename\r\n111,\"Mar 2, 2026, 6:00:00 AM\",Lunch run,Run,activities/111.fit.gz\r\n"
         val json = """[{"summarizedActivitiesExport": [{"activityId": 1, "name": "Heuvels", "startTimeGmt": 1772431200000, "distance": 900.0}]}]"""
         val files = arrayOf(
@@ -259,7 +259,7 @@ class ParserFuzzTest {
 
     @Test
     fun `a damaged backup is refused whole with a BackupException`() {
-        val rnd = Random(6)
+        val rnd = FuzzRun.random(6)
         val repo = InMemoryRepository()
         repo.upsertActivity(Formats.import(fixture("/fixtures/python-run.fit"), "run.fit"))
         repo.upsertDaily(DailySummary(date = java.time.LocalDate.parse("2026-06-10"), steps = 9000, restingHr = 52, respirationAvg = 14.5))

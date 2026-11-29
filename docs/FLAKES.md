@@ -1,0 +1,29 @@
+# Wiebelende tests (flake register)
+
+Een test die zonder codewijziging de ene keer slaagt en de andere keer faalt, is een **wiebelende test**. Elke
+herkansing die een rode run groen maakt, verbergt er een. Dit register houdt ze bij; het doel is **nul open rijen**
+(roadmap A12).
+
+## Hoe een wiebel hier terechtkomt
+
+- **De rooktest van de release** loopt een tweede keer als de eerste keer faalt. Die tweede keer zet een
+  waarschuwing *Wobbly test* in de run (`release.yml`). Zie je die bij een groene release, zet de test hier.
+- **Een herhaalde run.** `tools/ci_health.py` telt elke run op `main` die pas bij een tweede poging groen werd. De
+  nachtwacht (`.github/workflows/nightly.yml`) zet die telling elke nacht in de samenvatting van de run.
+- **Een lokale run** die faalt en daarna slaagt zonder wijziging: ook hier.
+
+Een rij gaat pas dicht met een oorzaak en een wijziging die haar wegneemt; "slaagde daarna" is geen oorzaak.
+
+## Open
+
+| Test | Eerst gezien | Wat er gebeurt | Vermoedelijke oorzaak | Stand |
+|---|---|---|---|---|
+| Schermtests van Home (`AppTestBase.scrollToText`) | v1.13.x | Een tekst verschijnt soms niet binnen 45 s op een trage CI-machine | De lijst laadt lui; op een volle machine duurt de eerste compositie lang | Open: wachttijd en scrollen zijn ruimer gemaakt, nog niet nul |
+
+## Dicht
+
+| Test | Gezien | Oorzaak | Opgelost in |
+|---|---|---|---|
+| Rooktest op de emulator | v1.11.0 tot v1.13.1 | De standaardrenderer `swiftshader_indirect` liet de emulator verdwijnen bij de eerste veeg op Home | v1.13.2: renderer `swangle_indirect` |
+| Schermtests met Compose 1.13 | v1.13.0 | De v1-testregel liet verzamelaars ongebonden op IO-threads lopen, zodat een test bleef hangen | v1.13.3: de v2-testregel |
+| `AppSmokeTest` | v0.44.0 | Eén herkansing nodig op CI; daarna niet meer gezien | Robolectric-runtime in de cache (`android.yml`) |
