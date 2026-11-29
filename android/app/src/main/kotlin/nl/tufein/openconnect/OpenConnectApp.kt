@@ -380,6 +380,9 @@ class OpenConnectApp : Application() {
                 onFindPhone = { start ->
                     if (start) findPhone.watchAsks() else findPhone.stop(nl.tufein.openconnect.core.findphone.FindPhoneStop.WATCH)
                 },
+                calendar = { from, to ->
+                    if (settingsStore.garminBle.calendar) nl.tufein.openconnect.watch.AndroidCalendarReader.read(this, from, to) else emptyList()
+                },
             )
             AppContainer(
             SqliteRepository(this),

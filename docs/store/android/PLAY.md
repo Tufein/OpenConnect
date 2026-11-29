@@ -108,7 +108,8 @@ treat it as a question to confirm, not a fact.
 | App activity and in-app search | No | No | — | No analytics, no telemetry, no ad SDK |
 | App info and performance (crash logs, diagnostics) | No | No | — | No crash reporting; the user can copy a diagnostics text manually |
 | Device or other IDs | No | No | — | No advertising ID; no device identifier sent to Tufein |
-| Financial info, contacts, calendar, photos, audio, SMS | No | No | — | Not accessed |
+| Calendar events | No | No | — | Since v1.42.0, only when *Calendar on the watch* is on: today's and tomorrow's title, place and times are read transiently when the paired watch asks and sent to it over Bluetooth, like notification forwarding; not stored, never sent to a server. ⚠️ Confirm that Play treats this like the Messages row |
+| Financial info, contacts, photos, audio, SMS | No | No | — | Not accessed |
 
 - [ ] ⚠️ “Is all data encrypted in transit?” — Yes for optional HTTPS services (Garmin, Oura, Anthropic, Google);
   Bluetooth and Health Connect are local. Confirm the exact form wording.
@@ -130,6 +131,7 @@ an activity. The manifest declares exactly these permissions (`android/app/src/m
 | `android.permission.health.READ_SLEEP` | Reads sleep sessions/nights | Same |
 | `android.permission.health.READ_WEIGHT` | Optional body weight for the Body card | Only if granted; the rest works without it |
 | `android.permission.health.READ_BLOOD_PRESSURE` | Optional blood pressure readings for the Blood pressure card (since v1.41.0) | Only if granted; the rest works without it |
+| `android.permission.READ_CALENDAR` | Today's and tomorrow's appointments (title, place, times) for the connected Garmin watch's calendar, over Bluetooth (since v1.42.0) | Only after the person switches on *Calendar on the watch*; never sent to a server or kept |
 | `android.permission.health.WRITE_EXERCISE` | Saves an activity as an exercise session | Only when the user asks to save an activity |
 | `android.permission.health.WRITE_DISTANCE` | Writes the activity distance | Same |
 | `android.permission.health.WRITE_TOTAL_CALORIES_BURNED` | Writes the activity calories | Same |

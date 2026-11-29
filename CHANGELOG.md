@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.42.0: agenda op het horloge
+
+Je Garmin vraagt de telefoon steeds om de agenda, en kreeg tot nu toe altijd "geen afspraken". Nu kun je hem **je echte afspraken van vandaag en morgen** geven (B4). Zet op het tabblad *Horloge*, kaart *Bluetooth*, de schakelaar *Agenda op het horloge* aan; Android vraagt eerst of Cercis je agenda mag lezen. Standaard staat het uit. Er is geen schemawijziging en er gaat niets het netwerk op.
+
+[Release notes](docs/releases/v1.42.0.md)
+
 ## v1.41.0: bloeddruk
 
 Op het tabblad Gezondheid staat nu een kaart **Bloeddruk** (D5). **Typ een meting** (boven, onder en eventueel je pols) of laat **Health Connect de metingen van je bloeddrukmeter** brengen. De kaart toont je laatste meting met haar **categorie**, het **gemiddelde van de laatste 30 dagen** en **ochtend en avond apart**, zoals thuismeetadvies vraagt. De database krijgt daarvoor **schema 9**, met …

@@ -1853,4 +1853,8 @@
         <item quantity="many">et %1$d mesures de tension.</item>
         <item quantity="other">et %1$d mesures de tension.</item>
     </plurals>
+    <string name="watch_calendar">Agenda sur la montre</string>
+    <string name="watch_calendar_note">Quand la montre le demande, elle reçoit le titre, le lieu et les heures de tes rendez-vous d\'aujourd\'hui et de demain par Bluetooth. Jamais la description, l\'organisateur ou les invités, et rien ne part vers un serveur. Android demande d\'abord l\'accès à l\'agenda. Pas encore essayé sur une vraie montre.</string>
+    <string name="watch_calendar_denied">Sans accès à l\'agenda, la montre reçoit un agenda vide. Tu peux l\'autoriser dans les réglages Android de Cercis.</string>
+    <string name="privacy_subject_calendar">Agenda sur la montre</string>
 </resources>

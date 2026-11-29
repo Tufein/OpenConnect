@@ -70,6 +70,11 @@ class AndroidGarminBleLink(
     private val onBattery: (Int) -> Unit = {},
     /** v1.33.0 (B5): the watch looks for the phone (true) or stops looking (false); called on the main thread. */
     private val onFindPhone: (Boolean) -> Unit = {},
+    /**
+     * v1.42.0 (B4): the appointments between two moments for the watch's calendar question, or none while the switch
+     * is off. Called on the Bluetooth thread; it reads two days at most.
+     */
+    private val calendar: (java.time.Instant, java.time.Instant) -> List<nl.tufein.openconnect.core.watch.ble.CalendarItem> = { _, _ -> emptyList() },
 ) : GarminBleLink {
     companion object {
         private val CLIENT_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -332,6 +337,7 @@ class AndroidGarminBleLink(
         // to the request we sent during the handshake. Keep the Bluetooth callback thread free of preference writes.
         session.onBatteryReported = { level -> CompletableFuture.runAsync { onBattery(level) } }
         session.onFindPhone = { start -> Handler(Looper.getMainLooper()).post { onFindPhone(start) } }
+        session.calendar = calendar
         connection.onNotification = session::onNotification
         connection.onLost = { session.onDisconnected() }
         try {

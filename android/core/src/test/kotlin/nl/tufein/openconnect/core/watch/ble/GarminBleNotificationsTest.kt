@@ -34,6 +34,7 @@ class GarminBleNotificationsTest {
         heartbeatMs: Long = GarminBleSession.HEARTBEAT_MS,
         clock: () -> Instant = { Instant.parse("2026-11-19T13:30:05Z") },
         answerWaitMs: Long = GarminNotifications.ANSWER_WAIT_MS,
+        setup: (GarminBleSession) -> Unit = {},
     ): GarminBleSession {
         watches += watch
         val session = GarminBleSession(
@@ -43,6 +44,7 @@ class GarminBleNotificationsTest {
             answerWaitMs = answerWaitMs,
         )
         watch.phone = session
+        setup(session)
         session.start()
         session.awaitReady(5_000)
         return session
@@ -390,5 +392,70 @@ class GarminBleNotificationsTest {
         assertTrue(log.any { it == "watch asked over protobuf: calendar_events_service, calendar_events_request; answered: no calendar events" }, log.toString())
         assertFalse(log.any { it.startsWith("watch sent PROTOBUF_REQUEST") }, "the line above says it already: ${log}")
         session.close()
+    }
+
+    @Test
+    fun `with the calendar switched on the watch gets today's and tomorrow's appointments, and the log only counts them`() {
+        // the clock says 2026-11-19 14:30 in Amsterdam; the watch asks from 2026-11-19 00:00 to 2026-11-26 00:00 UTC
+        val begin = Instant.parse("2026-11-19T00:00:00Z").epochSecond
+        val end = Instant.parse("2026-11-26T00:00:00Z").epochSecond
+        val request = byteArrayOf(0x08) + varint(begin) + byteArrayOf(0x10) + varint(end) + byteArrayOf(0x58, 20, 0x70, 5)
+        val smart = byteArrayOf(0x0a, (request.size + 2).toByte(), 0x0a, request.size.toByte()) + request
+        val watch = FakeGarminWatch(
+            files = emptyMap(),
+            extraAfterHello = listOf(
+                GfdiMessage.build(GfdiType.PROTOBUF_REQUEST) { short(11); int(0); int(smart.size); int(smart.size); bytes(smart) },
+            ),
+        )
+        val asked = CopyOnWriteArrayList<Pair<Instant, Instant>>()
+        val session = connect(watch, setup = { s ->
+            s.calendar = { from, to ->
+                asked += from to to
+                listOf(
+                    CalendarItem("Dentist", Instant.parse("2026-11-19T15:00:00Z"), Instant.parse("2026-11-19T15:30:00Z"), location = "Main St"),
+                    CalendarItem("Long run", Instant.parse("2026-11-20T07:00:00Z"), Instant.parse("2026-11-20T09:00:00Z")),
+                )
+            }
+        })
+        eventually("the calendar is sent") { watch.fromPhone.any { it.type == GfdiType.PROTOBUF_RESPONSE } }
+        // the watch's own start (midnight UTC) to the day after tomorrow 00:00 in Amsterdam: never more than two days
+        assertEquals(listOf(Instant.parse("2026-11-19T00:00:00Z") to Instant.parse("2026-11-20T23:00:00Z")), asked.toList())
+        val r = watch.fromPhone.first { it.type == GfdiType.PROTOBUF_RESPONSE }.reader()
+        assertEquals(11, r.short())
+        r.int(); r.int(); r.int()
+        val text = String(r.rest(), Charsets.ISO_8859_1)
+        assertTrue("Dentist" in text && "Main St" in text && "Long run" in text, text)
+        assertTrue(log.any { it == "watch asked over protobuf: calendar_events_service, calendar_events_request; answered: 2 calendar events" }, log.toString())
+        assertFalse(log.any { "Dentist" in it || "Main St" in it }, "no title or place in the log: $log")
+        session.close()
+    }
+
+    @Test
+    fun `a calendar reader that fails costs the watch nothing but its appointments`() {
+        val watch = FakeGarminWatch(
+            files = emptyMap(),
+            extraAfterHello = listOf(
+                GfdiMessage.build(GfdiType.PROTOBUF_REQUEST) { short(9); int(0); int(4); int(4); bytes(byteArrayOf(0x0a, 2, 0x0a, 0)) },
+            ),
+        )
+        val session = connect(watch, setup = { s -> s.calendar = { _, _ -> throw SecurityException("no permission") } })
+        eventually("the calendar is sent") { watch.fromPhone.any { it.type == GfdiType.PROTOBUF_RESPONSE } }
+        val r = watch.fromPhone.first { it.type == GfdiType.PROTOBUF_RESPONSE }.reader()
+        r.short(); r.int(); r.int(); r.int()
+        assertEquals(listOf(0x0a, 4, 0x12, 2, 0x08, 1), r.rest().map { it.toInt() and 0xFF })
+        assertTrue(log.any { it == "calendar: SecurityException" }, log.toString())
+        assertTrue(session.ready)
+        session.close()
+    }
+
+    private fun varint(value: Long): ByteArray {
+        val out = ArrayList<Byte>()
+        var v = value
+        while (v >= 0x80) {
+            out += ((v and 0x7F) or 0x80).toByte()
+            v = v ushr 7
+        }
+        out += v.toByte()
+        return out.toByteArray()
     }
 }

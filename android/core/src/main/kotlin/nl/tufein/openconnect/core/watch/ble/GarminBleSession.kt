@@ -102,6 +102,14 @@ class GarminBleSession(
     @Volatile
     var onFindPhone: (Boolean) -> Unit = {}
 
+    /**
+     * v1.42.0 (B4): the phone's appointments between two moments, for the watch's calendar question. The default has
+     * none, so the watch hears "OK, no events" as before; the app hands in a reader only while the switch is on. Called
+     * on the thread that delivers the watch's packets; a reader that fails is logged and the watch hears "no events".
+     */
+    @Volatile
+    var calendar: (from: Instant, to: Instant) -> List<CalendarItem> = { _, _ -> emptyList() }
+
     private val heartRateReady = CompletableFuture<Unit>()
     private var heartRateHandle: Int? = null
 
@@ -524,7 +532,8 @@ class GarminBleSession(
                 return
             }
         }
-        val reply = if (message.type == GfdiType.PROTOBUF_REQUEST && chunk.offset == 0 && chunk.last) GarminProtobuf.replyTo(chunk.data) else null
+        val whole = message.type == GfdiType.PROTOBUF_REQUEST && chunk.offset == 0 && chunk.last
+        val reply = if (whole) calendarReply(chunk.data) ?: GarminProtobuf.replyTo(chunk.data) else null
         if (reply != null) {
             log("${GarminProtobuf.LOG_PREFIX}${GarminProtobuf.describe(chunk.data)}; ${reply.said}")
             send(GfdiMessage.response(message.type))
@@ -537,6 +546,33 @@ class GarminBleSession(
             log("${GarminProtobuf.LOG_PREFIX}$what$more; not handled, the watch is told so")
         }
         send(GarminProtobuf.answer(message.type, chunk))
+    }
+
+    /**
+     * The answer to a calendar question, with the appointments of today and tomorrow that [calendar] gives, or null when
+     * [smart] is something else. Only counts go in the log, never a title or a place.
+     */
+    private fun calendarReply(smart: ByteArray): GarminProtobuf.Reply? {
+        val request = GarminCalendar.parseRequest(smart) ?: return null
+        val at = now()
+        val range = GarminCalendar.range(request, at, zone())
+        val items = if (range == null) {
+            emptyList()
+        } else {
+            try {
+                calendar(range.first, range.second)
+            } catch (e: Exception) {
+                log("calendar: ${e::class.java.simpleName}")
+                emptyList()
+            }
+        }
+        val answer = GarminCalendar.answer(request, items, range, at)
+        val said = when {
+            answer.sent == 0 -> "answered: no calendar events"
+            answer.left > 0 -> "answered: ${answer.sent} calendar events (${answer.left} did not fit)"
+            else -> "answered: ${answer.sent} calendar events"
+        }
+        return GarminProtobuf.Reply(answer.smart, said)
     }
 
     /** True for the watch's ACK to one of our protobuf answers. */
