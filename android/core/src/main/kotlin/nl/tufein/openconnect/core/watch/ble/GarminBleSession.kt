@@ -7,10 +7,14 @@
  */
 package nl.tufein.openconnect.core.watch.ble
 
+import nl.tufein.openconnect.core.weather.Weather
+import nl.tufein.openconnect.core.weather.WeatherResult
+import nl.tufein.openconnect.core.weather.WeatherWords
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
@@ -21,6 +25,14 @@ fun interface GarminBlePipe {
 
 /** How the phone introduces itself to the watch. */
 data class PhoneIdentity(val name: String, val manufacturer: String, val model: String)
+
+/**
+ * v1.51.0: the weather for a place, for a watch that asks. [get] may block while it asks the network, so the session calls
+ * it on a thread of its own, never on the one that delivers the watch's packets.
+ */
+fun interface PhoneWeather {
+    fun get(latitude: Double, longitude: Double): WeatherResult
+}
 
 /** Switches on the notification conversation for a session; without it the watch is told notifications are off. */
 data class NotificationOptions(
@@ -126,6 +138,37 @@ class GarminBleSession(
     private var musicWatch: AutoCloseable? = null
     private var musicLatest: NowPlaying? = null
     private var musicSent: NowPlaying? = null
+
+    /**
+     * v1.51.0: the weather for the watch's weather widget. Null (the default) keeps the old answers: an ACK to the watch's
+     * weather request and "timed out" to its web questions. Set it before [start]. The watch asks in two ways, with GFDI
+     * message 5014 (the answer is FIT records) and with a web address on Garmin's weather server (the answer is JSON);
+     * both are answered from this.
+     */
+    @Volatile
+    var weather: PhoneWeather? = null
+
+    /** The words a weather description is written in (the app gives the phone's language). */
+    @Volatile
+    var weatherWords: WeatherWords = WeatherWords.ENGLISH
+
+    /** Called with the weather each time the watch has been given some, so the app can show what it got. */
+    @Volatile
+    var onWeatherSent: (Weather) -> Unit = {}
+
+    /** Asking the weather service takes a while; it happens here, off the Bluetooth thread. Made when first needed. */
+    private val weatherWorker by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "garmin-weather").apply { isDaemon = true } } }
+
+    /** The weather records still to send after the watch's last answer (call with [lock] held). */
+    private var fitQueue: ArrayDeque<GfdiMessage>? = null
+    private var fitWeather: Weather? = null
+
+    /** Protobuf answers longer than one chunk, by request id, until the watch has confirmed their last piece. */
+    private val longAnswers = HashMap<Int, ByteArray>()
+
+    /** Data the watch was told to fetch (see [GarminDataTransfer]), by number. */
+    private val transfers = HashMap<Int, ByteArray>()
+    private var nextTransfer = 1
 
     private val heartRateReady = CompletableFuture<Unit>()
     private var heartRateHandle: Int? = null
@@ -321,6 +364,13 @@ class GarminBleSession(
         hrEnded?.let { callback -> runCatching { callback(if (error.reason == GarminBleException.Reason.CLOSED) null else error.message) } }
         val watching = synchronized(musicLock) { musicWatch.also { musicWatch = null } }
         watching?.let { runCatching { it.close() } }
+        synchronized(lock) {
+            fitQueue = null
+            longAnswers.clear()
+            transfers.clear()
+        }
+        // the lazy worker is only made (and so only stopped) if the watch ever asked for weather
+        if (weather != null) weatherWorker.shutdownNow()
         runCatching { onEnded(error) } // a listener that throws must not break the shutdown
     }
 
@@ -498,7 +548,7 @@ class GarminBleSession(
                 )
             }
             // the watch's answer to a notification chunk belongs to the notification conversation; any other answer is ours
-            GfdiType.RESPONSE -> if (notifier?.handle(message) != true) onResponse(message.reader())
+            GfdiType.RESPONSE -> if (notifier?.handle(message) != true && !onLongAnswerConfirmed(message)) onResponse(message.reader())
             GfdiType.NOTIFICATION_SUBSCRIPTION -> notifier?.handle(message) ?: declineNotifications(message)
             GfdiType.NOTIFICATION_CONTROL -> if (notifier?.handle(message) != true) log("ignored a notification message; notifications are off")
             GfdiType.FILE_TRANSFER_DATA -> onFileData(message.reader())
@@ -506,7 +556,8 @@ class GarminBleSession(
             // the watch asks which music commands we can do: none unless music is on (then all, as Gadgetbridge answers)
             GfdiType.MUSIC_CONTROL_CAPABILITIES -> onMusicCapabilities()
             GfdiType.MUSIC_CONTROL -> onMusicCommand(message)
-            GfdiType.BATTERY_STATUS, GfdiType.FILE_AVAILABLE, GfdiType.SYNCHRONIZATION, GfdiType.WEATHER_REQUEST,
+            GfdiType.WEATHER_REQUEST -> onWeatherRequest(message)
+            GfdiType.BATTERY_STATUS, GfdiType.FILE_AVAILABLE, GfdiType.SYNCHRONIZATION,
             -> send(GfdiMessage.response(message.type))
             GfdiType.FIND_MY_PHONE_REQUEST, GfdiType.FIND_MY_PHONE_CANCEL -> {
                 send(GfdiMessage.response(message.type))
@@ -557,6 +608,8 @@ class GarminBleSession(
             }
         }
         val whole = message.type == GfdiType.PROTOBUF_REQUEST && chunk.offset == 0 && chunk.last
+        if (whole && onWeatherQuestion(chunk)) return
+        if (whole && onDataTransfer(chunk)) return
         val reply = if (whole) calendarReply(chunk.data) ?: GarminProtobuf.replyTo(chunk.data) else null
         if (reply != null) {
             log("${GarminProtobuf.LOG_PREFIX}${GarminProtobuf.describe(chunk.data)}; ${reply.said}")
@@ -781,6 +834,208 @@ class GarminBleSession(
         const val HEARTBEAT_MS = 60_000L
     }
 
+    // ------------------------------------------------------------------------------------ weather
+
+    /**
+     * The most one GFDI message may hold: what the watch said in its introduction, kept between 120 and 4096 bytes, and 375
+     * (what Gadgetbridge found works on a Vivomove) when it said nothing useful.
+     */
+    private fun packetLimit(): Int {
+        val reported = synchronized(lock) { info }?.maxPacketSize ?: 0
+        return when {
+            reported in 120..4096 -> reported
+            reported > 4096 -> 4096
+            else -> 375
+        }
+    }
+
+    /** A protobuf message has 18 bytes of header and 2 of checksum around its data. */
+    private fun protobufChunkSize(): Int = packetLimit() - 20
+
+    /**
+     * The watch's 5014: it acknowledges at once (as it always did), and with a weather source a lookup starts for the place
+     * the watch names. The place is never logged, only whether there was one.
+     */
+    private fun onWeatherRequest(message: GfdiMessage) {
+        send(GfdiMessage.response(message.type))
+        val provider = weather ?: return
+        val request = GarminWeather.parseRequest(message)
+        if (request == null) {
+            log("weather: a request that could not be read")
+            return
+        }
+        log("weather: the watch asks (format ${request.format}, ${request.hours} hours, ${if (request.hasPlace) "with a place" else "without a place"})")
+        val latitude = request.latitude
+        val longitude = request.longitude
+        if (!request.hasPlace || latitude == null || longitude == null) {
+            log("weather: the watch named no place, so there is nothing to look up")
+            return
+        }
+        runOnWeatherWorker { pushWeather(provider, latitude, longitude) }
+    }
+
+    private fun runOnWeatherWorker(task: () -> Unit) {
+        try {
+            weatherWorker.execute(task)
+        } catch (e: java.util.concurrent.RejectedExecutionException) {
+            // the session ended while the watch was asking
+        }
+    }
+
+    private fun pushWeather(provider: PhoneWeather, latitude: Double, longitude: Double) {
+        try {
+            when (val result = provider.get(latitude, longitude)) {
+                is WeatherResult.Failed -> log("weather: none to send (${result.why.name.lowercase()})")
+                is WeatherResult.Got -> {
+                    val push = GarminWeather.encode(result.weather, packetLimit())
+                    synchronized(lock) {
+                        fitQueue = ArrayDeque(push.data)
+                        fitWeather = result.weather
+                    }
+                    log("weather: sending ${push.current} current, ${push.hourly} hourly and ${push.daily} daily records${if (result.fromCache) " (from the last lookup)" else ""}")
+                    send(push.definition)
+                }
+            }
+        } catch (e: Exception) {
+            log("weather: ${e::class.java.simpleName}")
+        }
+    }
+
+    /** The watch's answer to our FIT definition or FIT data: the next piece goes out, and after the last one the weather counts as given. */
+    private fun onFitAnswer(original: Int, status: Int, code: Int) {
+        val fine = status == GfdiStatus.ACK && code == 0
+        if (!fine) log("weather: the watch answered ${GfdiStatus.name(status)}, code $code, to its ${GfdiType.describe(original)}")
+        // a definition that was not applied is sent past anyway, as Gadgetbridge does; data that was refused ends the lot
+        if (!fine && original == GfdiType.FIT_DATA) {
+            synchronized(lock) {
+                fitQueue = null
+                fitWeather = null
+            }
+            return
+        }
+        var next: GfdiMessage? = null
+        var done: Weather? = null
+        synchronized(lock) {
+            val queue = fitQueue ?: return
+            next = queue.removeFirstOrNull()
+            if (next == null) {
+                fitQueue = null
+                done = fitWeather.also { fitWeather = null }
+            }
+        }
+        next?.let { send(it) }
+        done?.let { given ->
+            log("weather: the watch has the weather")
+            runCatching { onWeatherSent(given) }
+        }
+    }
+
+    /**
+     * A web question for Garmin's weather server: answered from [weather] on the worker thread, with the plain ACK first. A
+     * question for any other address, or one asked when there is no weather source, goes on to the old answers.
+     */
+    private fun onWeatherQuestion(chunk: GarminProtobuf.Chunk): Boolean {
+        val provider = weather ?: return false
+        val ask = GarminWeatherHttp.parse(chunk.data) ?: return false
+        val question = GarminWeatherHttp.weatherAsk(ask) ?: return false
+        log("${GarminProtobuf.LOG_PREFIX}${GarminProtobuf.describe(chunk.data)}; the weather at ${GarminWeatherHttp.describe(ask.url)} is looked up")
+        send(GfdiMessage.response(GfdiType.PROTOBUF_REQUEST))
+        runOnWeatherWorker { answerWeatherQuestion(chunk.requestId, ask, question, provider) }
+        return true
+    }
+
+    private fun answerWeatherQuestion(requestId: Int, ask: GarminWeatherHttp.Ask, question: GarminWeatherHttp.WeatherAsk, provider: PhoneWeather) {
+        val where = GarminWeatherHttp.describe(ask.url)
+        var answer = GarminWeatherHttp.timedOut(ask)
+        try {
+            val latitude = question.latitude
+            val longitude = question.longitude
+            if (!question.hasPlace || latitude == null || longitude == null) {
+                log("weather: $where names no place; the watch hears \"timed out\"")
+            } else {
+                when (val result = provider.get(latitude, longitude)) {
+                    is WeatherResult.Failed -> log("weather: none for $where (${result.why.name.lowercase()}); the watch hears \"timed out\"")
+                    is WeatherResult.Got -> {
+                        val body = GarminWeatherHttp.body(question, result.weather, weatherWords)
+                        if (body == null) {
+                            log("weather: $where is an address this app does not know; the watch hears \"timed out\"")
+                        } else {
+                            answer = when (ask) {
+                                is GarminWeatherHttp.RawAsk -> if (ask.useDataXfer) byTransfer(body) else GarminWeatherHttp.rawAnswer(ask, body)
+                                is GarminWeatherHttp.WebAsk -> GarminWeatherHttp.webAnswer(ask, body)
+                            }
+                            log("weather: answered $where, ${body.size} bytes${if (result.fromCache) " (from the last lookup)" else ""}")
+                            runCatching { onWeatherSent(result.weather) }
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            log("weather: ${e::class.java.simpleName} while answering $where")
+            answer = GarminWeatherHttp.timedOut(ask)
+        }
+        sendLong(requestId, answer)
+    }
+
+    /** Keeps [body] for the watch to fetch, and tells it where. */
+    private fun byTransfer(body: ByteArray): ByteArray {
+        val id = synchronized(lock) {
+            val next = nextTransfer++
+            transfers[next] = body
+            next
+        }
+        return GarminWeatherHttp.rawAnswerByTransfer(id, body.size)
+    }
+
+    /** The watch fetching what it was told to fetch ([byTransfer]). */
+    private fun onDataTransfer(chunk: GarminProtobuf.Chunk): Boolean {
+        val ask = GarminDataTransfer.parse(chunk.data) ?: return false
+        send(GfdiMessage.response(GfdiType.PROTOBUF_REQUEST))
+        val data = synchronized(lock) { transfers[ask.id] }
+        val answer = GarminDataTransfer.answer(ask, data)
+        if (data != null) {
+            val end = if (ask.maxChunk > 0) ask.offset.toLong() + ask.maxChunk else Long.MAX_VALUE
+            if (end >= data.size) synchronized(lock) { transfers.remove(ask.id) }
+        }
+        sendLong(chunk.requestId, answer)
+        return true
+    }
+
+    /** Sends a protobuf answer in pieces of the size the watch takes; the next piece goes when the watch has confirmed the last. */
+    private fun sendLong(requestId: Int, smart: ByteArray) {
+        val size = protobufChunkSize()
+        if (smart.size > size) synchronized(lock) { longAnswers[requestId] = smart }
+        send(GarminProtobuf.responseChunk(requestId, smart, 0, size))
+    }
+
+    /** True when [message] is the watch confirming a piece of a long protobuf answer; the next piece is sent. */
+    private fun onLongAnswerConfirmed(message: GfdiMessage): Boolean = try {
+        val r = message.reader()
+        if (r.short() != GfdiType.PROTOBUF_RESPONSE || r.byte() != GfdiStatus.ACK || r.remaining < 7) {
+            false
+        } else {
+            val requestId = r.short()
+            val offset = r.int()
+            val chunkStatus = r.byte()
+            val whole = synchronized(lock) { longAnswers[requestId] }
+            if (whole == null) {
+                false
+            } else {
+                val size = protobufChunkSize()
+                val next = offset + size
+                if (chunkStatus != GarminProtobuf.CHUNK_KEPT || next >= whole.size) {
+                    synchronized(lock) { longAnswers.remove(requestId) }
+                    if (chunkStatus != GarminProtobuf.CHUNK_KEPT) log("weather: the watch threw an answer away")
+                } else {
+                    send(GarminProtobuf.responseChunk(requestId, whole, next, size))
+                }
+                true
+            }
+        }
+    } catch (e: GfdiFormatException) {
+        false
+    }
+
     private fun onResponse(r: GfdiReader) {
         val original = r.short()
         val status = r.byte()
@@ -804,6 +1059,7 @@ class GarminBleSession(
                 if (size == 0L) finishTransfer(current)
             }
             GfdiType.SET_FILE_FLAG -> flagAck?.complete(status)
+            GfdiType.FIT_DEFINITION, GfdiType.FIT_DATA -> onFitAnswer(original, status, if (r.remaining >= 1) r.byte() else 0)
             else -> if (status != GfdiStatus.ACK) log("watch answered $status to message $original")
         }
     }

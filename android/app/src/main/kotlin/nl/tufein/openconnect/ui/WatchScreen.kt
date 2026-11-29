@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.res.stringResource
@@ -75,6 +76,7 @@ fun WatchScreen(
     onGarminFindPhone: (Boolean) -> Unit = {},
     onGarminCalendar: (Boolean) -> Unit = {},
     onGarminMusic: (Boolean) -> Unit = {},
+    onGarminWeather: (Boolean) -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
     /** What forwarding did, line by line, for "What is happening?". */
@@ -160,6 +162,7 @@ fun WatchScreen(
                     onCalendar = { on -> withCalendar(on) },
                     calendarDenied = calendarDenied,
                     onMusic = onGarminMusic,
+                    onWeather = onGarminWeather,
                     onBackground = onGarminBackground,
                 )
             }
@@ -533,6 +536,7 @@ private fun GarminBleControls(
     onCalendar: (Boolean) -> Unit = {},
     calendarDenied: Boolean = false,
     onMusic: (Boolean) -> Unit = {},
+    onWeather: (Boolean) -> Unit = {},
 ) {
     val g = ui.garmin
     val running = ui.sync is SyncStatus.Running
@@ -611,6 +615,28 @@ private fun GarminBleControls(
     SwitchRow(checked = g.music, onCheckedChange = onMusic, modifier = Modifier.testTag("watch-music")) {
         Text(stringResource(R.string.watch_music), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.watch_music_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    // v1.51.0: the watch names the place itself, so there is no permission to ask; the line shows the last weather it was given
+    SwitchRow(checked = g.weather, onCheckedChange = onWeather, modifier = Modifier.testTag("watch-weather")) {
+        Text(stringResource(R.string.watch_weather), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.watch_weather_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (g.weather) {
+        val sent = g.lastWeather
+        Text(
+            if (sent == null) {
+                stringResource(R.string.watch_weather_none)
+            } else {
+                val language = LocalConfiguration.current.locales[0].language
+                val sky = nl.tufein.openconnect.core.weather.Sky.entries.firstOrNull { it.key == sent.skyKey }
+                    ?.let { nl.tufein.openconnect.core.weather.WeatherWords.forLanguage(language).of(it).lowercase() }
+                val time = android.text.format.DateFormat.getTimeFormat(LocalContext.current).format(java.util.Date(sent.atMillis))
+                if (sky == null) stringResource(R.string.watch_weather_last_plain, sent.tempC, time) else stringResource(R.string.watch_weather_last, sent.tempC, sky, time)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("watch-weather-last"),
+        )
     }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }

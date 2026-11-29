@@ -53,6 +53,10 @@ data class GarminBleUi(
     val calendar: Boolean = false,
     /** Switch (v1.45.0): the watch's music controls and what plays. */
     val music: Boolean = false,
+    /** Switch (v1.51.0): weather for the watch's weather widget, looked up on the phone. */
+    val weather: Boolean = false,
+    /** The last weather the watch was given, or null when none yet. */
+    val lastWeather: LastWeather? = null,
 )
 
 sealed interface SyncStatus {
@@ -146,6 +150,8 @@ class WatchController(
                 findPhone = garminOptions.findPhone,
                 calendar = garminOptions.calendar,
                 music = garminOptions.music,
+                weather = garminOptions.weather,
+                lastWeather = garminOptions.lastWeather,
             ),
             autoLive = liveOptions.autoStart,
         ),
@@ -287,6 +293,17 @@ class WatchController(
     fun setGarminMusic(on: Boolean) {
         garminOptions.music = on
         _state.update { it.copy(garmin = it.garmin.copy(music = on)) }
+    }
+
+    /** v1.51.0: takes effect at the next connection, like music; the watch asks for weather when it wants some. */
+    fun setGarminWeather(on: Boolean) {
+        garminOptions.weather = on
+        _state.update { it.copy(garmin = it.garmin.copy(weather = on)) }
+    }
+
+    /** The link gave the watch weather: show when and what. */
+    fun refreshWeather() {
+        _state.update { it.copy(garmin = it.garmin.copy(lastWeather = garminOptions.lastWeather)) }
     }
 
     /** Experimental: asks Android to look for the remembered watch about every three hours, with the app closed. */

@@ -36,6 +36,8 @@ class FakeGarminWatch(
      * still acknowledges every packet, but no message gets an answer and the watch sends nothing of its own.
      */
     private val stuckAfterUpdates: Int = Int.MAX_VALUE,
+    /** The largest GFDI message the watch says it takes, in its introduction. */
+    private val maxPacketSize: Int = 4096,
 ) {
     lateinit var phone: GarminBleSession
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "fake-watch").apply { isDaemon = true } }
@@ -54,6 +56,15 @@ class FakeGarminWatch(
 
     /** How many complete answers about a notification the watch has received. */
     val answersReceived = java.util.concurrent.atomic.AtomicInteger()
+
+    /** v1.51.0: the FIT definition and data messages the phone sent (their payloads), and which protobuf answers arrived whole. */
+    val fitDefinitions = CopyOnWriteArrayList<ByteArray>()
+    val fitData = CopyOnWriteArrayList<ByteArray>()
+    val protobufAnswers = java.util.concurrent.ConcurrentHashMap<Int, ByteArray>()
+
+    /** For every piece of a protobuf answer: its offset, the whole length and the piece's length. */
+    val answerPieces = CopyOnWriteArrayList<IntArray>()
+    private val answerBuffers = HashMap<Int, java.io.ByteArrayOutputStream>()
 
     /** The names of apps the watch asked for, package to name. */
     val appNames = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -189,7 +200,7 @@ class FakeGarminWatch(
     private fun hello() {
         send(
             GfdiMessage.build(GfdiType.DEVICE_INFORMATION) {
-                short(150); short(4536); int(123456789); short(2119); short(4096)
+                short(150); short(4536); int(123456789); short(2119); short(maxPacketSize)
                 string(deviceName); string(deviceName); string("47mm")
                 byte(0); byte(0)
             },
@@ -233,6 +244,15 @@ class FakeGarminWatch(
             }
             GfdiType.CONFIGURATION -> if (notifications) send(GfdiMessage(GfdiType.NOTIFICATION_SUBSCRIPTION, byteArrayOf(1, 0)))
             GfdiType.PROTOBUF_REQUEST -> onProtobufRequest(message)
+            GfdiType.PROTOBUF_RESPONSE -> onProtobufAnswer(message)
+            GfdiType.FIT_DEFINITION -> {
+                fitDefinitions += message.payload
+                send(GfdiMessage.response(GfdiType.FIT_DEFINITION) { byte(0) }) // applied
+            }
+            GfdiType.FIT_DATA -> {
+                fitData += message.payload
+                send(GfdiMessage.response(GfdiType.FIT_DATA) { byte(0) }) // applied
+            }
             GfdiType.NOTIFICATION_UPDATE -> onNotificationUpdate(message.payload)
             GfdiType.NOTIFICATION_DATA -> onNotificationData(message)
             GfdiType.DOWNLOAD_REQUEST -> {
@@ -264,6 +284,24 @@ class FakeGarminWatch(
         val chunk = runCatching { GarminProtobuf.parse(message) }.getOrNull() ?: return
         if (!chunk.data.contentEquals(GarminProtobuf.BATTERY_QUESTION)) return
         send(GarminProtobuf.response(chunk.requestId, batterySmart(batteryLevel)))
+    }
+
+    /** A piece of a protobuf answer from the phone: confirm it as kept, and keep the whole when the last piece is in. */
+    private fun onProtobufAnswer(message: GfdiMessage) {
+        val chunk = runCatching { GarminProtobuf.parse(message) }.getOrNull() ?: return
+        answerPieces += intArrayOf(chunk.offset, chunk.total, chunk.data.size)
+        send(
+            GfdiMessage.response(GfdiType.PROTOBUF_RESPONSE) {
+                short(chunk.requestId); int(chunk.offset); byte(GarminProtobuf.CHUNK_KEPT); byte(GarminProtobuf.NO_ERROR)
+            },
+        )
+        val buffer = answerBuffers.getOrPut(chunk.requestId) { java.io.ByteArrayOutputStream() }
+        if (chunk.offset == 0) buffer.reset()
+        if (chunk.offset == buffer.size()) buffer.write(chunk.data)
+        if (buffer.size() >= chunk.total) {
+            protobufAnswers[chunk.requestId] = buffer.toByteArray()
+            answerBuffers.remove(chunk.requestId)
+        }
     }
 
     /** Smart.device_status_service { remote_device_battery_status_response { battery_level: N } } */

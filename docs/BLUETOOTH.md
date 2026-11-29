@@ -62,6 +62,9 @@ All protocol code is plain Kotlin in `android/core/.../core/watch/ble/`, tested 
 | `Gfdi.kt` | GFDI messages (`[length][type][payload][crc]`): device information, configuration, system events, the file directory and file transfer. |
 | `GarminBleSession.kt` | The conversation: close old handles, register GFDI, answer the watch's hello and configuration, then list, download and finish. |
 | `GarminBleWatchSource.kt` | Makes the watch look like a folder of FIT files to the existing sync. |
+| `GarminWeather.kt` | Weather for the watch's weather widget as FIT records (`weather_conditions`, message 128): one definition, then the records in pieces that fit the watch's packet (v1.51.0). |
+| `GarminWeatherHttp.kt` | The same weather as the JSON of Garmin's weather server, for newer watches that ask with a web address inside a protobuf question; also Garmin's binary JSON and the data-transfer service (v1.51.0). |
+| `ProtoWire.kt` | The little of Protocol Buffers' wire format those questions need. |
 
 The Android side (`app/.../watch/AndroidGarminBleLink.kt`) does the scanning, pairing (bonding), GATT connection, MTU
 request and notifications, and pushes bytes in and out of the session.
@@ -74,5 +77,5 @@ request and notifications, and pushes bytes in and out of the session.
 - Files are not marked as archived on the watch, so Garmin Connect would still see them as new.
 - Only the classic file sync is built, which is what Gadgetbridge uses for most watches. The newer protobuf file sync (which Gadgetbridge switches on for
   the Venu 4, Venu X1 and Cirqa Smart Band),
-  Bluetooth Classic (RFCOMM), notifications, weather, GPS updates and settings are not.
+  Bluetooth Classic (RFCOMM), GPS updates and settings are not. Notifications, music and weather are built later and have their own switches on the Watch screen.
 - The background sync job does not use Bluetooth yet; tap *Sync* on the Watch screen.

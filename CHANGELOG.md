@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.51.0: weer op het horloge
+
+De weerwidget van je horloge krijgt weer van de telefoon. Het horloge noemt zelf de plek waar het weer voor wil, de telefoon zoekt die plek (op een kilometer afgerond) op bij Open-Meteo, zonder account of sleutel, en stuurt het antwoord terug in de vorm waarin het horloge erom vroeg. Standaard uit: je zet het aan onder *Watch → Weer op het horloge*. Dit is gebouwd uit Gadgetbridges protocol en …
+
+[Release notes](docs/releases/v1.51.0.md)
+
 ## v1.50.0: reproduceerbare build
 
 Dezelfde broncode geeft nu aantoonbaar **dezelfde APK**, op de handtekening na (H8). Twee keer bouwen, de tweede keer in een andere map en zonder de bouwcache, gaf 428 van de 428 bestanden in de APK byte voor byte gelijk. Elke nacht controleert de nachtwacht dat opnieuw. Dat is de voorwaarde om ooit in F-Droid te komen (I3), en het laat iedereen nagaan dat de APK op GitHub echt uit deze code …

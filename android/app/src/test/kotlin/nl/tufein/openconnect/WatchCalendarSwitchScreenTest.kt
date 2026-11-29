@@ -1,7 +1,10 @@
 package nl.tufein.openconnect
 
 import android.Manifest
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -11,6 +14,7 @@ import nl.tufein.openconnect.ui.OpenConnectTheme
 import nl.tufein.openconnect.ui.WatchScreen
 import nl.tufein.openconnect.watch.GarminBleUi
 import nl.tufein.openconnect.watch.GarminBleWatch
+import nl.tufein.openconnect.watch.LastWeather
 import nl.tufein.openconnect.watch.WatchUi
 import org.junit.Rule
 import org.junit.Test
@@ -77,6 +81,44 @@ class WatchCalendarSwitchScreenTest {
         rule.onNodeWithTag("watch-music").performClick()
         rule.waitForIdle()
         assertEquals(listOf(true), calls)
+    }
+
+    /** v1.51.0: the weather switch asks no permission; with it on the card says what the watch was given last, or that nothing was yet. */
+    @Test
+    fun theWatchCardSwitchTurnsWeatherOnAndShowsWhatWasSentLast() {
+        val calls = mutableListOf<Boolean>()
+        var ui by androidx.compose.runtime.mutableStateOf(WatchUi())
+        rule.setContent {
+            OpenConnectTheme {
+                WatchScreen(
+                    ui = ui,
+                    onBack = {}, onSearchUsb = {}, onRead = {}, onScan = {}, onConnect = {}, onStopLive = {}, onSaveLive = {},
+                    onReadFolder = {},
+                    onGarminWeather = { calls += it },
+                )
+            }
+        }
+        rule.onNodeWithTag("watch-weather").performScrollTo()
+        assertTrue(rule.onAllNodesWithText("Weather on the watch").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("Open-Meteo", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithTag("watch-weather-last").fetchSemanticsNodes().isEmpty(), "no line while the switch is off")
+        rule.onNodeWithTag("watch-weather").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(true), calls)
+
+        ui = WatchUi(garmin = GarminBleUi(weather = true))
+        rule.waitForIdle()
+        rule.onNodeWithTag("watch-weather-last").performScrollTo()
+        assertTrue(rule.onAllNodesWithText("No weather sent to the watch yet", substring = true).fetchSemanticsNodes().isNotEmpty())
+
+        ui = WatchUi(garmin = GarminBleUi(weather = true, lastWeather = LastWeather(tempC = 8, skyKey = "overcast", atMillis = 1_700_000_000_000L)))
+        rule.waitForIdle()
+        rule.onNodeWithTag("watch-weather-last").performScrollTo()
+        assertTrue(rule.onAllNodesWithText("Last weather sent to the watch: 8 °C, overcast, at ", substring = true).fetchSemanticsNodes().isNotEmpty())
+
+        ui = WatchUi(garmin = GarminBleUi(weather = true, lastWeather = LastWeather(tempC = -3, skyKey = null, atMillis = 1_700_000_000_000L)))
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodesWithText("Last weather sent to the watch: -3 °C, at ", substring = true).fetchSemanticsNodes().isNotEmpty(), "a sky that is not known is left out")
     }
 
     /** v1.47.0 (B11): the other watches sit on the watch card; a tap uses one, another forgets it. */

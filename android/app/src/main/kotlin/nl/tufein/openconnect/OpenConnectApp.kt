@@ -95,6 +95,8 @@ class AppContainer(
     val findPhone: nl.tufein.openconnect.core.findphone.FindPhone = nl.tufein.openconnect.findphone.quietFindPhone(),
     /** Bumped by the Bluetooth link when the watch reports a new charge, so the battery card can re-read it. */
     val batteryChanges: MutableStateFlow<Int> = MutableStateFlow(0),
+    /** Bumped by the Bluetooth link when the watch was given weather, so the watch card can show it. */
+    val weatherChanges: MutableStateFlow<Int> = MutableStateFlow(0),
     /** Starts and stops the experimental background Bluetooth job. Tests pass a fake; the app passes WorkManager. */
     bleBackgroundSync: BackgroundSync = BackgroundSync { },
     bleOptions: nl.tufein.openconnect.watch.GarminBleOptions = settings.garminBle,
@@ -361,6 +363,11 @@ class OpenConnectApp : Application() {
             val apps = AndroidInstalledApps(this)
             val trail = nl.tufein.openconnect.notify.ForwardTrail()
             val batteryChanges = MutableStateFlow(0)
+            val weatherChanges = MutableStateFlow(0)
+            // one service for every connection, so a watch that asks several ways and often costs one request per ten minutes
+            val weatherService = nl.tufein.openconnect.core.weather.WeatherService(
+                nl.tufein.openconnect.core.weather.OpenMeteo(nl.tufein.openconnect.core.weather.UrlConnectionWeatherHttp()),
+            )
             val findPhone = nl.tufein.openconnect.core.findphone.FindPhone(
                 alarm = nl.tufein.openconnect.findphone.AndroidPhoneAlarm(this),
                 enabled = { settingsStore.garminBle.findPhone },
@@ -390,6 +397,16 @@ class OpenConnectApp : Application() {
                     if (settingsStore.garminBle.calendar) nl.tufein.openconnect.watch.AndroidCalendarReader.read(this, from, to) else emptyList()
                 },
                 music = { if (settingsStore.garminBle.music) nl.tufein.openconnect.watch.AndroidPhoneMusic(this) else null },
+                weather = {
+                    if (settingsStore.garminBle.weather) nl.tufein.openconnect.core.watch.ble.PhoneWeather { lat, lon -> weatherService.get(lat, lon) } else null
+                },
+                weatherWords = { nl.tufein.openconnect.core.weather.WeatherWords.forLanguage(AppLocale.resolve(settingsStore.appLanguage)) },
+                onWeather = { given ->
+                    settingsStore.garminBle.lastWeather = nl.tufein.openconnect.watch.LastWeather(
+                        Math.round(given.now.tempC).toInt(), given.now.sky?.key, System.currentTimeMillis(),
+                    )
+                    weatherChanges.value++
+                },
             )
             AppContainer(
             SqliteRepository(this),
@@ -404,6 +421,7 @@ class OpenConnectApp : Application() {
             garminBle = garminBle,
             findPhone = findPhone,
             batteryChanges = batteryChanges,
+            weatherChanges = weatherChanges,
             bleBackgroundSync = WorkManagerBleBackgroundSync(this),
             nudgeNotifier = AndroidNudgeNotifier(this),
             nudgeSync = WorkManagerNudgeSync(this),
