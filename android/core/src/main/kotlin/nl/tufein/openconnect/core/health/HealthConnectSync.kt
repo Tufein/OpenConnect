@@ -84,6 +84,12 @@ interface HealthConnectGateway {
     suspend fun sleep(from: LocalDate, to: LocalDate): Map<LocalDate, Int>
 
     /**
+     * v1.46.0 (D3): when the longest sleep session of each night began and ended, by the day the person woke up. The
+     * default knows none, so a gateway without it fills nights without times as before.
+     */
+    suspend fun sleepTimes(from: LocalDate, to: LocalDate): Map<LocalDate, Pair<java.time.Instant, java.time.Instant>> = emptyMap()
+
+    /**
      * Body weight in grams per day from [from] to [to] inclusive, for days that have one: the last measurement of the day
      * (a smart scale may write more than one). Empty when the phone does not allow reading weight, which is not an error.
      */
@@ -187,10 +193,13 @@ class HealthConnectSync(
             }
         }
         var nightsFilled = 0
-        for ((date, seconds) in gateway.sleep(from, today)) {
+        val sleep = gateway.sleep(from, today)
+        val times = if (sleep.isEmpty()) emptyMap() else gateway.sleepTimes(from, today)
+        for ((date, seconds) in sleep) {
             if (seconds <= 0) continue
             if (repo.listSleep(date, date).isEmpty()) {
-                repo.upsertSleep(SleepSummary(date = date, durationS = seconds))
+                val (start, end) = times[date] ?: (null to null)
+                repo.upsertSleep(SleepSummary(date = date, durationS = seconds, start = start, end = end))
                 nightsFilled++
             }
         }

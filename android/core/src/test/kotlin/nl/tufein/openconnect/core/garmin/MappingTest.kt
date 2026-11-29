@@ -110,6 +110,9 @@ class MappingTest {
         assertEquals(6_600, night.remS)
         assertEquals(900, night.awakeS)
         assertEquals(84, night.score) // the overall score, not the 24 of the REM percentage next to it
+        // v1.46.0 (D3): Garmin's start and end, milliseconds in UTC
+        assertEquals(java.time.Instant.ofEpochMilli(1762826400000), night.start)
+        assertEquals(java.time.Instant.ofEpochMilli(1762854300000), night.end)
         // a night with sleep time zero is not a night
         assertNull(SleepMapping.night(d10, facts.getValue(d10)))
     }
@@ -120,6 +123,13 @@ class MappingTest {
         val night = assertNotNull(SleepMapping.night(d11, DayLeaves.collect(json).getValue(d11)))
         assertEquals(12_600, night.durationS)
         assertNull(night.score)
+        assertNull(night.start, "no times in the answer: none made up")
+        assertNull(night.end)
+        // a zero or negative timestamp is Garmin's "no reading", not 1970
+        val zero = Json.parseToJsonElement("""{"calendarDate":"2026-11-11","sleepTimeSeconds":3600,"sleepStartTimestampGMT":0,"sleepEndTimestampGMT":-1}""")
+        val unmeasured = assertNotNull(SleepMapping.night(d11, DayLeaves.collect(zero).getValue(d11)))
+        assertNull(unmeasured.start)
+        assertNull(unmeasured.end)
     }
 
     @Test

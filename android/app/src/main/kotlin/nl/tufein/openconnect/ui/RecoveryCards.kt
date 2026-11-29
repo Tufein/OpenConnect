@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -20,6 +21,7 @@ import nl.tufein.openconnect.core.RampRate
 import nl.tufein.openconnect.core.RestingHrDirection
 import nl.tufein.openconnect.core.RestingHrTrend
 import nl.tufein.openconnect.core.SleepConsistency
+import nl.tufein.openconnect.core.SleepRegularityLevel
 import nl.tufein.openconnect.core.SleepDebtLevel
 import nl.tufein.openconnect.core.SleepRhythm
 import nl.tufein.openconnect.core.StepGoalWeek
@@ -172,8 +174,22 @@ internal fun SleepConsistencyCard(c: SleepConsistency) {
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(stringResource(rhythmText(c.rhythm)), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        c.regularity?.let { r ->
+            // v1.46.0 (D3): when you sleep, next to how long
+            Text(
+                stringResource(R.string.sleep_regularity_line, r.index, stringResource(regularityLabel(r.level)), Fmt.clock(r.bedtime), Fmt.clock(r.wake), r.pairs),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("sleep-regularity"),
+            )
+        }
         Text(stringResource(R.string.sleep_rhythm_note, c.nights), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
+}
+
+private fun regularityLabel(l: SleepRegularityLevel): Int = when (l) {
+    SleepRegularityLevel.REGULAR -> R.string.sleep_regularity_regular
+    SleepRegularityLevel.MIXED -> R.string.sleep_regularity_mixed
+    SleepRegularityLevel.IRREGULAR -> R.string.sleep_regularity_irregular
 }
 
 private fun restingLabel(d: RestingHrDirection): Int = when (d) {

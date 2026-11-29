@@ -20,7 +20,9 @@ class SleepRhythmScreenTest : AppTestBase() {
         rule.waitUntil(45_000) { !hasText("Demo data loaded", substring = true) }
         scrollToText("Sleep rhythm")
         scrollToText("give or take", substring = true)
-        scrollToText("Bedtimes are not stored", substring = true)
+        // v1.46.0 (D3): the demo nights know when they began and ended, so the card shows the regularity too
+        scrollToText("of 100:", substring = true)
+        scrollToText("not a medical norm", substring = true)
         shot("81-sleep-rhythm")
     }
 }

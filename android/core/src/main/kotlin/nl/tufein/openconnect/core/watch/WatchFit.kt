@@ -159,13 +159,13 @@ object WatchFit {
 
         return WatchFileData(
             samples = raws.map { MetricSample(it.metric, instant(it.ts), dayOf(it.ts), it.value) },
-            sleep = sleepSummary(sleepLevels, sleepScore, ::dayOf),
+            sleep = sleepSummary(sleepLevels, sleepScore, ::dayOf, ::instant),
             utcOffsetSeconds = offset,
         )
     }
 
     /** Each level lasts until the next level change; the last message only marks the moment of waking up. */
-    private fun sleepSummary(levels: List<Pair<Long, Long>>, score: Int?, dayOf: (Long) -> LocalDate): SleepSummary? {
+    private fun sleepSummary(levels: List<Pair<Long, Long>>, score: Int?, dayOf: (Long) -> LocalDate, instant: (Long) -> Instant): SleepSummary? {
         if (levels.size < 2) return null
         val sorted = levels.sortedBy { it.first }
         var deep = 0L
@@ -190,6 +190,9 @@ object WatchFit {
             remS = rem.toInt(),
             awakeS = awake.toInt(),
             score = score,
+            // v1.46.0 (D3): the first level change is falling asleep, the last one waking up
+            start = instant(sorted.first().first),
+            end = instant(sorted.last().first),
         )
     }
 }

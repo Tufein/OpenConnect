@@ -324,6 +324,9 @@ object Backup {
         put("remS", s.remS)
         put("awakeS", s.awakeS)
         putOptional(this, "score", s.score)
+        // v1.46.0 (D3): optional, so an older app or the server simply ignores them
+        s.start?.let { put("startTime", it.toString()) }
+        s.end?.let { put("endTime", it.toString()) }
     }
 
     /** [grams] is what the person entered; body fat is optional and missing in older backups. */
@@ -455,7 +458,13 @@ object Backup {
         remS = o.int("remS") ?: 0,
         awakeS = o.int("awakeS") ?: 0,
         score = o.int("score"),
+        start = moment(o, "startTime"),
+        end = moment(o, "endTime"),
     )
+
+    /** An optional moment written as ISO-8601; a damaged one is left out rather than failing the whole restore. */
+    private fun moment(o: JsonObject, key: String): java.time.Instant? =
+        (o[key] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
 
     private fun sampleOf(a: JsonArray): MetricSample {
         val code = a[0].jsonPrimitive.intOrNull ?: throw BackupException("A reading has no metric.")

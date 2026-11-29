@@ -109,6 +109,12 @@ data class SleepSummary(
     val remS: Int = 0,
     val awakeS: Int = 0,
     val score: Int? = null,
+    /**
+     * v1.46.0 (D3): when the main sleep began and ended, if the source says so (the watch, the Garmin account, Health
+     * Connect). Older nights and sources without times keep null; the sleep regularity then leaves them out.
+     */
+    val start: java.time.Instant? = null,
+    val end: java.time.Instant? = null,
 ) {
     val hours: Double get() = durationS / 3600.0
 }

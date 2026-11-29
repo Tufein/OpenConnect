@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.46.0: slaapregelmaat
+
+De kaart *Slaapritme* op Home keek tot nu toe alleen naar hoe **lang** je nachten waren, omdat de app niet bewaarde **wanneer** je sliep. Nu wel: een nacht onthoudt wanneer hij begon en eindigde, en de kaart toont daarnaast je **slaapregelmaat** (D3): de Sleep Regularity Index, met je gewone bedtijd en opstaantijd. De database krijgt daarvoor **schema 10**. Er gaat niets het netwerk op.
+
+[Release notes](docs/releases/v1.46.0.md)
+
 ## v1.45.0: muziekbediening op het horloge
 
 Je Garmin heeft een muziekscherm met knoppen voor spelen, volgende en volume. Tot nu toe zei Cercis het horloge dat de telefoon dat niet kon. Nu **bedienen die knoppen de muziek op je telefoon**, en ziet het horloge **wat er speelt** (B6). Zet op het tabblad *Horloge*, kaart *Bluetooth*, de schakelaar *Muziekbediening op het horloge* aan. Standaard staat het uit. Er is geen schemawijziging en er …

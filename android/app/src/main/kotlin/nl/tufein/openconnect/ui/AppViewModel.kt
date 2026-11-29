@@ -761,6 +761,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             sleepConsistency = SleepConsistencyCalculator.compute(
                 repo.listSleep(todayLocal.minusDays((SleepConsistencyCalculator.WINDOW - 1).toLong()), todayLocal),
                 todayLocal,
+                // v1.46.0 (D3): with the phone's zone the nights that know their times also give the regularity
+                ZoneId.systemDefault(),
             ),
         )
         // v1.30.0: Home was worked out again, so Tasker and Home Assistant may have something new (only when on).

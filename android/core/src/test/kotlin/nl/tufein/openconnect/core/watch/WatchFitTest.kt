@@ -127,6 +127,9 @@ class WatchFitTest {
         assertEquals(15 * 60, sleep.awakeS)
         assertEquals(430 * 60, sleep.durationS) // time asleep, without the awake minutes
         assertEquals(82, sleep.score)
+        // v1.46.0 (D3): falling asleep is the first level change, waking up the last one
+        assertEquals(java.time.Instant.parse("2026-06-10T21:00:00Z"), sleep.start)
+        assertEquals(sleep.start!!.plusSeconds(445 * 60L), sleep.end)
     }
 
     @Test

@@ -79,8 +79,9 @@ One object per calendar day of all-day data.
 
 ### `sleep`
 
-One object per night, dated by the day it ends: `date`, `durationS`, `deepS`, `lightS`, `remS`, `awakeS` (seconds) and
-`score` (integer, optional).
+One object per night, dated by the day it ends: `date`, `durationS`, `deepS`, `lightS`, `remS`, `awakeS` (seconds),
+`score` (integer, optional) and, since v1.46.0, `startTime` and `endTime` (ISO-8601 moments, optional): when the main
+sleep began and ended, if the source said so. A reader that does not know them can ignore them; the server does for now.
 
 ### `body`
 

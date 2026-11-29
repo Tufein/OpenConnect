@@ -1154,7 +1154,7 @@
     <string name="sleep_rhythm_text_steady">Your nights are about equally long, which lets the body plan for sleep.</string>
     <string name="sleep_rhythm_text_variable">Some nights are clearly longer or shorter than others. A fixed bedtime evens it out.</string>
     <string name="sleep_rhythm_text_erratic">Your nights swing a lot in length. That feels like jet lag at home: a fixed bedtime and wake-up time help most.</string>
-    <string name="sleep_rhythm_note">The spread of the length of your last %1$d nights. Bedtimes are not stored, so this looks at length only. Not medical advice.</string>
+    <string name="sleep_rhythm_note">The spread of the length of your last %1$d nights. Regularity compares when you were asleep from one day to the next, for nights that know when they began and ended (the watch, the Garmin account, Health Connect); 80 and 60 are this app\'s own bands, not a medical norm. Not medical advice.</string>
     <string name="resting_trend_title">Resting heart rate trend</string>
     <string name="resting_trend_lower">Lower than your normal</string>
     <string name="resting_trend_stable">Right on your normal</string>
@@ -1864,4 +1864,9 @@
     <string name="watch_music">Music controls on the watch</string>
     <string name="watch_music_note">The watch\'s music buttons play, pause, skip and change the volume of the music on this phone. With notification access (the same as Notifications on the watch) the watch also shows the title, artist and album of what plays, over Bluetooth and nothing else. Takes effect at the next connection. Not tried on a real watch yet.</string>
     <string name="privacy_subject_music">Music on the watch</string>
+    <!-- v1.46.0 D3 sleep regularity -->
+    <string name="sleep_regularity_line">Regularity %1$d of 100: %2$s. Usually asleep around %3$s and up around %4$s (%5$d pairs of days).</string>
+    <string name="sleep_regularity_regular">regular</string>
+    <string name="sleep_regularity_mixed">mixed</string>
+    <string name="sleep_regularity_irregular">irregular</string>
 </resources>

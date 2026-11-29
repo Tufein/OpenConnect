@@ -56,6 +56,10 @@ object Fmt {
     fun time(instant: Instant, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(zone).format(instant)
 
+    /** v1.46.0: a clock time on its own, such as `11:15 PM` or `23:15`. */
+    fun clock(time: java.time.LocalTime, locale: Locale = Locale.getDefault()): String =
+        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(time)
+
     /** A date on its own: German `24.11.2026`, French `24/11/2026`, English `Nov 24, 2026` and Dutch `24 nov. 2026`. */
     fun date(day: LocalDate, locale: Locale = Locale.getDefault()): String {
         // French CLDR writes a numeric short date with the year, which is the form a French reader expects.

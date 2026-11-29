@@ -164,7 +164,9 @@ object DemoData {
             awakeS = awake,
             score = 55 + (total / 3600.0 * 4).toInt() + rng.int(0, 8),
         )
-        return daily to sleep
+        // v1.46.0 (D3): demo nights end between 06:15 and 07:05, from the length itself so no random number moves
+        val end = day.atTime(6, 15).plusMinutes((total % 3000) / 60L).atZone(java.time.ZoneId.systemDefault()).toInstant()
+        return daily to sleep.copy(start = end.minusSeconds(total.toLong()), end = end)
     }
 
     private fun round(value: Double, digits: Int): Double {
