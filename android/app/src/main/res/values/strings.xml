@@ -1853,4 +1853,9 @@
         <item quantity="one">and %1$d blood pressure reading.</item>
         <item quantity="other">and %1$d blood pressure readings.</item>
     </plurals>
+    <!-- v1.42.0 B4 calendar on the watch -->
+    <string name="watch_calendar">Calendar on the watch</string>
+    <string name="watch_calendar_note">When the watch asks, it gets the title, place and times of today\'s and tomorrow\'s appointments over Bluetooth. Never the description, the organiser or the guests, and nothing goes to a server. Android asks for calendar access first. Not tried on a real watch yet.</string>
+    <string name="watch_calendar_denied">Without calendar access the watch keeps getting an empty calendar. You can allow it in Android\'s settings for Cercis.</string>
+    <string name="privacy_subject_calendar">Calendar on the watch</string>
 </resources>

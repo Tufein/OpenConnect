@@ -47,6 +47,8 @@ data class GarminBleUi(
     val background: Boolean = false,
     /** Switch (v1.33.0): ring when the watch looks for the phone. */
     val findPhone: Boolean = true,
+    /** Switch (v1.42.0): today's and tomorrow's appointments to the watch. */
+    val calendar: Boolean = false,
 )
 
 sealed interface SyncStatus {
@@ -132,6 +134,7 @@ class WatchController(
                 archiveAfterRead = garminOptions.archiveAfterRead,
                 background = garminOptions.background,
                 findPhone = garminOptions.findPhone,
+                calendar = garminOptions.calendar,
             ),
             autoLive = liveOptions.autoStart,
         ),
@@ -263,6 +266,11 @@ class WatchController(
     fun setGarminFindPhone(on: Boolean) {
         garminOptions.findPhone = on
         _state.update { it.copy(garmin = it.garmin.copy(findPhone = on)) }
+    }
+
+    fun setGarminCalendar(on: Boolean) {
+        garminOptions.calendar = on
+        _state.update { it.copy(garmin = it.garmin.copy(calendar = on)) }
     }
 
     /** Experimental: asks Android to look for the remembered watch about every three hours, with the app closed. */

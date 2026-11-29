@@ -1844,4 +1844,8 @@
         <item quantity="one">en %1$d bloeddrukmeting.</item>
         <item quantity="other">en %1$d bloeddrukmetingen.</item>
     </plurals>
+    <string name="watch_calendar">Agenda op het horloge</string>
+    <string name="watch_calendar_note">Vraagt het horloge erom, dan krijgt het de titel, plaats en tijden van je afspraken van vandaag en morgen via Bluetooth. Nooit de beschrijving, de organisator of de gasten, en er gaat niets naar een server. Android vraagt eerst toegang tot je agenda. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="watch_calendar_denied">Zonder toegang tot je agenda krijgt het horloge een lege agenda. Je kunt het toestaan in de Android-instellingen van Cercis.</string>
+    <string name="privacy_subject_calendar">Agenda op het horloge</string>
 </resources>

@@ -1,0 +1,57 @@
+package nl.tufein.openconnect
+
+import android.Manifest
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import nl.tufein.openconnect.ui.OpenConnectTheme
+import nl.tufein.openconnect.ui.WatchScreen
+import nl.tufein.openconnect.watch.WatchUi
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * v1.42.0 (B4): the watch card's calendar switch turns the calendar on once Android allows it. It sits next to the other
+ * Watch screen tests on purpose: as the first Compose test after the plain view-model tests it caught their leftover
+ * background work as "uncaught exceptions before the test started".
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
+class WatchCalendarSwitchScreenTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val app = ApplicationProvider.getApplicationContext<OpenConnectApp>()
+
+    @Test
+    fun theWatchCardSwitchTurnsTheCalendarOnOnceAndroidAllowsIt() {
+        shadowOf(app).grantPermissions(Manifest.permission.READ_CALENDAR)
+        val calls = mutableListOf<Boolean>()
+        rule.setContent {
+            OpenConnectTheme {
+                WatchScreen(
+                    ui = WatchUi(),
+                    onBack = {}, onSearchUsb = {}, onRead = {}, onScan = {}, onConnect = {}, onStopLive = {}, onSaveLive = {},
+                    onReadFolder = {},
+                    onGarminCalendar = { calls += it },
+                )
+            }
+        }
+        rule.onNodeWithTag("watch-calendar").performScrollTo()
+        assertTrue(rule.onAllNodesWithText("Calendar on the watch").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("today's and tomorrow's appointments", substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("watch-calendar").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(true), calls)
+        assertTrue(rule.onAllNodesWithText("Without calendar access", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+}

@@ -47,4 +47,23 @@ class MinimumAndroidTest {
         }
         assertEquals(emptyList(), dead, "these checks can no longer change the outcome, remove them")
     }
+
+    /**
+     * v1.42.0: Android lint checks the app module for calls newer than `minSdk`, but not `android/core`, which is plain
+     * Kotlin and still runs on the phone. `LocalDate.ofInstant` and `LocalTime.ofInstant` came with Java 9 and reach
+     * Android only in 14 (API 34): on Android 9 to 13 they throw `NoSuchMethodError`. Use `instant.atZone(zone)
+     * .toLocalDate()` instead. Both modules are read, so a slip in either is caught here.
+     */
+    @Test
+    fun `no java time call that Android 9 to 13 lack, in the app or in core`() {
+        val newer = Regex("""\b(LocalDate|LocalTime)\.ofInstant\(""")
+        val sources = listOf(File("src/main/kotlin"), File("../core/src/main/kotlin"))
+            .flatMap { root -> root.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() }
+        assertTrue(sources.count { it.path.startsWith("../core") } > 50, "the core sources were found")
+
+        val found = sources.flatMap { file ->
+            file.readLines().mapIndexedNotNull { i, line -> if (newer.containsMatchIn(line)) "${file.name}:${i + 1}" else null }
+        }
+        assertEquals(emptyList(), found, "these calls need Android 14, use atZone(zone).toLocalDate()")
+    }
 }

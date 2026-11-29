@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.41.0, 2026-11-29)
+## 1. Waar we staan (v1.42.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.42.0: agenda op het horloge.** Een schakelaar op de horlogekaart (standaard uit, Android vraagt eerst
+  toegang tot je agenda). Vraagt het horloge om de agenda, dan krijgt het titel, plaats en tijden van de afspraken van
+  vandaag en morgen; nooit beschrijving, organisator of gasten, en een eigen regel in *Wat verlaat je telefoon* (B4).
 - **Sinds v1.41.0: bloeddruk.** Een kaart op Gezondheid om een meting te typen, en metingen van een bloeddrukmeter via
   Health Connect (optionele toestemming). De ESC-indeling van 2024, het gemiddelde van 30 dagen en ochtend en avond
   apart. Schema 9 (een tabel `blood_pressure`), in de back-up en het open formaat (D5).
@@ -225,7 +228,7 @@ versie waarin het uitkwam.
 | B1 | ✅ v1.13.13 Bluetooth-sync, horlogebatterij, meldingen en live hartslag bevestigd op een fenix 8 | Stefans melding van 2026-11-28 | — | — |
 | B2 | **Training Effect** (aeroob en anaeroob), **hersteltijd** en **Performance Condition** uit de FIT van een activiteit, met uitleg en een register dat zegt of het op echte data bevestigd is | Test met een echte fenix 8-FIT als vast bestand | L | ❓ één echte activiteit van Stefans fenix 8 |
 | B3 | **Synchroniseren zonder de app te openen:** koppelen via Android's CompanionDeviceManager, zodat het horloge op de achtergrond synct als het in de buurt komt; WorkManager als terugval | Robolectric met een neplink; echt: een nacht op Stefans telefoon | L | proef van Stefan |
-| B4 | **Agenda op het horloge:** het horloge vraagt nu al om afspraken en krijgt "geen afspraken"; met toestemming (standaard uit) krijgt het de echte afspraken van vandaag en morgen, met een regel in *Wat verlaat je telefoon* | Nepwatch stuurt de agendavraag; het antwoord bevat de afspraken | M | bevestiging op fenix 8 |
+| B4 | ✅ v1.42.0 (op de fenix 8 te bevestigen) **Agenda op het horloge:** het horloge vraagt nu al om afspraken en krijgt "geen afspraken"; met toestemming (standaard uit) krijgt het de echte afspraken van vandaag en morgen, met een regel in *Wat verlaat je telefoon* | Nepwatch stuurt de agendavraag; het antwoord bevat de afspraken | M | bevestiging op fenix 8 |
 | B5 | ✅ v1.33.0 (op de fenix 8 te bevestigen) **Zoek mijn telefoon** vanaf het horloge: de telefoon gaat over, ook op stil | Nepwatch stuurt het verzoek; de app start het geluid | S/M | protocol bevestigen op fenix 8 |
 | B6 | **Muziekbediening** van de telefoon vanaf het horloge (afspelen, volgende, volume) | Nepwatch; Android MediaSession in Robolectric | M | bevestiging op fenix 8 |
 | B7 | **Weer op het horloge** via Open-Meteo (geen sleutel), standaard uit, alleen een afgeronde locatie | Neptijdserver; privacytest op velden | M | ❓ Stefan kiest of dit mag (netwerk) |
@@ -386,7 +389,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.26.0** ✅ | Ziek of geblesseerd | Dagboeklabel Geblesseerd, vrijgestelde planweek, rust als advies (D4) | M |
 | **v1.27.0** ✅ | Retro heatmap en Obtainium | Pixel-heatmap als blokjeskaart (G7), Obtainium in één tik (I6) | S |
 | **v1.28.0** ✅ | Eerlijke coach, deel 2 | Tokens per antwoord en per gesprek (F5), modellenlijst met het nieuwste Claude-model en een test die haar bewaakt (F4) | S |
-| **later** | Horloge praat terug | Agenda (B4), muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M/L |
+| **later** | Horloge praat terug | Muziekbediening (B6): met nepwatch getest, op de fenix 8 te bevestigen | M |
 | **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
 | **v1.29.0** ✅ | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.30.0** ✅ | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
@@ -401,8 +404,9 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.39.0** ✅ | Routes naar het horloge | Een GPX-route of een eigen opgenomen activiteit wordt een FIT-parcours, via USB naar het horloge of als bestand; via Bluetooth nog niet (B8) | M |
 | **v1.40.0** ✅ | Waarom zegt de app dit? | Onder elke grafiek: de bron, de grenzen van het oordeel naast je eigen getal, de dagen en wat de trend vergelijkt; een test houdt de grenzen en het oordeel gelijk (F3) | M |
 | **v1.41.0** ✅ | Bloeddruk | Met de hand of uit Health Connect, met de ESC-indeling van 2024, het gemiddelde van 30 dagen en ochtend en avond apart; schema 9 met migratietest, in de back-up en het open formaat (D5) | M |
-| **v1.42.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.43.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.42.0** ✅ | Agenda op het horloge | Met je toestemming (standaard uit) titel, plaats en tijden van de afspraken van vandaag en morgen, in het uurwerk van het horloge, binnen één protobufdeel; met nepwatch getest (B4) | M |
+| **v1.43.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.44.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -428,13 +432,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.42.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.42.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.43.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.43.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
-| Nu (v1.41.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Een route via USB naar het horloge sturen en zeggen of hij onder *Navigatie, Parcours* staat en te volgen is (B8). Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
+| Nu (v1.42.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Een route via USB naar het horloge sturen en zeggen of hij onder *Navigatie, Parcours* staat en te volgen is (B8). Op de horlogekaart *Agenda op het horloge* aanzetten en kijken of de afspraken van vandaag en morgen in de agenda-widget van het horloge staan, op de juiste tijd (B4). Muziekbediening later (B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.43.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.44.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -577,6 +581,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.39.0 | Routes naar het horloge: `Fit.exportCourse` schrijft een FIT-parcours (file_id type 6, `course` met sport en naam, één lap, timer start, de punten als records met afstand en tijd, timer stop); `Courses.fromGpx` leest trk of rte, `Courses.fromActivity` neemt de punten met een plaats, `thin` houdt hoogstens 3000 punten met de uiteinden, de tijden volgen een rustig tempo per sport; exportformaat `course` op het detailscherm; `RouteCard` op het tabblad Plan met GPX-kiezer, sport, USB en opslaan; via `Workouts.send` naar `GARMIN/NewFiles`; geen schemawijziging en niets via het netwerk |
 | v1.40.0 | Waarom zegt de app dit?: `Why.bands` zet de grenzen van elk oordeel als gegevens (gemiddelde, afstand tot je normaal voor de huidtemperatuur, laatste waarde tegen je eigen gemiddelde voor HRV); `WhyTest` houdt ze voor elke maat gelijk aan `ChartInsight.verdictOf`; `Why.trendWindow` is nu de enige plek voor het trendvenster; `ChartInsight` kreeg `firstDate` en `latestDate`; `WhyFold` onder `InsightCaption`, dus onder elke grafiek op Gezondheid, Dag en de ring- en bandschermen; de readiness-gewichten komen uit `ReadinessPart`; geen schemawijziging |
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
+| v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 
 ## 9. Hoe releases werken
 

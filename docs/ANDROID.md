@@ -55,6 +55,10 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   `ACCESS_NETWORK_STATE` and `WAKE_LOCK` (to run when there is a connection), `RECEIVE_BOOT_COMPLETED` (to schedule
   again after a restart) and `FOREGROUND_SERVICE` (declared by the library, not used by the app). Backups and device
   transfer are off (`allowBackup=false` plus data-extraction rules that exclude everything).
+- `READ_CALENDAR` (since v1.42.0) is asked only when you switch on *Calendar on the watch* on the Watch screen. When the
+  connected Garmin watch asks for the calendar, `watch/AndroidCalendarReader.kt` reads today's and tomorrow's occurrences
+  (title, place, start, end, all day) from visible calendars, leaving out declined ones, and `core/watch/ble/GarminCalendar.kt`
+  answers the watch in one protobuf chunk. Nothing is stored. Refuse it and the watch gets an empty calendar, as before.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions. Since v1.2.0 a WorkManager job tops up missing days when you

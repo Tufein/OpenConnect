@@ -110,12 +110,16 @@ interface GarminBleOptions {
 
     /** v1.33.0 (B5): the phone rings when the watch looks for it. On by default: the watch's own menu asks for it. */
     var findPhone: Boolean
+
+    /** v1.42.0 (B4): today's and tomorrow's appointments go to the watch when it asks. Off until switched on. */
+    var calendar: Boolean
 }
 
 class InMemoryGarminBleOptions(
     override var archiveAfterRead: Boolean = false,
     override var background: Boolean = false,
     override var findPhone: Boolean = true,
+    override var calendar: Boolean = false,
 ) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */

@@ -43,6 +43,7 @@ radio/on-device connections):
 | **Gemini** | the same with a Gemini key | `generativelanguage.googleapis.com` | the same facts, question/history and language, with your Gemini key | the generated text |
 | **GitHub updates** (GitHub build only) | you open *Settings → Updates* and check/download | `api.github.com`, `github.com` | a GET for the newest release list, then a GET for the APK and its `.sha256`; no account, token or health data | release JSON, APK and checksum. GitHub sees your network address and user agent like any website |
 | **Notifications on the watch** | you turn it on and Android delivers a notification | your watch, over Bluetooth | notification id, app id/name, title, body/big text, subtitle, time, category and dismiss flag | nothing; the notification is not sent to a server |
+| **Calendar on the watch** (since v1.42.0, off unless you switch it on and allow calendar access) | the connected watch asks for the calendar | your watch, over Bluetooth | the title, place, start, end and "all day" of today's and tomorrow's appointments; never the description, organiser, guests or reminders | nothing; nothing is kept and no server is involved |
 | **Work-outs to the watch** | you press send for a work-out | your watch, over USB | the work-out as a FIT file in `GARMIN/NewFiles` | nothing; no server is involved |
 | **Watch and live heart rate** | you read a watch or start live heart rate | your watch, over USB, a folder or Bluetooth | nothing is sent; FIT files and heart-rate samples come in | activities, daily data, sleep, stress, Body Battery, SpO2, HRV and live heart rate |
 | **Health Connect** | you switch it on and grant types | on this phone only | exercise session, distance and calories when you ask to save an activity | steps, sleep, weight and blood pressure, only where Cercis has no data yet |
@@ -83,6 +84,9 @@ contacts or calendar, and it does not collect your location for itself.
 - **Notifications**: nudges, live heart rate, and the notification that shows while forwarding is on.
 - **Notification access**: only if you switch on *Notifications on the watch*. It lets the app read the notifications Android
   delivers so it can pass the chosen ones to your watch. You can take it back in Android at any time.
+- **Calendar** (`READ_CALENDAR`, since v1.42.0): only if you switch on *Calendar on the watch*; Android asks first. Cercis
+  reads today's and tomorrow's appointments when the watch asks and passes them to the watch, nothing else. Refuse it and
+  the watch keeps getting an empty calendar.
 - **Bluetooth / nearby devices**: to talk to a watch or heart-rate strap. On Android 11 and older the system also requires
   the location permission for Bluetooth scanning; the app never reads your location.
 - **Foreground service (connected device)**: while live heart rate runs or the watch connection is kept for forwarding.
@@ -153,6 +157,7 @@ zijn lokale radio- of toestelverbindingen):
 | **Gemini** | hetzelfde met een Gemini-sleutel | `generativelanguage.googleapis.com` | dezelfde feiten, vraag/geschiedenis en taal, met je Gemini-sleutel | de gegenereerde tekst |
 | **GitHub-updates** (alleen GitHub-versie) | je opent *Instellingen → Updates* en controleert/downloadt | `api.github.com`, `github.com` | een GET voor de nieuwste releaselijst, daarna een GET voor de APK en de `.sha256`; geen account, token of gezondheidsdata | release-JSON, APK en checksum. GitHub ziet je netwerkadres en user-agent zoals elke website |
 | **Meldingen op het horloge** | je zet het aan en Android levert een melding | je horloge, via Bluetooth | melding-id, app-id/naam, titel, tekst/big text, subtitel, tijd, categorie en wegklikvlag | niets; de melding gaat niet naar een server |
+| **Agenda op het horloge** (sinds v1.42.0, uit tenzij je het aanzet en toegang tot je agenda geeft) | het verbonden horloge vraagt om de agenda | je horloge, via Bluetooth | titel, plaats, begin, einde en "hele dag" van je afspraken van vandaag en morgen; nooit de beschrijving, organisator, gasten of herinneringen | niets; er wordt niets bewaard en er is geen server bij betrokken |
 | **Work-outs naar het horloge** | je drukt op verzenden | je horloge, via USB | de work-out als FIT-bestand in `GARMIN/NewFiles` | niets; er is geen server bij betrokken |
 | **Horloge en live hartslag** | je leest een horloge of start live hartslag | je horloge, via USB, een map of Bluetooth | er gaat niets uit; FIT-bestanden en hartslagmetingen komen binnen | activiteiten, dagcijfers, slaap, stress, Body Battery, SpO2, HRV en live hartslag |
 | **Health Connect** | je zet het aan en geeft soorten toestemming | alleen op deze telefoon | training, afstand en calorieën als je een activiteit opslaat | stappen, slaap, gewicht en bloeddruk, alleen waar Cercis nog niets heeft |
@@ -194,6 +199,9 @@ authenticatieheader. De app leest je contacten of agenda niet en verzamelt niet 
 - **Meldingen**: aansporingen, live hartslag en de melding die zichtbaar is tijdens doorsturen.
 - **Toegang tot meldingen**: alleen als je *Meldingen op het horloge* aanzet. De app leest wat Android aflevert om de
   gekozen meldingen naar je horloge te sturen. Je kunt de toegang in Android altijd intrekken.
+- **Agenda** (`READ_CALENDAR`, sinds v1.42.0): alleen als je *Agenda op het horloge* aanzet; Android vraagt het eerst.
+  Cercis leest je afspraken van vandaag en morgen als het horloge erom vraagt en geeft ze aan het horloge, verder niets.
+  Weiger je, dan krijgt het horloge een lege agenda.
 - **Bluetooth / apparaten in de buurt**: om met een horloge of hartslagband te praten. Op Android 11 en ouder vraagt het
   systeem ook de locatietoestemming voor Bluetooth-scannen; de app leest je locatie nooit.
 - **Voorgrondservice (verbonden apparaat)**: zolang live hartslag loopt of de horlogeverbinding voor doorsturen open blijft.

@@ -30,6 +30,8 @@ enum class PrivacySubject(val key: String) {
     GITHUB("github"),
     NOTIFICATIONS("notifications"),
     WORKOUTS("workouts"),
+    /** v1.42.0 (B4): today's and tomorrow's appointments, to the watch's calendar. */
+    CALENDAR("calendar"),
     WATCH("watch"),
     HEALTH_CONNECT("health-connect"),
     FILES("files"),
@@ -216,6 +218,9 @@ object PrivacyFields {
     val PHONE_TOKEN = PrivacyField("PHONE_TOKEN", "Authorization: Bearer (the server's phone token)")
     val PUSH_DATA = PrivacyField("PUSH_DATA", "POST /api/phone/push json.activities[],json.daily[],json.sleep[] (gzip)")
     val PUSH_COUNTS = PrivacyField("PUSH_COUNTS", "response.activities.new,response.activities.already_there")
+    val CALENDAR_TITLE = PrivacyField("CALENDAR_TITLE", "ble.protobuf.calendar_response.events[].title")
+    val CALENDAR_LOCATION = PrivacyField("CALENDAR_LOCATION", "ble.protobuf.calendar_response.events[].location")
+    val CALENDAR_TIMES = PrivacyField("CALENDAR_TIMES", "ble.protobuf.calendar_response.events[].start_date,end_date,all_day")
 
     /** Every field once, for tests that check stable keys and wire paths. */
     val all: List<PrivacyField> = listOf(
@@ -227,6 +232,7 @@ object PrivacyFields {
         DIAGNOSTICS, DAILY_METRICS, ACTIVITY_FILE,
         SLEEP_DATA, READINESS_DATA, ACTIVITY_DATA, SPO2_DATA, WORKOUT_DATA, RING_BATTERY, AI_TEXT, RELEASE_JSON,
         APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN, AUTOMATION_SUMMARY, PHONE_TOKEN, PUSH_DATA, PUSH_COUNTS,
+        CALENDAR_TITLE, CALENDAR_LOCATION, CALENDAR_TIMES,
     )
 }
 
@@ -240,6 +246,7 @@ object PrivacyRegister {
         github(),
         notifications(),
         workouts(),
+        calendar(),
         watch(),
         healthConnect(),
         files(),
@@ -539,6 +546,31 @@ object PrivacyRegister {
         ),
         stores = listOf(PrivacyStore.ENCRYPTED_PREFS, PrivacyStore.PLAIN_PREFS),
         requirements = listOf(PrivacyRequirement.USER_ACTION),
+    )
+
+    /**
+     * v1.42.0 (B4): when the watch asks for the calendar, the title, place and times of today's and tomorrow's
+     * appointments go to it over Bluetooth. Off until switched on, and Android's calendar permission is asked then. Never
+     * the organiser, the description, the guests or the reminders; nothing is kept, nothing goes to a server.
+     */
+    private fun calendar() = PrivacySubjectSpec(
+        subject = PrivacySubject.CALENDAR,
+        group = PrivacyGroup.LEAVES_FOR_WATCH,
+        dataSources = emptySet(),
+        operations = listOf(
+            PrivacyOperation(
+                id = "SEND",
+                trigger = PrivacyTrigger.CONNECT,
+                destination = PrivacyPlace.YOUR_WATCH,
+                sends = listOf(PrivacyFields.CALENDAR_TITLE, PrivacyFields.CALENDAR_LOCATION, PrivacyFields.CALENDAR_TIMES),
+                never = listOf(
+                    PrivacyNever.CONTACTS, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER, PrivacyNever.GPS_POINTS,
+                    PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OTHER_KEYS,
+                ),
+            ),
+        ),
+        stores = listOf(PrivacyStore.MEMORY),
+        requirements = listOf(PrivacyRequirement.USER_ACTION, PrivacyRequirement.WATCH_CONNECTION),
     )
 
     private fun workouts() = PrivacySubjectSpec(

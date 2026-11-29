@@ -1,5 +1,6 @@
 package nl.tufein.openconnect.ui
 
+import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,6 +49,7 @@ import nl.tufein.openconnect.watch.WatchInfo
 import nl.tufein.openconnect.watch.WatchUi
 import nl.tufein.openconnect.watch.bluetoothPermissions
 import nl.tufein.openconnect.watch.hasBluetoothPermissions
+import nl.tufein.openconnect.watch.hasCalendarPermission
 
 @Composable
 fun WatchScreen(
@@ -69,6 +71,7 @@ fun WatchScreen(
     onForgetGarmin: () -> Unit = {},
     onGarminArchive: (Boolean) -> Unit = {},
     onGarminFindPhone: (Boolean) -> Unit = {},
+    onGarminCalendar: (Boolean) -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
     /** What forwarding did, line by line, for "What is happening?". */
@@ -103,6 +106,16 @@ fun WatchScreen(
             afterGarminPermission = action
             garminPermissionLauncher.launch(bluetoothPermissions())
         }
+    }
+    // v1.42.0 (B4): the calendar switch asks Android's calendar permission first and only switches on when it is given
+    var calendarDenied by remember { mutableStateOf(false) }
+    val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        calendarDenied = !granted
+        if (granted) onGarminCalendar(true)
+    }
+    fun withCalendar(on: Boolean) {
+        calendarDenied = false
+        if (!on || hasCalendarPermission(context)) onGarminCalendar(on) else calendarPermission.launch(Manifest.permission.READ_CALENDAR)
     }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         if (tree != null) onReadFolder(tree)
@@ -139,6 +152,8 @@ fun WatchScreen(
                     onForget = onForgetGarmin,
                     onArchive = onGarminArchive,
                     onFindPhone = onGarminFindPhone,
+                    onCalendar = { on -> withCalendar(on) },
+                    calendarDenied = calendarDenied,
                     onBackground = onGarminBackground,
                 )
             }
@@ -507,6 +522,8 @@ private fun GarminBleControls(
     onArchive: (Boolean) -> Unit,
     onBackground: (Boolean) -> Unit,
     onFindPhone: (Boolean) -> Unit,
+    onCalendar: (Boolean) -> Unit = {},
+    calendarDenied: Boolean = false,
 ) {
     val g = ui.garmin
     val running = ui.sync is SyncStatus.Running
@@ -566,6 +583,18 @@ private fun GarminBleControls(
     SwitchRow(checked = g.findPhone, onCheckedChange = onFindPhone, modifier = Modifier.testTag("watch-find-phone")) {
         Text(stringResource(R.string.watch_find_phone), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.watch_find_phone_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    SwitchRow(checked = g.calendar, onCheckedChange = onCalendar, modifier = Modifier.testTag("watch-calendar")) {
+        Text(stringResource(R.string.watch_calendar), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.watch_calendar_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (calendarDenied) {
+        Text(
+            stringResource(R.string.watch_calendar_denied),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("watch-calendar-denied"),
+        )
     }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }
