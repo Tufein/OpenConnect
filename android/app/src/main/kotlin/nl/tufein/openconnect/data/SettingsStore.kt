@@ -469,6 +469,44 @@ class SettingsStore(
                 }
             }.apply()
         }
+
+        override fun others(): List<GarminBleWatch> {
+            val text = prefs.getString(KEY_BLE_OTHERS, null) ?: return emptyList()
+            // a damaged list is no list: the current watch still works, and the next sync writes a good one
+            return runCatching {
+                val array = org.json.JSONArray(text)
+                (0 until array.length()).mapNotNull { i ->
+                    val o = array.optJSONObject(i) ?: return@mapNotNull null
+                    val address = o.optString("address").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    GarminBleWatch(address, o.optString("name").takeIf { it.isNotBlank() } ?: address, paired = true)
+                }
+            }.getOrDefault(emptyList())
+        }
+
+        override fun saveOthers(watches: List<GarminBleWatch>) {
+            if (watches.isEmpty()) {
+                prefs.edit().remove(KEY_BLE_OTHERS).apply()
+                return
+            }
+            val array = org.json.JSONArray()
+            for (w in watches) array.put(org.json.JSONObject().put("address", w.address).put("name", w.name))
+            prefs.edit().putString(KEY_BLE_OTHERS, array.toString()).apply()
+        }
+    }
+
+    /**
+     * v1.47.0 (B11): the battery card shows the current watch. When another watch becomes the current one, the reading of
+     * the one before is kept under its address and the new one's last reading (or none) comes back.
+     */
+    fun switchWatchBattery(from: String?, to: String?) {
+        if (from == to) return
+        val edit = prefs.edit()
+        if (from != null) {
+            edit.putInt(KEY_WATCH_BATTERY + "_" + from, watchBattery).putLong(KEY_WATCH_BATTERY_AT + "_" + from, watchBatteryAt)
+        }
+        val level = if (to == null) -1 else prefs.getInt(KEY_WATCH_BATTERY + "_" + to, -1)
+        val at = if (to == null) 0L else prefs.getLong(KEY_WATCH_BATTERY_AT + "_" + to, 0L)
+        edit.putInt(KEY_WATCH_BATTERY, level).putLong(KEY_WATCH_BATTERY_AT, at).apply()
     }
 
     /** The Bluetooth switches: archive on the watch and background sync (off by default), find my phone (on). */
@@ -673,6 +711,7 @@ class SettingsStore(
         private const val KEY_GARMIN_LAST = "garmin_last_sync"
         private const val KEY_BLE_ADDRESS = "garmin_ble_address"
         private const val KEY_BLE_NAME = "garmin_ble_name"
+        private const val KEY_BLE_OTHERS = "garmin_ble_others"
 
         private fun encryptedPreferences(context: Context): SharedPreferences? = try {
             val key = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()

@@ -9,6 +9,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import nl.tufein.openconnect.ui.OpenConnectTheme
 import nl.tufein.openconnect.ui.WatchScreen
+import nl.tufein.openconnect.watch.GarminBleUi
+import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.WatchUi
 import org.junit.Rule
 import org.junit.Test
@@ -75,5 +77,33 @@ class WatchCalendarSwitchScreenTest {
         rule.onNodeWithTag("watch-music").performClick()
         rule.waitForIdle()
         assertEquals(listOf(true), calls)
+    }
+
+    /** v1.47.0 (B11): the other watches sit on the watch card; a tap uses one, another forgets it. */
+    @Test
+    fun theWatchCardListsTheOtherWatchesToSwitchTo() {
+        val fenix = GarminBleWatch("AA:01", "fenix 8", paired = true)
+        val venu = GarminBleWatch("AA:02", "Venu 3", paired = true)
+        val used = mutableListOf<GarminBleWatch>()
+        val forgotten = mutableListOf<GarminBleWatch>()
+        rule.setContent {
+            OpenConnectTheme {
+                WatchScreen(
+                    ui = WatchUi(garmin = GarminBleUi(remembered = fenix, others = listOf(venu), found = listOf(venu.copy(paired = false)))),
+                    onBack = {}, onSearchUsb = {}, onRead = {}, onScan = {}, onConnect = {}, onStopLive = {}, onSaveLive = {},
+                    onReadFolder = {},
+                    onUseGarmin = { used += it },
+                    onForgetOtherGarmin = { forgotten += it },
+                )
+            }
+        }
+        rule.onNodeWithTag("watch-others").performScrollTo()
+        assertTrue(rule.onAllNodesWithText("Other watches").fetchSemanticsNodes().isNotEmpty())
+        assertEquals(1, rule.onAllNodesWithText("Venu 3", substring = true).fetchSemanticsNodes().size, "a found watch that is known is not listed twice")
+        rule.onNodeWithTag("watch-use-AA:02").performClick()
+        rule.onNodeWithTag("watch-forget-AA:02").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(venu), used)
+        assertEquals(listOf(venu), forgotten)
     }
 }

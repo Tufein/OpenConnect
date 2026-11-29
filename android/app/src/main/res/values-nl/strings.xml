@@ -1856,4 +1856,8 @@
     <string name="sleep_regularity_regular">regelmatig</string>
     <string name="sleep_regularity_mixed">wisselend</string>
     <string name="sleep_regularity_irregular">onregelmatig</string>
+    <string name="watch_others_title">Andere horloges</string>
+    <string name="watch_others_use">%1$s gebruiken</string>
+    <string name="watch_others_forget">Vergeten</string>
+    <string name="watch_others_note">Horloges die je eerder synchroniseerde. Er is telkens één huidig horloge: dat synchroniseert, krijgt je meldingen en muziek, en toont zijn batterij op Home. Je gegevens van allemaal blijven.</string>
 </resources>

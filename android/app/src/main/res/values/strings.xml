@@ -1869,4 +1869,9 @@
     <string name="sleep_regularity_regular">regular</string>
     <string name="sleep_regularity_mixed">mixed</string>
     <string name="sleep_regularity_irregular">irregular</string>
+    <!-- v1.47.0 (B11): other watches -->
+    <string name="watch_others_title">Other watches</string>
+    <string name="watch_others_use">Use %1$s</string>
+    <string name="watch_others_forget">Forget</string>
+    <string name="watch_others_note">Watches you synced before. One is the current watch at a time: it syncs, gets your notifications and music, and shows its battery on Home. Your data from all of them stays.</string>
 </resources>

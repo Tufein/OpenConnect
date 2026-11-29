@@ -261,6 +261,12 @@ class AppContainer(
         keeper = keeper,
         liveMemory = settings.liveSensor,
         liveOptions = settings.liveOptions,
+        onWatchChanged = { from, to ->
+            // v1.47.0 (B11): the battery card follows the current watch, and the notification link moves to it
+            settings.switchWatchBattery(from?.address, to?.address)
+            batteryChanges.value++
+            forwarding.reconnect()
+        },
     )
 
     /** Sends phone notifications to the watch (the card on the Watch screen). */

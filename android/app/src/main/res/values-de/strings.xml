@@ -1856,4 +1856,8 @@
     <string name="sleep_regularity_regular">regelmäßig</string>
     <string name="sleep_regularity_mixed">wechselnd</string>
     <string name="sleep_regularity_irregular">unregelmäßig</string>
+    <string name="watch_others_title">Andere Uhren</string>
+    <string name="watch_others_use">%1$s verwenden</string>
+    <string name="watch_others_forget">Vergessen</string>
+    <string name="watch_others_note">Uhren, die du früher synchronisiert hast. Es gibt immer eine aktuelle Uhr: Sie synchronisiert, bekommt deine Benachrichtigungen und Musik und zeigt ihren Akku auf Home. Deine Daten von allen bleiben.</string>
 </resources>

@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.47.0: meer dan één horloge
+
+Wie een sporthorloge en een horloge voor elke dag heeft, moest tot nu toe bij elke wissel het oude horloge vergeten en het nieuwe opnieuw zoeken. Nu **onthoudt Cercis de horloges die je eerder synchroniseerde**, en wissel je met één tik (B11). Er is telkens één **huidig horloge**: dat synchroniseert, krijgt je meldingen, agenda en muziek, en toont zijn batterij op Home. Er is geen schemawijziging …
+
+[Release notes](docs/releases/v1.47.0.md)
+
 ## v1.46.0: slaapregelmaat
 
 De kaart *Slaapritme* op Home keek tot nu toe alleen naar hoe **lang** je nachten waren, omdat de app niet bewaarde **wanneer** je sliep. Nu wel: een nacht onthoudt wanneer hij begon en eindigde, en de kaart toont daarnaast je **slaapregelmaat** (D3): de Sleep Regularity Index, met je gewone bedtijd en opstaantijd. De database krijgt daarvoor **schema 10**. Er gaat niets het netwerk op.

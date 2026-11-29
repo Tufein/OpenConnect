@@ -69,6 +69,8 @@ fun WatchScreen(
     onStopFindGarmin: () -> Unit = {},
     onSyncGarmin: (GarminBleWatch) -> Unit = {},
     onForgetGarmin: () -> Unit = {},
+    onUseGarmin: (GarminBleWatch) -> Unit = {},
+    onForgetOtherGarmin: (GarminBleWatch) -> Unit = {},
     onGarminArchive: (Boolean) -> Unit = {},
     onGarminFindPhone: (Boolean) -> Unit = {},
     onGarminCalendar: (Boolean) -> Unit = {},
@@ -151,6 +153,8 @@ fun WatchScreen(
                     onStopFind = onStopFindGarmin,
                     onSync = { watch -> withBluetooth { onSyncGarmin(watch) } },
                     onForget = onForgetGarmin,
+                    onUse = onUseGarmin,
+                    onForgetOther = onForgetOtherGarmin,
                     onArchive = onGarminArchive,
                     onFindPhone = onGarminFindPhone,
                     onCalendar = { on -> withCalendar(on) },
@@ -521,6 +525,8 @@ private fun GarminBleControls(
     onStopFind: () -> Unit,
     onSync: (GarminBleWatch) -> Unit,
     onForget: () -> Unit,
+    onUse: (GarminBleWatch) -> Unit = {},
+    onForgetOther: (GarminBleWatch) -> Unit = {},
     onArchive: (Boolean) -> Unit,
     onBackground: (Boolean) -> Unit,
     onFindPhone: (Boolean) -> Unit,
@@ -550,7 +556,9 @@ private fun GarminBleControls(
     if (g.searching || g.found.isNotEmpty()) {
         Text(stringResource(R.string.watch_ble_families), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    for (watch in g.found.filter { it.address != g.remembered?.address }) {
+    OtherWatches(g.others, running, onUse, onForgetOther)
+    val known = setOfNotNull(g.remembered?.address) + g.others.map { it.address }
+    for (watch in g.found.filter { it.address !in known }) {
         SecondaryButton(onClick = { onSync(watch) }, enabled = !running, modifier = Modifier.fillMaxWidth()) {
             Text(if (watch.paired) stringResource(R.string.watch_ble_paired, watch.name) else watch.name)
         }
@@ -606,6 +614,36 @@ private fun GarminBleControls(
     }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }
+    }
+}
+
+/**
+ * v1.47.0 (B11): the watches synced before. A tap makes one the current watch (sync, notifications, music and the
+ * battery then go to that one) without syncing; it syncs with the big button above, as always.
+ */
+@Composable
+private fun OtherWatches(
+    others: List<GarminBleWatch>,
+    running: Boolean,
+    onUse: (GarminBleWatch) -> Unit,
+    onForget: (GarminBleWatch) -> Unit,
+) {
+    if (others.isEmpty()) return
+    Column(Modifier.fillMaxWidth().testTag("watch-others"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.watch_others_title), style = MaterialTheme.typography.titleSmall)
+        for (watch in others) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                SecondaryButton(
+                    onClick = { onUse(watch) },
+                    enabled = !running,
+                    modifier = Modifier.weight(1f).testTag("watch-use-" + watch.address),
+                ) { Text(stringResource(R.string.watch_others_use, watch.name)) }
+                QuietButton(onClick = { onForget(watch) }, enabled = !running, modifier = Modifier.testTag("watch-forget-" + watch.address)) {
+                    Text(stringResource(R.string.watch_others_forget))
+                }
+            }
+        }
+        Text(stringResource(R.string.watch_others_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

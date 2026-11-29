@@ -629,6 +629,8 @@ fun OpenConnectRoot(
                     onStopFindGarmin = vm::stopFindGarmin,
                     onSyncGarmin = vm::syncGarmin,
                     onForgetGarmin = vm::forgetGarmin,
+                    onUseGarmin = vm::useGarmin,
+                    onForgetOtherGarmin = vm::forgetOtherGarmin,
                     onGarminArchive = vm::setGarminArchive,
                     onGarminFindPhone = vm::setGarminFindPhone,
                     onGarminCalendar = vm::setGarminCalendar,
