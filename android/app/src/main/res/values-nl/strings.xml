@@ -1815,6 +1815,9 @@
     <string name="bt_send_not_ready">Het horloge kan nu geen bestand aannemen (misschien zit het in een activiteit). Probeer het straks nog eens.</string>
     <string name="bt_send_refused">Het horloge nam het bestand niet aan.</string>
     <string name="bt_send_lost">De verbinding met het horloge viel weg tijdens het sturen.</string>
+    <string name="workouts_send_bluetooth">Stuur de komende 7 dagen naar mijn horloge (Bluetooth)</string>
+    <string name="workouts_note_bluetooth">Via Bluetooth gaan dezelfde trainingen naar het Garmin-horloge dat de app onthouden heeft, zonder kabel. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="bt_send_partial">Daarvoor al aangekomen: %1$d.</string>
     <string name="why_show">Waarom zegt de app dit?</string>
     <string name="why_hide">Uitleg verbergen</string>
     <string name="why_basis_watch">Waar het vandaan komt: je horloge, je Garmin-account, Health Connect of een geïmporteerd bestand, zoals het binnenkwam. De app verandert het getal niet.</string>

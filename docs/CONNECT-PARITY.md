@@ -20,6 +20,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Zoek mijn telefoon (horloge belt de telefoon) | FIND_MY_PHONE 5039 en 5040 | ✅ v1.33.0 | nog te bevestigen |
 | Muziekbediening en wat er speelt | MUSIC_CONTROL 5041, CAPABILITIES 5042, ENTITY_UPDATE 5049 | ✅ v1.45.0, standaard uit | nog te bevestigen |
 | **Weer** | WEATHER_REQUEST 5014 met FIT 5011 en 5012, en protobuf-webvragen naar Garmins weerserver | ✅ v1.51.0, standaard uit | nog te bevestigen |
+| Trainingen (workouts) naar het horloge | FIT-workout (bestandssoort 128/5), dezelfde bestandsweg als routes | ✅ v0.26.0 (USB), ✅ v1.55.0 (Bluetooth) | nog te bevestigen |
 | Routes naar het horloge | FIT-course; via USB, als bestand en sinds v1.54.0 via Bluetooth (`CREATE_FILE` 5005, `UPLOAD_REQUEST` 5003, `FILE_TRANSFER_DATA` 5004) | ✅ v1.39.0 (USB), ✅ v1.54.0 (Bluetooth) | nog te bevestigen |
 | **Zoek mijn horloge** (vanaf de telefoon) | protobuf `find_my_watch_service` | ✅ v1.53.0 | nog te bevestigen |
 | Live hartslag, meer dan één horloge | GFDI-berichten, per-horloge instellingen | ✅ v0.40.0 (live hartslag), v1.47.0 (meer horloges) | deels |
@@ -34,7 +35,6 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Weerwaarschuwingen | WEATHER_ALERT 5015 | Open-Meteo geeft ze niet in het gratis antwoord | Nee |
 | Plek van de telefoon naar het horloge (gps van de telefoon) | protobuf locatiedienst (`onSetGpsLocation`) | Vraagt locatietoestemming en stuurt een plek over Bluetooth; nu antwoordt de app *geen plek* | Open: eerst privacykeuze van Stefan |
 | Wekkers naar het horloge | FIT-instellingen (`FitAlarmSettings`) | Schrijft in de instellingen van het horloge: een fout kan ze onbruikbaar maken | Later, met een echt horloge erbij |
-| Trainingen (workouts) naar het horloge | FIT-workout (`GarminWorkoutFitEncoder`) | De app heeft eigen trainingen; ze naar het horloge sturen kan nog niet | Later |
 | Connect IQ-apps tonen, starten, verwijderen en instellen | `GdiInstalledApps`, `onInstallApp` | Groot en ongetest; het horloge werkt zonder | Later |
 | Telefoongesprekken op het horloge | `CallSpec` (melding met opnemen en weigeren) | Android geeft dit alleen met telefoontoestemming; gesprekken zijn het scherm van de beller zelf (`NotificationRules`) | Nee, bewust |
 | Snelle antwoorden (*canned messages*) | `CannedMessagesSpec` | Vraagt sms-toestemming | Nee, bewust |
@@ -46,7 +46,6 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 
 - **Bijna alles in de eerste tabel is af.** Wat er mist is geen verbinding, maar bevestiging op het echte horloge.
 - De twee kleine bouwsels uit deze lijst zijn af: spelernaam (v1.52.0) en zoek mijn horloge (v1.53.0). Routes over
-  Bluetooth (v1.54.0) is het eerste bestand dat de app naar het horloge stuurt; trainingen kunnen dezelfde weg nemen.
+  Bluetooth (v1.54.0) is het eerste bestand dat de app naar het horloge stuurt; trainingen (v1.55.0) namen dezelfde weg.
 - De rest wacht op een gegeven van Stefan: wat de fenix 8 bij een weervraag doet (het logboek met regels die met
-  `weather:` beginnen), of de telefoonplek naar het horloge mag, en of wekkers en trainingen naar het horloge de moeite
-  zijn.
+  `weather:` beginnen), of de telefoonplek naar het horloge mag, en of wekkers naar het horloge de moeite zijn.

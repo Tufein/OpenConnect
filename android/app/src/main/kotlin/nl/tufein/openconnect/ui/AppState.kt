@@ -349,6 +349,8 @@ data class PlanState(
     val route: nl.tufein.openconnect.core.Course? = null,
     /** v1.54.0 (B15): the percentage of the route (or a stored activity's track) the watch has confirmed while it goes over Bluetooth; null otherwise. */
     val routeSending: Int? = null,
+    /** v1.55.0 (B16): the percentage of the work-outs the watch has confirmed while they go over Bluetooth; null otherwise. */
+    val workoutsSending: Int? = null,
     /** Work-outs made in the app; they go to the watch together with the plan. */
     val ownWorkouts: List<OwnWorkout> = emptyList(),
 )

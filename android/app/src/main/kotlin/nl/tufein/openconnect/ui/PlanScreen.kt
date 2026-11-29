@@ -65,6 +65,8 @@ fun PlanContent(
     onDismissPlanChange: (String) -> Unit = {},
     onExportCalendar: () -> Unit = {},
     routes: RouteActions = RouteActions(),
+    /** v1.55.0 (B16): send the work-outs over Bluetooth to the remembered watch; null while there is none (the button stays away). */
+    onSendWorkoutsBluetooth: (() -> Unit)? = null,
 ) {
     // Creating or deleting the plan changes the list a lot: start from the top again instead of landing somewhere in the middle.
     val listState = remember(state.plan == null) { LazyListState() }
@@ -126,7 +128,22 @@ fun PlanContent(
         item {
             FoldableCard("plan-workouts", stringResource(R.string.workouts_title)) {
                 Text(stringResource(R.string.workouts_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                PrimaryButton(onClick = onSendWorkouts, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.workouts_send)) }
+                PrimaryButton(onClick = onSendWorkouts, enabled = state.workoutsSending == null, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.workouts_send)) }
+                // v1.55.0 (B16): the same work-outs without a cable
+                onSendWorkoutsBluetooth?.let { sendOverBluetooth ->
+                    Text(stringResource(R.string.workouts_note_bluetooth), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SecondaryButton(onClick = sendOverBluetooth, enabled = state.workoutsSending == null, modifier = Modifier.fillMaxWidth().testTag("workouts-send-bluetooth")) {
+                        Text(stringResource(R.string.workouts_send_bluetooth))
+                    }
+                }
+                state.workoutsSending?.let { percent ->
+                    Text(
+                        stringResource(R.string.course_sending, percent),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("workouts-sending"),
+                    )
+                }
             }
         }
         item {

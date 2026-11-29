@@ -1815,6 +1815,9 @@
     <string name="bt_send_not_ready">Die Uhr kann gerade keine Datei annehmen (vielleicht ist sie in einer Aktivität). Versuche es später noch einmal.</string>
     <string name="bt_send_refused">Die Uhr hat die Datei nicht angenommen.</string>
     <string name="bt_send_lost">Die Verbindung zur Uhr ist beim Senden abgebrochen.</string>
+    <string name="workouts_send_bluetooth">Die nächsten 7 Tage per Bluetooth an meine Uhr senden</string>
+    <string name="workouts_note_bluetooth">Per Bluetooth gehen dieselben Trainings an die Garmin-Uhr, die sich die App gemerkt hat, ohne Kabel. Noch nicht auf einer echten Uhr erprobt.</string>
+    <string name="bt_send_partial">Davor angekommen: %1$d.</string>
     <string name="why_show">Warum sagt die App das?</string>
     <string name="why_hide">Erklärung ausblenden</string>
     <string name="why_basis_watch">Woher es kommt: deine Uhr, dein Garmin-Konto, Health Connect oder eine importierte Datei, so wie es ankam. Die App ändert die Zahl nicht.</string>
