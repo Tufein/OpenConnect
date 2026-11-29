@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <!-- Optional since v1.2.0: only fills the Body card where the app has no weight yet; the rest works without it. -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <!-- Optional since v1.41.0: only fills the Blood pressure card with readings a monitor wrote to Health Connect. -->
+    <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE" />
 
     <!-- Live heart rate from a watch or chest strap over Bluetooth Low Energy. Android 12 and newer ask for the two
          Bluetooth permissions (scanning is declared as not used to find the phone's location); older versions

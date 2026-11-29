@@ -90,6 +90,12 @@ One object per night, dated by the day it ends: `date`, `durationS`, `deepS`, `l
 
 `date` and `ml` (millilitres drunk that day).
 
+### `bloodPressure`
+
+Since v1.41.0. One object per reading: `time` (an ISO 8601 instant, which identifies the reading), `systolic` and
+`diastolic` (mmHg), `pulse` (beats per minute, optional) and `source` (`hand` when typed in, `healthconnect` when read from
+Health Connect). Missing in older files.
+
 ### `samples`
 
 The watch's readings through the day, one array per reading: `[metric, time, day, value]`. `metric` is a code:

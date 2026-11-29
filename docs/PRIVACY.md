@@ -13,7 +13,7 @@ install-packages permission and no FileProvider.
 
 ### What is stored, and where
 
-- **SQLite** (`openconnect.db`): activities and their GPS tracks, daily numbers, sleep, body weight, water, reports,
+- **SQLite** (`openconnect.db`): activities and their GPS tracks, daily numbers, sleep, body weight, water, blood pressure, reports,
   samples and imported watch files, plus older Oura, WHOOP and Hume rows. This database is in the app's private storage;
   no other app can read it.
 - **Plain settings**: the journal, shoes, training plan, race goal, weekly goals, maximum heart rate, work-outs, the sync
@@ -45,7 +45,7 @@ radio/on-device connections):
 | **Notifications on the watch** | you turn it on and Android delivers a notification | your watch, over Bluetooth | notification id, app id/name, title, body/big text, subtitle, time, category and dismiss flag | nothing; the notification is not sent to a server |
 | **Work-outs to the watch** | you press send for a work-out | your watch, over USB | the work-out as a FIT file in `GARMIN/NewFiles` | nothing; no server is involved |
 | **Watch and live heart rate** | you read a watch or start live heart rate | your watch, over USB, a folder or Bluetooth | nothing is sent; FIT files and heart-rate samples come in | activities, daily data, sleep, stress, Body Battery, SpO2, HRV and live heart rate |
-| **Health Connect** | you switch it on and grant types | on this phone only | exercise session, distance and calories when you ask to save an activity | steps, sleep and weight, only where Cercis has no data yet |
+| **Health Connect** | you switch it on and grant types | on this phone only | exercise session, distance and calories when you ask to save an activity | steps, sleep, weight and blood pressure, only where Cercis has no data yet |
 | **Files you choose** | you import, back up, export everything or share diagnostics | a file or app you choose | a FIT/GPX/TCX/gzip/ZIP import, a backup, an export, or the diagnostics text | a file you pick; no server is involved |
 | **Keys and app lock** | you save a key or turn on the lock | this phone only | nothing | nothing; keys stay in the Keystore-backed preferences |
 | **Tasker and Home Assistant** (since v1.30.0, off unless you switch it on) | the app opens or new data arrives, and the numbers changed | other apps on this phone that listen for the broadcast `nl.tufein.openconnect.SUMMARY`; Home Assistant passes it on to your own server | steps, resting heart rate, HRV, Body Battery, readiness, sleep minutes and score, today's advice, this week's kilometres and activities, and the sport, start, distance and duration of your last activity ([docs/AUTOMATION.md](AUTOMATION.md)); never names, routes, the journal or keys | nothing; Cercis takes no commands |
@@ -87,13 +87,13 @@ contacts or calendar, and it does not collect your location for itself.
   the location permission for Bluetooth scanning; the app never reads your location.
 - **Foreground service (connected device)**: while live heart rate runs or the watch connection is kept for forwarding.
 - **Biometrics**: only for the app lock, if you switch it on.
-- **Health Connect**: only the types you allow. Cercis reads steps, sleep and weight, and writes exercise, distance and
+- **Health Connect**: only the types you allow. Cercis reads steps, sleep, weight and blood pressure, and writes exercise, distance and
   calories. It does not read heart rate, HRV, SpO2, active calories or exercise sessions from Health Connect.
 - **Photos/files**: only when you choose a file to import or a place to save a backup/export.
 
 ### Deleting your data
 
-*Settings → Your data → Delete all data* empties the SQLite database (including activities, tracks, body weight, water,
+*Settings → Your data → Delete all data* empties the SQLite database (including activities, tracks, body weight, water, blood pressure,
 sleep, reports and imported files) and clears the journal, shoes, plan, race goal, weekly goals, maximum heart rate,
 work-outs, sync log, Health Connect bookkeeping and nudge-sent record. It keeps your keys/tokens, onboarding answers,
 theme/language, app lock and device switches; keys have their own remove buttons. Uninstalling the app deletes everything it
@@ -122,7 +122,7 @@ heeft geen updater, geen installatietoestemming en geen FileProvider.
 
 ### Wat er wordt bewaard, en waar
 
-- **SQLite** (`openconnect.db`): activiteiten met hun gps-route, dagcijfers, slaap, gewicht, water, verslagen, samples en
+- **SQLite** (`openconnect.db`): activiteiten met hun gps-route, dagcijfers, slaap, gewicht, water, bloeddruk, verslagen, samples en
   geïmporteerde horlogebestanden, plus oudere Oura-, WHOOP- en Hume-rijen. De database staat in de privéopslag van de app;
   geen andere app kan hem lezen.
 - **Gewone instellingen**: het dagboek, schoenen, trainingsplan, wedstrijddoel, weekdoelen, maximale hartslag, work-outs,
@@ -155,7 +155,7 @@ zijn lokale radio- of toestelverbindingen):
 | **Meldingen op het horloge** | je zet het aan en Android levert een melding | je horloge, via Bluetooth | melding-id, app-id/naam, titel, tekst/big text, subtitel, tijd, categorie en wegklikvlag | niets; de melding gaat niet naar een server |
 | **Work-outs naar het horloge** | je drukt op verzenden | je horloge, via USB | de work-out als FIT-bestand in `GARMIN/NewFiles` | niets; er is geen server bij betrokken |
 | **Horloge en live hartslag** | je leest een horloge of start live hartslag | je horloge, via USB, een map of Bluetooth | er gaat niets uit; FIT-bestanden en hartslagmetingen komen binnen | activiteiten, dagcijfers, slaap, stress, Body Battery, SpO2, HRV en live hartslag |
-| **Health Connect** | je zet het aan en geeft soorten toestemming | alleen op deze telefoon | training, afstand en calorieën als je een activiteit opslaat | stappen, slaap en gewicht, alleen waar Cercis nog niets heeft |
+| **Health Connect** | je zet het aan en geeft soorten toestemming | alleen op deze telefoon | training, afstand en calorieën als je een activiteit opslaat | stappen, slaap, gewicht en bloeddruk, alleen waar Cercis nog niets heeft |
 | **Bestanden die jij kiest** | je importeert, maakt een back-up, exporteert alles of deelt diagnostiek | een bestand of app die jij kiest | een FIT/GPX/TCX/gzip/ZIP-import, een back-up, een export of de diagnosetekst | een bestand dat jij kiest; geen server |
 | **Sleutels en app-vergrendeling** | je bewaart een sleutel of zet de vergrendeling aan | alleen op deze telefoon | niets | niets; sleutels blijven in de Keystore-opslag |
 | **Tasker en Home Assistant** (sinds v1.30.0, uit tenzij je het aanzet) | de app opent of er komen nieuwe gegevens binnen, en de cijfers zijn veranderd | andere apps op deze telefoon die luisteren naar de broadcast `nl.tufein.openconnect.SUMMARY`; Home Assistant stuurt hem door naar je eigen server | stappen, rusthartslag, HRV, Body Battery, paraatheid, slaapminuten en -score, het advies van vandaag, de kilometers en activiteiten van deze week, en sport, start, afstand en duur van je laatste activiteit ([docs/AUTOMATION.md](AUTOMATION.md)); nooit namen, routes, het journaal of sleutels | niets; Cercis neemt geen opdrachten aan |
@@ -198,14 +198,14 @@ authenticatieheader. De app leest je contacten of agenda niet en verzamelt niet 
   systeem ook de locatietoestemming voor Bluetooth-scannen; de app leest je locatie nooit.
 - **Voorgrondservice (verbonden apparaat)**: zolang live hartslag loopt of de horlogeverbinding voor doorsturen open blijft.
 - **Biometrie**: alleen voor de app-vergrendeling, als je die aanzet.
-- **Health Connect**: alleen de soorten die je toestaat. Cercis leest stappen, slaap en gewicht, en schrijft training,
+- **Health Connect**: alleen de soorten die je toestaat. Cercis leest stappen, slaap, gewicht en bloeddruk, en schrijft training,
   afstand en calorieën. Het leest geen hartslag, HRV, SpO2, actieve calorieën of trainingen uit Health Connect.
 - **Foto's/bestanden**: alleen als je een bestand kiest om te importeren of een plek om een back-up/export te bewaren.
 
 ### Je gegevens wissen
 
 *Instellingen → Jouw gegevens → Alle gegevens wissen* maakt de SQLite-database leeg (inclusief activiteiten, tracks,
-gewicht, water, slaap, verslagen en geïmporteerde bestanden) en wist het dagboek, schoenen, plan, wedstrijddoel, weekdoelen,
+gewicht, water, bloeddruk, slaap, verslagen en geïmporteerde bestanden) en wist het dagboek, schoenen, plan, wedstrijddoel, weekdoelen,
 maximale hartslag, work-outs, synchronisatielogboek, Health Connect-administratie en de nudge-administratie. Sleutels/tokens,
 onboarding-antwoorden, thema/taal, app-vergrendeling en apparaatschakelaars blijven staan; sleutels hebben hun eigen
 verwijderknoppen. De app verwijderen wist alles wat hij bewaarde, sleutels inbegrepen.

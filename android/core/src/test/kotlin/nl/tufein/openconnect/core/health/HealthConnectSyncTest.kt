@@ -2,6 +2,7 @@ package nl.tufein.openconnect.core.health
 
 import kotlinx.coroutines.runBlocking
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.BloodPressureReading
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.DailySummary
 import nl.tufein.openconnect.core.InMemoryRepository
@@ -19,6 +20,7 @@ class HealthConnectSyncTest {
         val stepsByDay: Map<LocalDate, Int> = emptyMap(),
         val sleepByDay: Map<LocalDate, Int> = emptyMap(),
         val weightByDay: Map<LocalDate, Int> = emptyMap(),
+        val pressures: List<BloodPressureReading> = emptyList(),
     ) : HealthConnectGateway {
         val written = ArrayList<HealthSession>()
         var batches = 0
@@ -31,6 +33,7 @@ class HealthConnectSyncTest {
         override suspend fun steps(from: LocalDate, to: LocalDate) = stepsByDay.filterKeys { it in from..to }
         override suspend fun sleep(from: LocalDate, to: LocalDate) = sleepByDay.filterKeys { it in from..to }
         override suspend fun weight(from: LocalDate, to: LocalDate) = weightByDay.filterKeys { it in from..to }
+        override suspend fun bloodPressure(from: LocalDate, to: LocalDate) = pressures
     }
 
     private val repo = InMemoryRepository()
@@ -201,5 +204,24 @@ class HealthConnectSyncTest {
         assertEquals(ledger.fingerprints(), ExportLedger.decode(text))
         assertEquals(emptyMap(), ExportLedger.decode(null))
         assertEquals(mapOf("x" to "y"), ExportLedger.decode("broken line\nx\ty\n"), "a damaged line is skipped")
+    }
+
+    @Test
+    fun `blood pressure readings come in once, a typed reading at the same moment stays, and nonsense is left out`() = runBlocking {
+        val morning = Instant.parse("2026-11-13T07:00:00Z")
+        repo.upsertBloodPressure(BloodPressureReading(morning, 130, 85, 70))
+        val fake = Fake(
+            pressures = listOf(
+                BloodPressureReading(morning, 118, 76, 60),
+                BloodPressureReading(Instant.parse("2026-11-12T20:00:00Z"), 124, 80, null),
+                BloodPressureReading(Instant.parse("2026-11-12T21:00:00Z"), 80, 120, null), // swapped: not stored
+            ),
+        )
+        val report = sync(fake).import(today = today)
+        assertEquals(1, report.bloodPressureFilled)
+        assertEquals(1, report.total)
+        val stored = repo.listBloodPressure(Instant.EPOCH, Instant.parse("2027-01-01T00:00:00Z"))
+        assertEquals(listOf(124 to BloodPressureReading.SOURCE_HEALTH_CONNECT, 130 to BloodPressureReading.SOURCE_HAND), stored.map { it.systolic to it.source })
+        assertEquals(0, sync(fake).import(today = today).bloodPressureFilled, "the second time nothing new")
     }
 }

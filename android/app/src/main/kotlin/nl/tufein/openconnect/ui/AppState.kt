@@ -189,6 +189,11 @@ data class HealthState(
     val body: List<BodyEntry> = emptyList(),
     /** The water the person logged by hand, oldest first, at most the last 30 days. */
     val water: List<WaterEntry> = emptyList(),
+    /** v1.41.0: blood pressure readings of the last 30 days, newest first, and what the card says about them. */
+    val bloodPressure: List<nl.tufein.openconnect.core.BloodPressureReading> = emptyList(),
+    val bloodPressureSummary: nl.tufein.openconnect.core.BpSummary? = null,
+    /** Why the last typed reading was refused; null after a good one. */
+    val bloodPressureProblem: nl.tufein.openconnect.core.BpProblem? = null,
     /** Readiness per day (OpenConnect's estimate) and the watch's sleep score per night, for the score charts. */
     val readiness: List<Pair<LocalDate, Int?>> = emptyList(),
     val sleepScores: List<Pair<LocalDate, Double?>> = emptyList(),

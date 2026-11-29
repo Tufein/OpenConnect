@@ -1,6 +1,8 @@
 package nl.tufein.openconnect.core.health
 
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.BloodPressure
+import nl.tufein.openconnect.core.BloodPressureReading
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.DailySummary
 import nl.tufein.openconnect.core.Repository
@@ -49,19 +51,27 @@ interface HealthConnectGateway {
      * (a smart scale may write more than one). Empty when the phone does not allow reading weight, which is not an error.
      */
     suspend fun weight(from: LocalDate, to: LocalDate): Map<LocalDate, Int>
+
+    /**
+     * v1.41.0: blood pressure readings from [from] to [to] inclusive, as a monitor or another app wrote them. Empty when the
+     * phone does not allow reading blood pressure, which is not an error, and for a gateway that has none.
+     */
+    suspend fun bloodPressure(from: LocalDate, to: LocalDate): List<BloodPressureReading> = emptyList()
 }
 
 /** [skipped] could not be sent at all (no duration); [unchanged] were left out of an automatic export because Health Connect already has them. */
 data class HealthExportReport(val sent: Int, val skipped: Int, val unchanged: Int = 0)
 
-data class HealthImportReport(val daysFilled: Int, val nightsFilled: Int, val weightsFilled: Int = 0)
+data class HealthImportReport(val daysFilled: Int, val nightsFilled: Int, val weightsFilled: Int = 0, val bloodPressureFilled: Int = 0) {
+    val total: Int get() = daysFilled + nightsFilled + weightsFilled + bloodPressureFilled
+}
 
 /**
  * Moves data between OpenConnect and Health Connect, in a way that cannot make a mess:
  *  - **Out:** every activity that did not itself come from Health Connect, under a stable id, so repeating it is harmless.
  *    The button sends all of them; the automatic export after a sync sends only those that are new or edited since the
  *    last time (the [ledger] remembers what went out), so a long history is not resent after every sync.
- *  - **In:** only steps, sleep and weight, and only where OpenConnect has nothing yet. What your watch gave stays; Health Connect
+ *  - **In:** only steps, sleep, weight and blood pressure, and only where OpenConnect has nothing yet. What your watch gave stays; Health Connect
  *    fills the gaps. Activities are not read back, because the same run could then exist twice.
  */
 class HealthConnectSync(
@@ -139,7 +149,16 @@ class HealthConnectSync(
                 weightsFilled++
             }
         }
-        return HealthImportReport(daysFilled, nightsFilled, weightsFilled)
+        var bloodPressureFilled = 0
+        for (reading in gateway.bloodPressure(from, today)) {
+            if (BloodPressure.check(reading.systolic, reading.diastolic, reading.pulse) != null) continue
+            // A reading is its moment: one already there (typed in, or read before) stays as it is.
+            if (repo.listBloodPressure(reading.time, reading.time).isEmpty()) {
+                repo.upsertBloodPressure(reading.copy(source = BloodPressureReading.SOURCE_HEALTH_CONNECT))
+                bloodPressureFilled++
+            }
+        }
+        return HealthImportReport(daysFilled, nightsFilled, weightsFilled, bloodPressureFilled)
     }
 }
 

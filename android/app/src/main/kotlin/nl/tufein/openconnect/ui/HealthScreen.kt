@@ -48,6 +48,9 @@ fun HealthScreen(
     onSaveBody: (Double, Double?) -> Unit = { _, _ -> },
     /** Water was added (+250 or +500 ml) on the Water card; the day's total is kept in the database. */
     onAddWater: (Int) -> Unit = {},
+    /** v1.41.0: a blood pressure reading was typed (systolic, diastolic, optional pulse), or one was removed. */
+    onSaveBloodPressure: (Int, Int, Int?) -> Unit = { _, _, _ -> },
+    onDeleteBloodPressure: (java.time.Instant) -> Unit = {},
 ) {
     // One chart at a time: the scores stay on screen and a chip row picks the trend to draw.
     val trend = state.trend
@@ -94,7 +97,7 @@ fun HealthScreen(
     ) {
         fun section(key: String, content: @Composable LazyItemScope.() -> Unit) {
             // Every chart section has the metric name as its key; only the chosen one is composed.
-            if (key != "title" && key != "scores" && key != "years" && key != "empty" && key != "tabs" && key != selected.name) return
+            if (key != "title" && key != "scores" && key != "years" && key != "empty" && key != "tabs" && key != "bloodPressure" && key != selected.name) return
             item(key = key, content = content)
         }
         section("title") {
@@ -357,6 +360,10 @@ fun HealthScreen(
                 LineChart(stress, description = stringResource(R.string.stress), color = OpenConnectColors.metrics.stress, labels = labels, format = { insightValue(ChartMetric.STRESS, it) })
                 InsightCaption(insightFor(ChartMetric.STRESS, stress), ChartMetric.STRESS)
             }
+        }
+        // v1.41.0: blood pressure under the chart, so the scores, the tabs and the chart keep their places.
+        section("bloodPressure") {
+            BloodPressureCard(state.bloodPressureSummary, state.bloodPressure, state.bloodPressureProblem, onSaveBloodPressure, onDeleteBloodPressure)
         }
         // Below the charts, so the charts stay where they were: your own normal HRV, breathing, and the years side by side (v1.21.0).
         section("years") {

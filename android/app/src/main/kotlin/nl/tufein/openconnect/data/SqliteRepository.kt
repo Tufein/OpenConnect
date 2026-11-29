@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.BloodPressureReading
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.DailySummary
 import nl.tufein.openconnect.core.Repository
@@ -60,6 +61,16 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         createWhoopTable(db)
         createHumeTable(db)
         createTrashTable(db)
+        createBloodPressureTable(db)
+    }
+
+    /** v1.41.0 (D5): blood pressure readings, one row per moment, typed in or read from Health Connect. */
+    private fun createBloodPressureTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS blood_pressure (
+                time_ms INTEGER PRIMARY KEY, systolic INTEGER NOT NULL, diastolic INTEGER NOT NULL,
+                pulse INTEGER, source TEXT NOT NULL)""",
+        )
     }
 
     /**
@@ -140,6 +151,10 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         if (oldVersion < 8) {
             // v1.35.0: the trash. Nothing existing changes.
             createTrashTable(db)
+        }
+        if (oldVersion < 9) {
+            // v1.41.0: blood pressure. Nothing existing changes.
+            createBloodPressureTable(db)
         }
     }
 
@@ -422,6 +437,44 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                 out
             }
 
+    // ------------------------------------------------------------------------- blood pressure (v1.41.0)
+
+    override fun upsertBloodPressure(reading: BloodPressureReading) {
+        val values = ContentValues().apply {
+            put("time_ms", reading.time.toEpochMilli())
+            put("systolic", reading.systolic)
+            put("diastolic", reading.diastolic)
+            put("pulse", reading.pulse)
+            put("source", reading.source)
+        }
+        writableDatabase.insertWithOnConflict("blood_pressure", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    override fun listBloodPressure(from: Instant, to: Instant): List<BloodPressureReading> =
+        readableDatabase.query(
+            "blood_pressure", null, "time_ms >= ? AND time_ms <= ?",
+            arrayOf(from.toEpochMilli().toString(), to.toEpochMilli().toString()), null, null, "time_ms ASC",
+        ).use { c ->
+            val out = ArrayList<BloodPressureReading>(c.count)
+            val pulse = c.getColumnIndexOrThrow("pulse")
+            while (c.moveToNext()) {
+                out.add(
+                    BloodPressureReading(
+                        time = Instant.ofEpochMilli(c.getLong(c.getColumnIndexOrThrow("time_ms"))),
+                        systolic = c.getInt(c.getColumnIndexOrThrow("systolic")),
+                        diastolic = c.getInt(c.getColumnIndexOrThrow("diastolic")),
+                        pulse = if (c.isNull(pulse)) null else c.getInt(pulse),
+                        source = c.getString(c.getColumnIndexOrThrow("source")),
+                    ),
+                )
+            }
+            out
+        }
+
+    override fun deleteBloodPressure(time: Instant) {
+        writableDatabase.delete("blood_pressure", "time_ms = ?", arrayOf(time.toEpochMilli().toString()))
+    }
+
     // ------------------------------------------------------------------------- water (logged by hand)
 
     override fun upsertWater(entry: WaterEntry) {
@@ -589,7 +642,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         writableDatabase.beginTransaction()
         try {
             for (table in listOf(
-                "activities", "trash", "daily", "sleep", "body_weight", "water_log", "reports", "samples", "watch_files",
+                "activities", "trash", "daily", "sleep", "body_weight", "water_log", "blood_pressure", "reports", "samples", "watch_files",
                 "oura_days", "whoop_days", "hume_days",
             )) writableDatabase.delete(table, null, null)
             writableDatabase.setTransactionSuccessful()
@@ -613,7 +666,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
     companion object {
         /** The schema version. Raise it with a migration in [onUpgrade] and a fixture in SchemaMigrationTest. */
-        const val VERSION = 8
+        const val VERSION = 9
 
         /** The columns `activities` and `trash` share, in table order. */
         private val ACTIVITY_COLUMNS = listOf(

@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.SleepSessionRecord
@@ -19,6 +20,7 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import kotlinx.coroutines.CancellationException
+import nl.tufein.openconnect.core.BloodPressureReading
 import nl.tufein.openconnect.core.health.HealthAccess
 import nl.tufein.openconnect.core.health.HealthConnectGateway
 import nl.tufein.openconnect.core.health.HealthSession
@@ -50,7 +52,12 @@ class AndroidHealthConnectGateway(private val context: Context, private val zone
          * Asked together with [PERMISSIONS], but not needed for the card to work: weight only fills the Body card where
          * OpenConnect has no weight yet. Someone who declines it keeps steps, sleep and the export.
          */
-        val OPTIONAL_PERMISSIONS: Set<String> = setOf(HealthPermission.getReadPermission(WeightRecord::class))
+        val WEIGHT_PERMISSION: String = HealthPermission.getReadPermission(WeightRecord::class)
+
+        /** v1.41.0: optional like weight; it fills the Blood pressure card with what a monitor wrote. */
+        val BLOOD_PRESSURE_PERMISSION: String = HealthPermission.getReadPermission(BloodPressureRecord::class)
+
+        val OPTIONAL_PERMISSIONS: Set<String> = setOf(WEIGHT_PERMISSION, BLOOD_PRESSURE_PERMISSION)
 
         /** Everything the permission screen asks for. */
         val ASKED_PERMISSIONS: Set<String> = PERMISSIONS + OPTIONAL_PERMISSIONS
@@ -157,7 +164,7 @@ class AndroidHealthConnectGateway(private val context: Context, private val zone
 
     override suspend fun weight(from: LocalDate, to: LocalDate): Map<LocalDate, Int> = guarded {
         // Weight is the optional permission: without it the Body card simply stays empty instead of the import failing.
-        if (!client.permissionController.getGrantedPermissions().containsAll(OPTIONAL_PERMISSIONS)) return@guarded emptyMap()
+        if (WEIGHT_PERMISSION !in client.permissionController.getGrantedPermissions()) return@guarded emptyMap()
         val z = zone()
         val filter = TimeRangeFilter.between(from.atStartOfDay(z).toInstant(), to.plusDays(1).atStartOfDay(z).toInstant())
         val byDay = HashMap<LocalDate, Int>()
@@ -172,5 +179,28 @@ class AndroidHealthConnectGateway(private val context: Context, private val zone
             token = page.pageToken
         } while (token != null)
         byDay
+    }
+
+    override suspend fun bloodPressure(from: LocalDate, to: LocalDate): List<BloodPressureReading> = guarded {
+        // Optional, like weight: without it the card keeps what was typed in and the import does not fail.
+        if (BLOOD_PRESSURE_PERMISSION !in client.permissionController.getGrantedPermissions()) return@guarded emptyList()
+        val z = zone()
+        val filter = TimeRangeFilter.between(from.atStartOfDay(z).toInstant(), to.plusDays(1).atStartOfDay(z).toInstant())
+        val out = ArrayList<BloodPressureReading>()
+        var token: String? = null
+        do {
+            val page = client.readRecords(ReadRecordsRequest(BloodPressureRecord::class, filter, pageToken = token))
+            for (r in page.records) {
+                out += BloodPressureReading(
+                    // Whole seconds, so reading the same record again lands on the same moment.
+                    time = r.time.truncatedTo(java.time.temporal.ChronoUnit.SECONDS),
+                    systolic = r.systolic.inMillimetersOfMercury.roundToInt(),
+                    diastolic = r.diastolic.inMillimetersOfMercury.roundToInt(),
+                    source = BloodPressureReading.SOURCE_HEALTH_CONNECT,
+                )
+            }
+            token = page.pageToken
+        } while (token != null)
+        out
     }
 }

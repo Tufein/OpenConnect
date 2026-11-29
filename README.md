@@ -7,7 +7,9 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.40.0.** **New in v1.40.0:** "Why does the app say this?" under every chart: where the number comes from,
+> **Status: v1.41.0.** **New in v1.41.0:** blood pressure on the Health tab, typed in or read from Health Connect, with the
+> ESC 2024 categories, the 30-day average and mornings and evenings apart; schema 9 ([release notes](docs/releases/v1.41.0.md)).
+> **Since v1.40.0:** "Why does the app say this?" under every chart: where the number comes from,
 > the limits of *good*, *fair* and *worth watching* next to your own average, the days it was worked out from and what
 > the trend compares ([release notes](docs/releases/v1.40.0.md)).
 > **Since v1.39.0:** routes to the watch: a GPX route from a route planner or a race website, or the

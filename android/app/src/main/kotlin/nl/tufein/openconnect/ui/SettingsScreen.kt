@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -779,6 +780,11 @@ private fun HealthConnectBody(
                 PrimaryButton(onClick = onExport, enabled = !health.busy) { Text(stringResource(R.string.health_send)) }
                 SecondaryButton(onClick = onImport, enabled = !health.busy) { Text(stringResource(R.string.health_read)) }
             }
+            // v1.41.0: someone who allowed Health Connect before blood pressure existed can allow it here; Health
+            // Connect only asks for what is not allowed yet.
+            QuietButton(onClick = { permission.launch(AndroidHealthConnectGateway.ASKED_PERMISSIONS) }, modifier = Modifier.testTag("health-more-permissions")) {
+                Text(stringResource(R.string.health_more_permissions))
+            }
             SwitchRow(checked = health.auto, onCheckedChange = onAuto) {
                 Text(stringResource(R.string.health_auto), style = MaterialTheme.typography.bodyMedium)
             }
@@ -790,7 +796,11 @@ private fun HealthConnectBody(
     if (health.busy) Text(stringResource(R.string.health_busy), style = MaterialTheme.typography.bodySmall)
     when (val m = health.message) {
         is HealthMessage.Exported -> Text(stringResource(R.string.health_sent, m.sent, m.skipped), style = MaterialTheme.typography.bodySmall)
-        is HealthMessage.Imported -> Text(stringResource(R.string.health_read_done, m.days, m.nights, m.weights), style = MaterialTheme.typography.bodySmall)
+        is HealthMessage.Imported -> Text(
+            stringResource(R.string.health_read_done, m.days, m.nights, m.weights) +
+                if (m.pressures > 0) " " + pluralStringResource(R.plurals.health_read_pressures, m.pressures, m.pressures) else "",
+            style = MaterialTheme.typography.bodySmall,
+        )
         is HealthMessage.Failed -> Text(stringResource(R.string.health_failed, m.detail ?: "?"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         null -> Unit
     }

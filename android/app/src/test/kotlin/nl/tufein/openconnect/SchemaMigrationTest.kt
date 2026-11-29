@@ -83,6 +83,9 @@ class SchemaMigrationTest {
         distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
         calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL)"""
     private val trashIndex = "CREATE INDEX idx_trash_start ON trash(start_ms)"
+    private val bloodPressure = """CREATE TABLE blood_pressure (
+                time_ms INTEGER PRIMARY KEY, systolic INTEGER NOT NULL, diastolic INTEGER NOT NULL,
+                pulse INTEGER, source TEXT NOT NULL)"""
 
     /** A track of two points as `TrackCodec` wrote it in v0.2.0, frozen as bytes (gzip). */
     private val frozenTrack = (
@@ -90,7 +93,7 @@ class SchemaMigrationTest {
         ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
     /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water). */
-    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8)
+    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9)
 
     /** The database as that release created it, with a little of everything in it. */
     private fun build(version: Int) {
@@ -115,6 +118,7 @@ class SchemaMigrationTest {
                 db.execSQL(trash)
                 db.execSQL(trashIndex)
             }
+            if (version >= 9) db.execSQL(bloodPressure)
 
             db.execSQL("INSERT INTO daily (date, steps, steps_goal, distance_m, active_kcal, floors, moderate_min, vigorous_min, resting_hr, min_hr, max_hr, avg_stress, max_stress, bb_high, bb_low) VALUES ('2026-05-01', 8000, 10000, 6000.0, 300, 5, 20, 5, 52, 48, 150, 30, 80, 90, 20)")
             db.execSQL("INSERT INTO sleep VALUES ('2026-05-01', 27000, 5000, 14000, 6000, 2000, 84)")
@@ -144,6 +148,7 @@ class SchemaMigrationTest {
                     arrayOf<Any?>(frozenTrack),
                 )
             }
+            if (version >= 9) db.execSQL("INSERT INTO blood_pressure VALUES (1777791600000, 128, 82, 64, 'hand')")
             db.version = version
         }
     }
@@ -192,6 +197,7 @@ class SchemaMigrationTest {
                 if (version >= 4) assertEquals("""{"day":"2026-05-01","recovery":70}""", db.scalar("SELECT json FROM whoop_days"), "v$version: WHOOP")
                 if (version >= 5) assertEquals("""{"day":"2026-05-01","steps":4000}""", db.scalar("SELECT json FROM hume_days"), "v$version: Hume")
                 if (version >= 8) assertEquals("Deleted ride", db.scalar("SELECT name FROM trash WHERE id='watch-2'"), "v$version: trash")
+                if (version >= 9) assertEquals("128", db.scalar("SELECT systolic FROM blood_pressure WHERE time_ms=1777791600000"), "v$version: blood pressure")
             } finally {
                 repo.close()
             }

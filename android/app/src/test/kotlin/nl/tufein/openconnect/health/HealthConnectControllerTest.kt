@@ -26,6 +26,7 @@ class HealthConnectControllerTest {
         val written = ArrayList<HealthSession>()
         var stepsByDay: Map<LocalDate, Int> = emptyMap()
         var weightByDay: Map<LocalDate, Int> = emptyMap()
+        var pressures: List<nl.tufein.openconnect.core.BloodPressureReading> = emptyList()
 
         /** How often the phone was asked for steps; a background fill asks once. */
         var reads = 0
@@ -42,6 +43,7 @@ class HealthConnectControllerTest {
         }
         override suspend fun sleep(from: LocalDate, to: LocalDate) = emptyMap<LocalDate, Int>()
         override suspend fun weight(from: LocalDate, to: LocalDate) = weightByDay
+        override suspend fun bloodPressure(from: LocalDate, to: LocalDate) = pressures
     }
 
     private class Settings(override var auto: Boolean = false, override var autoImport: Boolean = false) : HealthSettings
@@ -145,6 +147,18 @@ class HealthConnectControllerTest {
         c.importNow()
         assertEquals(HealthMessage.Imported(0, 0, 1), c.state.value.message)
         assertEquals(82_400, repo.listBody(today, today).single().grams)
+        assertEquals(1, changed)
+    }
+
+    @Test
+    fun `blood pressure from a monitor is counted, stored and refreshes the screens`() {
+        val g = Gateway()
+        val time = Instant.now().minus(Duration.ofHours(1)).truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+        g.pressures = listOf(nl.tufein.openconnect.core.BloodPressureReading(time, 126, 81))
+        val c = controller(g)
+        c.importNow()
+        assertEquals(HealthMessage.Imported(0, 0, 0, 1), c.state.value.message)
+        assertEquals(126, repo.listBloodPressure(time, time).single().systolic)
         assertEquals(1, changed)
     }
 

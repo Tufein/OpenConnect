@@ -48,6 +48,8 @@ class OpenFormatTest {
         repo.upsertSleep(SleepSummary(date = day, durationS = 27000, deepS = 5000, lightS = 14000, remS = 6000, awakeS = 2000, score = 84))
         repo.upsertBody(BodyEntry(date = day, grams = 81500, bodyFatPct = 17.0))
         repo.upsertWater(WaterEntry(date = day, millilitres = 1750))
+        repo.upsertBloodPressure(BloodPressureReading(Instant.parse("2026-06-10T07:00:00Z"), 128, 82, 64))
+        repo.upsertBloodPressure(BloodPressureReading(Instant.parse("2026-06-10T21:00:00Z"), 121, 79, null, BloodPressureReading.SOURCE_HEALTH_CONNECT))
         repo.upsertSamples(
             Metric.entries.mapIndexed { i, m -> MetricSample(m, Instant.parse("2026-06-10T08:00:00Z").plusSeconds(i * 60L), day, 50.0 + i) },
         )
@@ -61,6 +63,7 @@ class OpenFormatTest {
         assertEquals(a.listSleep(far.first, far.second), b.listSleep(far.first, far.second))
         assertEquals(a.listBody(far.first, far.second), b.listBody(far.first, far.second))
         assertEquals(a.listWater(far.first, far.second), b.listWater(far.first, far.second))
+        assertEquals(a.listBloodPressure(Instant.EPOCH, Instant.parse("2200-01-01T00:00:00Z")), b.listBloodPressure(Instant.EPOCH, Instant.parse("2200-01-01T00:00:00Z")))
         assertEquals(a.listSamples(far.first, far.second), b.listSamples(far.first, far.second))
     }
 
@@ -194,7 +197,7 @@ class OpenFormatTest {
         val root = Json.parseToJsonElement(Backup.writeJson(filled(), now, userData)).jsonObject
         val keys = LinkedHashSet<String>()
         keys += root.keys
-        for (section in listOf("activities", "daily", "sleep", "body", "water")) keys += (root.getValue(section) as JsonArray).first().jsonObject.keys
+        for (section in listOf("activities", "daily", "sleep", "body", "water", "bloodPressure")) keys += (root.getValue(section) as JsonArray).first().jsonObject.keys
         keys += root.getValue("userData").jsonObject.keys
         val missing = keys.filter { !doc.contains("`$it`") }
         assertTrue(missing.isEmpty(), "not described in docs/OPEN-FORMAT.md: $missing")

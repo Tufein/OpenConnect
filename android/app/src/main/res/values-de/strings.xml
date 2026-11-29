@@ -1818,4 +1818,30 @@
         <item quantity="other">Berechnet aus %1$d Tagen mit einem Wert, vom %2$s bis %3$s. Der letzte: %4$s.</item>
     </plurals>
     <string name="why_trend">Der Trend vergleicht den Durchschnitt der letzten %1$d Messungen mit den %1$d davor; unter %2$d%% Änderung gilt als stabil.</string>
+    <string name="bp_title">Blutdruck</string>
+    <string name="bp_none">Gib unten eine Messung ein oder lass Health Connect die Messungen deines Blutdruckmessgeräts holen.</string>
+    <string name="bp_low">Niedrig</string>
+    <string name="bp_not_raised">Nicht erhöht</string>
+    <string name="bp_raised">Erhöht</string>
+    <string name="bp_high">Hoch</string>
+    <string name="bp_pulse_value">Puls %1$d</string>
+    <plurals name="bp_average">
+        <item quantity="one">Letzte 30 Tage: %1$d Messung, im Schnitt %2$s (%3$s)</item>
+        <item quantity="other">Letzte 30 Tage: %1$d Messungen, im Schnitt %2$s (%3$s)</item>
+    </plurals>
+    <string name="bp_morning">morgens %1$s</string>
+    <string name="bp_evening">abends %1$s</string>
+    <string name="bp_delete">Löschen</string>
+    <string name="bp_systolic">Oben</string>
+    <string name="bp_diastolic">Unten</string>
+    <string name="bp_pulse">Puls</string>
+    <string name="bp_save">Messung speichern</string>
+    <string name="bp_problem_range">Das kann nicht stimmen: oben 50 bis 300, unten 30 bis 200, Puls 20 bis 250. Nichts wurde gespeichert.</string>
+    <string name="bp_problem_order">Der obere Wert muss höher sein als der untere. Nichts wurde gespeichert.</string>
+    <string name="bp_note">Einteilung der europäischen Kardiologen (ESC 2024): nicht erhöht unter 120/70, erhöht bis 139/89, hoch ab 140/90. Eine Orientierung, keine Diagnose: Das entscheidet deine Ärztin oder dein Arzt. Nichts verlässt dein Telefon.</string>
+    <string name="health_more_permissions">Mehr erlauben (Blutdruck)</string>
+    <plurals name="health_read_pressures">
+        <item quantity="one">und %1$d Blutdruckmessung.</item>
+        <item quantity="other">und %1$d Blutdruckmessungen.</item>
+    </plurals>
 </resources>

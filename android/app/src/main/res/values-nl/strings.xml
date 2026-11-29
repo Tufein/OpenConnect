@@ -1818,4 +1818,30 @@
         <item quantity="other">Berekend uit %1$d dagen met een waarde, van %2$s tot %3$s. De laatste: %4$s.</item>
     </plurals>
     <string name="why_trend">De trend legt het gemiddelde van de laatste %1$d metingen naast de %1$d ervoor; minder dan %2$d%% verschil heet stabiel.</string>
+    <string name="bp_title">Bloeddruk</string>
+    <string name="bp_none">Typ hieronder een meting, of laat Health Connect de metingen van je bloeddrukmeter brengen.</string>
+    <string name="bp_low">Laag</string>
+    <string name="bp_not_raised">Niet verhoogd</string>
+    <string name="bp_raised">Verhoogd</string>
+    <string name="bp_high">Hoog</string>
+    <string name="bp_pulse_value">pols %1$d</string>
+    <plurals name="bp_average">
+        <item quantity="one">Laatste 30 dagen: %1$d meting, gemiddeld %2$s (%3$s)</item>
+        <item quantity="other">Laatste 30 dagen: %1$d metingen, gemiddeld %2$s (%3$s)</item>
+    </plurals>
+    <string name="bp_morning">ochtenden %1$s</string>
+    <string name="bp_evening">avonden %1$s</string>
+    <string name="bp_delete">Weg</string>
+    <string name="bp_systolic">Boven</string>
+    <string name="bp_diastolic">Onder</string>
+    <string name="bp_pulse">Pols</string>
+    <string name="bp_save">Meting opslaan</string>
+    <string name="bp_problem_range">Dat kan niet kloppen: boven 50 tot 300, onder 30 tot 200, pols 20 tot 250. Er is niets opgeslagen.</string>
+    <string name="bp_problem_order">Het bovenste getal moet hoger zijn dan het onderste. Er is niets opgeslagen.</string>
+    <string name="bp_note">Indeling van de Europese cardiologen (ESC 2024): niet verhoogd onder 120/70, verhoogd tot 139/89, hoog vanaf 140/90. Een richtlijn, geen diagnose: je arts beslist. Er gaat niets van je telefoon af.</string>
+    <string name="health_more_permissions">Meer toestaan (bloeddruk)</string>
+    <plurals name="health_read_pressures">
+        <item quantity="one">en %1$d bloeddrukmeting.</item>
+        <item quantity="other">en %1$d bloeddrukmetingen.</item>
+    </plurals>
 </resources>

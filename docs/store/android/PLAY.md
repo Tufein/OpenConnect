@@ -99,7 +99,7 @@ treat it as a question to confirm, not a fact.
 
 | Data type | Collected? | Shared? | Purpose / when | Notes |
 |---|---|---|---|---|
-| Health info (sleep, heart rate, steps, HRV, SpO2, stress, Body Battery, weight) | ⚠️ Yes, only when an optional source or AI feature is used | ⚠️ Yes — optional AI providers (Anthropic/Google); Garmin/Oura are data sources | App functionality; only after the user adds a key/account and asks for a report, coach answer or sync | Stored on the phone; no Tufein server; AI facts exclude GPS points, routes, journal, notes and workout text (see `docs/PRIVACY.md`) |
+| Health info (sleep, heart rate, steps, HRV, SpO2, stress, Body Battery, weight, blood pressure) | ⚠️ Yes, only when an optional source or AI feature is used | ⚠️ Yes — optional AI providers (Anthropic/Google); Garmin/Oura are data sources | App functionality; only after the user adds a key/account and asks for a report, coach answer or sync | Stored on the phone; no Tufein server; AI facts exclude GPS points, routes, journal, notes and workout text (see `docs/PRIVACY.md`) |
 | Fitness info (activities, workouts, splits, personal records) | ⚠️ Yes, same optional AI path | ⚠️ Yes — optional AI providers | App functionality | Same limits; FIT/GPX/TCX imports stay local |
 | Location | No | No | — | GPS belongs to imported activity files and stays local; AI facts exclude GPS points/routes; Android 12+ does not ask for location. Legacy `ACCESS_*_LOCATION` is `maxSdkVersion=30` only for BLE scanning. |
 | Personal info (name, email, phone, address, user IDs) | No | No | — | No account; Garmin/Oura/AI keys are credentials, stored in Keystore-backed preferences, not profile data |
@@ -129,13 +129,14 @@ an activity. The manifest declares exactly these permissions (`android/app/src/m
 | `android.permission.health.READ_STEPS` | Reads daily steps where Cercis has no data | After the user grants it and a sync/fill runs |
 | `android.permission.health.READ_SLEEP` | Reads sleep sessions/nights | Same |
 | `android.permission.health.READ_WEIGHT` | Optional body weight for the Body card | Only if granted; the rest works without it |
+| `android.permission.health.READ_BLOOD_PRESSURE` | Optional blood pressure readings for the Blood pressure card (since v1.41.0) | Only if granted; the rest works without it |
 | `android.permission.health.WRITE_EXERCISE` | Saves an activity as an exercise session | Only when the user asks to save an activity |
 | `android.permission.health.WRITE_DISTANCE` | Writes the activity distance | Same |
 | `android.permission.health.WRITE_TOTAL_CALORIES_BURNED` | Writes the activity calories | Same |
 
 Suggested declaration text (edit to match the final UI):
 
-> Cercis reads steps, sleep and optional body weight from Health Connect so the Health screen can show them
+> Cercis reads steps, sleep and optional body weight and blood pressure from Health Connect so the Health screen can show them
 > where the app has no data of its own. It writes an exercise session, its distance and its calories only when the
 > user asks to save an activity. The data is shown in the app and stored on the phone. It is not sent to Tufein, sold,
 > or used for advertising, credit, insurance or employment decisions. The user can revoke each permission in Health
