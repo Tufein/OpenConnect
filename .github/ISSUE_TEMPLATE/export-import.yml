@@ -1,0 +1,39 @@
+name: Export import
+description: Share the report after importing a Garmin Connect or Strava export, so the reader can be checked against real files.
+labels: ["hardware-trial", "import"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Garmin and Strava do not describe the field names in their exports, so the archive import was built from public
+        descriptions. When an import met files it did not know or could not read, the import card shows *Copy report*:
+        counts, file name patterns and the names of the fields it found, no values and no addresses. Read it before you
+        paste it, and never attach the export itself.
+  - type: dropdown
+    id: export
+    attributes:
+      label: Which export?
+      options:
+        - Garmin Connect (data management, export your data)
+        - Strava (bulk export)
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Cercis version
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The report from Copy report
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: missing
+    attributes:
+      label: What you expected to see and did not
+      description: For example "my sleep before 2024" or "the names of my rides". No health values, please.

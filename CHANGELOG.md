@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.44.0: meedoen is makkelijker
+
+Deze versie verandert niets aan wat de app doet. Ze maakt het makkelijker om mee te helpen en om een probleem zo te melden dat het opgelost kan worden (L3, L4, I7). Er is geen schemawijziging en er gaat niets het netwerk op.
+
+[Release notes](docs/releases/v1.44.0.md)
+
 ## v1.43.0: hartslag naar Health Connect
 
 Cercis stuurde je activiteiten al naar Health Connect als training, met afstand en calorieën. Nu gaat ook **de hartslag van elke activiteit** mee, als je dat toestaat (D7). Andere apps die Health Connect lezen (Google Fit, Samsung Health, een app van je zorgverzekeraar) zien dan je hartslag tijdens die training. Het is optioneel: zonder die toestemming blijft alles zoals het was. Er is geen …

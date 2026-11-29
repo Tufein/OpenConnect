@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.43.0, 2026-11-29)
+## 1. Waar we staan (v1.44.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.44.0: meedoen is makkelijker.** `CONTRIBUTING.md` zegt per soort toevoeging (horlogemodel, thema, taal,
+  bron, tabel, scherm) wat je verandert en welke test je tegenhoudt; drie meldingsformulieren (hardwareproef, horloge via
+  Bluetooth, export-import) vragen precies wat helpt en nooit gezondheidswaarden; de README heeft dit plan kort in het
+  Engels (L3, L4, I7).
 - **Sinds v1.43.0: hartslag naar Health Connect.** Sta je het (optioneel) toe, dan gaat de hartslag van elke activiteit
   mee met de training: één meting per vijf seconden, alleen tijdens de activiteit, hoogstens 3000. Wat al verstuurd was,
   gaat één keer opnieuw met hartslag (D7, deel 1).
@@ -335,7 +339,7 @@ de contrasttest.
 | I4 | Duits en Frans **native nagekeken** | Lijst met nagekeken schermen in `LANGUAGES.md` | M | ❓ moedertaalsprekers |
 | I5 | Installatiegids met schermafbeeldingen van een echte telefoon | `INSTALL.md` met echte beelden | S | ❓ Stefan |
 | I6 | ✅ v1.27.0 **Obtainium in één tik:** een link die de repository al invult, en een filter voor de juiste APK dat een test bewaakt (de QR-code is weggelaten: de link werkt op de telefoon zelf) | Test op de link | S | — |
-| I7 | Engelstalige korte versie van dit plan in de README | Linkcontrole | S | — |
+| I7 | ✅ v1.44.0 Engelstalige korte versie van dit plan in de README | Linkcontrole | S | — |
 
 ### J. De server
 
@@ -363,8 +367,8 @@ de contrasttest.
 |---|-----|----------------------------|------|----------|
 | L1 | ✅ v1.14.0 **Zo werk je verder:** paragraaf 9 legt stap voor stap uit hoe je bouwt, test en een release maakt | Een release volgens die stappen | S | — |
 | L2 | `ARCHITECTURE.md` bij met de opsplitsing van AppViewModel | Linkcontrole | S | A5 |
-| L3 | **Bijdragersgids per onderwerp:** een horlogemodel, een thema, een taal of een bron toevoegen | Elke gids verwijst naar de test die je moet uitbreiden | S | — |
-| L4 | Sjablonen voor meldingen per bron (de *Hardwaretest* bestaat) | Sjablonen in `.github/ISSUE_TEMPLATE` | S | — |
+| L3 | ✅ v1.44.0 **Bijdragersgids per onderwerp:** een horlogemodel, een thema, een taal of een bron toevoegen | Elke gids verwijst naar de test die je moet uitbreiden | S | — |
+| L4 | ✅ v1.44.0 Sjablonen voor meldingen per bron (de *Hardwaretest* bestaat) | Sjablonen in `.github/ISSUE_TEMPLATE` | S | — |
 
 ## 5. De ladder
 
@@ -409,8 +413,9 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.41.0** ✅ | Bloeddruk | Met de hand of uit Health Connect, met de ESC-indeling van 2024, het gemiddelde van 30 dagen en ochtend en avond apart; schema 9 met migratietest, in de back-up en het open formaat (D5) | M |
 | **v1.42.0** ✅ | Agenda op het horloge | Met je toestemming (standaard uit) titel, plaats en tijden van de afspraken van vandaag en morgen, in het uurwerk van het horloge, binnen één protobufdeel; met nepwatch getest (B4) | M |
 | **v1.43.0** ✅ | Hartslag naar Health Connect | De hartslag van elke activiteit gaat met de training mee als je het toestaat; wat al verstuurd was één keer opnieuw (D7) | S/M |
-| **v1.44.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.45.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.44.0** ✅ | Meedoen | Bijdragersgids per onderwerp met de test die je tegenhoudt (L3), meldingsformulieren per bron (L4), het plan kort in het Engels in de README (I7) | S |
+| **v1.45.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.46.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -436,13 +441,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.44.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.44.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.45.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.45.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
-| Nu (v1.43.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Een route via USB naar het horloge sturen en zeggen of hij onder *Navigatie, Parcours* staat en te volgen is (B8). Op de horlogekaart *Agenda op het horloge* aanzetten en kijken of de afspraken van vandaag en morgen in de agenda-widget van het horloge staan, op de juiste tijd (B4). Muziekbediening later (B6) | Het protocol is alleen op een echt horloge te bevestigen |
+| Nu (v1.44.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Een route via USB naar het horloge sturen en zeggen of hij onder *Navigatie, Parcours* staat en te volgen is (B8). Op de horlogekaart *Agenda op het horloge* aanzetten en kijken of de afspraken van vandaag en morgen in de agenda-widget van het horloge staan, op de juiste tijd (B4). Muziekbediening later (B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.45.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.46.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -587,6 +592,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v1.44.0 | Meedoen: `CONTRIBUTING.md` met een tabel per toevoeging (horlogemodel, thema, taal, bron, tabel, scherm) en de test die haar bewaakt; `.github/ISSUE_TEMPLATE/hardware.yml` bijgewerkt (WHOOP en Hume weg, nieuwe bronnen erbij), nieuw `watch-bluetooth.yml` (functie, model en softwareversie, het logboek van de horlogekaart) en `export-import.yml` (het rapport van *Rapport kopiëren*); de README heeft *The plan in short*; geen appwijziging buiten het versienummer |
 
 ## 9. Hoe releases werken
 

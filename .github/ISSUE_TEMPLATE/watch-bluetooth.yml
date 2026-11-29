@@ -1,0 +1,63 @@
+name: Watch over Bluetooth
+description: A feature on the Garmin watch did or did not work (notifications, find my phone, calendar, battery, sync).
+labels: ["hardware-trial", "watch"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. These features follow Gadgetbridge's description of the Garmin protocol and were tested against a
+        fake watch; only a real watch can confirm them. The log on the watch card names the messages the watch sent and
+        how the app answered. It never holds the text of a notification, a calendar title or a health value.
+        Read it before you paste it.
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Which feature?
+      options:
+        - Notifications on the watch
+        - Find my phone
+        - Calendar on the watch
+        - Watch battery on the card
+        - Sync over Bluetooth
+        - Live heart rate from the watch
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: watch
+    attributes:
+      label: Watch model and software version (Settings, System, About on the watch)
+      placeholder: fenix 8 47 mm, 20.26
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone (make, model and Android version) and Cercis version
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - It worked as described
+        - It worked, with something odd
+        - It did not work
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did, what the watch showed, what you expected
+      description: For the calendar, say whether the appointments were on the right day and time, not what they are.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: The log from the watch card
+      description: On the Watch tab, the Bluetooth card's log (or Settings, Share diagnostics). Paste it as text.
+      render: text
+    validations:
+      required: true
