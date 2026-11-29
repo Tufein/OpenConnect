@@ -1825,4 +1825,32 @@
         <item quantity="other">Calculé sur %1$d jours avec une valeur, du %2$s au %3$s. La dernière : %4$s.</item>
     </plurals>
     <string name="why_trend">La tendance compare la moyenne des %1$d dernières mesures aux %1$d d\'avant ; moins de %2$d%% de changement est stable.</string>
+    <string name="bp_title">Tension artérielle</string>
+    <string name="bp_none">Saisis une mesure ci-dessous, ou laisse Health Connect apporter les mesures de ton tensiomètre.</string>
+    <string name="bp_low">Basse</string>
+    <string name="bp_not_raised">Non élevée</string>
+    <string name="bp_raised">Élevée</string>
+    <string name="bp_high">Haute</string>
+    <string name="bp_pulse_value">pouls %1$d</string>
+    <plurals name="bp_average">
+        <item quantity="one">30 derniers jours : %1$d mesure, en moyenne %2$s (%3$s)</item>
+        <item quantity="many">30 derniers jours : %1$d mesures, en moyenne %2$s (%3$s)</item>
+        <item quantity="other">30 derniers jours : %1$d mesures, en moyenne %2$s (%3$s)</item>
+    </plurals>
+    <string name="bp_morning">matins %1$s</string>
+    <string name="bp_evening">soirs %1$s</string>
+    <string name="bp_delete">Retirer</string>
+    <string name="bp_systolic">Haut</string>
+    <string name="bp_diastolic">Bas</string>
+    <string name="bp_pulse">Pouls</string>
+    <string name="bp_save">Enregistrer la mesure</string>
+    <string name="bp_problem_range">Ça ne peut pas être juste : haut 50 à 300, bas 30 à 200, pouls 20 à 250. Rien n\'a été enregistré.</string>
+    <string name="bp_problem_order">Le chiffre du haut doit être plus élevé que celui du bas. Rien n\'a été enregistré.</string>
+    <string name="bp_note">Catégories des cardiologues européens (ESC 2024) : non élevée sous 120/70, élevée jusqu\'à 139/89, haute à partir de 140/90. Un repère, pas un diagnostic : ton médecin décide. Rien ne quitte ton téléphone.</string>
+    <string name="health_more_permissions">Autoriser plus (tension)</string>
+    <plurals name="health_read_pressures">
+        <item quantity="one">et %1$d mesure de tension.</item>
+        <item quantity="many">et %1$d mesures de tension.</item>
+        <item quantity="other">et %1$d mesures de tension.</item>
+    </plurals>
 </resources>

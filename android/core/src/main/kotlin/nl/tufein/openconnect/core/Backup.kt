@@ -122,6 +122,8 @@ object Backup {
             put("body", JsonArray(repo.listBody(FAR_PAST, FAR_FUTURE).map(::bodyJson)))
             // v1.1.0: the water the person logged, one row per day. Older app versions simply skip it.
             put("water", JsonArray(repo.listWater(FAR_PAST, FAR_FUTURE).map(::waterJson)))
+            // v1.41.0: blood pressure readings, typed in or from Health Connect. Older app versions simply skip it.
+            put("bloodPressure", JsonArray(repo.listBloodPressure(Instant.EPOCH, BP_FAR_FUTURE).map(::bloodPressureJson)))
             put("samples", buildJsonArray { repo.listSamples(FAR_PAST, FAR_FUTURE).forEach { add(sampleJson(it)) } })
             // v0.17.0: the Oura Ring's days, in their own list. Older app versions simply skip it.
             put("oura", JsonArray(repo.listOuraDays(FAR_PAST, FAR_FUTURE).map { Json.parseToJsonElement(it.toJson()) }))
@@ -147,6 +149,7 @@ object Backup {
         val sleep: List<SleepSummary>
         val body: List<BodyEntry>
         val water: List<WaterEntry>
+        val bloodPressure: List<BloodPressureReading>
         val samples: List<MetricSample>
         val oura: List<nl.tufein.openconnect.core.oura.OuraDay>
         val whoop: List<nl.tufein.openconnect.core.whoop.WhoopDay>
@@ -158,6 +161,7 @@ object Backup {
             sleep = root.list("sleep").map { sleepOf(it.jsonObject) }
             body = root.list("body").map { bodyOf(it.jsonObject) }
             water = root.list("water").map { waterOf(it.jsonObject) }
+            bloodPressure = root.list("bloodPressure").map { bloodPressureOf(it.jsonObject) }
             samples = root.list("samples").map { sampleOf(it.jsonArray) }
             oura = root.list("oura").map { nl.tufein.openconnect.core.oura.OuraDay.fromJson(it.toString()) }
             whoop = root.list("whoop").map { nl.tufein.openconnect.core.whoop.WhoopDay.fromJson(it.toString()) }
@@ -173,6 +177,7 @@ object Backup {
         sleep.forEach(repo::upsertSleep)
         body.forEach(repo::upsertBody)
         water.forEach(repo::upsertWater)
+        bloodPressure.forEach(repo::upsertBloodPressure)
         repo.upsertSamples(samples)
         oura.forEach(repo::upsertOuraDay)
         whoop.forEach(repo::upsertWhoopDay)
@@ -333,6 +338,28 @@ object Backup {
         put("grams", b.grams)
         putOptional(this, "bodyFat", b.bodyFatPct)
     }
+
+    private fun bloodPressureOf(o: JsonObject) = BloodPressureReading(
+        time = try {
+            Instant.parse(o.need("time"))
+        } catch (e: java.time.format.DateTimeParseException) {
+            throw BackupException("a blood pressure reading with a damaged time")
+        },
+        systolic = o.int("systolic") ?: throw BackupException("a blood pressure reading without systolic"),
+        diastolic = o.int("diastolic") ?: throw BackupException("a blood pressure reading without diastolic"),
+        pulse = o.int("pulse"),
+        source = o.str("source") ?: BloodPressureReading.SOURCE_HAND,
+    )
+
+    private fun bloodPressureJson(r: BloodPressureReading) = buildJsonObject {
+        put("time", r.time.toString())
+        put("systolic", r.systolic)
+        put("diastolic", r.diastolic)
+        putOptional(this, "pulse", r.pulse)
+        put("source", r.source)
+    }
+
+    private val BP_FAR_FUTURE: Instant = Instant.parse("2200-01-01T00:00:00Z")
 
     private fun waterOf(o: JsonObject) = WaterEntry(
         date = date(o.need("date")),

@@ -948,6 +948,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // The band and the trends need more than the 30 days the charts show; the years need every day there is.
         val recent = repo.listDaily(today.minusDays(HEALTH_HISTORY_DAYS), today)
         val years = HealthYearsCalculator.compute(repo.listDaily(FIRST_DAY, today), repo.listSleep(FIRST_DAY, today))
+        val now = Instant.now()
+        val pressures = repo.listBloodPressure(now.minus(java.time.Duration.ofDays(nl.tufein.openconnect.core.BloodPressure.DAYS)), now)
         _health.value = HealthState(
             loaded = true,
             years = years,
@@ -961,6 +963,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             sleepScores = container.stats.sleepScoreSeries(start, today),
             body = repo.listBody(start, today),
             water = repo.listWater(start, today),
+            bloodPressure = pressures.asReversed(),
+            bloodPressureSummary = nl.tufein.openconnect.core.BloodPressure.summary(pressures, now),
+            bloodPressureProblem = _health.value.bloodPressureProblem,
         )
     }
 
@@ -1429,6 +1434,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** The weight the person typed on Health; storing it reloads the screens (the card and the trend). */
     fun saveBody(kg: Double, fatPct: Double?) = io {
         repo.upsertBody(BodyEntry(LocalDate.now(), Math.round(kg * 1000).toInt(), fatPct))
+        container.dataChanged.tryEmit(Unit)
+    }
+
+    /**
+     * v1.41.0 (D5): a blood pressure reading typed on Health, stored at this moment (whole seconds). A reading that cannot
+     * be right (a typo, the two numbers swapped) is refused and the card says why; nothing is stored then.
+     */
+    fun saveBloodPressure(systolic: Int, diastolic: Int, pulse: Int?) = io {
+        val problem = nl.tufein.openconnect.core.BloodPressure.check(systolic, diastolic, pulse)
+        _health.update { it.copy(bloodPressureProblem = problem) }
+        if (problem != null) return@io
+        val now = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+        repo.upsertBloodPressure(nl.tufein.openconnect.core.BloodPressureReading(now, systolic, diastolic, pulse))
+        container.dataChanged.tryEmit(Unit)
+    }
+
+    fun deleteBloodPressure(time: Instant) = io {
+        repo.deleteBloodPressure(time)
         container.dataChanged.tryEmit(Unit)
     }
 

@@ -123,6 +123,23 @@ data class BodyEntry(
 }
 
 /**
+ * One blood pressure reading (v1.41.0, D5): typed in on the Health tab or read from Health Connect. [time] identifies it, so
+ * storing a reading with the same moment again replaces it. Pressures in mmHg, [pulse] in beats per minute.
+ */
+data class BloodPressureReading(
+    val time: Instant,
+    val systolic: Int,
+    val diastolic: Int,
+    val pulse: Int? = null,
+    val source: String = SOURCE_HAND,
+) {
+    companion object {
+        const val SOURCE_HAND = "hand"
+        const val SOURCE_HEALTH_CONNECT = "healthconnect"
+    }
+}
+
+/**
  * Water the person logged for one day (v1.1.0). Garmin does not offer water in the API, so this stays a local figure:
  * a running total per day, not a list of drinks. Storing the same day again replaces the total.
  */

@@ -33,7 +33,7 @@ interface HealthSettings {
 sealed interface HealthMessage {
     data class Exported(val sent: Int, val skipped: Int) : HealthMessage
 
-    data class Imported(val days: Int, val nights: Int, val weights: Int = 0) : HealthMessage
+    data class Imported(val days: Int, val nights: Int, val weights: Int = 0, val pressures: Int = 0) : HealthMessage
 
     data class Failed(val detail: String?) : HealthMessage
 }
@@ -105,8 +105,8 @@ class HealthConnectController(
 
     fun importNow() = run {
         val r = sync.import()
-        if (r.daysFilled + r.nightsFilled + r.weightsFilled > 0) onDataChanged()
-        HealthMessage.Imported(r.daysFilled, r.nightsFilled, r.weightsFilled)
+        if (r.total > 0) onDataChanged()
+        HealthMessage.Imported(r.daysFilled, r.nightsFilled, r.weightsFilled, r.bloodPressureFilled)
     }
 
     /**
@@ -122,7 +122,7 @@ class HealthConnectController(
                 null
             } else {
                 val r = sync.import(days)
-                val added = r.daysFilled + r.nightsFilled + r.weightsFilled
+                val added = r.total
                 if (added > 0) {
                     onDataChanged()
                     onSynced(SyncLogEntry(Instant.now(), SyncLog.SOURCE_HEALTH, ok = true, added = added))

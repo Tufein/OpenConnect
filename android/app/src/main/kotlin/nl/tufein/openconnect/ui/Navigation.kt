@@ -448,7 +448,7 @@ fun OpenConnectRoot(
                     onEmptyTrash = vm::emptyTrash,
                 )
             }
-            composable(Tab.Health.route) { HealthScreen(health, vm::loadDemo, onImport, padding, focus = healthFocus, onFocusDone = { healthFocus = null }, onSaveBody = vm::saveBody, onAddWater = vm::addWater) }
+            composable(Tab.Health.route) { HealthScreen(health, vm::loadDemo, onImport, padding, focus = healthFocus, onFocusDone = { healthFocus = null }, onSaveBody = vm::saveBody, onAddWater = vm::addWater, onSaveBloodPressure = vm::saveBloodPressure, onDeleteBloodPressure = vm::deleteBloodPressure) }
             composable(Tab.Insights.route) {
                 InsightsScreen(
                     tab = insightsTab,

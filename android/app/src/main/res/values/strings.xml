@@ -1826,4 +1826,31 @@
         <item quantity="other">Worked out from %1$d days with a value, from %2$s to %3$s. The latest: %4$s.</item>
     </plurals>
     <string name="why_trend">The trend compares the average of the last %1$d readings with the %1$d before; a change under %2$d%% is stable.</string>
+    <!-- v1.41.0 D5 blood pressure -->
+    <string name="bp_title">Blood pressure</string>
+    <string name="bp_none">Type a reading below, or let Health Connect bring the readings of your monitor.</string>
+    <string name="bp_low">Low</string>
+    <string name="bp_not_raised">Not raised</string>
+    <string name="bp_raised">Raised</string>
+    <string name="bp_high">High</string>
+    <string name="bp_pulse_value">pulse %1$d</string>
+    <plurals name="bp_average">
+        <item quantity="one">Last 30 days: %1$d reading, on average %2$s (%3$s)</item>
+        <item quantity="other">Last 30 days: %1$d readings, on average %2$s (%3$s)</item>
+    </plurals>
+    <string name="bp_morning">mornings %1$s</string>
+    <string name="bp_evening">evenings %1$s</string>
+    <string name="bp_delete">Remove</string>
+    <string name="bp_systolic">Upper</string>
+    <string name="bp_diastolic">Lower</string>
+    <string name="bp_pulse">Pulse</string>
+    <string name="bp_save">Save reading</string>
+    <string name="bp_problem_range">That cannot be right: upper 50 to 300, lower 30 to 200, pulse 20 to 250. Nothing was saved.</string>
+    <string name="bp_problem_order">The upper number must be higher than the lower one. Nothing was saved.</string>
+    <string name="bp_note">Categories of the European cardiologists (ESC 2024): not raised below 120/70, raised up to 139/89, high from 140/90. A guide, not a diagnosis: your doctor decides. Nothing leaves your phone.</string>
+    <string name="health_more_permissions">Allow more (blood pressure)</string>
+    <plurals name="health_read_pressures">
+        <item quantity="one">and %1$d blood pressure reading.</item>
+        <item quantity="other">and %1$d blood pressure readings.</item>
+    </plurals>
 </resources>

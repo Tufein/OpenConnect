@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.40.0, 2026-11-29)
+## 1. Waar we staan (v1.41.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.41.0: bloeddruk.** Een kaart op Gezondheid om een meting te typen, en metingen van een bloeddrukmeter via
+  Health Connect (optionele toestemming). De ESC-indeling van 2024, het gemiddelde van 30 dagen en ochtend en avond
+  apart. Schema 9 (een tabel `blood_pressure`), in de back-up en het open formaat (D5).
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -255,7 +258,7 @@ versie waarin het uitkwam.
 | D2 | ✅ v1.21.0 **HRV-nacht** als grafiek met je eigen normale band | Tests op de band | S | — |
 | D3 | **Slaapregelmaat** (Sleep Regularity Index) naast het slaapritme | Tests op bekende patronen | S | de nachten moeten hun begin- en eindtijd bewaren (nu alleen de duur) |
 | D4 | ✅ v1.26.0 **Ziek of geblesseerd** als dag in het dagboek: het schema pauzeert (een week met drie zieke dagen telt niet als gemist) en het advies is rust; de vormberekening zelf blijft zoals ze was | Tests op plan en vorm | M | — |
-| D5 | **Bloeddruk** met de hand invoeren en uit Health Connect lezen, met schemamigratie en back-up | Migratietest vanaf elke schemaversie | M | — |
+| D5 | ✅ v1.41.0 (schema 9) **Bloeddruk** met de hand invoeren en uit Health Connect lezen, met schemamigratie en back-up | Migratietest vanaf elke schemaversie | M | — |
 | D6 | ✅ v1.21.0 **Ademhaling en SpO2** als trend met eerlijke grenzen en een "geen meting"-regel | Tests op lege en echte reeksen | S | — |
 | D7 | **Health Connect schrijven:** ook trainingen en hartslag, niet alleen stappen, slaap en gewicht | Fake Health Connect-client | M | proef op een echte telefoon |
 | D8 | **Dagen uit de Garmin-export** (het oude M14b): stappen, rusthartslag en slaap waar de app nog niets heeft | Lezer pas na een echt rapport | M | ❓ Stefans export en *Rapport kopiëren* |
@@ -397,8 +400,9 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.38.0** ✅ | Server op een Pi | Docker-image voor amd64 en arm64 als release-bijlage, gebouwd en gestart op eigen hardware; arm64 ook in elke pull-request (J5) | S/M |
 | **v1.39.0** ✅ | Routes naar het horloge | Een GPX-route of een eigen opgenomen activiteit wordt een FIT-parcours, via USB naar het horloge of als bestand; via Bluetooth nog niet (B8) | M |
 | **v1.40.0** ✅ | Waarom zegt de app dit? | Onder elke grafiek: de bron, de grenzen van het oordeel naast je eigen getal, de dagen en wat de trend vergelijkt; een test houdt de grenzen en het oordeel gelijk (F3) | M |
-| **v1.41.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.42.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.41.0** ✅ | Bloeddruk | Met de hand of uit Health Connect, met de ESC-indeling van 2024, het gemiddelde van 30 dagen en ochtend en avond apart; schema 9 met migratietest, in de back-up en het open formaat (D5) | M |
+| **v1.42.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.43.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -424,13 +428,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.41.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.41.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.42.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.42.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
-| Nu (v1.40.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Een route via USB naar het horloge sturen en zeggen of hij onder *Navigatie, Parcours* staat en te volgen is (B8). Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
+| Nu (v1.41.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Een route via USB naar het horloge sturen en zeggen of hij onder *Navigatie, Parcours* staat en te volgen is (B8). Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.42.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.43.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -572,6 +576,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.38.0 | Server op een Pi: `docker-images.yml` (*Server images*, met de hand of vanuit de release met een tag) bouwt het image op `ubuntu-latest` en `ubuntu-24.04-arm`, controleert de architectuur, start het tot `/healthz` antwoordt en hangt `docker save` (versie en `latest`) met `sha256` aan de release; `release.yml` start het na het publiceren met `continue-on-error` en `actions: write`; `ci.yml` kreeg `docker-arm64` naast het ongewijzigde `docker` |
 | v1.39.0 | Routes naar het horloge: `Fit.exportCourse` schrijft een FIT-parcours (file_id type 6, `course` met sport en naam, één lap, timer start, de punten als records met afstand en tijd, timer stop); `Courses.fromGpx` leest trk of rte, `Courses.fromActivity` neemt de punten met een plaats, `thin` houdt hoogstens 3000 punten met de uiteinden, de tijden volgen een rustig tempo per sport; exportformaat `course` op het detailscherm; `RouteCard` op het tabblad Plan met GPX-kiezer, sport, USB en opslaan; via `Workouts.send` naar `GARMIN/NewFiles`; geen schemawijziging en niets via het netwerk |
 | v1.40.0 | Waarom zegt de app dit?: `Why.bands` zet de grenzen van elk oordeel als gegevens (gemiddelde, afstand tot je normaal voor de huidtemperatuur, laatste waarde tegen je eigen gemiddelde voor HRV); `WhyTest` houdt ze voor elke maat gelijk aan `ChartInsight.verdictOf`; `Why.trendWindow` is nu de enige plek voor het trendvenster; `ChartInsight` kreeg `firstDate` en `latestDate`; `WhyFold` onder `InsightCaption`, dus onder elke grafiek op Gezondheid, Dag en de ring- en bandschermen; de readiness-gewichten komen uit `ReadinessPart`; geen schemawijziging |
+| v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 
 ## 9. Hoe releases werken
 

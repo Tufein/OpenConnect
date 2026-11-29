@@ -67,6 +67,14 @@ interface Repository {
     /** Oldest first, both ends inclusive. */
     fun listBody(start: LocalDate, end: LocalDate): List<BodyEntry>
 
+    /** v1.41.0: one row per moment; storing a reading with the same time again replaces it. */
+    fun upsertBloodPressure(reading: BloodPressureReading)
+
+    /** Oldest first, both ends inclusive. */
+    fun listBloodPressure(from: Instant, to: Instant): List<BloodPressureReading>
+
+    fun deleteBloodPressure(time: Instant)
+
     /** One row per day: storing the same day again replaces the total. */
     fun upsertWater(entry: WaterEntry)
 
@@ -113,6 +121,7 @@ class InMemoryRepository : Repository {
     private val sleeps = HashMap<LocalDate, SleepSummary>()
     private val body = HashMap<LocalDate, BodyEntry>()
     private val water = HashMap<LocalDate, WaterEntry>()
+    private val bloodPressure = java.util.TreeMap<Instant, BloodPressureReading>()
     private val reports = HashMap<Pair<String, String>, StoredReport>()
     private val samples = HashMap<Pair<Metric, Instant>, MetricSample>()
     private val watchFiles = HashMap<String, Long>()
@@ -190,6 +199,17 @@ class InMemoryRepository : Repository {
         water[entry.date] = entry
     }
 
+    override fun upsertBloodPressure(reading: BloodPressureReading) {
+        bloodPressure[reading.time] = reading
+    }
+
+    override fun listBloodPressure(from: Instant, to: Instant): List<BloodPressureReading> =
+        if (from > to) emptyList() else bloodPressure.subMap(from, true, to, true).values.toList()
+
+    override fun deleteBloodPressure(time: Instant) {
+        bloodPressure.remove(time)
+    }
+
     override fun listWater(start: LocalDate, end: LocalDate): List<WaterEntry> =
         water.values.filter { it.date in start..end }.sortedBy { it.date }
 
@@ -243,6 +263,7 @@ class InMemoryRepository : Repository {
         sleeps.clear()
         body.clear()
         water.clear()
+        bloodPressure.clear()
         reports.clear()
         samples.clear()
         watchFiles.clear()
