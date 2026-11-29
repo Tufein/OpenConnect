@@ -54,4 +54,26 @@ class WatchCalendarSwitchScreenTest {
         assertEquals(listOf(true), calls)
         assertTrue(rule.onAllNodesWithText("Without calendar access", substring = true).fetchSemanticsNodes().isEmpty())
     }
+
+    /** v1.45.0 (B6): the music switch sits under the calendar, asks no permission and says what the track needs. */
+    @Test
+    fun theWatchCardSwitchTurnsMusicControlsOnWithoutAPermission() {
+        val calls = mutableListOf<Boolean>()
+        rule.setContent {
+            OpenConnectTheme {
+                WatchScreen(
+                    ui = WatchUi(),
+                    onBack = {}, onSearchUsb = {}, onRead = {}, onScan = {}, onConnect = {}, onStopLive = {}, onSaveLive = {},
+                    onReadFolder = {},
+                    onGarminMusic = { calls += it },
+                )
+            }
+        }
+        rule.onNodeWithTag("watch-music").performScrollTo()
+        assertTrue(rule.onAllNodesWithText("Music controls on the watch").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("With notification access", substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("watch-music").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(true), calls)
+    }
 }

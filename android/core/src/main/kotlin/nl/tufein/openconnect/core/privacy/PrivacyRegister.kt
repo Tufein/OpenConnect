@@ -32,6 +32,8 @@ enum class PrivacySubject(val key: String) {
     WORKOUTS("workouts"),
     /** v1.42.0 (B4): today's and tomorrow's appointments, to the watch's calendar. */
     CALENDAR("calendar"),
+    /** v1.45.0 (B6): what plays on the phone, to the watch's music screen; the watch's buttons work the player. */
+    MUSIC("music"),
     WATCH("watch"),
     HEALTH_CONNECT("health-connect"),
     FILES("files"),
@@ -221,6 +223,8 @@ object PrivacyFields {
     val CALENDAR_TITLE = PrivacyField("CALENDAR_TITLE", "ble.protobuf.calendar_response.events[].title")
     val CALENDAR_LOCATION = PrivacyField("CALENDAR_LOCATION", "ble.protobuf.calendar_response.events[].location")
     val CALENDAR_TIMES = PrivacyField("CALENDAR_TIMES", "ble.protobuf.calendar_response.events[].start_date,end_date,all_day")
+    val MUSIC_TRACK = PrivacyField("MUSIC_TRACK", "ble.gfdi.music_control_entity_update.track.artist,album,title,duration")
+    val MUSIC_PLAYBACK = PrivacyField("MUSIC_PLAYBACK", "ble.gfdi.music_control_entity_update.player.playback_info,volume")
 
     /** Every field once, for tests that check stable keys and wire paths. */
     val all: List<PrivacyField> = listOf(
@@ -232,7 +236,7 @@ object PrivacyFields {
         DIAGNOSTICS, DAILY_METRICS, ACTIVITY_FILE,
         SLEEP_DATA, READINESS_DATA, ACTIVITY_DATA, SPO2_DATA, WORKOUT_DATA, RING_BATTERY, AI_TEXT, RELEASE_JSON,
         APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN, AUTOMATION_SUMMARY, PHONE_TOKEN, PUSH_DATA, PUSH_COUNTS,
-        CALENDAR_TITLE, CALENDAR_LOCATION, CALENDAR_TIMES,
+        CALENDAR_TITLE, CALENDAR_LOCATION, CALENDAR_TIMES, MUSIC_TRACK, MUSIC_PLAYBACK,
     )
 }
 
@@ -247,6 +251,7 @@ object PrivacyRegister {
         notifications(),
         workouts(),
         calendar(),
+        music(),
         watch(),
         healthConnect(),
         files(),
@@ -563,6 +568,32 @@ object PrivacyRegister {
                 trigger = PrivacyTrigger.CONNECT,
                 destination = PrivacyPlace.YOUR_WATCH,
                 sends = listOf(PrivacyFields.CALENDAR_TITLE, PrivacyFields.CALENDAR_LOCATION, PrivacyFields.CALENDAR_TIMES),
+                never = listOf(
+                    PrivacyNever.CONTACTS, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER, PrivacyNever.GPS_POINTS,
+                    PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OTHER_KEYS,
+                ),
+            ),
+        ),
+        stores = listOf(PrivacyStore.MEMORY),
+        requirements = listOf(PrivacyRequirement.USER_ACTION, PrivacyRequirement.WATCH_CONNECTION),
+    )
+
+    /**
+     * v1.45.0 (B6): while the watch is connected, the title, artist, album and length of what plays, whether it plays,
+     * where it is and the media volume go to the watch's music screen over Bluetooth, and its buttons work the phone's
+     * player. Off until switched on; the track needs Android's notification access, the buttons do not. Nothing is
+     * kept, the log only says "playing" or "paused", nothing goes to a server.
+     */
+    private fun music() = PrivacySubjectSpec(
+        subject = PrivacySubject.MUSIC,
+        group = PrivacyGroup.LEAVES_FOR_WATCH,
+        dataSources = emptySet(),
+        operations = listOf(
+            PrivacyOperation(
+                id = "SEND",
+                trigger = PrivacyTrigger.CONNECT,
+                destination = PrivacyPlace.YOUR_WATCH,
+                sends = listOf(PrivacyFields.MUSIC_TRACK, PrivacyFields.MUSIC_PLAYBACK),
                 never = listOf(
                     PrivacyNever.CONTACTS, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER, PrivacyNever.GPS_POINTS,
                     PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OTHER_KEYS,

@@ -113,6 +113,9 @@ interface GarminBleOptions {
 
     /** v1.42.0 (B4): today's and tomorrow's appointments go to the watch when it asks. Off until switched on. */
     var calendar: Boolean
+
+    /** v1.45.0 (B6): the watch's music buttons work the phone's player and its music screen shows what plays. Off until switched on. */
+    var music: Boolean
 }
 
 class InMemoryGarminBleOptions(
@@ -120,6 +123,7 @@ class InMemoryGarminBleOptions(
     override var background: Boolean = false,
     override var findPhone: Boolean = true,
     override var calendar: Boolean = false,
+    override var music: Boolean = false,
 ) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */

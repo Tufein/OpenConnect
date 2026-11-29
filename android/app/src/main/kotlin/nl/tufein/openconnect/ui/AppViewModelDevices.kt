@@ -76,6 +76,9 @@ fun AppViewModel.setGarminFindPhone(on: Boolean) {
 /** v1.42.0 (B4): the calendar for the watch; the screen asks Android's permission before it switches on. */
 fun AppViewModel.setGarminCalendar(on: Boolean) = container.watch.setGarminCalendar(on)
 
+/** v1.45.0 (B6): the watch's music controls; the track on the watch needs the notification access forwarding uses. */
+fun AppViewModel.setGarminMusic(on: Boolean) = container.watch.setGarminMusic(on)
+
 fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
 
 /** Where forwarding stands, the person's choices and what was sent; lives in [AppContainer.forwarding]. */

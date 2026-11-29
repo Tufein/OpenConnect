@@ -75,6 +75,8 @@ class AndroidGarminBleLink(
      * is off. Called on the Bluetooth thread; it reads two days at most.
      */
     private val calendar: (java.time.Instant, java.time.Instant) -> List<nl.tufein.openconnect.core.watch.ble.CalendarItem> = { _, _ -> emptyList() },
+    /** v1.45.0 (B6): the phone's music for this connection, or null while the switch is off; asked once per connection. */
+    private val music: () -> nl.tufein.openconnect.core.watch.ble.PhoneMusic? = { null },
 ) : GarminBleLink {
     companion object {
         private val CLIENT_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -338,6 +340,7 @@ class AndroidGarminBleLink(
         session.onBatteryReported = { level -> CompletableFuture.runAsync { onBattery(level) } }
         session.onFindPhone = { start -> Handler(Looper.getMainLooper()).post { onFindPhone(start) } }
         session.calendar = calendar
+        session.music = runCatching { music() }.getOrNull()
         connection.onNotification = session::onNotification
         connection.onLost = { session.onDisconnected() }
         try {

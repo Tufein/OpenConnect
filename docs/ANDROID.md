@@ -59,6 +59,11 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   connected Garmin watch asks for the calendar, `watch/AndroidCalendarReader.kt` reads today's and tomorrow's occurrences
   (title, place, start, end, all day) from visible calendars, leaving out declined ones, and `core/watch/ble/GarminCalendar.kt`
   answers the watch in one protobuf chunk. Nothing is stored. Refuse it and the watch gets an empty calendar, as before.
+- *Music controls on the watch* (since v1.45.0, off by default) asks no permission. `watch/AndroidPhoneMusic.kt` turns
+  the watch's buttons into media keys (`AudioManager.dispatchMediaKeyEvent`) and the media volume; when notification
+  access is already given it uses the playing app's media session instead (`MediaSessionManager.getActiveSessions` with
+  the notification listener) and passes title, artist, album, length, playing or paused and the position to
+  `core/watch/ble/GarminMusic.kt`, which sends the watch only what changed. Nothing is stored.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

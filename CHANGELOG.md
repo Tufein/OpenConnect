@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.45.0: muziekbediening op het horloge
+
+Je Garmin heeft een muziekscherm met knoppen voor spelen, volgende en volume. Tot nu toe zei Cercis het horloge dat de telefoon dat niet kon. Nu **bedienen die knoppen de muziek op je telefoon**, en ziet het horloge **wat er speelt** (B6). Zet op het tabblad *Horloge*, kaart *Bluetooth*, de schakelaar *Muziekbediening op het horloge* aan. Standaard staat het uit. Er is geen schemawijziging en er …
+
+[Release notes](docs/releases/v1.45.0.md)
+
 ## v1.44.0: meedoen is makkelijker
 
 Deze versie verandert niets aan wat de app doet. Ze maakt het makkelijker om mee te helpen en om een probleem zo te melden dat het opgelost kan worden (L3, L4, I7). Er is geen schemawijziging en er gaat niets het netwerk op.

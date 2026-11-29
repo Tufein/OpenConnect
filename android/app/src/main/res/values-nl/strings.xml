@@ -1849,4 +1849,7 @@
     <string name="watch_calendar_denied">Zonder toegang tot je agenda krijgt het horloge een lege agenda. Je kunt het toestaan in de Android-instellingen van Cercis.</string>
     <string name="privacy_subject_calendar">Agenda op het horloge</string>
     <string name="health_heart_note">Sta je hartslag toe, dan gaat de hartslag van elke activiteit mee: één meting per vijf seconden, alleen tijdens de activiteit. Activiteiten die al verstuurd waren, krijgen hun hartslag bij de volgende automatische verzending, of tik op Activiteiten nu versturen.</string>
+    <string name="watch_music">Muziekbediening op het horloge</string>
+    <string name="watch_music_note">De muziekknoppen van het horloge spelen, pauzeren en verspringen de muziek op deze telefoon en zetten het volume harder of zachter. Met toegang tot meldingen (dezelfde als bij Meldingen op het horloge) toont het horloge ook titel, artiest en album van wat er speelt, via Bluetooth en verder nergens heen. Werkt vanaf de volgende verbinding. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="privacy_subject_music">Muziek op het horloge</string>
 </resources>

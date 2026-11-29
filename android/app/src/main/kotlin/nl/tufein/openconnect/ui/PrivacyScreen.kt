@@ -354,6 +354,7 @@ private fun subjectName(subject: PrivacySubject): String = stringResource(
         PrivacySubject.NOTIFICATIONS -> R.string.privacy_subject_notifications
         PrivacySubject.WORKOUTS -> R.string.source_workouts_to_watch
         PrivacySubject.CALENDAR -> R.string.privacy_subject_calendar
+        PrivacySubject.MUSIC -> R.string.privacy_subject_music
         PrivacySubject.WATCH -> R.string.source_watch
         PrivacySubject.HEALTH_CONNECT -> R.string.source_health_connect
         PrivacySubject.FILES -> R.string.privacy_subject_files

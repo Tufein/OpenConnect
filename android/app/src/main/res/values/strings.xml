@@ -1860,4 +1860,8 @@
     <string name="privacy_subject_calendar">Calendar on the watch</string>
     <!-- v1.43.0 D7 heart rate to Health Connect -->
     <string name="health_heart_note">If you allow heart rate, each activity\'s heart rate goes along with it: one reading every five seconds, only during the activity. Activities sent before get their heart rate with the next automatic send, or tap Send activities now.</string>
+    <!-- v1.45.0 B6 music controls on the watch -->
+    <string name="watch_music">Music controls on the watch</string>
+    <string name="watch_music_note">The watch\'s music buttons play, pause, skip and change the volume of the music on this phone. With notification access (the same as Notifications on the watch) the watch also shows the title, artist and album of what plays, over Bluetooth and nothing else. Takes effect at the next connection. Not tried on a real watch yet.</string>
+    <string name="privacy_subject_music">Music on the watch</string>
 </resources>
