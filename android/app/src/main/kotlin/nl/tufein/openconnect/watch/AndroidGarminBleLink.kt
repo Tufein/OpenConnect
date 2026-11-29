@@ -183,6 +183,50 @@ class AndroidGarminBleLink(
         }
     }
 
+    override suspend fun findWatch(
+        watch: GarminBleWatch,
+        onRinging: (Boolean) -> Unit,
+        onStep: (GarminStep) -> Unit,
+    ): WatchRinger = withContext(Dispatchers.IO) {
+        // Notifications already keep a connection open: ask over it, the watch has room for one phone only.
+        registry.sharedFor(watch.address)?.let { live ->
+            if (live.ring(true, onRinging)) {
+                return@withContext object : WatchRinger {
+                    override fun stop() {
+                        live.ring(false, onRinging)
+                    }
+
+                    override fun close() {
+                        live.ring(false, null)
+                    }
+                }
+            }
+        }
+        val sync = registry.beginSync()
+        val link = try {
+            establish(watch, onStep, notifications = null, log = { diagnostics("find my watch: $it") })
+        } catch (e: Throwable) {
+            sync.close()
+            throw e
+        }
+        link.session.onWatchRinging = onRinging
+        if (!link.session.findWatch(true)) {
+            link.shutdown()
+            sync.close()
+            throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The watch did not finish its handshake")
+        }
+        object : WatchRinger {
+            override fun stop() {
+                link.session.findWatch(false)
+            }
+
+            override fun close() {
+                link.shutdown()
+                sync.close()
+            }
+        }
+    }
+
     override suspend fun openHeartRate(
         watch: GarminBleWatch,
         onBpm: (bpm: Int, restingBpm: Int?) -> Unit,
@@ -250,6 +294,10 @@ class AndroidGarminBleLink(
                 finishSync = { link.session.finishSync() },
                 refreshBattery = { askBattery(link.session) },
                 startHeartRate = { onBpm, onEnded -> link.session.startHeartRate(onBpm, onEnded) },
+                ring = { start, onRinging ->
+                    link.session.onWatchRinging = onRinging ?: {}
+                    onRinging == null || link.session.findWatch(start)
+                },
             ),
         )
         link.session.onEnded = { error ->

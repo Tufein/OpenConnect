@@ -85,6 +85,11 @@ fun AppViewModel.setGarminCalendar(on: Boolean) = container.watch.setGarminCalen
 /** v1.45.0 (B6): the watch's music controls; the track on the watch needs the notification access forwarding uses. */
 fun AppViewModel.setGarminMusic(on: Boolean) = container.watch.setGarminMusic(on)
 
+/** v1.53.0 (B13): the phone makes the current watch ring, and stops it. */
+fun AppViewModel.findMyWatch() = container.watch.findMyWatch()
+
+fun AppViewModel.stopFindMyWatch() = container.watch.stopFindMyWatch()
+
 /** v1.51.0: the weather for the watch's weather widget, looked up on the phone (Open-Meteo); needs no permission, the watch names the place. */
 fun AppViewModel.setGarminWeather(on: Boolean) = container.watch.setGarminWeather(on)
 

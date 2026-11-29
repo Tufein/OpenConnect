@@ -21,15 +21,15 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Muziekbediening en wat er speelt | MUSIC_CONTROL 5041, CAPABILITIES 5042, ENTITY_UPDATE 5049 | ✅ v1.45.0, standaard uit | nog te bevestigen |
 | **Weer** | WEATHER_REQUEST 5014 met FIT 5011 en 5012, en protobuf-webvragen naar Garmins weerserver | ✅ v1.51.0, standaard uit | nog te bevestigen |
 | Routes naar het horloge | FIT-course; via USB en als bestand, via Bluetooth nog niet | ✅ v1.39.0 (USB) | nog te bevestigen |
+| **Zoek mijn horloge** (vanaf de telefoon) | protobuf `find_my_watch_service` | ✅ v1.53.0 | nog te bevestigen |
 | Live hartslag, meer dan één horloge | GFDI-berichten, per-horloge instellingen | ✅ v0.40.0 (live hartslag), v1.47.0 (meer horloges) | deels |
 
 ## Wat Connect doet en Cercis (nog) niet
 
 | Wat | Hoe Garmin het doet | Waarom niet | Te bouwen? |
 |---|---|---|---|
-| **Spelernaam op het muziekscherm** | `MusicControlEntityUpdate`, entiteit *player*, attribuut *name* | Alleen de titel, artiest, album, duur, afspeelregel en volume gaan nu mee | **Ja, v1.52.0** (zekere vorm: een tekst) |
+| **Spelernaam op het muziekscherm** | `MusicControlEntityUpdate`, entiteit *player*, attribuut *name* | Was er niet; sinds v1.52.0 gaat de naam mee | Gedaan (v1.52.0), op de fenix 8 te bevestigen |
 | Shuffle en herhalen op het muziekscherm | entiteit *queue*, attributen *shuffle* en *repeat* | De negen opdrachten die het horloge kent (`MusicCommand`) bevatten geen shuffle of herhalen, en Android laat een andere app niet vertellen of die staat | Nee: er is geen draad voor |
-| **Zoek mijn horloge** (vanaf de telefoon) | protobuf `GdiFindMyWatch` | Alleen de andere richting bestaat | Ja: voorgesteld voor v1.53.0 |
 | Weer waar het horloge geen plek noemt | horloge noemt zijn plek, of Connect geeft de plek van de telefoon | Nu schrijft het logboek *zonder plek* en stuurt de telefoon niets | Open: eerst een echte weervraag van de fenix 8 zien |
 | Weerwaarschuwingen | WEATHER_ALERT 5015 | Open-Meteo geeft ze niet in het gratis antwoord | Nee |
 | Plek van de telefoon naar het horloge (gps van de telefoon) | protobuf locatiedienst (`onSetGpsLocation`) | Vraagt locatietoestemming en stuurt een plek over Bluetooth; nu antwoordt de app *geen plek* | Open: eerst privacykeuze van Stefan |
@@ -45,7 +45,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 ## Zo lees je dit
 
 - **Bijna alles in de eerste tabel is af.** Wat er mist is geen verbinding, maar bevestiging op het echte horloge.
-- De volgende bouw is klein en zeker: spelernaam (v1.52.0), dan zoek mijn horloge (v1.53.0).
+- De twee kleine bouwsels uit deze lijst zijn af: spelernaam (v1.52.0) en zoek mijn horloge (v1.53.0).
 - De rest wacht op een gegeven van Stefan: wat de fenix 8 bij een weervraag doet (het logboek met regels die met
   `weather:` beginnen), of de telefoonplek naar het horloge mag, en of wekkers en trainingen naar het horloge de moeite
   zijn.

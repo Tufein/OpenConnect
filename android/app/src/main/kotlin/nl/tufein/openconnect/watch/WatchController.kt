@@ -34,6 +34,20 @@ enum class BleBackgroundOutcome { SKIPPED, SYNCED, RETRY, FAILED }
 /** Which card started the sync, so its result shows there. */
 enum class SyncSource { USB, FOLDER, GARMIN_BLE }
 
+/** v1.53.0 (B13): where "find my watch" is: nothing, asking the watch (connecting, waiting for its answer), or the watch rings. */
+enum class WatchFinding { IDLE, ASKING, RINGING }
+
+/**
+ * How long each part of "find my watch" lasts: the watch gets [answerMs] to say it rings (a silent watch ends the round
+ * with [FindFailure.NO_ANSWER]), the round ends [ringMs] after it started (the watch rings for a minute by itself, see
+ * `GarminFindWatch.DEFAULT_TIMEOUT_SEC`), and a stop keeps a connection of its own open [closeGraceMs] so the message
+ * leaves. Tests give short ones.
+ */
+data class FindTimings(val answerMs: Long = 15_000, val ringMs: Long = 65_000, val closeGraceMs: Long = 1_500)
+
+/** Why "find my watch" did not make the watch ring. */
+enum class FindFailure { CANNOT_CONNECT, NO_ANSWER, REFUSED }
+
 /** The Bluetooth sync with a Garmin watch: looking for watches, the one remembered, and how far a connection is. */
 data class GarminBleUi(
     val searching: Boolean = false,
@@ -57,6 +71,9 @@ data class GarminBleUi(
     val weather: Boolean = false,
     /** The last weather the watch was given, or null when none yet. */
     val lastWeather: LastWeather? = null,
+    /** v1.53.0 (B13): the phone asked the current watch to ring. */
+    val finding: WatchFinding = WatchFinding.IDLE,
+    val findFailure: FindFailure? = null,
 )
 
 sealed interface SyncStatus {
@@ -139,6 +156,7 @@ class WatchController(
      * battery reading with it and lets the notification connection move to the new watch.
      */
     private val onWatchChanged: (GarminBleWatch?, GarminBleWatch?) -> Unit = { _, _ -> },
+    private val findTimings: FindTimings = FindTimings(),
 ) {
     private val _state = MutableStateFlow(
         WatchUi(
@@ -304,6 +322,96 @@ class WatchController(
     /** The link gave the watch weather: show when and what. */
     fun refreshWeather() {
         _state.update { it.copy(garmin = it.garmin.copy(lastWeather = garminOptions.lastWeather)) }
+    }
+
+    // ------------------------------------------------------------------------- find my watch (v1.53.0, B13)
+
+    /** One round of "find my watch": the ringer once the link gave it, so the next call can stop or let it go. */
+    private class Finding {
+        @Volatile var ringer: WatchRinger? = null
+        @Volatile var timer: kotlinx.coroutines.Job? = null
+    }
+
+    private var finding: Finding? = null
+
+    /**
+     * v1.53.0 (B13): asks the current watch to ring. The phone connects (or uses the connection notifications already
+     * hold), asks, and waits [FindTimings.answerMs] for the watch to say it rings; a watch that stays silent ends the round with
+     * [FindFailure.NO_ANSWER]. The watch rings by itself for a minute; the round ends then too.
+     */
+    fun findMyWatch() {
+        val watch = _state.value.garmin.remembered ?: return
+        val round = Finding()
+        synchronized(lock) {
+            if (finding != null) return
+            finding = round
+        }
+        _state.update { it.copy(garmin = it.garmin.copy(finding = WatchFinding.ASKING, findFailure = null)) }
+        round.timer = scope.launch {
+            val ringer = try {
+                garminBle.findWatch(
+                    watch,
+                    onRinging = { ringing -> onWatchRinging(round, ringing) },
+                    onStep = { step -> if (isCurrent(round)) _state.update { it.copy(garmin = it.garmin.copy(step = step)) } },
+                )
+            } catch (e: CancellationException) {
+                endFinding(round, null)
+                throw e
+            } catch (e: Exception) {
+                // a link that failed in a way it did not foresee still ends as a message, never as a crash
+                endFinding(round, FindFailure.CANNOT_CONNECT)
+                return@launch
+            }
+            round.ringer = ringer
+            _state.update { it.copy(garmin = it.garmin.copy(step = null)) }
+            if (!isCurrent(round)) {
+                // stopped or answered while the connection was being made: let it go
+                runCatching { ringer.close() }
+                return@launch
+            }
+            delay(findTimings.answerMs)
+            if (isCurrent(round) && _state.value.garmin.finding == WatchFinding.ASKING) {
+                runCatching { ringer.stop() } // in case it only answers late
+                endFinding(round, FindFailure.NO_ANSWER)
+            }
+            delay((findTimings.ringMs - findTimings.answerMs).coerceAtLeast(0))
+            endFinding(round, null)
+        }
+    }
+
+    /** Asks the watch to stop ringing, and ends the round; the connection is let go a moment later so the question leaves. */
+    fun stopFindMyWatch() {
+        val round = synchronized(lock) { finding } ?: return
+        runCatching { round.ringer?.stop() }
+        endFinding(round, null)
+    }
+
+    private fun isCurrent(round: Finding) = synchronized(lock) { finding === round }
+
+    private fun onWatchRinging(round: Finding, ringing: Boolean) {
+        if (!isCurrent(round)) return
+        if (ringing) {
+            _state.update { it.copy(garmin = it.garmin.copy(finding = WatchFinding.RINGING)) }
+        } else {
+            // false while still asking: the watch refused; false while it rings: it stopped, which is nothing to complain about
+            val asking = _state.value.garmin.finding == WatchFinding.ASKING
+            endFinding(round, if (asking) FindFailure.REFUSED else null)
+        }
+    }
+
+    private fun endFinding(round: Finding, failure: FindFailure?) {
+        synchronized(lock) {
+            if (finding !== round) return
+            finding = null
+        }
+        // the round's own timer has nothing left to do (when it is the one ending the round, this is its last step)
+        round.timer?.cancel()
+        _state.update { it.copy(garmin = it.garmin.copy(finding = WatchFinding.IDLE, findFailure = failure, step = null)) }
+        val ringer = round.ringer ?: return
+        scope.launch {
+            delay(findTimings.closeGraceMs)
+            runCatching { ringer.close() }
+        }
     }
 
     /** Experimental: asks Android to look for the remembered watch about every three hours, with the app closed. */
@@ -600,5 +708,6 @@ class WatchController(
     fun close() {
         stopLive()
         stopFindGarmin()
+        stopFindMyWatch()
     }
 }

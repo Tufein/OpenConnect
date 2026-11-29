@@ -1869,6 +1869,13 @@
     <string name="watch_weather">Weather on the watch</string>
     <string name="watch_weather_note">The watch\'s weather widget gets the weather for the place the watch itself names (about a kilometre exact), looked up on this phone at Open-Meteo, which needs no account. Nothing else about you goes along. Takes effect at the next connection. Not tried on a real watch yet.</string>
     <string name="watch_weather_none">No weather sent to the watch yet. After connecting, open the weather widget on the watch.</string>
+    <string name="watch_find_my_watch">Find my watch</string>
+    <string name="watch_find_my_watch_stop">Stop looking</string>
+    <string name="watch_find_my_watch_asking">Asking the watch to ring…</string>
+    <string name="watch_find_my_watch_ringing">The watch is ringing. Press a button on the watch to stop it, or tap the button above.</string>
+    <string name="watch_find_my_watch_cannot">Could not reach the watch. Is it nearby, with Bluetooth on?</string>
+    <string name="watch_find_my_watch_no_answer">The watch did not answer. It may not support Find my watch.</string>
+    <string name="watch_find_my_watch_refused">The watch said no.</string>
     <string name="watch_weather_last">Last weather sent to the watch: %1$d °C, %2$s, at %3$s</string>
     <string name="watch_weather_last_plain">Last weather sent to the watch: %1$d °C, at %2$s</string>
     <string name="privacy_subject_weather">Weather on the watch</string>

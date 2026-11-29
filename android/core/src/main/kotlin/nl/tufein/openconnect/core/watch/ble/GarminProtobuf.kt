@@ -65,12 +65,15 @@ object GarminProtobuf {
     val BATTERY_QUESTION: ByteArray = field(DEVICE_STATUS_SERVICE, field(BATTERY_REQUEST, ByteArray(0)))
 
     /** The battery question as a GFDI protobuf request, to send when the watch is ready. */
-    fun batteryRequest(requestId: Int): GfdiMessage = GfdiMessage.build(GfdiType.PROTOBUF_REQUEST) {
+    fun batteryRequest(requestId: Int): GfdiMessage = request(requestId, BATTERY_QUESTION)
+
+    /** Any [smart] message (small enough for one piece) as a protobuf request from the phone, which the watch answers. */
+    fun request(requestId: Int, smart: ByteArray): GfdiMessage = GfdiMessage.build(GfdiType.PROTOBUF_REQUEST) {
         short(requestId)
         int(0)
-        int(BATTERY_QUESTION.size)
-        int(BATTERY_QUESTION.size)
-        bytes(BATTERY_QUESTION)
+        int(smart.size)
+        int(smart.size)
+        bytes(smart)
     }
 
     /**
@@ -252,6 +255,7 @@ object GarminProtobuf {
             1 to "connect_iq_http_request", 3 to "connect_iq_image_request", 5 to "raw_resource_request",
             7 to "connect_iq_oauth_request", 9 to "connect_iq_oauth_complete_request", 11 to "open_webpage_notification",
         ),
+        12 to mapOf(1 to "find_request", 2 to "find_response", 3 to "cancel_request", 4 to "cancel_response"),
         13 to mapOf(
             1 to "sync_request", 2 to "sync_response", 3 to "get_location_request",
             5 to "location_updated_set_enabled_request", 7 to "location_updated_notification",

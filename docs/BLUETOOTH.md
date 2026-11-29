@@ -65,6 +65,7 @@ All protocol code is plain Kotlin in `android/core/.../core/watch/ble/`, tested 
 | `GarminWeather.kt` | Weather for the watch's weather widget as FIT records (`weather_conditions`, message 128): one definition, then the records in pieces that fit the watch's packet (v1.51.0). |
 | `GarminWeatherHttp.kt` | The same weather as the JSON of Garmin's weather server, for newer watches that ask with a web address inside a protobuf question; also Garmin's binary JSON and the data-transfer service (v1.51.0). |
 | `ProtoWire.kt` | The little of Protocol Buffers' wire format those questions need. |
+| `GarminFindWatch.kt` | *Find my watch*: the protobuf question that makes the watch ring (`find_my_watch_service`, `find_request` with a timeout) or stop, and how the watch's answers are read (v1.53.0). |
 
 The Android side (`app/.../watch/AndroidGarminBleLink.kt`) does the scanning, pairing (bonding), GATT connection, MTU
 request and notifications, and pushes bytes in and out of the session.

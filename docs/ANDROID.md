@@ -64,6 +64,11 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   access is already given it uses the playing app's media session instead (`MediaSessionManager.getActiveSessions` with
   the notification listener) and passes title, artist, album, length, playing or paused and the position to
   `core/watch/ble/GarminMusic.kt`, which sends the watch only what changed. Nothing is stored.
+- *Find my watch* (since v1.53.0) is a button on the Watch card for the remembered watch; it needs no switch and no
+  permission beyond Bluetooth. `WatchController.findMyWatch` asks through `GarminBleLink.findWatch`, which uses the
+  notification connection when one is open and otherwise opens one of its own, and `core/watch/ble/GarminFindWatch.kt`
+  builds the question. The card says *asking*, *ringing* or why it did not work; the connection is let go afterwards.
+  Nothing is stored and nothing leaves the phone but the command to the watch.
 - *Weather on the watch* (since v1.51.0, off by default) asks no permission: the watch names the place it wants weather
   for, in its own question. The phone looks that place up at Open-Meteo (`core/weather/OpenMeteo.kt`, no account, no key,
   the place rounded to two decimals, at most one request per place per ten minutes) and answers the watch in the way

@@ -41,11 +41,13 @@ import nl.tufein.openconnect.notify.ForwardTrail
 import nl.tufein.openconnect.notify.ForwardUi
 import nl.tufein.openconnect.watch.BleSensor
 import nl.tufein.openconnect.core.watch.BleSync
+import nl.tufein.openconnect.watch.FindFailure
 import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.GarminStep
 import nl.tufein.openconnect.watch.SyncFailure
 import nl.tufein.openconnect.watch.SyncSource
 import nl.tufein.openconnect.watch.SyncStatus
+import nl.tufein.openconnect.watch.WatchFinding
 import nl.tufein.openconnect.watch.WatchInfo
 import nl.tufein.openconnect.watch.WatchUi
 import nl.tufein.openconnect.watch.bluetoothPermissions
@@ -77,6 +79,8 @@ fun WatchScreen(
     onGarminCalendar: (Boolean) -> Unit = {},
     onGarminMusic: (Boolean) -> Unit = {},
     onGarminWeather: (Boolean) -> Unit = {},
+    onFindMyWatch: () -> Unit = {},
+    onStopFindMyWatch: () -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
     /** What forwarding did, line by line, for "What is happening?". */
@@ -163,6 +167,8 @@ fun WatchScreen(
                     calendarDenied = calendarDenied,
                     onMusic = onGarminMusic,
                     onWeather = onGarminWeather,
+                    onFindMyWatch = { withBluetooth(onFindMyWatch) },
+                    onStopFindMyWatch = onStopFindMyWatch,
                     onBackground = onGarminBackground,
                 )
             }
@@ -537,12 +543,37 @@ private fun GarminBleControls(
     calendarDenied: Boolean = false,
     onMusic: (Boolean) -> Unit = {},
     onWeather: (Boolean) -> Unit = {},
+    onFindMyWatch: () -> Unit = {},
+    onStopFindMyWatch: () -> Unit = {},
 ) {
     val g = ui.garmin
     val running = ui.sync is SyncStatus.Running
     g.remembered?.let { watch ->
         PrimaryButton(onClick = { onSync(watch) }, enabled = !running, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.watch_ble_sync, watch.name))
+        }
+        // v1.53.0 (B13): the phone makes this watch ring; while it is asking or ringing the same button stops it
+        val looking = g.finding != WatchFinding.IDLE
+        SecondaryButton(
+            onClick = if (looking) onStopFindMyWatch else onFindMyWatch,
+            enabled = looking || !running,
+            modifier = Modifier.fillMaxWidth().testTag("watch-find-my-watch"),
+        ) { Text(stringResource(if (looking) R.string.watch_find_my_watch_stop else R.string.watch_find_my_watch)) }
+        val line = when {
+            g.finding == WatchFinding.ASKING -> R.string.watch_find_my_watch_asking
+            g.finding == WatchFinding.RINGING -> R.string.watch_find_my_watch_ringing
+            g.findFailure == FindFailure.CANNOT_CONNECT -> R.string.watch_find_my_watch_cannot
+            g.findFailure == FindFailure.NO_ANSWER -> R.string.watch_find_my_watch_no_answer
+            g.findFailure == FindFailure.REFUSED -> R.string.watch_find_my_watch_refused
+            else -> null
+        }
+        if (line != null) {
+            Text(
+                stringResource(line),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (g.findFailure != null && !looking) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("watch-find-my-watch-line"),
+            )
         }
     }
     SecondaryButton(

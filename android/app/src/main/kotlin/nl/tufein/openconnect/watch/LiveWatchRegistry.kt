@@ -24,6 +24,11 @@ class LiveWatchRegistry {
         /** Starts Garmin's real-time heart rate over this open connection; close the result to stop it. */
         val startHeartRate: (onBpm: (Int, Int?) -> Unit, onEnded: (String?) -> Unit) -> AutoCloseable =
             { _, _ -> AutoCloseable { } },
+        /**
+         * v1.53.0 (B13): asks the watch to ring (true) or stop (false) over this open connection, telling [onRinging]
+         * what the watch answers; false when the connection cannot ask. Passing null takes the listener away again.
+         */
+        val ring: (start: Boolean, onRinging: ((Boolean) -> Unit)?) -> Boolean = { _, _ -> false },
     )
 
     @Volatile private var live: Live? = null

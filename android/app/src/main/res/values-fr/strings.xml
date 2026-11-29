@@ -1866,6 +1866,13 @@
     <string name="watch_weather">Météo sur la montre</string>
     <string name="watch_weather_note">Le widget météo de la montre reçoit la météo du lieu que la montre indique elle-même (à un kilomètre près), demandée depuis ce téléphone à Open-Meteo, qui n’a pas besoin de compte. Rien d’autre sur vous n’est envoyé. S’applique à la prochaine connexion. Pas encore essayé sur une vraie montre.</string>
     <string name="watch_weather_none">Aucune météo n’a encore été envoyée à la montre. Après la connexion, ouvrez le widget météo sur la montre.</string>
+    <string name="watch_find_my_watch">Trouver ma montre</string>
+    <string name="watch_find_my_watch_stop">Arrêter la recherche</string>
+    <string name="watch_find_my_watch_asking">On demande à la montre de sonner…</string>
+    <string name="watch_find_my_watch_ringing">La montre sonne. Appuie sur un bouton de la montre pour l’arrêter, ou touche le bouton ci-dessus.</string>
+    <string name="watch_find_my_watch_cannot">La montre n’a pas pu être jointe. Est-elle à proximité, Bluetooth activé ?</string>
+    <string name="watch_find_my_watch_no_answer">La montre n’a pas répondu. Elle ne prend peut-être pas en charge Trouver ma montre.</string>
+    <string name="watch_find_my_watch_refused">La montre a refusé.</string>
     <string name="watch_weather_last">Dernière météo envoyée à la montre : %1$d °C, %2$s, à %3$s</string>
     <string name="watch_weather_last_plain">Dernière météo envoyée à la montre : %1$d °C, à %2$s</string>
     <string name="privacy_subject_weather">Météo sur la montre</string>
