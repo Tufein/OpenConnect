@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.46.0, 2026-11-29)
+## 1. Waar we staan (v1.47.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.47.0: meer dan één horloge.** De app onthoudt de drie horloges die je laatst synchroniseerde; met één tik
+  wordt een ervan het huidige horloge, zonder opnieuw te koppelen. Synchroniseren, meldingen, muziek en de batterij op
+  Home volgen het huidige horloge, en elk horloge houdt zijn eigen batterijmeting (B11).
 - **Sinds v1.46.0: slaapregelmaat.** Nachten bewaren nu wanneer ze begonnen en eindigden (horloge, Garmin-account,
   Health Connect; schema 10), en de kaart *Slaapritme* toont naast de spreiding in lengte de Sleep Regularity Index
   (0 tot 100) met je gewone bedtijd en opstaantijd, uit minstens vijf paren van opeenvolgende dagen (D3).
@@ -248,7 +251,7 @@ versie waarin het uitkwam.
 | B8 | ✅ v1.39.0 (via USB en als FIT-bestand; via Bluetooth nog niet) **Routes naar het horloge:** een GPX wordt een FIT-course en gaat via Bluetooth of USB naar het horloge | Course-FIT tegen de FIT-specificatie; echte proef | L | ❓ of een fenix 8 de course accepteert |
 | B9 | Garmin's nieuwere **protobuf-bestandssync** naast de bestaande GFDI-sync | Nepwatch met opgenomen berichten | L | ❓ een opname van Stefans horloge |
 | B10 | **Profiel en zones uit het horloge** lezen (gewicht, maximale hartslag, zones) en voorstellen om ze over te nemen | Nepwatch; nooit stil overschrijven | M | bevestiging op fenix 8 |
-| B11 | **Meer dan één horloge:** wisselen zonder opnieuw te koppelen, met per horloge een eigen batterij en log | Twee nepwatches in één test | M | — |
+| B11 | ✅ v1.47.0 (met twee echte horloges te bevestigen) **Meer dan één horloge:** wisselen zonder opnieuw te koppelen, met per horloge een eigen batterij | Twee nepwatches in één test | M | — |
 | B12 | USB-proef (T6) en scherm-uit-proef (T8) en batterijproef (T16) uit `PUBLIC_RELEASE.md` | Gedateerde rij in het register | S | ❓ Stefan |
 
 ### C. Training en analyse
@@ -401,7 +404,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.26.0** ✅ | Ziek of geblesseerd | Dagboeklabel Geblesseerd, vrijgestelde planweek, rust als advies (D4) | M |
 | **v1.27.0** ✅ | Retro heatmap en Obtainium | Pixel-heatmap als blokjeskaart (G7), Obtainium in één tik (I6) | S |
 | **v1.28.0** ✅ | Eerlijke coach, deel 2 | Tokens per antwoord en per gesprek (F5), modellenlijst met het nieuwste Claude-model en een test die haar bewaakt (F4) | S |
-| **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3), meer dan één horloge (B11) | L |
+| **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3) | L |
 | **v1.29.0** ✅ | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.30.0** ✅ | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
 | **v1.31.0** ✅ | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
@@ -420,6 +423,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.44.0** ✅ | Meedoen | Bijdragersgids per onderwerp met de test die je tegenhoudt (L3), meldingsformulieren per bron (L4), het plan kort in het Engels in de README (I7) | S |
 | **v1.45.0** ✅ | Horloge praat terug | Muziekknoppen van het horloge bedienen de speler van de telefoon (media-toetsen, of de mediasessie met toegang tot meldingen), het volume van de telefoon, en titel, artiest, album en speeltijd op het horloge; standaard uit, met nepwatch getest (B6) | M |
 | **v1.46.0** ✅ | Slaap | Begin en einde van elke nacht uit het horloge, de Garmin-account en Health Connect (schema 10, in de back-up en het open formaat), en de Sleep Regularity Index met je gewone bedtijd en opstaantijd op de kaart *Slaapritme* (D3) | S/M |
+| **v1.47.0** ✅ | Meer horloges | De drie laatst gebruikte horloges onthouden en met één tik wisselen zonder opnieuw te koppelen; synchroniseren, meldingen, muziek en de batterij volgen het huidige horloge (B11) | M |
 | **later** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
@@ -598,6 +602,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v1.47.0 | Meer horloges: `GarminWatchMemory.others()` en `saveOthers()` (hoogstens drie, als JSON in de voorkeuren onder `garmin_ble_others`), `WatchController.useGarmin`, `forgetOtherGarmin` en een gedeelde `makeCurrent` die het vorige horloge vooraan zet; `forgetGarmin` brengt het vorige terug; `onWatchChanged` laat `SettingsStore.switchWatchBattery` de batterijmeting per adres bewaren en het doorsturen van meldingen opnieuw verbinden |
 | v1.46.0 | Slaap: `SleepSummary` kreeg `start` en `end`; het horloge (eerste en laatste niveauwissel in de slaap-FIT), de Garmin-account (`sleepStartTimestampGMT`, `sleepEndTimestampGMT`) en Health Connect (de langste slaapsessie van de nacht) vullen ze; schema 10 voegt `start_ms` en `end_ms` toe aan `sleep` (oude nachten blijven zonder); back-up en open formaat schrijven `startTime` en `endTime` (optioneel, ISO-8601); `SleepRegularityCalculator` rekent de Sleep Regularity Index (Phillips 2017) per minuut over paren van opeenvolgende dagen, van middag tot middag, met een circulair gemiddelde voor de gewone tijden; grenzen 80 en 60 als eigen keuze |
 | v1.45.0 | Horloge praat terug: `core/watch/ble/GarminMusic.kt` antwoordt op de vraag welke muziekopdrachten de telefoon kan (alle negen, in de volgorde van Gadgetbridge), zet een opdracht van het horloge om naar de speler en stuurt wat er speelt als entiteitsupdate (titel, artiest, album, duur, afspeelregel, volume; alleen wat veranderde, tekst hoogstens 128 bytes); `AndroidPhoneMusic` gebruikt media-toetsen en het mediavolume zonder toestemming, en de mediasessie als toegang tot meldingen er is; schakelaar standaard uit, privacyregister `music`, het logboek zegt alleen *playing* of *paused* |
 | v1.44.0 | Meedoen: `CONTRIBUTING.md` met een tabel per toevoeging (horlogemodel, thema, taal, bron, tabel, scherm) en de test die haar bewaakt; `.github/ISSUE_TEMPLATE/hardware.yml` bijgewerkt (WHOOP en Hume weg, nieuwe bronnen erbij), nieuw `watch-bluetooth.yml` (functie, model en softwareversie, het logboek van de horlogekaart) en `export-import.yml` (het rapport van *Rapport kopiëren*); de README heeft *The plan in short*; geen appwijziging buiten het versienummer |

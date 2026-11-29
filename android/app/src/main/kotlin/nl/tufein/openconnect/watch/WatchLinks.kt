@@ -131,13 +131,32 @@ interface GarminWatchMemory {
     fun load(): GarminBleWatch?
 
     fun save(watch: GarminBleWatch?)
+
+    /** v1.47.0 (B11): the other watches synced before, last used first, without the current one. */
+    fun others(): List<GarminBleWatch> = emptyList()
+
+    fun saveOthers(watches: List<GarminBleWatch>) {}
+
+    companion object {
+        /** How many other watches are kept: enough for a sports watch, an everyday one and a spare. */
+        const val MAX_OTHERS = 3
+    }
 }
 
-class InMemoryGarminWatchMemory(private var watch: GarminBleWatch? = null) : GarminWatchMemory {
+class InMemoryGarminWatchMemory(
+    private var watch: GarminBleWatch? = null,
+    private var others: List<GarminBleWatch> = emptyList(),
+) : GarminWatchMemory {
     override fun load() = watch
 
     override fun save(watch: GarminBleWatch?) {
         this.watch = watch
+    }
+
+    override fun others() = others
+
+    override fun saveOthers(watches: List<GarminBleWatch>) {
+        others = watches
     }
 }
 

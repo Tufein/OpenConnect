@@ -7,7 +7,9 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.46.0.** **New in v1.46.0:** sleep regularity: nights now keep when they began and ended (from the watch,
+> **Status: v1.47.0.** **New in v1.47.0:** more than one watch: the app remembers the Garmins you synced before and
+> switches between them with one tap, without pairing again; sync, notifications, music and the battery on Home follow
+> the current watch ([release notes](docs/releases/v1.47.0.md)). **Since v1.46.0:** sleep regularity: nights now keep when they began and ended (from the watch,
 > the Garmin account and Health Connect), and the sleep rhythm card on Home shows the Sleep Regularity Index with your
 > usual bedtime and wake time ([release notes](docs/releases/v1.46.0.md)). **Since v1.45.0:** music controls on the Garmin watch: switch it on and the watch's music buttons
 > play, pause, skip and change the volume of the music on the phone; with notification access the watch also shows the

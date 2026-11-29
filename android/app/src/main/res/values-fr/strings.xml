@@ -1865,4 +1865,8 @@
     <string name="sleep_regularity_regular">régulière</string>
     <string name="sleep_regularity_mixed">variable</string>
     <string name="sleep_regularity_irregular">irrégulière</string>
+    <string name="watch_others_title">Autres montres</string>
+    <string name="watch_others_use">Utiliser %1$s</string>
+    <string name="watch_others_forget">Oublier</string>
+    <string name="watch_others_note">Les montres que vous avez déjà synchronisées. Il y a toujours une montre actuelle : elle se synchronise, reçoit vos notifications et votre musique, et affiche sa batterie sur l\'accueil. Vos données de toutes restent.</string>
 </resources>

@@ -55,6 +55,12 @@ fun AppViewModel.syncGarmin(watch: GarminBleWatch) = container.watch.syncGarmin(
 
 fun AppViewModel.forgetGarmin() = container.watch.forgetGarmin()
 
+/** v1.47.0 (B11): makes a watch synced before the current one again. */
+fun AppViewModel.useGarmin(watch: nl.tufein.openconnect.watch.GarminBleWatch) = container.watch.useGarmin(watch)
+
+/** v1.47.0 (B11): forgets one of the other watches. */
+fun AppViewModel.forgetOtherGarmin(watch: nl.tufein.openconnect.watch.GarminBleWatch) = container.watch.forgetOtherGarmin(watch)
+
 fun AppViewModel.refreshHealth() = container.health.refresh()
 
 fun AppViewModel.exportHealth() = container.health.exportNow()

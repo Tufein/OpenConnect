@@ -39,6 +39,8 @@ data class GarminBleUi(
     val searching: Boolean = false,
     val found: List<GarminBleWatch> = emptyList(),
     val remembered: GarminBleWatch? = null,
+    /** v1.47.0 (B11): the other watches synced before, last used first; one tap makes one the current watch. */
+    val others: List<GarminBleWatch> = emptyList(),
     val step: GarminStep? = null,
     val error: String? = null,
     /** Switch: mark files as synced on the watch after they were stored. */
@@ -128,11 +130,17 @@ class WatchController(
     /** The sensor that last streamed, and whether the app may start it without a tap. */
     private val liveMemory: LiveSensorMemory = InMemoryLiveSensorMemory(),
     private val liveOptions: LiveOptions = InMemoryLiveOptions(),
+    /**
+     * v1.47.0 (B11): the current watch changed from the first to the second (either may be null). The app moves the
+     * battery reading with it and lets the notification connection move to the new watch.
+     */
+    private val onWatchChanged: (GarminBleWatch?, GarminBleWatch?) -> Unit = { _, _ -> },
 ) {
     private val _state = MutableStateFlow(
         WatchUi(
             garmin = GarminBleUi(
                 remembered = garminMemory.load(),
+                others = garminMemory.others(),
                 archiveAfterRead = garminOptions.archiveAfterRead,
                 background = garminOptions.background,
                 findPhone = garminOptions.findPhone,
@@ -254,9 +262,8 @@ class WatchController(
         stopFindGarmin()
         startSync(watch.name, SyncFailure.NO_FILES, SyncSource.GARMIN_BLE, refreshAfter = false) {
             val opened = garminBle.open(watch) { step -> _state.update { it.copy(garmin = it.garmin.copy(step = step)) } }
-            val remembered = watch.copy(paired = true)
-            garminMemory.save(remembered)
-            _state.update { it.copy(garmin = it.garmin.copy(remembered = remembered, step = null)) }
+            makeCurrent(watch.copy(paired = true))
+            _state.update { it.copy(garmin = it.garmin.copy(step = null)) }
             opened
         }
     }
@@ -308,10 +315,44 @@ class WatchController(
         }
     }
 
-    /** Forgets the remembered watch (Android's pairing stays; remove it in the phone's Bluetooth settings). */
+    /**
+     * Forgets the remembered watch (Android's pairing stays; remove it in the phone's Bluetooth settings). Since v1.47.0
+     * the watch used before it, if there is one, becomes the current watch.
+     */
     fun forgetGarmin() {
-        garminMemory.save(null)
-        _state.update { it.copy(garmin = it.garmin.copy(remembered = null)) }
+        val before = garminMemory.load() ?: return
+        val others = garminMemory.others()
+        val next = others.firstOrNull()
+        garminMemory.save(next)
+        garminMemory.saveOthers(others.drop(1))
+        _state.update { it.copy(garmin = it.garmin.copy(remembered = next, others = others.drop(1))) }
+        onWatchChanged(before, next)
+    }
+
+    /** v1.47.0 (B11): makes [watch], one synced before, the current watch again, without syncing it. */
+    fun useGarmin(watch: GarminBleWatch) {
+        if (_state.value.sync is SyncStatus.Running) return
+        makeCurrent(watch.copy(paired = true))
+    }
+
+    /** v1.47.0 (B11): forgets one of the other watches; the current one stays. */
+    fun forgetOtherGarmin(watch: GarminBleWatch) {
+        val others = garminMemory.others().filter { it.address != watch.address }
+        garminMemory.saveOthers(others)
+        _state.update { it.copy(garmin = it.garmin.copy(others = others)) }
+    }
+
+    /** The current watch becomes [watch]; the one before goes to the front of the others, and the list stays short. */
+    private fun makeCurrent(watch: GarminBleWatch) {
+        val before = garminMemory.load()
+        val others = (listOfNotNull(before) + garminMemory.others())
+            .filter { it.address != watch.address }
+            .distinctBy { it.address }
+            .take(GarminWatchMemory.MAX_OTHERS)
+        garminMemory.save(watch)
+        garminMemory.saveOthers(others)
+        _state.update { it.copy(garmin = it.garmin.copy(remembered = watch, others = others)) }
+        if (before?.address != watch.address) onWatchChanged(before, watch)
     }
 
     private suspend fun runSync(whenEmpty: SyncFailure, open: suspend () -> OpenedWatch): SyncStatus {
