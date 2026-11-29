@@ -48,10 +48,13 @@ class FakeGarminBle(
     var heartRate: (suspend (GarminBleWatch, (Int, Int?) -> Unit, (String?) -> Unit) -> AutoCloseable)? = null,
     /** v1.53.0: what asking the watch to ring does, given the watch and the listener for its answers; null means "cannot". */
     var findWatch: (suspend (GarminBleWatch, (Boolean) -> Unit) -> WatchRinger)? = null,
+    /** v1.54.0: what sending files does, given the watch, the files and the progress listener; null means "cannot". */
+    var upload: (suspend (GarminBleWatch, List<WatchUpload>, (Int) -> Unit) -> UploadReport)? = null,
     // last, so a test can still pass it as the trailing lambda
     var open: suspend (GarminBleWatch, (GarminStep) -> Unit) -> OpenedWatch = { _, _ -> error("not opened") },
 ) : GarminBleLink {
     val findOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
+    val uploadOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
 
     val notifyOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
     val heartRateOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
@@ -79,6 +82,18 @@ class FakeGarminBle(
         val make = findWatch ?: throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "not available")
         onStep(GarminStep.CONNECTING)
         return make(watch, onRinging)
+    }
+
+    override suspend fun upload(
+        watch: GarminBleWatch,
+        files: List<WatchUpload>,
+        onProgress: (Int) -> Unit,
+        onStep: (GarminStep) -> Unit,
+    ): UploadReport {
+        uploadOpened += watch
+        val make = upload ?: throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "not available")
+        onStep(GarminStep.CONNECTING)
+        return make(watch, files, onProgress)
     }
 
     override suspend fun openNotifications(

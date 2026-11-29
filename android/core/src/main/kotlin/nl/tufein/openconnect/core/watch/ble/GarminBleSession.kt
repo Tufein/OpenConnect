@@ -215,6 +215,9 @@ class GarminBleSession(
     private fun heardMillisAgo(): Long? = lastHeardMs.takeIf { it > 0 }?.let { (now().toEpochMilli() - it).coerceAtLeast(0) }
     private var transfer: Transfer? = null
 
+    /** The file the phone is sending to the watch right now, if any (guarded by [lock]); see [upload]. */
+    private var sending: UploadRun? = null
+
     /**
      * The notification conversation, when this session was made with [NotificationOptions]: hand it notifications with
      * [GarminNotifications.post] and [GarminNotifications.remove].
@@ -371,6 +374,7 @@ class GarminBleSession(
         heartRateListener = null
         heartRateSubscribed = false
         pending?.result?.completeExceptionally(error)
+        synchronized(lock) { sending.also { sending = null } }?.result?.completeExceptionally(error)
         hrEnded?.let { callback -> runCatching { callback(if (error.reason == GarminBleException.Reason.CLOSED) null else error.message) } }
         val watching = synchronized(musicLock) { musicWatch.also { musicWatch = null } }
         watching?.let { runCatching { it.close() } }
@@ -525,7 +529,7 @@ class GarminBleSession(
     private fun handle(message: GfdiMessage) {
         if (message.type == GfdiType.RESPONSE) {
             // the watch confirming our protobuf answers is not worth a line each (every 30 s); onResponse logs a refusal
-            if (!isProtobufConfirmation(message)) log("watch answered ${answerText(message)}")
+            if (!isProtobufConfirmation(message) && !isUploadPieceConfirmation(message)) log("watch answered ${answerText(message)}")
         } else if (message.type != GfdiType.FILE_TRANSFER_DATA && message.type != GfdiType.PROTOBUF_REQUEST) {
             // a protobuf question gets a line of its own that names it, below
             log("watch sent ${GfdiType.describe(message.type)}")
@@ -671,6 +675,14 @@ class GarminBleSession(
     private fun isProtobufConfirmation(message: GfdiMessage): Boolean = try {
         val r = message.reader()
         r.short() == GfdiType.PROTOBUF_RESPONSE && r.byte() == GfdiStatus.ACK
+    } catch (e: GfdiFormatException) {
+        false
+    }
+
+    /** The watch confirming a piece of an upload is one of hundreds: the upload logs its own progress, a refusal is logged below. */
+    private fun isUploadPieceConfirmation(message: GfdiMessage): Boolean = try {
+        val r = message.reader()
+        r.short() == GfdiType.FILE_TRANSFER_DATA && r.byte() == GfdiStatus.ACK
     } catch (e: GfdiFormatException) {
         false
     }
@@ -1115,6 +1127,9 @@ class GarminBleSession(
                 }
                 if (size == 0L) finishTransfer(current)
             }
+            GfdiType.CREATE_FILE -> onCreateAnswer(status, r)
+            GfdiType.UPLOAD_REQUEST -> onUploadAnswer(status, r)
+            GfdiType.FILE_TRANSFER_DATA -> onPieceAnswer(status, r)
             GfdiType.SET_FILE_FLAG -> flagAck?.complete(status)
             GfdiType.FIT_DEFINITION, GfdiType.FIT_DATA -> onFitAnswer(original, status, if (r.remaining >= 1) r.byte() else 0)
             else -> if (status != GfdiStatus.ACK) log("watch answered $status to message $original")
@@ -1230,6 +1245,164 @@ class GarminBleSession(
         } finally {
             flagAck = null
         }
+    }
+
+    // ---------------------------------------------------------------------------------- uploads (v1.54.0, B15)
+
+    /** One file on its way to the watch: where it stands, and the future the caller of [upload] waits on. */
+    private inner class UploadRun(val type: GarminFileType, val data: ByteArray, val onProgress: (sent: Int, total: Int) -> Unit) {
+        val result = CompletableFuture<UploadResult>()
+
+        /** Where the piece in flight starts, and where it ends (the offset the watch should ask for next). */
+        var position = 0
+        var end = 0
+        var crc = 0
+
+        /** The next progress line the log gets, in percent: a line per quarter, not one per piece. */
+        var nextLogAt = 25
+        var started = false
+        @Volatile var lastActivity = System.nanoTime()
+
+        fun touch() {
+            lastActivity = System.nanoTime()
+        }
+    }
+
+    /**
+     * Puts [data] on the watch as a file of kind [type] (a course, a workout), as Gadgetbridge does, and returns once the watch
+     * has confirmed the last byte, or says it already has the file. One at a time, and not during a download. [onProgress] gets
+     * the bytes the watch has confirmed and the size. Fails when nothing comes from the watch for [idleTimeoutMs]. Throws
+     * [GarminUploadRefusedException] when the watch says no, and [GarminBleException] when the link fails.
+     */
+    fun upload(
+        type: GarminFileType,
+        data: ByteArray,
+        idleTimeoutMs: Long = 20_000,
+        onProgress: (sent: Int, total: Int) -> Unit = { _, _ -> },
+    ): UploadResult {
+        if (!ready) throw GarminBleException(GarminBleException.Reason.NOT_READY, "The watch is not ready")
+        require(data.isNotEmpty()) { "an empty file cannot be uploaded" }
+        val run = UploadRun(type, data, onProgress)
+        synchronized(lock) {
+            if (closed) throw GarminBleException(GarminBleException.Reason.CLOSED, "The connection is closed")
+            check(sending == null) { "one upload at a time" }
+            check(transfer == null) { "not during a download" }
+            sending = run
+        }
+        log("upload: asking the watch for room for a ${type.label} file of ${data.size} bytes")
+        send(GarminUpload.createFile(data.size, type, java.util.Random(now().toEpochMilli() xor System.nanoTime()).nextLong()))
+        try {
+            while (true) {
+                try {
+                    return run.result.get(250, TimeUnit.MILLISECONDS)
+                } catch (e: TimeoutException) {
+                    val idleMs = (System.nanoTime() - run.lastActivity) / 1_000_000
+                    if (idleMs > idleTimeoutMs) {
+                        finishUpload(run, GarminBleException(GarminBleException.Reason.TIMEOUT, "The watch stopped answering during the upload"))
+                    }
+                } catch (e: ExecutionException) {
+                    throw e.cause as? GarminBleException ?: e.cause as? GarminUploadRefusedException
+                        ?: GarminBleException(GarminBleException.Reason.BROKEN, e.cause?.message ?: "upload failed")
+                }
+            }
+        } finally {
+            synchronized(lock) { if (sending === run) sending = null }
+        }
+    }
+
+    private fun finishUpload(run: UploadRun, error: Exception? = null, result: UploadResult = UploadResult.SENT) {
+        synchronized(lock) { if (sending === run) sending = null }
+        if (error != null) run.result.completeExceptionally(error) else run.result.complete(result)
+    }
+
+    private fun refuseUpload(run: UploadRun, why: GarminUploadRefusedException.Why, text: String) {
+        log("upload: $text")
+        finishUpload(run, GarminUploadRefusedException(why, text))
+    }
+
+    private fun onCreateAnswer(ack: Int, r: GfdiReader) {
+        val run = synchronized(lock) { sending } ?: return
+        val created = GarminUpload.readCreated(ack, r)
+        if (created == null) {
+            refuseUpload(run, GarminUploadRefusedException.Why.REFUSED, "the watch's answer to the new file could not be read")
+            return
+        }
+        run.touch()
+        if (created.status == GarminUpload.CreateStatus.DUPLICATE && created.ack == GfdiStatus.ACK) {
+            log("upload: the watch has this file already")
+            finishUpload(run, result = UploadResult.ALREADY_THERE)
+            return
+        }
+        val why = GarminUpload.refusal(created.status, created.ack)
+        if (why != null) {
+            refuseUpload(run, why, "the watch said no to the new file (${created.status?.name ?: GfdiStatus.name(created.ack)})")
+            return
+        }
+        log("upload: the watch made room for the file")
+        send(GarminUpload.uploadRequest(created.index, run.data.size))
+    }
+
+    private fun onUploadAnswer(ack: Int, r: GfdiReader) {
+        val run = synchronized(lock) { sending } ?: return
+        val accepted = GarminUpload.readAccepted(ack, r)
+        if (accepted == null) {
+            refuseUpload(run, GarminUploadRefusedException.Why.REFUSED, "the watch's answer to the upload request could not be read")
+            return
+        }
+        run.touch()
+        val why = GarminUpload.refusal(accepted.status, accepted.ack)
+        if (why != null) {
+            refuseUpload(run, why, "the watch said no to the upload (${accepted.status?.name ?: GfdiStatus.name(accepted.ack)})")
+            return
+        }
+        // Gadgetbridge starts at the beginning and expects the watch to ask for the beginning; anything else is not understood
+        if (accepted.offset != 0) {
+            refuseUpload(run, GarminUploadRefusedException.Why.REFUSED, "the watch wants the file from byte ${accepted.offset}, not from the start")
+            return
+        }
+        run.started = true
+        sendNextPiece(run)
+    }
+
+    private fun onPieceAnswer(ack: Int, r: GfdiReader) {
+        val run = synchronized(lock) { sending }?.takeIf { it.started } ?: return
+        val progress = GarminUpload.readProgress(ack, r)
+        if (progress == null) {
+            refuseUpload(run, GarminUploadRefusedException.Why.REFUSED, "the watch's answer to a piece of the file could not be read")
+            return
+        }
+        run.touch()
+        if (progress.ack != GfdiStatus.ACK || progress.status != GarminUpload.TransferStatus.OK) {
+            val why = if (progress.ack == GfdiStatus.UNSUPPORTED) GarminUploadRefusedException.Why.NOT_SUPPORTED else GarminUploadRefusedException.Why.REFUSED
+            refuseUpload(run, why, "the watch stopped the upload (${progress.status?.name ?: GfdiStatus.name(progress.ack)})")
+            return
+        }
+        if (progress.offset != run.end) {
+            refuseUpload(run, GarminUploadRefusedException.Why.REFUSED, "the watch confirmed byte ${progress.offset}, but the piece ended at ${run.end}")
+            return
+        }
+        run.position = run.end
+        runCatching { run.onProgress(run.position, run.data.size) }
+        val percent = (100L * run.position / run.data.size).toInt()
+        if (percent >= run.nextLogAt && run.position < run.data.size) {
+            log("upload: the watch has $percent% of the file")
+            run.nextLogAt = (percent / 25 + 1) * 25
+        }
+        if (run.position >= run.data.size) {
+            log("upload: the watch has the whole file")
+            send(GfdiOut.systemEvent(SystemEvent.SYNC_COMPLETE))
+            finishUpload(run)
+        } else {
+            sendNextPiece(run)
+        }
+    }
+
+    private fun sendNextPiece(run: UploadRun) {
+        val size = minOf(run.data.size - run.position, GarminUpload.chunkSize(packetLimit()))
+        val piece = run.data.copyOfRange(run.position, run.position + size)
+        run.crc = GarminCrc.compute(piece, seed = run.crc)
+        run.end = run.position + size
+        send(GarminUpload.fileData(run.position, run.crc, piece))
     }
 
     /** Tells the watch this sync is over (its sync icon stops). */

@@ -1804,6 +1804,17 @@
     <string name="course_no_track">Deze activiteit heeft geen route om te volgen.</string>
     <string name="activity_route_save">Route (FIT)</string>
     <string name="activity_route_send">Route naar horloge</string>
+    <string name="course_send_bluetooth">Naar het horloge (Bluetooth)</string>
+    <string name="course_sending">Bezig met sturen naar het horloge… %1$d%%</string>
+    <string name="activity_route_send_bluetooth">Route naar horloge (Bluetooth)</string>
+    <string name="bt_send_no_watch">Er is nog geen Garmin-horloge onthouden. Koppel het eerst op het scherm Horloge.</string>
+    <string name="bt_send_busy">Het horloge is bezig (synchroniseren of zoeken). Probeer het zo nog eens.</string>
+    <string name="bt_send_cannot">Het horloge is niet bereikt. Staat Bluetooth aan, en is het horloge dichtbij?</string>
+    <string name="bt_send_no_space">Het horloge heeft geen ruimte meer voor dit bestand.</string>
+    <string name="bt_send_not_supported">Dit horloge neemt dit bestand niet aan over Bluetooth. Gebruik de USB-knop.</string>
+    <string name="bt_send_not_ready">Het horloge kan nu geen bestand aannemen (misschien zit het in een activiteit). Probeer het straks nog eens.</string>
+    <string name="bt_send_refused">Het horloge nam het bestand niet aan.</string>
+    <string name="bt_send_lost">De verbinding met het horloge viel weg tijdens het sturen.</string>
     <string name="why_show">Waarom zegt de app dit?</string>
     <string name="why_hide">Uitleg verbergen</string>
     <string name="why_basis_watch">Waar het vandaan komt: je horloge, je Garmin-account, Health Connect of een geïmporteerd bestand, zoals het binnenkwam. De app verandert het getal niet.</string>

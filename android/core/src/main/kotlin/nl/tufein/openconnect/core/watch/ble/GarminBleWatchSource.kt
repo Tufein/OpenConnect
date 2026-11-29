@@ -15,12 +15,21 @@ interface GarminFileAccess {
 
     /** Marks a file as synced on the watch. */
     fun archive(index: Int) {}
+
+    /**
+     * v1.54.0 (B15): puts [data] on the watch as a file of kind [type]; [onProgress] gets the bytes the watch has confirmed and the
+     * size. A connection that cannot send files (a test double, an old link) says so.
+     */
+    fun upload(type: GarminFileType, data: ByteArray, onProgress: (sent: Int, total: Int) -> Unit = { _, _ -> }): UploadResult =
+        throw UnsupportedOperationException("Sending files to the watch is not available on this connection")
 }
 
 fun GarminBleSession.asFileAccess(): GarminFileAccess = object : GarminFileAccess {
     override fun listDirectory() = this@asFileAccess.listDirectory()
     override fun download(index: Int) = this@asFileAccess.download(index)
     override fun archive(index: Int) = this@asFileAccess.archive(index)
+    override fun upload(type: GarminFileType, data: ByteArray, onProgress: (sent: Int, total: Int) -> Unit) =
+        this@asFileAccess.upload(type, data, onProgress = onProgress)
 }
 
 /**

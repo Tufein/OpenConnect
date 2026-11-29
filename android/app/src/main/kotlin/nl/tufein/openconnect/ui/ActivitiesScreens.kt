@@ -273,6 +273,10 @@ fun ActivityDetailScreen(
     onUndo: () -> Unit = {},
     onEdit: (name: String, sport: Sport, note: String) -> Unit = { _, _, _ -> },
     onSendRoute: () -> Unit = {},
+    /** v1.54.0 (B15): send the track over Bluetooth to the remembered watch; null while there is none (the button stays away). */
+    onSendRouteBluetooth: (() -> Unit)? = null,
+    /** The percentage of a route going over Bluetooth right now, or null. */
+    routeSendingPercent: Int? = null,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     LazyColumn(
@@ -395,8 +399,17 @@ fun ActivityDetailScreen(
                     SecondaryButton(onClick = { onExport("course") }, modifier = Modifier.testTag("activity-route-save")) {
                         Text(stringResource(R.string.activity_route_save))
                     }
-                    SecondaryButton(onClick = onSendRoute, modifier = Modifier.testTag("activity-route-send")) {
+                    SecondaryButton(onClick = onSendRoute, enabled = routeSendingPercent == null, modifier = Modifier.testTag("activity-route-send")) {
                         Text(stringResource(R.string.activity_route_send))
+                    }
+                }
+                onSendRouteBluetooth?.let { sendOverBluetooth ->
+                    Spacer(Modifier.height(8.dp))
+                    SecondaryButton(onClick = sendOverBluetooth, enabled = routeSendingPercent == null, modifier = Modifier.testTag("activity-route-send-bluetooth")) {
+                        Text(
+                            if (routeSendingPercent == null) stringResource(R.string.activity_route_send_bluetooth)
+                            else stringResource(R.string.course_sending, routeSendingPercent),
+                        )
                     }
                 }
             }

@@ -7,9 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.53.0.** **New in v1.53.0:** *Find my watch*: a button on the Watch card makes the watch ring and vibrate,
-> over the connection the app already has or one of its own, and stops it again; not yet seen on a real fenix 8
-> ([release notes](docs/releases/v1.53.0.md)). **Since v1.52.0:** the watch's music screen shows the name of the app that plays, and
+> **Status: v1.54.0.** **New in v1.54.0:** routes to the watch over Bluetooth: a picked GPX route or the track of a recorded run
+> goes to the watch as a course without a cable, the first file the app sends *to* the watch over Bluetooth; not yet seen on a
+> real fenix 8 ([release notes](docs/releases/v1.54.0.md)). **Since v1.53.0:** *Find my watch*: a button on the Watch card makes the
+> watch ring and vibrate, over the connection the app already has or one of its own, and stops it again; not yet seen on a real
+> fenix 8 ([release notes](docs/releases/v1.53.0.md)). **Since v1.52.0:** the watch's music screen shows the name of the app that plays, and
 > [docs/CONNECT-PARITY.md](docs/CONNECT-PARITY.md) lists everything Garmin Connect does on a paired watch next to what
 > Cercis does ([release notes](docs/releases/v1.52.0.md)). **Since v1.51.0:** weather on the watch: the watch's weather widget gets its weather from the phone
 > (the watch names the place, the phone looks it up at Open-Meteo, rounded to about a kilometre, and answers as FIT records or
