@@ -1,0 +1,72 @@
+name: Server images
+
+# v1.38.0 (J5): the server as a Docker image for amd64 and for arm64 (a Raspberry Pi 4 or 5 with a 64-bit system),
+# attached to an existing release as a `docker save` archive with its checksum. The Release workflow starts this after
+# it published the release; it can also be run by hand for a release that has no images yet. Each architecture is built
+# on its own hardware, so there is no emulation and no extra action.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag that already exists, such as v1.38.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Check the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]; then
+            echo "Not a release tag: $TAG"
+            exit 1
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build the image
+        run: |
+          version="${TAG#v}"
+          docker build -t "openconnect:${version}" -t openconnect:latest .
+          built="$(docker image inspect --format '{{.Architecture}}' "openconnect:${version}")"
+          if [ "$built" != "$ARCH" ]; then
+            echo "Built for $built on the $ARCH runner"
+            exit 1
+          fi
+      - name: Start the image
+        run: |
+          docker run -d --name oc -p 8124:8000 openconnect:latest
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8124/healthz && exit 0
+            sleep 1
+          done
+          docker logs oc
+          exit 1
+      - name: Attach the image to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="openconnect-server-${TAG}-${ARCH}.tar.gz"
+          docker save "openconnect:${TAG#v}" openconnect:latest | gzip -9 > "$archive"
+          sha256sum "$archive" > "${archive}.sha256"
+          ls -l "$archive"
+          gh release upload "$TAG" "$archive" "${archive}.sha256" --clobber --repo "$GITHUB_REPOSITORY"

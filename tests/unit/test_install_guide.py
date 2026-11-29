@@ -15,12 +15,18 @@ WORKFLOW = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="
 REPO = "https://github.com/Tufein/OpenConnect"
 VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
 
-# The six files a release really has (the APK, its checksum, and the two Python packages).
+# The files a release really has: the APK and its checksum, the two Python packages, the bill of
+# materials (v1.32.0) and the server images for amd64 and arm64 with their checksums (v1.38.0).
 ASSETS = [
     f"openconnect-v{VERSION}.apk",
     f"openconnect-v{VERSION}.apk.sha256",
     f"openconnect-{VERSION}-py3-none-any.whl",
     f"openconnect-{VERSION}.tar.gz",
+    f"openconnect-v{VERSION}.cdx.json",
+    f"openconnect-server-v{VERSION}-amd64.tar.gz",
+    f"openconnect-server-v{VERSION}-amd64.tar.gz.sha256",
+    f"openconnect-server-v{VERSION}-arm64.tar.gz",
+    f"openconnect-server-v{VERSION}-arm64.tar.gz.sha256",
 ]
 
 

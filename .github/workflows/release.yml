@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  # v1.38.0: the release job starts the Server images workflow (docker-images.yml) once the release is out.
+  actions: write
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
@@ -207,3 +209,10 @@ jobs:
           else
             gh release create "$TAG" dist/* apk/* --target "$GITHUB_SHA" --title "Cercis ${TAG}" $flags --generate-notes
           fi
+      - name: Build the server images for amd64 and arm64
+        # v1.38.0 (J5): the Docker images (a Raspberry Pi too) are built after the release is out and attached to it a few
+        # minutes later. A failure here never takes the APK back; the workflow can be run by hand with the tag.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run docker-images.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"

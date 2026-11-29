@@ -79,3 +79,24 @@ jobs:
           done
           docker logs oc
           exit 1
+
+  # v1.38.0 (J5): the same image on arm64 (a Raspberry Pi), built on an arm64 runner, so a dependency without an arm64
+  # wheel fails here and not on the release day.
+  docker-arm64:
+    runs-on: ubuntu-24.04-arm
+    needs: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build image
+        run: |
+          docker build -t openconnect:ci .
+          test "$(docker image inspect --format '{{.Architecture}}' openconnect:ci)" = "arm64"
+      - name: Smoke-test the container
+        run: |
+          docker run -d --name oc -p 8124:8000 openconnect:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8124/healthz && exit 0
+            sleep 1
+          done
+          docker logs oc
+          exit 1

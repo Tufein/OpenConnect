@@ -7,7 +7,9 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.37.0.** **New in v1.37.0:** race day: a week before your race goal the Plan tab shows a race week card with
+> **Status: v1.38.0.** **New in v1.38.0:** the server as a ready Docker image for amd64 and arm64 (a Raspberry Pi) on
+> every release, and every pull request builds and starts it on arm64 too ([release notes](docs/releases/v1.38.0.md)).
+> **Since v1.37.0:** race day: a week before your race goal the Plan tab shows a race week card with
 > a countdown and a pace band per kilometre, the week after it your race-day run against the target, and the plan that
 > thinks along no longer moves missed training into your taper ([release notes](docs/releases/v1.37.0.md)).
 > **Since v1.36.0:** the home screen widget follows the app's look: the pixel letters with readiness
@@ -205,6 +207,18 @@ openconnect serve              # http://127.0.0.1:8000
 Or `docker compose up --build` (published on localhost only; set `OPENCONNECT_PASSWORD` before exposing it, see
 [SECURITY.md](SECURITY.md)).
 
+**On a Raspberry Pi (or any server) without building:** every release since v1.38.0 has the server as a ready Docker image
+for `amd64` and for `arm64` (a Raspberry Pi 4 or 5 with a 64-bit system). Download the one for your machine from the
+release page, check it and load it; `docker compose up -d` in a checkout of the same tag then uses it instead of building:
+
+```bash
+sha256sum -c openconnect-server-v1.38.0-arm64.tar.gz.sha256
+docker load -i openconnect-server-v1.38.0-arm64.tar.gz    # gives openconnect:1.38.0 and openconnect:latest
+docker run -d --name openconnect -p 127.0.0.1:8000:8000 -v openconnect-data:/data openconnect:1.38.0
+```
+
+The images are attached a few minutes after the APK, by the *Server images* workflow.
+
 ```bash
 openconnect sync [--days N]                    # pull from Garmin (or the demo source)
 openconnect activities [--limit N]             # list stored activities with their ids
@@ -266,11 +280,11 @@ watch/             Connect IQ source for watch faces (never compiled)
 docs/              guides, design, roadmap, release notes
 ```
 
-CI (GitHub Actions) tests the server on Python 3.11 to 3.13, builds the wheel and the Docker image, and tests, lints and
-builds the Android app, and starts the shrunk APK on an Android emulator and walks through it. A release is the *Release*
-workflow run on `main`: it tests everything again, signs the APK, starts the signed APK on an emulator and only then
-publishes it with the wheel. Versions mean what [docs/VERSIONING.md](docs/VERSIONING.md) says. See
-[CONTRIBUTING.md](CONTRIBUTING.md).
+CI (GitHub Actions) tests the server on Python 3.11 to 3.14, builds the wheel and the Docker image (on amd64 and on
+arm64), and tests, lints and builds the Android app, and starts the shrunk APK on an Android emulator and walks through
+it. A release is the *Release* workflow run on `main`: it tests everything again, signs the APK, starts the signed APK
+on an emulator and only then publishes it with the wheel. Versions mean what [docs/VERSIONING.md](docs/VERSIONING.md)
+says. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

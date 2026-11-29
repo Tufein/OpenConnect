@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.38.0: de server als kant-en-klaar Docker-image, ook voor een Raspberry Pi
+
+Wie de OpenConnect-server zelf host, hoeft hem niet meer te bouwen: **bij elke release staat de server als Docker-image voor `amd64` en voor `arm64`** (een Raspberry Pi 4 of 5 met een 64-bit systeem), met een checksum (J5). Elke pull-request bouwt en start het image nu ook op een arm64-machine, zodat een pakket zonder arm64-versie meteen opvalt en niet pas op de releasedag. In de app verandert …
+
+[Release notes](docs/releases/v1.38.0.md)
+
 ## v1.37.0: racedag: een raceweek met tempoband, je uitslag, en een afbouw die vrij blijft
 
 Heb je een **racedoel** gezet (tab Plan, kaart *Racedoel*), dan staat er vanaf zeven dagen ervoor een kaart **Raceweek** bovenaan: hoeveel dagen nog, je doeltijd met tempo en halverwegetijd, en een **tempoband** die zegt wanneer je elke kilometer passeert op een gelijkmatig tempo (C9). Na de race zoekt de app **de loop op racedag** en zet hem naast je doel. En **het schema dat meedenkt schuift …
