@@ -1776,4 +1776,23 @@
     <string name="trash_empty_question">Everything in the trash goes for good, with the notes on it. This cannot be undone.</string>
     <string name="trash_empty_sure">Delete for good</string>
     <string name="trash_empty_cancel">Keep them</string>
+    <!-- v1.37.0 (C9): race day -->
+    <string name="race_day_title">Race week</string>
+    <plurals name="race_day_countdown">
+        <item quantity="one">Tomorrow: your %2$s</item>
+        <item quantity="other">%1$d days to your %2$s</item>
+    </plurals>
+    <string name="race_day_today">Today: your %1$s. Good luck!</string>
+    <string name="race_day_goal">Target %1$s, %2$s per km. Halfway at %3$s.</string>
+    <string name="race_day_band">Pace band: when you pass each mark at an even pace</string>
+    <string name="race_day_mark">%1$s km</string>
+    <string name="race_day_finish">Finish</string>
+    <string name="race_day_tips">Rules of thumb for this week: fewer kilometres, a few short strides to stay sharp, rest the day before, and nothing new on race day (shoes, food, pace). Start no faster than the band.</string>
+    <string name="race_day_taper">The plan that thinks along moves no missed training into your taper or the week after the race.</string>
+    <string name="race_result_title">Your race</string>
+    <string name="race_result_line">%1$s on %2$s: %3$s for %4$s km (target %5$s)</string>
+    <string name="race_result_faster">%1$s faster than your target. Well run!</string>
+    <string name="race_result_equal">Exactly on your target. Well run!</string>
+    <string name="race_result_slower">%1$s slower than your target. Finishing is what counts; recover this week.</string>
+    <string name="race_result_none">No run of about %1$s on %2$s yet. Sync your watch or enter it by hand, and it shows here for a week.</string>
 </resources>

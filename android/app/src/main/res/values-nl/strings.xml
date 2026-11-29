@@ -1771,4 +1771,22 @@
     <string name="trash_empty_question">Alles in de prullenbak gaat echt weg, met de notities erbij. Dat kan niet ongedaan worden gemaakt.</string>
     <string name="trash_empty_sure">Echt verwijderen</string>
     <string name="trash_empty_cancel">Laten staan</string>
+    <string name="race_day_title">Raceweek</string>
+    <plurals name="race_day_countdown">
+        <item quantity="one">Morgen: je %2$s</item>
+        <item quantity="other">Nog %1$d dagen tot je %2$s</item>
+    </plurals>
+    <string name="race_day_today">Vandaag: je %1$s. Succes!</string>
+    <string name="race_day_goal">Doel %1$s, %2$s per km. Halverwege op %3$s.</string>
+    <string name="race_day_band">Tempoband: wanneer je elke markering passeert op een gelijkmatig tempo</string>
+    <string name="race_day_mark">%1$s km</string>
+    <string name="race_day_finish">Finish</string>
+    <string name="race_day_tips">Vuistregels voor deze week: minder kilometers, een paar korte versnellingen om scherp te blijven, rust de dag ervoor, en niets nieuws op racedag (schoenen, eten, tempo). Start niet sneller dan de band.</string>
+    <string name="race_day_taper">Het schema dat meedenkt schuift geen gemiste training naar je afbouw of naar de week na de race.</string>
+    <string name="race_result_title">Je race</string>
+    <string name="race_result_line">%1$s op %2$s: %3$s over %4$s km (doel %5$s)</string>
+    <string name="race_result_faster">%1$s sneller dan je doel. Goed gelopen!</string>
+    <string name="race_result_equal">Precies op je doel. Goed gelopen!</string>
+    <string name="race_result_slower">%1$s langzamer dan je doel. Finishen telt; herstel deze week.</string>
+    <string name="race_result_none">Nog geen loop van ongeveer %1$s op %2$s. Synchroniseer je horloge of voer hem met de hand in, dan staat hij hier een week.</string>
 </resources>

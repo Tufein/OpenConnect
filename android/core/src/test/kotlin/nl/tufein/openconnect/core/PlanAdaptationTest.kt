@@ -304,4 +304,26 @@ class PlanAdaptationTest {
             assertEquals(proposal, PlanAdaptation.propose(plan, assessment, conflict, today))
         }
     }
+
+    @Test
+    fun `catching up never lands in the taper before a race goal or the week after it`() {
+        val f = fixture()
+        val assessment = PlanAdaptation.assess(f.plan, progress(f.plan, 1, 2))
+        assertEquals(5, assertNotNull(PlanAdaptation.propose(f.plan, assessment, emptyList(), today)).target.number, "without a race goal")
+
+        // A 10 km race on Sunday of week 5: its taper is week 5, the week after it is week 6.
+        val tenK = RaceGoal(LocalDate.parse("2026-12-06"), RaceDistance.K10, 50 * 60)
+        val kept = assertNotNull(PlanAdaptation.propose(f.plan, assessment, emptyList(), today, RaceDay.protectedDays(tenK)))
+        assertEquals(7, kept.target.number, "weeks 5 and 6 are kept free")
+
+        // A half marathon on Sunday of week 7 tapers in weeks 6 and 7 and recovers in week 8: week 5 is still free.
+        val half = RaceGoal(LocalDate.parse("2026-12-20"), RaceDistance.HALF, 2 * 3600)
+        val later = assertNotNull(PlanAdaptation.propose(f.plan, assessment, emptyList(), today, RaceDay.protectedDays(half)))
+        assertEquals(5, later.target.number, "week 5 is before the taper")
+
+        // When the only free weeks are protected, there is no proposal at all rather than one into the taper.
+        val shortPlan = f.plan.copy(weeks = f.plan.weeks.filter { it.number <= 6 || it.race })
+        val marathon = RaceGoal(LocalDate.parse("2026-12-13"), RaceDistance.MARATHON, 4 * 3600)
+        assertNull(PlanAdaptation.propose(shortPlan, PlanAdaptation.assess(shortPlan, progress(shortPlan, 1, 2)), emptyList(), today, RaceDay.protectedDays(marathon)))
+    }
 }

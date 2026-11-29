@@ -24,6 +24,8 @@ import nl.tufein.openconnect.core.Effort
 import nl.tufein.openconnect.core.Lap
 import nl.tufein.openconnect.core.OwnWorkout
 import nl.tufein.openconnect.core.PlanAssessment
+import nl.tufein.openconnect.core.RaceResult
+import nl.tufein.openconnect.core.RaceWeek
 import nl.tufein.openconnect.core.PlanProgress
 import nl.tufein.openconnect.core.PlanProposal
 import nl.tufein.openconnect.core.RaceState
@@ -334,6 +336,10 @@ data class PlanState(
     val vo2: Vo2Summary? = null,
     /** The phases from now to the race goal; null without a goal or when the race is not in the future. */
     val season: SeasonPlan? = null,
+    /** The last seven days before the race goal and race day itself, with the pace band (v1.37.0); null otherwise. */
+    val raceWeek: RaceWeek? = null,
+    /** The week after the race goal: the run on race day against the target (v1.37.0); null otherwise. */
+    val raceResult: RaceResult? = null,
     /** Work-outs made in the app; they go to the watch together with the plan. */
     val ownWorkouts: List<OwnWorkout> = emptyList(),
 )

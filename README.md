@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.36.0.** **New in v1.36.0:** the home screen widget follows the app's look: the pixel letters with readiness
+> **Status: v1.37.0.** **New in v1.37.0:** race day: a week before your race goal the Plan tab shows a race week card with
+> a countdown and a pace band per kilometre, the week after it your race-day run against the target, and the plan that
+> thinks along no longer moves missed training into your taper ([release notes](docs/releases/v1.37.0.md)).
+> **Since v1.36.0:** the home screen widget follows the app's look: the pixel letters with readiness
 > as an arcade score (`072`), a square frame in the accent colour in the Retro style, and the palette's colours, LCD too
 > ([release notes](docs/releases/v1.36.0.md)).
 > **Since v1.35.0:** a deleted activity goes to a trash at the bottom of Activities for 30 days and
