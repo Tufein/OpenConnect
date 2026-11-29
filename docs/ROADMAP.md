@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.35.0, 2026-11-29)
+## 1. Waar we staan (v1.36.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -110,6 +110,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.35.0: prullenbak.** Een verwijderde activiteit gaat 30 dagen naar de prullenbak onderaan Activiteiten en is
   met spoor, naam en notitie terug te zetten (E4). Zolang ze daar staat, haalt geen synchronisatie of archief-import haar
   terug. Schema 8 (een tabel `trash`), met een migratietest vanaf elke eerdere versie.
+- **Sinds v1.36.0: de widget in elke stijl.** De widget op het beginscherm volgt de pixelletters (readiness als
+  arcadescore `072`) en krijgt in de stijl Retro een vierkant kader in de accentkleur; de kleuren komen uit het palet, ook
+  LCD (G8). Spoor G is daarmee klaar op de echte schermafbeeldingen na (G10).
 - **Wat nog zwak is:**
   1. **De meeste bronnen zijn nooit op echte hardware geprobeerd:** USB, Health Connect, Oura, de AI-sleutels, de
      updater, de archief-import met een echte export en de winkelvariant. Dat is spoor B, D, E en F, en de rij in
@@ -285,7 +288,7 @@ de contrasttest.
 | G5 | ✅ v1.15.0 en v1.16.0 (bij een sync, een trofee en een level) **8-bit-geluidjes** bij een record of een afgeronde sync, op de telefoon zelf opgewekt (geen geluidsbestanden), standaard uit | Test op de toongenerator; geluid alleen als het aan staat | S | — |
 | G6 | ✅ v1.24.0 **"Continue?"** na een gemiste week: het voorstel van het schema dat meedenkt, als speels scherm met Toepassen of Niet nu | Schermtest op beide knoppen | S | — |
 | G7 | ✅ v1.27.0 **Pixel-heatmap:** de heatmap als blokjeskaart in de stijl Retro | Schermtest | S | — |
-| G8 | **Widgets in elke stijl,** ook Retro en LCD | Glance-test per stijl | S | G3 |
+| G8 | ✅ v1.36.0 (RemoteViews-layouts in pixelletters en een Retro-kader, geen Glance nodig) **Widgets in elke stijl,** ook Retro en LCD | Widgettest per stijl op de echte layouts | S | G3 |
 | G9 | ✅ v1.17.0 (als *Eregalerij* op de tab Trofeeën; de naam Hi-score was al van de jaarkaart) **Highscore-tabel per afstand** met initialen die je zelf kiest (drie letters), naast de bestaande records | Schermtest; back-up bewaart de initialen | S | — |
 | G10 | Echte schermafbeeldingen en een TalkBack-proef (T14) | Gedateerde rij in `PUBLIC_RELEASE.md` | S | ❓ Stefan |
 
@@ -379,8 +382,9 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.33.0** ✅ | Horloge zoekt telefoon | Zoek mijn telefoon (B5): met nepwatch getest, op de fenix 8 te bevestigen | S/M |
 | **v1.34.0** ✅ | Achteraf bewerken | Naam, sport en notitie van een activiteit aanpassen, bron blijft zichtbaar (E5) | S |
 | **v1.35.0** ✅ | Prullenbak | Verwijderen gaat 30 dagen naar de prullenbak, terugzetten met spoor en notitie, geen sync haalt haar terug (E4); schema 8 | S/M |
-| **v1.36.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
-| **v1.37.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v1.36.0** ✅ | Widget in elke stijl | Pixelletters met readiness als arcadescore en het Retro-kader in de accentkleur, in alle drie de formaten, kleuren uit het palet (G8) | S |
+| **v1.37.0** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
+| **v1.38.0** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -406,13 +410,13 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 |---------|-----|--------------------------------|
 | **Zo snel mogelijk** | De ondertekeningssleutel in GitHub-secrets zetten, een offline kopie bewaren en de privé-conceptrelease `signing-key` verwijderen (H1). **Vervang de sleutel niet** | Alleen de eigenaar beheert secrets en bewaart een kopie; een nieuwe sleutel breekt het bijwerken van elke geïnstalleerde app |
 | Zo snel mogelijk | Privé melden van kwetsbaarheden aanzetten (H2) | Instelling van de eigenaar |
-| Bij v1.36.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
-| Bij v1.36.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
+| Bij v1.37.0 | Eén activiteit van je fenix 8 als FIT aanleveren, liefst een harde training (B2) | Alleen jouw horloge levert Training Effect, hersteltijd en Performance Condition |
+| Bij v1.37.0 | Je export bij Garmin Connect en eventueel Strava aanvragen, één keer importeren en *Rapport kopiëren* in een melding plakken (E2, D8) | De veldnamen van die exporten staan nergens beschreven |
 | Wanneer het uitkomt | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack) en T16 (batterij) uit `PUBLIC_RELEASE.md` | Alleen jij hebt de apparaten |
 | Wanneer het uitkomt | Oura, Health Connect en de AI-sleutels een keer echt proberen (D9, F6) | Alleen jij hebt de accounts en sleutels |
-| Nu (v1.35.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
+| Nu (v1.36.0) | *Find my phone* op de fenix 8 kiezen en zeggen of de telefoon overgaat en stopt (B5); het logboek op de horlogekaart noemt de berichten. Agenda en muziekbediening later (B4, B6) | Het protocol is alleen op een echt horloge te bevestigen |
 | Vóór B7 | Kiezen of het weer naar het horloge mag (netwerkverkeer naar Open-Meteo) | Een privacykeuze |
-| Bij v1.37.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
+| Bij v1.38.0 | Juridische naamcontrole, Play-account met testers, echte schermafbeeldingen, moedertaalsprekers voor Duits en Frans (I1 tot en met I5) | Account-, merk- en bewijsstukken |
 | Vóór 3.0 | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes |
 | ✅ 2026-11-28 | Bevestigd dat de app op de fenix 8 en je telefoon werkt | Gedaan; staat in de app en in paragraaf 7 |
 | ✅ 2026-11-25 | Weergavenaam Cercis gekozen | Gedaan; de juridische controle staat nog open |
@@ -549,6 +553,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.33.0 | Zoek mijn telefoon: `GarminBleSession.onFindPhone` meldt GFDI 5039 en 5040 na de gewone ACK; `FindPhone` laat het alarmgeluid spelen tot het horloge stopt, je op *Stop* tikt of twee minuten voorbij zijn (opnieuw vragen geeft één geluid en begint de tijd opnieuw); `AndroidPhoneAlarm` op de alarmstroom op volle sterkte (daarna terug) met een melding met *Stop*; schakelaar op de horlogekaart, standaard aan |
 | v1.34.0 | Achteraf bewerken: `ActivityEdit` maakt de naam schoon (spaties, hoogstens 80 tekens) en weigert een lege naam; `ActivityNotes` bewaart notities per activiteit (hoogstens 1000 tekens) in de instellingen en in de back-up (`userData.activityNotes`); verwijderen neemt de notitie mee, samenvoegen zet haar op de activiteit die blijft en *Ongedaan maken* zet haar terug; het detailscherm toont de bron en het apparaat en heeft een formulier zonder dialoog; geen schemawijziging, en een synchronisatie schrijft alleen activiteiten die er nog niet zijn |
 | v1.35.0 | Prullenbak: schema 8 met een tabel `trash` (de kolommen van `activities` plus `deleted_ms`), zodat een rij heel verhuist zonder het spoor te ontcijferen; `Repository.trashActivity`, `restoreActivity`, `purgeTrash`, `listTrash`, `trashHolds`; `hasActivityNear` laat de Garmin-sync, de Bluetooth/USB-sync en de archief-import een activiteit in de prullenbak als bekend zien; een id staat op één plek (opnieuw opslaan haalt haar uit de prullenbak); na 30 dagen weg met de notitie; *Alles wissen* leegt de prullenbak; samenvoegen verwijdert nog steeds echt (dat heeft *Ongedaan maken*) |
+| v1.36.0 | Widget in elke stijl: `WidgetLook` (pixel bij letters `pixel`, kader bij stijl `retro`) kiest een van zes RemoteViews-layouts, want een lettertype is in een widget alleen via de layout te zetten; drie pixel-layouts met Jersey; `widget_root` is het kader (accentkleur en 3 dp opvulling in Retro) rond `widget_screen`; readiness als drie cijfers met de pixelletters; `setLetters` tekent de widget opnieuw; geen schemawijziging |
 
 ## 9. Hoe releases werken
 

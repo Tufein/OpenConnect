@@ -18,6 +18,8 @@ import nl.tufein.openconnect.OpenConnectApp
 import nl.tufein.openconnect.R
 import nl.tufein.openconnect.core.WidgetFormat
 import nl.tufein.openconnect.core.WidgetFormats
+import nl.tufein.openconnect.core.WidgetLook
+import nl.tufein.openconnect.core.WidgetLooks
 import nl.tufein.openconnect.core.WidgetSummary
 import nl.tufein.openconnect.data.SettingsStore
 import nl.tufein.openconnect.i18n.AppLocale
@@ -27,7 +29,8 @@ import java.time.LocalDate
 /**
  * The home-screen widget: readiness, today's steps and the week's activity goal, tap to open the app. Since v1.7.0 it
  * comes in three formats: a small cell shows readiness and steps, the usual card adds the week, and a large card also
- * shows last night's sleep and the resting heart rate.
+ * shows last night's sleep and the resting heart rate. Since v1.36.0 it follows the app's look too: the pixel letters with
+ * readiness as an arcade score, and the Retro style's square frame ([WidgetLook]).
  */
 class HomeWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -66,32 +69,50 @@ class HomeWidget : AppWidgetProvider() {
 object HomeWidgetViews {
     /** The widget is a RemoteViews, so it cannot read the Compose theme: paint it from the saved palette instead. */
     private fun schemeFor(context: Context): ColorScheme {
-        val settings = (context.applicationContext as? OpenConnectApp)?.container?.settings
-        val dark = when (settings?.themeMode) {
+        val settings = (context.applicationContext as? OpenConnectApp)?.container?.settings ?: SettingsStore(context)
+        val dark = when (settings.themeMode) {
             "dark" -> true
             "light" -> false
             else -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         }
-        return colorSchemeFor(Palette.of(settings?.palette ?: nl.tufein.openconnect.data.defaultPaletteKey()), dark)
+        return colorSchemeFor(Palette.of(settings.palette), dark)
     }
 
-    fun build(context: Context, summary: WidgetSummary?, format: WidgetFormat = WidgetFormat.MEDIUM): RemoteViews {
-        val layout = when (format) {
-            WidgetFormat.SMALL -> R.layout.widget_home_small
-            WidgetFormat.MEDIUM -> R.layout.widget_home
-            WidgetFormat.LARGE -> R.layout.widget_home_large
-        }
-        val views = RemoteViews(context.packageName, layout)
+    /** The look the app is set to: its style and letters, as saved. */
+    private fun lookFor(context: Context): WidgetLook {
+        val settings = (context.applicationContext as? OpenConnectApp)?.container?.settings ?: SettingsStore(context)
+        return WidgetLooks.of(settings.style, settings.letters)
+    }
+
+    /** RemoteViews cannot change a font, so the pixel letters are a layout of their own for each format. */
+    internal fun layoutFor(format: WidgetFormat, look: WidgetLook): Int = when (format) {
+        WidgetFormat.SMALL -> if (look.pixel) R.layout.widget_home_pixel_small else R.layout.widget_home_small
+        WidgetFormat.MEDIUM -> if (look.pixel) R.layout.widget_home_pixel else R.layout.widget_home
+        WidgetFormat.LARGE -> if (look.pixel) R.layout.widget_home_pixel_large else R.layout.widget_home_large
+    }
+
+    fun build(
+        context: Context,
+        summary: WidgetSummary?,
+        format: WidgetFormat = WidgetFormat.MEDIUM,
+        look: WidgetLook = lookFor(context),
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, layoutFor(format, look))
         val colors = schemeFor(context)
         // The widget has no Activity to follow, so its texts and number grouping come from the saved app language.
         val localized = AppLocale.wrap(context, SettingsStore(context).appLanguage)
         val numbers = NumberFormat.getIntegerInstance(localized.resources.configuration.locales[0])
-        views.setInt(R.id.widget_root, "setBackgroundColor", colors.background.toArgb())
+        // v1.36.0: the Retro style's square frame in the accent colour around the screen; elsewhere the screen fills it.
+        val frame = if (look.framed) (FRAME_DP * context.resources.displayMetrics.density).toInt() else 0
+        views.setInt(R.id.widget_root, "setBackgroundColor", (if (look.framed) colors.primary else colors.background).toArgb())
+        views.setViewPadding(R.id.widget_root, frame, frame, frame, frame)
+        views.setInt(R.id.widget_screen, "setBackgroundColor", colors.background.toArgb())
         views.setInt(R.id.widget_readiness_label, "setTextColor", colors.onSurfaceVariant.toArgb())
         views.setInt(R.id.widget_readiness, "setTextColor", colors.primary.toArgb())
         views.setInt(R.id.widget_steps, "setTextColor", colors.onBackground.toArgb())
         val dash = localized.getString(R.string.widget_none)
-        views.setTextViewText(R.id.widget_readiness, summary?.readiness?.toString() ?: dash)
+        val readiness = summary?.readiness?.let { if (look.pixel) WidgetLooks.score(it) else it.toString() }
+        views.setTextViewText(R.id.widget_readiness, readiness ?: dash)
         views.setTextViewText(
             R.id.widget_steps,
             if (summary?.steps == null) {
@@ -136,4 +157,7 @@ object HomeWidgetViews {
         views.setOnClickPendingIntent(R.id.widget_root, open)
         return views
     }
+
+    /** The width of the Retro frame. */
+    private const val FRAME_DP = 3f
 }

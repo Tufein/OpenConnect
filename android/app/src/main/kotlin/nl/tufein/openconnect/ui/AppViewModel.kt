@@ -320,6 +320,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setLetters(letters: String) {
         container.settings.letters = Letters.of(letters).key
         _look.value = lookNow()
+        redrawWidget()
     }
 
     fun setStyle(style: String) {
@@ -376,7 +377,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _look.value = lookNow()
     }
 
-    /** The widget has no Compose theme; repaint it with the new palette as soon as one is picked. */
+    /** The widget has no Compose theme; repaint it with the new palette, style or letters as soon as one is picked. */
     private fun redrawWidget() {
         nl.tufein.openconnect.widget.HomeWidget.refresh(getApplication()) { container.widgetSummary(LocalDate.now()) }
     }
