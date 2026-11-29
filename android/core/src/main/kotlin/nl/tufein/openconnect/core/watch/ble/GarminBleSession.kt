@@ -118,6 +118,16 @@ class GarminBleSession(
     var onFindPhone: (Boolean) -> Unit = {}
 
     /**
+     * v1.53.0 (B13): what the watch says about *find my watch*: true once it rings, false once it has stopped (the phone asked
+     * it to, the person stopped it on the watch, or the watch refused). A listener that fails is logged and costs nothing.
+     */
+    @Volatile
+    var onWatchRinging: (Boolean) -> Unit = {}
+
+    /** The request id of our last find-my-watch question, until its answer is in (guarded by [lock]). */
+    private var findRequestId: Int? = null
+
+    /**
      * v1.42.0 (B4): the phone's appointments between two moments, for the watch's calendar question. The default has
      * none, so the watch hears "OK, no events" as before; the app hands in a reader only while the switch is on. Called
      * on the thread that delivers the watch's packets; a reader that fails is logged and the watch hears "no events".
@@ -607,9 +617,14 @@ class GarminBleSession(
                 return
             }
         }
+        if (message.type == GfdiType.PROTOBUF_RESPONSE && onFindWatchAnswer(message, chunk)) return
         val whole = message.type == GfdiType.PROTOBUF_REQUEST && chunk.offset == 0 && chunk.last
         if (whole && onWeatherQuestion(chunk)) return
         if (whole && onDataTransfer(chunk)) return
+        // the person stopped the ringing on the watch: tell the app, then answer as for any question this app does not handle
+        if (whole && GarminFindWatch.read(chunk.data) == GarminFindWatch.Event.FOUND_ON_WATCH) {
+            tellRinging(false, "find my watch: the watch was found (stopped on the watch)")
+        }
         val reply = if (whole) calendarReply(chunk.data) ?: GarminProtobuf.replyTo(chunk.data) else null
         if (reply != null) {
             log("${GarminProtobuf.LOG_PREFIX}${GarminProtobuf.describe(chunk.data)}; ${reply.said}")
@@ -708,6 +723,48 @@ class GarminBleSession(
             next
         }
         send(GarminProtobuf.batteryRequest(id))
+    }
+
+    /**
+     * v1.53.0 (B13): asks the watch to ring ([start]) or to stop. False when the link is closed or the handshake is not
+     * done. The answer arrives through [onWatchRinging]; the log says what was asked and what came back, nothing else.
+     */
+    fun findWatch(start: Boolean): Boolean {
+        val id = synchronized(lock) {
+            if (closed || !initialized) return false
+            val next = (nextRequestId + 1) and 0xFFFF
+            nextRequestId = next
+            findRequestId = next
+            next
+        }
+        log(if (start) "find my watch: asked the watch to ring" else "find my watch: asked the watch to stop")
+        send(GarminProtobuf.request(id, GarminFindWatch.question(start)))
+        return true
+    }
+
+    /** The watch's answer to [findWatch], confirmed as kept; true when [chunk] was that answer. */
+    private fun onFindWatchAnswer(message: GfdiMessage, chunk: GarminProtobuf.Chunk): Boolean {
+        val asked = synchronized(lock) { findRequestId } ?: return false
+        if (chunk.requestId != asked) return false
+        send(GarminProtobuf.accepted(message.type, chunk))
+        if (!chunk.last) return true
+        synchronized(lock) { if (findRequestId == asked) findRequestId = null }
+        when (GarminFindWatch.read(chunk.data)) {
+            GarminFindWatch.Event.RINGING -> tellRinging(true, "find my watch: the watch is ringing")
+            GarminFindWatch.Event.STOPPED -> tellRinging(false, "find my watch: the watch stopped ringing")
+            GarminFindWatch.Event.REFUSED -> tellRinging(false, "find my watch: the watch said no")
+            else -> log("find my watch: an answer this app does not use")
+        }
+        return true
+    }
+
+    private fun tellRinging(ringing: Boolean, text: String) {
+        log(text)
+        try {
+            onWatchRinging(ringing)
+        } catch (e: Exception) {
+            log("find my watch: ${e::class.java.simpleName}")
+        }
     }
 
     private fun completeInitialization() {

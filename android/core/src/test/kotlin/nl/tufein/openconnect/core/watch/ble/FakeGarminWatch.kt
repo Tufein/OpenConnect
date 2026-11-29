@@ -62,6 +62,9 @@ class FakeGarminWatch(
     val fitData = CopyOnWriteArrayList<ByteArray>()
     val protobufAnswers = java.util.concurrent.ConcurrentHashMap<Int, ByteArray>()
 
+    /** v1.53.0: every protobuf question the phone asked that is not the battery one, as the phone sent it. */
+    val protobufQuestions = CopyOnWriteArrayList<GarminProtobuf.Chunk>()
+
     /** For every piece of a protobuf answer: its offset, the whole length and the piece's length. */
     val answerPieces = CopyOnWriteArrayList<IntArray>()
     private val answerBuffers = HashMap<Int, java.io.ByteArrayOutputStream>()
@@ -282,7 +285,10 @@ class FakeGarminWatch(
     /** Answers the battery question; other protobuf questions are left to the test that sent them. */
     private fun onProtobufRequest(message: GfdiMessage) {
         val chunk = runCatching { GarminProtobuf.parse(message) }.getOrNull() ?: return
-        if (!chunk.data.contentEquals(GarminProtobuf.BATTERY_QUESTION)) return
+        if (!chunk.data.contentEquals(GarminProtobuf.BATTERY_QUESTION)) {
+            protobufQuestions += chunk
+            return
+        }
         send(GarminProtobuf.response(chunk.requestId, batterySmart(batteryLevel)))
     }
 

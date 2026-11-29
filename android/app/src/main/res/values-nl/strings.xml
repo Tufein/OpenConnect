@@ -1857,6 +1857,13 @@
     <string name="watch_weather">Weer op het horloge</string>
     <string name="watch_weather_note">De weerwidget van het horloge krijgt het weer voor de plek die het horloge zelf noemt (op een kilometer nauwkeurig), opgezocht vanaf deze telefoon bij Open-Meteo, waarvoor je geen account nodig hebt. Er gaat verder niets over jou mee. Werkt vanaf de volgende verbinding. Nog niet op een echt horloge geprobeerd.</string>
     <string name="watch_weather_none">Er is nog geen weer naar het horloge gestuurd. Open na het verbinden de weerwidget op het horloge.</string>
+    <string name="watch_find_my_watch">Zoek mijn horloge</string>
+    <string name="watch_find_my_watch_stop">Stop met zoeken</string>
+    <string name="watch_find_my_watch_asking">Het horloge wordt gevraagd te piepen…</string>
+    <string name="watch_find_my_watch_ringing">Het horloge piept. Druk op een knop van het horloge om te stoppen, of tik op de knop hierboven.</string>
+    <string name="watch_find_my_watch_cannot">Het horloge is niet bereikt. Is het dichtbij, met Bluetooth aan?</string>
+    <string name="watch_find_my_watch_no_answer">Het horloge antwoordde niet. Misschien kent het Zoek mijn horloge niet.</string>
+    <string name="watch_find_my_watch_refused">Het horloge zei nee.</string>
     <string name="watch_weather_last">Laatst naar het horloge gestuurde weer: %1$d °C, %2$s, om %3$s</string>
     <string name="watch_weather_last_plain">Laatst naar het horloge gestuurde weer: %1$d °C, om %2$s</string>
     <string name="privacy_subject_weather">Weer op het horloge</string>

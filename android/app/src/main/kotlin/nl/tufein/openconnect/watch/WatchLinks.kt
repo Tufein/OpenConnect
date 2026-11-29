@@ -64,6 +64,11 @@ data class GarminBleWatch(val address: String, val name: String, val paired: Boo
 /** Where a Bluetooth sync with a Garmin watch is, before the files start coming. */
 enum class GarminStep { PAIRING, CONNECTING, HANDSHAKE }
 
+/** v1.53.0 (B13): a watch the phone asked to ring. [stop] asks it to stop; [close] lets a connection of its own go. */
+interface WatchRinger : AutoCloseable {
+    fun stop()
+}
+
 /**
  * The phone's Bluetooth side for syncing a Garmin watch directly, with Garmin's own protocol (the one Gadgetbridge
  * worked out). The real one is [AndroidGarminBleLink]; tests use a fake.
@@ -86,6 +91,18 @@ interface GarminBleLink {
         onStep: (GarminStep) -> Unit = {},
     ): nl.tufein.openconnect.notify.WatchNotifyConnection =
         throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Notifications are not available")
+
+    /**
+     * v1.53.0 (B13): asks the watch to ring, over the notification connection when one is open and otherwise over a
+     * connection of its own. [onRinging] gets true when the watch says it rings and false when it has stopped (the phone
+     * asked it to, the person stopped it on the watch, or the watch refused). The result stops it ([WatchRinger.stop]) and
+     * lets the connection go ([WatchRinger.close]). Throws [WatchLinkException].
+     */
+    suspend fun findWatch(
+        watch: GarminBleWatch,
+        onRinging: (Boolean) -> Unit,
+        onStep: (GarminStep) -> Unit = {},
+    ): WatchRinger = throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Find my watch is not available")
 
     /**
      * Streams the watch's own heart rate over Garmin's Bluetooth connection, without the watch's "broadcast heart

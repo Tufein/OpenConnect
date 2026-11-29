@@ -1857,6 +1857,13 @@
     <string name="watch_weather">Wetter auf der Uhr</string>
     <string name="watch_weather_note">Das Wetter-Widget der Uhr bekommt das Wetter für den Ort, den die Uhr selbst nennt (auf etwa einen Kilometer genau), abgefragt von diesem Telefon bei Open-Meteo, wofür du kein Konto brauchst. Sonst geht nichts über dich mit. Gilt ab der nächsten Verbindung. Noch nicht auf einer echten Uhr ausprobiert.</string>
     <string name="watch_weather_none">Es wurde noch kein Wetter an die Uhr gesendet. Öffne nach dem Verbinden das Wetter-Widget auf der Uhr.</string>
+    <string name="watch_find_my_watch">Meine Uhr suchen</string>
+    <string name="watch_find_my_watch_stop">Suche beenden</string>
+    <string name="watch_find_my_watch_asking">Die Uhr wird gebeten zu klingeln…</string>
+    <string name="watch_find_my_watch_ringing">Die Uhr klingelt. Drücke eine Taste an der Uhr, um sie zu stoppen, oder tippe oben auf die Schaltfläche.</string>
+    <string name="watch_find_my_watch_cannot">Die Uhr war nicht erreichbar. Ist sie in der Nähe, mit eingeschaltetem Bluetooth?</string>
+    <string name="watch_find_my_watch_no_answer">Die Uhr hat nicht geantwortet. Vielleicht unterstützt sie „Meine Uhr suchen“ nicht.</string>
+    <string name="watch_find_my_watch_refused">Die Uhr hat abgelehnt.</string>
     <string name="watch_weather_last">Zuletzt an die Uhr gesendetes Wetter: %1$d °C, %2$s, um %3$s</string>
     <string name="watch_weather_last_plain">Zuletzt an die Uhr gesendetes Wetter: %1$d °C, um %2$s</string>
     <string name="privacy_subject_weather">Wetter auf der Uhr</string>

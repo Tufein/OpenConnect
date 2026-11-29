@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.53.0: zoek mijn horloge
+
+Op de Watch-kaart staat een knop *Zoek mijn horloge*. Tik erop en het horloge gaat bellen en trillen, tot je op een knop van het horloge drukt, op dezelfde knop in de app tikt (die wordt dan *Stop met zoeken*), of er een minuut voorbij is. Het is de andere kant van *Zoek mijn telefoon* (v1.33.0), en iets wat de Garmin Connect-app ook kan. Dit is gebouwd uit Gadgetbridges berichtopbouw en getest …
+
+[Release notes](docs/releases/v1.53.0.md)
+
 ## v1.52.0: de naam van de muziekspeler op het horloge, en een lijst naast Garmin Connect
 
 Het muziekscherm van je horloge laat naast titel, artiest en album nu ook zien welke app het afspeelt (*Spotify*, *YouTube Music*, *Poweramp*). Verder staat er een nieuw document, `docs/CONNECT-PARITY.md`: alles wat de Garmin Connect-app op een gekoppeld horloge doet, naast wat Cercis ervan doet, met per regel of het nog gebouwd moet worden. Dit is gebouwd uit Gadgetbridges berichtopbouw en …
