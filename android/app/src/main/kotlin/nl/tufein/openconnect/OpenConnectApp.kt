@@ -383,6 +383,7 @@ class OpenConnectApp : Application() {
                 calendar = { from, to ->
                     if (settingsStore.garminBle.calendar) nl.tufein.openconnect.watch.AndroidCalendarReader.read(this, from, to) else emptyList()
                 },
+                music = { if (settingsStore.garminBle.music) nl.tufein.openconnect.watch.AndroidPhoneMusic(this) else null },
             )
             AppContainer(
             SqliteRepository(this),

@@ -72,6 +72,7 @@ fun WatchScreen(
     onGarminArchive: (Boolean) -> Unit = {},
     onGarminFindPhone: (Boolean) -> Unit = {},
     onGarminCalendar: (Boolean) -> Unit = {},
+    onGarminMusic: (Boolean) -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
     /** What forwarding did, line by line, for "What is happening?". */
@@ -154,6 +155,7 @@ fun WatchScreen(
                     onFindPhone = onGarminFindPhone,
                     onCalendar = { on -> withCalendar(on) },
                     calendarDenied = calendarDenied,
+                    onMusic = onGarminMusic,
                     onBackground = onGarminBackground,
                 )
             }
@@ -524,6 +526,7 @@ private fun GarminBleControls(
     onFindPhone: (Boolean) -> Unit,
     onCalendar: (Boolean) -> Unit = {},
     calendarDenied: Boolean = false,
+    onMusic: (Boolean) -> Unit = {},
 ) {
     val g = ui.garmin
     val running = ui.sync is SyncStatus.Running
@@ -595,6 +598,11 @@ private fun GarminBleControls(
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("watch-calendar-denied"),
         )
+    }
+    // v1.45.0 (B6): no permission to ask; the note says the track needs the notification access forwarding uses
+    SwitchRow(checked = g.music, onCheckedChange = onMusic, modifier = Modifier.testTag("watch-music")) {
+        Text(stringResource(R.string.watch_music), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.watch_music_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }

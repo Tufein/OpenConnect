@@ -113,6 +113,20 @@ class GarminBleSession(
     @Volatile
     var calendar: (from: Instant, to: Instant) -> List<CalendarItem> = { _, _ -> emptyList() }
 
+    /**
+     * v1.45.0 (B6): the phone's music player for the watch's music controls. Null (the default) keeps the old answers:
+     * "no commands" to the watch's question and "unsupported" to a command. Set it before [start]: from the moment the
+     * session is ready it tells the watch what plays, and it stops watching when the session ends.
+     */
+    @Volatile
+    var music: PhoneMusic? = null
+
+    /** Held while a now-playing update is worked out and sent, so two updates cannot pass each other. */
+    private val musicLock = Any()
+    private var musicWatch: AutoCloseable? = null
+    private var musicLatest: NowPlaying? = null
+    private var musicSent: NowPlaying? = null
+
     private val heartRateReady = CompletableFuture<Unit>()
     private var heartRateHandle: Int? = null
 
@@ -305,6 +319,8 @@ class GarminBleSession(
         heartRateSubscribed = false
         pending?.result?.completeExceptionally(error)
         hrEnded?.let { callback -> runCatching { callback(if (error.reason == GarminBleException.Reason.CLOSED) null else error.message) } }
+        val watching = synchronized(musicLock) { musicWatch.also { musicWatch = null } }
+        watching?.let { runCatching { it.close() } }
         runCatching { onEnded(error) } // a listener that throws must not break the shutdown
     }
 
@@ -487,8 +503,9 @@ class GarminBleSession(
             GfdiType.NOTIFICATION_CONTROL -> if (notifier?.handle(message) != true) log("ignored a notification message; notifications are off")
             GfdiType.FILE_TRANSFER_DATA -> onFileData(message.reader())
             GfdiType.PROTOBUF_REQUEST, GfdiType.PROTOBUF_RESPONSE -> onProtobuf(message)
-            // the watch asks which music commands we can do: none, but it gets its answer (Gadgetbridge answers with its list)
-            GfdiType.MUSIC_CONTROL_CAPABILITIES -> send(GfdiMessage.response(message.type) { byte(0) })
+            // the watch asks which music commands we can do: none unless music is on (then all, as Gadgetbridge answers)
+            GfdiType.MUSIC_CONTROL_CAPABILITIES -> onMusicCapabilities()
+            GfdiType.MUSIC_CONTROL -> onMusicCommand(message)
             GfdiType.BATTERY_STATUS, GfdiType.FILE_AVAILABLE, GfdiType.SYNCHRONIZATION, GfdiType.WEATHER_REQUEST,
             -> send(GfdiMessage.response(message.type))
             GfdiType.FIND_MY_PHONE_REQUEST, GfdiType.FIND_MY_PHONE_CANCEL -> {
@@ -662,6 +679,80 @@ class GarminBleSession(
         readyFuture.complete(device ?: GarminDeviceInfo(0, 0, 0, 0, 0, "", "Garmin", ""))
         // Only now is the watch ready for another service; registering earlier is ignored by a fenix 8.
         registerHeartRate()
+        startMusic()
+    }
+
+    // -------------------------------------------------------------------------------------- music
+
+    private fun onMusicCapabilities() {
+        if (music == null) {
+            send(GfdiMessage.response(GfdiType.MUSIC_CONTROL_CAPABILITIES) { byte(0) })
+            return
+        }
+        send(GarminMusic.capabilities())
+        // the watch asks again when its music screen starts over; give it the whole picture again, not only what changed
+        synchronized(musicLock) {
+            musicSent = null
+            musicLatest?.let { sendNowPlaying(it) }
+        }
+    }
+
+    private fun onMusicCommand(message: GfdiMessage) {
+        val player = music
+        val command = GarminMusic.command(message)
+        if (player == null || command == null) {
+            if (player != null) log("watch music: a command this app does not know (${message.payload.firstOrNull()?.toInt()?.and(0xFF)})")
+            send(GfdiMessage.response(GfdiType.MUSIC_CONTROL, GfdiStatus.UNSUPPORTED))
+            return
+        }
+        send(GfdiMessage.response(GfdiType.MUSIC_CONTROL))
+        log("watch music: ${command.name.lowercase().replace('_', ' ')}")
+        try {
+            if (!player.perform(command)) log("watch music: no player on the phone to do it")
+        } catch (e: Exception) {
+            log("watch music: ${e::class.java.simpleName}")
+        }
+    }
+
+    /** From the moment the session is ready, what plays goes to the watch; only the playing state goes in the log. */
+    private fun startMusic() {
+        val player = music ?: return
+        val watching = try {
+            player.watch { now -> onNowPlaying(now) }
+        } catch (e: Exception) {
+            log("watch music: could not follow the phone's player (${e::class.java.simpleName})")
+            return
+        }
+        val late = synchronized(musicLock) {
+            if (closed) {
+                true
+            } else {
+                musicWatch = watching
+                false
+            }
+        }
+        if (late) runCatching { watching.close() }
+    }
+
+    private fun onNowPlaying(now: NowPlaying) {
+        synchronized(musicLock) {
+            if (closed) return
+            musicLatest = now
+            sendNowPlaying(now)
+        }
+    }
+
+    /** Call with [musicLock] held. */
+    private fun sendNowPlaying(now: NowPlaying) {
+        val before = musicSent
+        val update = GarminMusic.update(now, before) ?: return
+        musicSent = now
+        if (before == null || before.playing != now.playing) log("music on the phone: ${if (now.playing) "playing" else "paused"}")
+        try {
+            send(update)
+        } catch (e: GarminBleException) {
+            log("watch music: the update did not go out (${e.reason})")
+        }
     }
 
     /**

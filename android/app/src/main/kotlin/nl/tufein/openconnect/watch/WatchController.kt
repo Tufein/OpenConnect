@@ -49,6 +49,8 @@ data class GarminBleUi(
     val findPhone: Boolean = true,
     /** Switch (v1.42.0): today's and tomorrow's appointments to the watch. */
     val calendar: Boolean = false,
+    /** Switch (v1.45.0): the watch's music controls and what plays. */
+    val music: Boolean = false,
 )
 
 sealed interface SyncStatus {
@@ -135,6 +137,7 @@ class WatchController(
                 background = garminOptions.background,
                 findPhone = garminOptions.findPhone,
                 calendar = garminOptions.calendar,
+                music = garminOptions.music,
             ),
             autoLive = liveOptions.autoStart,
         ),
@@ -271,6 +274,12 @@ class WatchController(
     fun setGarminCalendar(on: Boolean) {
         garminOptions.calendar = on
         _state.update { it.copy(garmin = it.garmin.copy(calendar = on)) }
+    }
+
+    /** v1.45.0 (B6): takes effect at the next connection, because the watch asks what the phone can do when it connects. */
+    fun setGarminMusic(on: Boolean) {
+        garminOptions.music = on
+        _state.update { it.copy(garmin = it.garmin.copy(music = on)) }
     }
 
     /** Experimental: asks Android to look for the remembered watch about every three hours, with the app closed. */

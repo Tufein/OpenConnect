@@ -1858,4 +1858,7 @@
     <string name="watch_calendar_denied">Sans accès à l\'agenda, la montre reçoit un agenda vide. Tu peux l\'autoriser dans les réglages Android de Cercis.</string>
     <string name="privacy_subject_calendar">Agenda sur la montre</string>
     <string name="health_heart_note">Si tu autorises la fréquence cardiaque, celle de chaque activité est envoyée avec elle : une mesure toutes les cinq secondes, seulement pendant l\'activité. Les activités déjà envoyées reçoivent leur fréquence cardiaque au prochain envoi automatique, ou touche Envoyer les activités maintenant.</string>
+    <string name="watch_music">Commandes de musique sur la montre</string>
+    <string name="watch_music_note">Les boutons de musique de la montre lancent, mettent en pause, passent la musique de ce téléphone et règlent le volume. Avec l’accès aux notifications (le même que pour Notifications sur la montre), la montre affiche aussi le titre, l’artiste et l’album en cours, par Bluetooth uniquement. S’applique à la prochaine connexion. Pas encore essayé sur une vraie montre.</string>
+    <string name="privacy_subject_music">Musique sur la montre</string>
 </resources>

@@ -1849,4 +1849,7 @@
     <string name="watch_calendar_denied">Ohne Zugriff auf den Kalender bekommt die Uhr weiter einen leeren Kalender. Du kannst ihn in den Android-Einstellungen von Cercis erlauben.</string>
     <string name="privacy_subject_calendar">Kalender auf der Uhr</string>
     <string name="health_heart_note">Wenn du die Herzfrequenz erlaubst, geht die Herzfrequenz jeder Aktivität mit: ein Wert alle fünf Sekunden, nur während der Aktivität. Bereits gesendete Aktivitäten bekommen ihre Herzfrequenz beim nächsten automatischen Senden, oder tippe auf Aktivitäten jetzt senden.</string>
+    <string name="watch_music">Musiksteuerung auf der Uhr</string>
+    <string name="watch_music_note">Die Musiktasten der Uhr starten, pausieren und überspringen die Musik auf diesem Telefon und ändern die Lautstärke. Mit Benachrichtigungszugriff (derselbe wie bei Benachrichtigungen auf der Uhr) zeigt die Uhr auch Titel, Künstler und Album der laufenden Musik, nur über Bluetooth. Gilt ab der nächsten Verbindung. Noch nicht auf einer echten Uhr ausprobiert.</string>
+    <string name="privacy_subject_music">Musik auf der Uhr</string>
 </resources>

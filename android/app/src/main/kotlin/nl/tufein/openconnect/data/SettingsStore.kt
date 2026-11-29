@@ -485,6 +485,9 @@ class SettingsStore(
         override var calendar: Boolean
             get() = prefs.getBoolean(KEY_BLE_CALENDAR, false)
             set(value) = prefs.edit().putBoolean(KEY_BLE_CALENDAR, value).apply()
+        override var music: Boolean
+            get() = prefs.getBoolean(KEY_BLE_MUSIC, false)
+            set(value) = prefs.edit().putBoolean(KEY_BLE_MUSIC, value).apply()
     }
 
     /** The sensor that last streamed a live heart rate, and whether the app starts it by itself. */
@@ -651,6 +654,7 @@ class SettingsStore(
         private const val KEY_BLE_ARCHIVE = "ble_archive_after_read"
         private const val KEY_BLE_FIND_PHONE = "ble_find_phone"
         private const val KEY_BLE_CALENDAR = "ble_calendar"
+        private const val KEY_BLE_MUSIC = "ble_music"
         private const val KEY_BLE_BACKGROUND = "ble_background"
         private const val KEY_LIVE_ADDRESS = "live_sensor_address"
         private const val KEY_LIVE_NAME = "live_sensor_name"
