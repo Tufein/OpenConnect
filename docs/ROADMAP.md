@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.49.0, 2026-11-29)
+## 1. Waar we staan (v1.50.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -99,8 +99,8 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   (`OPENCONNECT_ACTIVITY_WEBHOOK_URL`). Beschreven in `docs/HOME-SERVER.md`.
 - **Sinds v1.32.0: herkomst.** Elke release heeft een stuklijst (`openconnect-vX.Y.Z.cdx.json`, CycloneDX) van alles
   wat in de APK en de server zit, elke GitHub Action is vastgepind op een commit, en een test kent elk bestand dat het
-  netwerk opgaat en faalt op een nieuw bestand zonder regel in het privacyregister. Gradle-verificatie van de
-  afhankelijkheden en een reproduceerbare build (H8) staan nog open.
+  netwerk opgaat en faalt op een nieuw bestand zonder regel in het privacyregister. De reproduceerbare build kwam in
+  v1.50.0; Gradle-verificatie van de afhankelijkheden staat nog open.
 - **Sinds v1.33.0: zoek mijn telefoon.** Kies *Find my phone* op het horloge en de telefoon speelt zijn alarmgeluid, ook op
   stil, tot je op *Stop* tikt, het horloge stopt met zoeken of er twee minuten voorbij zijn (B5). Werkt zolang het horloge
   met de app verbonden is; met een nepwatch getest, op de fenix 8 nog te bevestigen.
@@ -124,6 +124,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.50.0: reproduceerbare build.** Dezelfde bron geeft dezelfde APK op de handtekening na (428 van 428
+  bestanden gelijk, ook vanuit een andere map); `tools/apk_diff.py` vergelijkt twee APK's en de nachtwacht bouwt elke
+  nacht twee keer en vergelijkt (H8).
 - **Sinds v1.49.0: tests die bijten.** PIT verandert de inzichtberekeningen op kleine punten en elke pull request
   faalt als de tests minder dan 88% van die veranderingen merken (nu 91%, na randtests op elke grens die onbewaakt bleek);
   `docs/ARCHITECTURE.md` beschrijft nu ook de Android-app (A8, L2).
@@ -343,7 +346,7 @@ de contrasttest.
 | H5 | ✅ v1.32.0 **Netwerktest:** een test kent elke host die de app kan aanspreken en faalt op een nieuwe, gekoppeld aan *Wat verlaat je telefoon* | Unit-test over de bronnen | S/M | — |
 | H6 | 🟡 v1.32.0 **Herkomst:** GitHub Actions vastgepind op commit (✅), Gradle-verificatie van afhankelijkheden (nog niet) | CI faalt op een gewijzigde afhankelijkheid | S/M | — |
 | H7 | ✅ v1.32.0 **SBOM** (CycloneDX) als bijlage bij elke release | Release-workflow controleert dat hij er is | S | — |
-| H8 | **Reproduceerbare build:** dezelfde bron geeft dezelfde APK-bytes (op de handtekening na) | Twee builds in CI vergeleken | L | — |
+| H8 | ✅ v1.50.0 (Gradle-verificatie nog open) **Reproduceerbare build:** dezelfde bron geeft dezelfde APK-bytes (op de handtekening na) | Twee builds in CI vergeleken | L | — |
 
 ### I. Bereik en verspreiding
 
@@ -433,6 +436,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.47.0** ✅ | Meer horloges | De drie laatst gebruikte horloges onthouden en met één tik wisselen zonder opnieuw te koppelen; synchroniseren, meldingen, muziek en de batterij volgen het huidige horloge (B11) | M |
 | **v1.48.0** ✅ | Nachtwacht | Nachtelijke fuzz met een nieuwe seed (A7), drie keer groen meten (A11), wiebelregister en een waarschuwing bij de tweede rooktest (A12) | S |
 | **v1.49.0** ✅ | Tests die bijten | Mutatietests op de inzichtberekeningen met een minimumscore in elke pull request (A8), de app in `ARCHITECTURE.md` met een linkcontrole (L2) | S/M |
+| **v1.50.0** ✅ | Reproduceerbaar | Dezelfde bron geeft dezelfde APK op de handtekening na, `tools/apk_diff.py` om het na te gaan, elke nacht twee builds vergeleken (H8) | M |
 | **later** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
@@ -611,6 +615,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v1.50.0 | Reproduceerbaar: `tools/apk_diff.py` vergelijkt de bestanden van twee APK's op naam en SHA-256 zonder de v1-handtekening (de v2/v3-handtekening zit buiten de bestanden); taak *reproducible* in `nightly.yml` bouwt in `first` en `elsewhere/second` zonder cache en vergelijkt; lokaal 428 van 428 gelijk over drie builds en twee mappen; geen appwijziging buiten het versienummer |
 | v1.49.0 | Tests die bijten: taak `:core:mutationTest` (PIT 1.30.2 via de opdrachtregel, zes inzichtklassen, zonder testklassen en fuzz-tests, drempel 88 via `openconnect.mutation.threshold`), stap en artefact in `android.yml`, `InsightBoundariesTest` op de grenzen van trainingsbelasting en slaapregelmaat (85 naar 91%); `docs/ARCHITECTURE.md` met *The Android app* en `tests/unit/test_docs_links.py`; geen appwijziging buiten het versienummer |
 | v1.48.0 | Nachtwacht: `FuzzRun` in de core-tests (vaste seeds zonder instelling; met `-Popenconnect.fuzz.seed` en `-Popenconnect.fuzz.scale` een gemengde seed en meer gevallen), `.github/workflows/nightly.yml` met de taken *fuzz* en *health*, `tools/ci_health.py` over `actions/runs` (laatste drie afgeronde runs per workflow, `run_attempt` boven 1 als wiebel, `--strict`), `docs/FLAKES.md`, een waarschuwing *Wobbly test* in `release.yml`; geen appwijziging buiten het versienummer |
 | v1.47.0 | Meer horloges: `GarminWatchMemory.others()` en `saveOthers()` (hoogstens drie, als JSON in de voorkeuren onder `garmin_ble_others`), `WatchController.useGarmin`, `forgetOtherGarmin` en een gedeelde `makeCurrent` die het vorige horloge vooraan zet; `forgetGarmin` brengt het vorige terug; `onWatchChanged` laat `SettingsStore.switchWatchBattery` de batterijmeting per adres bewaren en het doorsturen van meldingen opnieuw verbinden |

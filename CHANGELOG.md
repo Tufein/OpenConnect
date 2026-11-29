@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.50.0: reproduceerbare build
+
+Dezelfde broncode geeft nu aantoonbaar **dezelfde APK**, op de handtekening na (H8). Twee keer bouwen, de tweede keer in een andere map en zonder de bouwcache, gaf 428 van de 428 bestanden in de APK byte voor byte gelijk. Elke nacht controleert de nachtwacht dat opnieuw. Dat is de voorwaarde om ooit in F-Droid te komen (I3), en het laat iedereen nagaan dat de APK op GitHub echt uit deze code …
+
+[Release notes](docs/releases/v1.50.0.md)
+
 ## v1.49.0: tests die bijten, en een plattegrond van de app
 
 Twee dingen voor wie aan de code werkt; de app zelf is op het versienummer na dezelfde als v1.48.0.
