@@ -25,6 +25,10 @@ data class RouteActions(
     val onSend: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onClear: () -> Unit = {},
+    /** v1.54.0 (B15): send over Bluetooth to the watch the app remembers; null while there is no such watch (the button stays away). */
+    val onSendBluetooth: (() -> Unit)? = null,
+    /** The percentage of the route the watch has confirmed while it goes over Bluetooth; null when nothing is being sent. */
+    val sendingPercent: Int? = null,
 )
 
 /** The sports a course can be for: the ones a watch offers courses for, and the ones the app knows a pace for. */
@@ -32,8 +36,9 @@ val ROUTE_SPORTS = listOf(Sport.RUNNING, Sport.CYCLING, Sport.WALKING, Sport.HIK
 
 /**
  * v1.39.0 (B8): a GPX route from somewhere else (a route planner, a friend, a race website) as a course on the watch. Pick
- * the file, say what sport it is for, then send it over USB into the watch's new-files folder, or save it as a FIT file to
- * copy yourself. Nothing leaves the phone: the file is read, turned into FIT and written to the watch or the chosen file.
+ * the file, say what sport it is for, then send it over USB into the watch's new-files folder, over Bluetooth to the watch the
+ * app remembers (v1.54.0), or save it as a FIT file to copy yourself. Nothing leaves the phone except to the watch: the file
+ * is read, turned into FIT and written to the watch or the chosen file.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -67,8 +72,23 @@ fun RouteCard(route: Course?, actions: RouteActions) {
                     )
                 }
             }
-            PrimaryButton(onClick = actions.onSend, modifier = Modifier.fillMaxWidth().testTag("route-send")) {
+            val sending = actions.sendingPercent != null
+            PrimaryButton(onClick = actions.onSend, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("route-send")) {
                 Text(stringResource(R.string.course_send))
+            }
+            // v1.54.0 (B15): the same course, without a cable
+            actions.onSendBluetooth?.let { sendOverBluetooth ->
+                SecondaryButton(onClick = sendOverBluetooth, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("route-send-bluetooth")) {
+                    Text(stringResource(R.string.course_send_bluetooth))
+                }
+            }
+            actions.sendingPercent?.let { percent ->
+                Text(
+                    stringResource(R.string.course_sending, percent),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("route-sending"),
+                )
             }
             SecondaryButton(onClick = actions.onSave, modifier = Modifier.fillMaxWidth().testTag("route-save")) {
                 Text(stringResource(R.string.course_save))

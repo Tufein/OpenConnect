@@ -1810,6 +1810,17 @@
     <string name="course_no_track">Cette activité n\'a pas de parcours à suivre.</string>
     <string name="activity_route_save">Parcours (FIT)</string>
     <string name="activity_route_send">Parcours vers montre</string>
+    <string name="course_send_bluetooth">Vers la montre (Bluetooth)</string>
+    <string name="course_sending">Envoi vers la montre… %1$d%%</string>
+    <string name="activity_route_send_bluetooth">Parcours vers montre (Bluetooth)</string>
+    <string name="bt_send_no_watch">Aucune montre Garmin n\'est encore mémorisée. Connecte-la d\'abord sur l\'écran Montre.</string>
+    <string name="bt_send_busy">La montre est occupée (synchronisation ou recherche). Réessaie dans un instant.</string>
+    <string name="bt_send_cannot">La montre n\'a pas été atteinte. Le Bluetooth est-il activé, et la montre est-elle à proximité ?</string>
+    <string name="bt_send_no_space">La montre n\'a plus de place pour ce fichier.</string>
+    <string name="bt_send_not_supported">Cette montre n\'accepte pas ce fichier par Bluetooth. Utilise le bouton USB.</string>
+    <string name="bt_send_not_ready">La montre ne peut pas recevoir de fichier maintenant (peut-être en activité). Réessaie plus tard.</string>
+    <string name="bt_send_refused">La montre n\'a pas accepté le fichier.</string>
+    <string name="bt_send_lost">La connexion à la montre a été perdue pendant l\'envoi.</string>
     <string name="why_show">Pourquoi l\'app dit-elle cela ?</string>
     <string name="why_hide">Masquer l\'explication</string>
     <string name="why_basis_watch">D\'où ça vient : ta montre, ton compte Garmin, Health Connect ou un fichier importé, tel quel. L\'app ne change pas le chiffre.</string>

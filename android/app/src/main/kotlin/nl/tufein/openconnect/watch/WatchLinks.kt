@@ -70,6 +70,27 @@ interface WatchRinger : AutoCloseable {
 }
 
 /**
+ * v1.54.0 (B15): a file for the watch over Bluetooth: its [name] (only for the messages to the person), the [type] of file it is
+ * (a course, a workout) and its FIT [bytes].
+ */
+class WatchUpload(val name: String, val type: nl.tufein.openconnect.core.watch.ble.GarminFileType, val bytes: ByteArray)
+
+/** What an upload did: the names of the files the watch took, and of the ones it had already. */
+data class UploadReport(val sent: List<String>, val alreadyThere: List<String>) {
+    companion object {
+        val NOTHING = UploadReport(emptyList(), emptyList())
+    }
+}
+
+/**
+ * The watch said no to a file, or the link broke while it was going: [why] says in what way and [done] what went through before
+ * (several files go one after the other).
+ */
+class WatchUploadException(val why: Why, val done: UploadReport, message: String? = null) : Exception(message) {
+    enum class Why { NO_SPACE, NOT_SUPPORTED, NOT_READY, REFUSED, LOST }
+}
+
+/**
  * The phone's Bluetooth side for syncing a Garmin watch directly, with Garmin's own protocol (the one Gadgetbridge
  * worked out). The real one is [AndroidGarminBleLink]; tests use a fake.
  */
@@ -103,6 +124,19 @@ interface GarminBleLink {
         onRinging: (Boolean) -> Unit,
         onStep: (GarminStep) -> Unit = {},
     ): WatchRinger = throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Find my watch is not available")
+
+    /**
+     * v1.54.0 (B15): puts [files] on the watch one after the other, over the notification connection when one is open and over a
+     * connection of its own otherwise (which is let go when the last file is in). [onProgress] gets the percentage of all the
+     * bytes the watch has confirmed. Throws [WatchLinkException] when no connection could be made and [WatchUploadException]
+     * when the watch said no or the link broke on the way.
+     */
+    suspend fun upload(
+        watch: GarminBleWatch,
+        files: List<WatchUpload>,
+        onProgress: (percent: Int) -> Unit = {},
+        onStep: (GarminStep) -> Unit = {},
+    ): UploadReport = throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Sending files to the watch is not available")
 
     /**
      * Streams the watch's own heart rate over Garmin's Bluetooth connection, without the watch's "broadcast heart

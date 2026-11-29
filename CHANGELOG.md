@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.54.0: routes naar het horloge, zonder kabel
+
+Een GPX-route (van een routeplanner of een wedstrijdsite) of de route van een eigen activiteit gaat nu ook over Bluetooth als parcours naar het horloge. Tot nu toe kon dat alleen met een USB-kabel (v1.39.0) of als bestand om zelf te kopiëren. Dit is de eerste keer dat de app *een bestand naar* het horloge stuurt in plaats van er een te lezen: het bestandsverkeer werkte tot nu toe maar één kant …
+
+[Release notes](docs/releases/v1.54.0.md)
+
 ## v1.53.0: zoek mijn horloge
 
 Op de Watch-kaart staat een knop *Zoek mijn horloge*. Tik erop en het horloge gaat bellen en trillen, tot je op een knop van het horloge drukt, op dezelfde knop in de app tikt (die wordt dan *Stop met zoeken*), of er een minuut voorbij is. Het is de andere kant van *Zoek mijn telefoon* (v1.33.0), en iets wat de Garmin Connect-app ook kan. Dit is gebouwd uit Gadgetbridges berichtopbouw en getest …

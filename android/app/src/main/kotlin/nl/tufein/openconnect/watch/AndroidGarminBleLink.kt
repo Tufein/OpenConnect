@@ -227,6 +227,32 @@ class AndroidGarminBleLink(
         }
     }
 
+    override suspend fun upload(
+        watch: GarminBleWatch,
+        files: List<WatchUpload>,
+        onProgress: (percent: Int) -> Unit,
+        onStep: (GarminStep) -> Unit,
+    ): UploadReport = withContext(Dispatchers.IO) {
+        // Notifications already keep a connection open: send over it, the watch has room for one phone only.
+        registry.sharedFor(watch.address)?.let { live ->
+            return@withContext uploadFiles(live.files, files, onProgress)
+        }
+        val sync = registry.beginSync() // the notification side waits for us while we hold the link
+        val link = try {
+            establish(watch, onStep, notifications = null, log = { diagnostics("upload: $it") })
+        } catch (e: Throwable) {
+            sync.close()
+            throw e
+        }
+        try {
+            uploadFiles(link.session.asFileAccess(), files, onProgress)
+        } finally {
+            Thread.sleep(300) // let "sync complete" leave before the link goes
+            link.shutdown()
+            sync.close()
+        }
+    }
+
     override suspend fun openHeartRate(
         watch: GarminBleWatch,
         onBpm: (bpm: Int, restingBpm: Int?) -> Unit,

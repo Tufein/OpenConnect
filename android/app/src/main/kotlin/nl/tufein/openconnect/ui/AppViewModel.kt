@@ -1799,6 +1799,48 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _plan.value.route?.let { tell(courseToWatch(it)) }
     }
 
+    /** v1.54.0 (B15): the picked route to the remembered watch over Bluetooth, without a cable. */
+    fun sendRouteOverBluetooth() = io {
+        _plan.value.route?.let { tell(courseOverBluetooth(it)) }
+    }
+
+    /** v1.54.0 (B15): the track of a stored activity to the remembered watch over Bluetooth. */
+    fun sendActivityRouteOverBluetooth(id: String) = io {
+        val course = repo.getActivity(id)?.let(nl.tufein.openconnect.core.Courses::fromActivity)
+        tell(if (course == null) text(R.string.course_no_track) else courseOverBluetooth(course))
+    }
+
+    /**
+     * Sends [course] as a course file to the watch the app remembers, with the percentage going into [PlanState.routeSending] so
+     * the buttons can show it. Every way it can end becomes a sentence for the person; nothing is thrown.
+     */
+    private suspend fun courseOverBluetooth(course: nl.tufein.openconnect.core.Course): String {
+        val file = nl.tufein.openconnect.core.Courses.file(course, Instant.now())
+        val upload = nl.tufein.openconnect.watch.WatchUpload(file.name, nl.tufein.openconnect.core.watch.ble.GarminFileType.COURSES, file.bytes)
+        _plan.update { it.copy(routeSending = 0) }
+        val outcome = try {
+            container.watch.sendFiles(listOf(upload)) { percent -> _plan.update { it.copy(routeSending = percent) } }
+        } finally {
+            _plan.update { it.copy(routeSending = null) }
+        }
+        return when (outcome) {
+            is nl.tufein.openconnect.watch.SendOutcome.Done ->
+                if (outcome.report.sent.isNotEmpty()) text(R.string.course_sent, course.name) else text(R.string.course_already)
+            nl.tufein.openconnect.watch.SendOutcome.NoWatch -> text(R.string.bt_send_no_watch)
+            nl.tufein.openconnect.watch.SendOutcome.Busy -> text(R.string.bt_send_busy)
+            nl.tufein.openconnect.watch.SendOutcome.CannotConnect -> text(R.string.bt_send_cannot)
+            is nl.tufein.openconnect.watch.SendOutcome.Failed -> text(
+                when (outcome.why) {
+                    nl.tufein.openconnect.watch.WatchUploadException.Why.NO_SPACE -> R.string.bt_send_no_space
+                    nl.tufein.openconnect.watch.WatchUploadException.Why.NOT_SUPPORTED -> R.string.bt_send_not_supported
+                    nl.tufein.openconnect.watch.WatchUploadException.Why.NOT_READY -> R.string.bt_send_not_ready
+                    nl.tufein.openconnect.watch.WatchUploadException.Why.REFUSED -> R.string.bt_send_refused
+                    nl.tufein.openconnect.watch.WatchUploadException.Why.LOST -> R.string.bt_send_lost
+                },
+            )
+        }
+    }
+
     /** The track of a stored activity as a course on the watch. */
     fun sendActivityRouteToWatch(id: String) = io {
         val course = repo.getActivity(id)?.let(nl.tufein.openconnect.core.Courses::fromActivity)

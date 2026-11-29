@@ -38,6 +38,15 @@ class FakeGarminWatch(
     private val stuckAfterUpdates: Int = Int.MAX_VALUE,
     /** The largest GFDI message the watch says it takes, in its introduction. */
     private val maxPacketSize: Int = 4096,
+    /** v1.54.0: what the watch says to a new file (the order of GarminUpload.CreateStatus; 0 is OK) and to the upload request (UploadStatus). */
+    private val createStatus: Int = 0,
+    private val uploadStatus: Int = 0,
+    /** The watch stops the upload (TransferStatus ABORT) when this many pieces are in (0: never). */
+    private val abortUploadAfterPieces: Int = 0,
+    /** The watch says nothing at all to a new file, as a watch that is busy elsewhere would. */
+    private val ignoreNewFiles: Boolean = false,
+    /** The watch wants the upload to start here instead of at the start (a thing it should not do). */
+    private val uploadStartOffset: Int = 0,
 ) {
     lateinit var phone: GarminBleSession
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "fake-watch").apply { isDaemon = true } }
@@ -61,6 +70,14 @@ class FakeGarminWatch(
     val fitDefinitions = CopyOnWriteArrayList<ByteArray>()
     val fitData = CopyOnWriteArrayList<ByteArray>()
     val protobufAnswers = java.util.concurrent.ConcurrentHashMap<Int, ByteArray>()
+
+    /** v1.54.0: the files the phone put on the watch whole: kind (data type, sub type) and bytes; the pieces seen so far. */
+    val uploaded = CopyOnWriteArrayList<Pair<IntArray, ByteArray>>()
+    val uploadPieces = java.util.concurrent.atomic.AtomicInteger()
+    private var receiving: java.io.ByteArrayOutputStream? = null
+    private var receivingSize = 0
+    private var receivingKind = intArrayOf(0, 0)
+    private var receivingCrc = 0
 
     /** v1.53.0: every protobuf question the phone asked that is not the battery one, as the phone sent it. */
     val protobufQuestions = CopyOnWriteArrayList<GarminProtobuf.Chunk>()
@@ -274,7 +291,67 @@ class FakeGarminWatch(
                 archived += r.short()
                 send(GfdiMessage.response(GfdiType.SET_FILE_FLAG))
             }
+            GfdiType.CREATE_FILE -> {
+                if (ignoreNewFiles) return
+                receivingSize = r.int()
+                receivingKind = intArrayOf(r.byte(), r.byte())
+                send(
+                    GfdiMessage.response(GfdiType.CREATE_FILE) {
+                        byte(createStatus)
+                        short(7) // the slot the watch made
+                        byte(receivingKind[0])
+                        byte(receivingKind[1])
+                        short(1)
+                    },
+                )
+            }
+            GfdiType.UPLOAD_REQUEST -> {
+                r.short() // the slot
+                r.int() // size
+                r.int() // offset
+                r.short() // crc seed
+                receiving = java.io.ByteArrayOutputStream()
+                receivingCrc = 0
+                uploadPieces.set(0)
+                send(
+                    GfdiMessage.response(GfdiType.UPLOAD_REQUEST) {
+                        byte(uploadStatus)
+                        int(uploadStartOffset)
+                        int(receivingSize)
+                        short(0)
+                    },
+                )
+            }
+            GfdiType.FILE_TRANSFER_DATA -> onUploadedPiece(r)
         }
+    }
+
+    /** A piece of a file the phone is putting on the watch: check the offset and the running checksum, keep it, ask for the next. */
+    private fun onUploadedPiece(r: GfdiReader) {
+        val buffer = receiving ?: return
+        r.byte() // flags
+        val crc = r.short()
+        val offset = r.int()
+        val piece = r.rest()
+        val pieces = uploadPieces.incrementAndGet()
+        if (abortUploadAfterPieces in 1..pieces) {
+            send(GfdiMessage.response(GfdiType.FILE_TRANSFER_DATA) { byte(2); int(offset) }) // ABORT
+            receiving = null
+            return
+        }
+        val expected = GarminCrc.compute(piece, seed = receivingCrc)
+        if (offset != buffer.size()) {
+            send(GfdiMessage.response(GfdiType.FILE_TRANSFER_DATA) { byte(4); int(buffer.size()) }) // OFFSET_MISMATCH
+            return
+        }
+        if (expected != crc) {
+            send(GfdiMessage.response(GfdiType.FILE_TRANSFER_DATA) { byte(3); int(buffer.size()) }) // CRC_MISMATCH
+            return
+        }
+        receivingCrc = crc
+        buffer.write(piece)
+        if (buffer.size() >= receivingSize) uploaded += receivingKind to buffer.toByteArray()
+        send(GfdiMessage.response(GfdiType.FILE_TRANSFER_DATA) { byte(0); int(buffer.size()) })
     }
 
     /** Sends a charge the phone did not ask for, as a Fenix 8 does after "enable battery updates". */

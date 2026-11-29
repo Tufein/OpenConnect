@@ -1811,6 +1811,17 @@
     <string name="course_no_track">This activity has no route to follow.</string>
     <string name="activity_route_save">Route (FIT)</string>
     <string name="activity_route_send">Route to watch</string>
+    <string name="course_send_bluetooth">To the watch (Bluetooth)</string>
+    <string name="course_sending">Sending to the watch… %1$d%%</string>
+    <string name="activity_route_send_bluetooth">Route to watch (Bluetooth)</string>
+    <string name="bt_send_no_watch">No Garmin watch is remembered yet. Connect it first on the Watch screen.</string>
+    <string name="bt_send_busy">The watch is busy (syncing or being looked for). Try again in a moment.</string>
+    <string name="bt_send_cannot">The watch could not be reached. Is Bluetooth on, and is the watch nearby?</string>
+    <string name="bt_send_no_space">The watch has no room left for this file.</string>
+    <string name="bt_send_not_supported">This watch does not take this file over Bluetooth. Use the USB button.</string>
+    <string name="bt_send_not_ready">The watch cannot take a file right now (maybe it is in an activity). Try again later.</string>
+    <string name="bt_send_refused">The watch did not accept the file.</string>
+    <string name="bt_send_lost">The connection to the watch dropped while sending.</string>
     <!-- v1.40.0 F3 why does the app say this -->
     <string name="why_show">Why does the app say this?</string>
     <string name="why_hide">Hide the explanation</string>

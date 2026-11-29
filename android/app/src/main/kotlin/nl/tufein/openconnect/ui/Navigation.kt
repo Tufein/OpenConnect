@@ -347,6 +347,7 @@ fun OpenConnectRoot(
     val now by vm.now.collectAsState()
     val busy by vm.busy.collectAsState()
     val watch by vm.watch.collectAsState()
+    val withBluetooth = rememberBluetoothGate()
     val battery by vm.battery.collectAsState()
     // The front page and the Watch screen both show the stored charge; re-read it when a watch or Oura sync finishes.
     LaunchedEffect(watch, oura.lastSync) { vm.refreshBattery() }
@@ -498,7 +499,11 @@ fun OpenConnectRoot(
                     home = home,
                     onDiscloseCoach = vm::coachDisclosure,
                     onExportPlanCalendar = onExportPlanCalendar,
-                    routes = RouteActions(onPickRoute, vm::setRouteSport, vm::sendRouteToWatch, onSaveRoute, vm::clearRoute),
+                    routes = RouteActions(
+                        onPickRoute, vm::setRouteSport, vm::sendRouteToWatch, onSaveRoute, vm::clearRoute,
+                        onSendBluetooth = if (watch.garmin.remembered != null) ({ withBluetooth { vm.sendRouteOverBluetooth() } }) else null,
+                        sendingPercent = plan.routeSending,
+                    ),
                     onOpenAiSettings = { openTab(Tab.Settings) },
                     contentPadding = padding,
                     onOpenHealth = ::openHealth,
@@ -671,6 +676,8 @@ fun OpenConnectRoot(
                     onGenerate = vm::generateActivityReport,
                     onExport = { onExport(id, it) },
                     onSendRoute = { vm.sendActivityRouteToWatch(id) },
+                    onSendRouteBluetooth = if (watch.garmin.remembered != null) ({ withBluetooth { vm.sendActivityRouteOverBluetooth(id) } }) else null,
+                    routeSendingPercent = plan.routeSending,
                     onDelete = { vm.deleteActivity(id); nav.popBackStack() },
                     onShoe = { vm.gearAction(GearAction.Assign(id, it)) },
                     contentPadding = padding,

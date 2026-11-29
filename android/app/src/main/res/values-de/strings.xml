@@ -1804,6 +1804,17 @@
     <string name="course_no_track">Diese Aktivität hat keine Route zum Folgen.</string>
     <string name="activity_route_save">Route (FIT)</string>
     <string name="activity_route_send">Route auf Uhr</string>
+    <string name="course_send_bluetooth">Auf die Uhr (Bluetooth)</string>
+    <string name="course_sending">Sende an die Uhr… %1$d%%</string>
+    <string name="activity_route_send_bluetooth">Route auf Uhr (Bluetooth)</string>
+    <string name="bt_send_no_watch">Es ist noch keine Garmin-Uhr gemerkt. Verbinde sie zuerst auf dem Bildschirm Uhr.</string>
+    <string name="bt_send_busy">Die Uhr ist beschäftigt (Synchronisierung oder Suche). Versuche es gleich noch einmal.</string>
+    <string name="bt_send_cannot">Die Uhr wurde nicht erreicht. Ist Bluetooth an, und ist die Uhr in der Nähe?</string>
+    <string name="bt_send_no_space">Auf der Uhr ist kein Platz mehr für diese Datei.</string>
+    <string name="bt_send_not_supported">Diese Uhr nimmt diese Datei nicht per Bluetooth an. Nutze die USB-Taste.</string>
+    <string name="bt_send_not_ready">Die Uhr kann gerade keine Datei annehmen (vielleicht ist sie in einer Aktivität). Versuche es später noch einmal.</string>
+    <string name="bt_send_refused">Die Uhr hat die Datei nicht angenommen.</string>
+    <string name="bt_send_lost">Die Verbindung zur Uhr ist beim Senden abgebrochen.</string>
     <string name="why_show">Warum sagt die App das?</string>
     <string name="why_hide">Erklärung ausblenden</string>
     <string name="why_basis_watch">Woher es kommt: deine Uhr, dein Garmin-Konto, Health Connect oder eine importierte Datei, so wie es ankam. Die App ändert die Zahl nicht.</string>

@@ -76,6 +76,24 @@ data class GarminBleUi(
     val findFailure: FindFailure? = null,
 )
 
+/** v1.54.0 (B15): how sending files to the remembered watch over Bluetooth ended. */
+sealed interface SendOutcome {
+    /** The watch took the files (or had them already); see [UploadReport]. */
+    data class Done(val report: UploadReport) : SendOutcome
+
+    /** No Garmin watch is remembered on Bluetooth yet. */
+    data object NoWatch : SendOutcome
+
+    /** Something else is using the link to the watch (a sync, a find-my-watch round, another send). */
+    data object Busy : SendOutcome
+
+    /** No connection could be made: Bluetooth is off, the permission is missing, the watch is not near. */
+    data object CannotConnect : SendOutcome
+
+    /** The watch said no, or the link broke on the way; [report] is what went through before. */
+    data class Failed(val why: WatchUploadException.Why, val report: UploadReport) : SendOutcome
+}
+
 sealed interface SyncStatus {
     data object Idle : SyncStatus
 
@@ -283,6 +301,7 @@ class WatchController(
 
     /** Pairs if needed, connects and copies what is new on the watch, like a USB sync. */
     fun syncGarmin(watch: GarminBleWatch) {
+        if (synchronized(lock) { sendingFiles }) return // v1.54.0: files are going to the watch over the link it has room for
         stopFindGarmin()
         startSync(watch.name, SyncFailure.NO_FILES, SyncSource.GARMIN_BLE, refreshAfter = false) {
             val opened = garminBle.open(watch) { step -> _state.update { it.copy(garmin = it.garmin.copy(step = step)) } }
@@ -334,6 +353,40 @@ class WatchController(
 
     private var finding: Finding? = null
 
+    /** True while [sendFiles] holds the link (guarded by [lock]); a sync, a find-my-watch round and a second send wait for it. */
+    private var sendingFiles = false
+
+    /**
+     * v1.54.0 (B15): puts [files] on the remembered Garmin watch over Bluetooth (a course, a workout), one after the other.
+     * [onProgress] gets the percentage of all the bytes the watch has confirmed. One send at a time, and none while a sync or a
+     * find-my-watch round holds the link: the watch has room for one phone. Never throws: every way it can end is a [SendOutcome].
+     */
+    suspend fun sendFiles(files: List<WatchUpload>, onProgress: (Int) -> Unit = {}): SendOutcome {
+        val watch = _state.value.garmin.remembered ?: return SendOutcome.NoWatch
+        if (files.isEmpty()) return SendOutcome.Done(UploadReport.NOTHING)
+        synchronized(lock) {
+            if (sendingFiles || finding != null || _state.value.sync is SyncStatus.Running) return SendOutcome.Busy
+            sendingFiles = true
+        }
+        try {
+            val report = garminBle.upload(
+                watch, files, onProgress,
+                onStep = { step -> _state.update { it.copy(garmin = it.garmin.copy(step = step)) } },
+            )
+            return SendOutcome.Done(report)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: WatchUploadException) {
+            return SendOutcome.Failed(e.why, e.done)
+        } catch (e: Exception) {
+            // a link that failed in a way it did not foresee still ends as a message, never as a crash
+            return SendOutcome.CannotConnect
+        } finally {
+            synchronized(lock) { sendingFiles = false }
+            _state.update { it.copy(garmin = it.garmin.copy(step = null)) }
+        }
+    }
+
     /**
      * v1.53.0 (B13): asks the current watch to ring. The phone connects (or uses the connection notifications already
      * hold), asks, and waits [FindTimings.answerMs] for the watch to say it rings; a watch that stays silent ends the round with
@@ -343,7 +396,7 @@ class WatchController(
         val watch = _state.value.garmin.remembered ?: return
         val round = Finding()
         synchronized(lock) {
-            if (finding != null) return
+            if (finding != null || sendingFiles) return
             finding = round
         }
         _state.update { it.copy(garmin = it.garmin.copy(finding = WatchFinding.ASKING, findFailure = null)) }
@@ -428,7 +481,7 @@ class WatchController(
     suspend fun syncGarminInBackground(): BleBackgroundOutcome {
         val watch = garminMemory.load()
         if (!garminOptions.background || watch == null) return BleBackgroundOutcome.SKIPPED
-        if (_state.value.sync is SyncStatus.Running) return BleBackgroundOutcome.SKIPPED
+        if (_state.value.sync is SyncStatus.Running || synchronized(lock) { sendingFiles }) return BleBackgroundOutcome.SKIPPED
         _state.update { it.copy(sync = SyncStatus.Running(watch.name, 0, 0, ""), syncSource = SyncSource.GARMIN_BLE) }
         val result = withContext(io) { runSync(SyncFailure.NO_FILES) { garminBle.open(watch.copy(paired = true)) } }
         publish(SyncSource.GARMIN_BLE, result, refreshAfter = false)

@@ -55,7 +55,7 @@ object GfdiType {
     val KNOWN: Set<Int> = (5000..5066).toSet() + (5101..5112).toSet()
 
     private val NAMES: Map<Int, String> = mapOf(
-        RESPONSE to "RESPONSE", FIT_DEFINITION to "FIT_DEFINITION", FIT_DATA to "FIT_DATA", WEATHER_REQUEST to "WEATHER_REQUEST",
+        RESPONSE to "RESPONSE", UPLOAD_REQUEST to "UPLOAD_REQUEST", CREATE_FILE to "CREATE_FILE", FIT_DEFINITION to "FIT_DEFINITION", FIT_DATA to "FIT_DATA", WEATHER_REQUEST to "WEATHER_REQUEST",
         MUSIC_CONTROL_CAPABILITIES to "MUSIC_CONTROL_CAPABILITIES", SUPPORTED_FILE_TYPES_REQUEST to "SUPPORTED_FILE_TYPES_REQUEST", BATTERY_STATUS to "BATTERY_STATUS", DEVICE_INFORMATION to "DEVICE_INFORMATION",
         DEVICE_SETTINGS to "DEVICE_SETTINGS", SYSTEM_EVENT to "SYSTEM_EVENT", NOTIFICATION_UPDATE to "NOTIFICATION_UPDATE",
         NOTIFICATION_CONTROL to "NOTIFICATION_CONTROL", NOTIFICATION_DATA to "NOTIFICATION_DATA",
@@ -188,6 +188,10 @@ class GfdiWriter {
         short(v and 0xFFFF)
         short((v ushr 16) and 0xFFFF)
     }
+    fun long(v: Long) {
+        int(v.toInt())
+        int((v ushr 32).toInt())
+    }
     fun bytes(v: ByteArray) = out.write(v)
     fun string(v: String) {
         val b = v.toByteArray(Charsets.UTF_8)
@@ -278,6 +282,11 @@ data class GarminDirectoryEntry(
 
 /** The kinds of watch files OpenConnect can use; Gadgetbridge's FileType has the full list. */
 enum class GarminFileType(val dataType: Int, val subType: Int, val label: String) {
+    /** v1.54.0: a workout the phone puts on the watch (FIT file type 5), see [GarminUpload]. */
+    WORKOUTS(128, 5, "WORKOUTS"),
+
+    /** v1.54.0: a course (a route to follow) the phone puts on the watch (FIT file type 6), see [GarminUpload]. */
+    COURSES(128, 6, "COURSES"),
     ACTIVITY(128, 4, "ACTIVITY"),
     MONITOR(128, 32, "MONITOR"),
     SLEEP(128, 49, "SLEEP"),

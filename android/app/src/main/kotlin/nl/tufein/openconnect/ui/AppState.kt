@@ -347,6 +347,8 @@ data class PlanState(
     val raceResult: RaceResult? = null,
     /** A GPX route picked to go to the watch as a course (v1.39.0); null until one is picked. */
     val route: nl.tufein.openconnect.core.Course? = null,
+    /** v1.54.0 (B15): the percentage of the route (or a stored activity's track) the watch has confirmed while it goes over Bluetooth; null otherwise. */
+    val routeSending: Int? = null,
     /** Work-outs made in the app; they go to the watch together with the plan. */
     val ownWorkouts: List<OwnWorkout> = emptyList(),
 )

@@ -64,6 +64,13 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   access is already given it uses the playing app's media session instead (`MediaSessionManager.getActiveSessions` with
   the notification listener) and passes title, artist, album, length, playing or paused and the position to
   `core/watch/ble/GarminMusic.kt`, which sends the watch only what changed. Nothing is stored.
+- *Routes to the watch over Bluetooth* (since v1.54.0) are a second button next to the USB one on the route card and on an
+  activity's detail screen, there only while the app remembers a Garmin watch. Tapping it asks for Bluetooth permission when
+  needed (`ui/BluetoothGate.kt`), then `AppViewModel.sendRouteOverBluetooth` turns the route into a FIT course
+  (`Courses.file`) and `WatchController.sendFiles` puts it on the watch through `GarminBleLink.upload`, over the
+  notification connection when one is open and otherwise a connection of its own that is let go afterwards. One send at
+  a time, and none during a sync or a find-my-watch round: the watch has room for one phone. The route goes to the
+  watch and nowhere else; the log says size, percentage and outcome, never what is in the file.
 - *Find my watch* (since v1.53.0) is a button on the Watch card for the remembered watch; it needs no switch and no
   permission beyond Bluetooth. `WatchController.findMyWatch` asks through `GarminBleLink.findWatch`, which uses the
   notification connection when one is open and otherwise opens one of its own, and `core/watch/ble/GarminFindWatch.kt`
