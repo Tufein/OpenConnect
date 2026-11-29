@@ -464,6 +464,7 @@ fun OpenConnectRoot(
                     onDeletePlan = vm::deletePlan,
                     onRace = vm::raceAction,
                     onSendWorkouts = vm::sendPlanToWatch,
+                    onSendWorkoutsBluetooth = if (watch.garmin.remembered != null) ({ withBluetooth { vm.sendPlanOverBluetooth() } }) else null,
                     onSaveWorkout = vm::saveOwnWorkout,
                     onDeleteWorkout = vm::deleteOwnWorkout,
                     onApplyPlanChange = vm::applyPlanChange,

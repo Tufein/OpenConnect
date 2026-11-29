@@ -1821,6 +1821,9 @@
     <string name="bt_send_not_ready">La montre ne peut pas recevoir de fichier maintenant (peut-être en activité). Réessaie plus tard.</string>
     <string name="bt_send_refused">La montre n\'a pas accepté le fichier.</string>
     <string name="bt_send_lost">La connexion à la montre a été perdue pendant l\'envoi.</string>
+    <string name="workouts_send_bluetooth">Envoyer les 7 prochains jours à ma montre (Bluetooth)</string>
+    <string name="workouts_note_bluetooth">Par Bluetooth, les mêmes entraînements vont vers la montre Garmin mémorisée par l\'appli, sans câble. Pas encore essayé sur une vraie montre.</string>
+    <string name="bt_send_partial">Arrivés avant : %1$d.</string>
     <string name="why_show">Pourquoi l\'app dit-elle cela ?</string>
     <string name="why_hide">Masquer l\'explication</string>
     <string name="why_basis_watch">D\'où ça vient : ta montre, ton compte Garmin, Health Connect ou un fichier importé, tel quel. L\'app ne change pas le chiffre.</string>

@@ -1822,6 +1822,9 @@
     <string name="bt_send_not_ready">The watch cannot take a file right now (maybe it is in an activity). Try again later.</string>
     <string name="bt_send_refused">The watch did not accept the file.</string>
     <string name="bt_send_lost">The connection to the watch dropped while sending.</string>
+    <string name="workouts_send_bluetooth">Send the next 7 days to my watch (Bluetooth)</string>
+    <string name="workouts_note_bluetooth">Over Bluetooth the same workouts go to the Garmin watch the app remembers, without a cable. Not tried on a real watch yet.</string>
+    <string name="bt_send_partial">Sent before that: %1$d.</string>
     <!-- v1.40.0 F3 why does the app say this -->
     <string name="why_show">Why does the app say this?</string>
     <string name="why_hide">Hide the explanation</string>

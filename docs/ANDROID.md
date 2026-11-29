@@ -71,6 +71,12 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   notification connection when one is open and otherwise a connection of its own that is let go afterwards. One send at
   a time, and none during a sync or a find-my-watch round: the watch has room for one phone. The route goes to the
   watch and nowhere else; the log says size, percentage and outcome, never what is in the file.
+- *Workouts over Bluetooth* (since v1.55.0) are a second button on the work-outs card of the Plan tab, next to the USB one, there only
+  while the app remembers a Garmin watch. `AppViewModel.workoutFilesToSend` picks the files (the planned runs of the next seven days and
+  the work-outs made in the app) for both ways; `sendPlanOverBluetooth` puts them on the watch through `WatchController.sendFiles` as
+  workout files, all over one connection with one progress bar. The USB way skips files already on the watch; the Bluetooth way
+  leaves that to the watch. A batch that stops half way says why and how many had arrived. Nothing is stored and nothing leaves the
+  phone but the files to the watch.
 - *Find my watch* (since v1.53.0) is a button on the Watch card for the remembered watch; it needs no switch and no
   permission beyond Bluetooth. `WatchController.findMyWatch` asks through `GarminBleLink.findWatch`, which uses the
   notification connection when one is open and otherwise opens one of its own, and `core/watch/ble/GarminFindWatch.kt`

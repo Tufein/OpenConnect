@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.55.0: trainingen naar het horloge, zonder kabel
+
+De geplande lopen van de komende 7 dagen en de trainingen die je zelf in de app maakte gaan nu ook over Bluetooth naar het horloge, als dezelfde trainingsbestanden die al via USB gingen (v0.26.0). Het is de tweede reis over de weg die v1.54.0 aanlegde voor routes: één verbinding, bestand na bestand, met één voortgangsbalk. Gebouwd op de uploadmotor van v1.54.0 en getest tegen een nagemaakt …
+
+[Release notes](docs/releases/v1.55.0.md)
+
 ## v1.54.0: routes naar het horloge, zonder kabel
 
 Een GPX-route (van een routeplanner of een wedstrijdsite) of de route van een eigen activiteit gaat nu ook over Bluetooth als parcours naar het horloge. Tot nu toe kon dat alleen met een USB-kabel (v1.39.0) of als bestand om zelf te kopiëren. Dit is de eerste keer dat de app *een bestand naar* het horloge stuurt in plaats van er een te lezen: het bestandsverkeer werkte tot nu toe maar één kant …

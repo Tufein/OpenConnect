@@ -1737,21 +1737,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * there is one.
      */
     fun sendPlanToWatch() = io {
-        val today = LocalDate.now(ZoneOffset.UTC)
-        // Export re-reads persisted settings under the same lock; a loaded PlanState may be one decision behind.
-        val (sessions, ownWorkouts) = planMutex.withLock {
-            val plan = PlanConfig.decode(container.settings.trainingPlan)?.let(TrainingPlans::build)
-            val planned = plan?.let { Workouts.upcoming(it, today) }.orEmpty()
-            val own = WorkoutBook.decode(container.settings.workouts).workouts
-            planned to own
-        }
-        val message = if (sessions.isEmpty() && ownWorkouts.isEmpty()) {
+        val files = workoutFilesToSend()
+        val message = if (files.isEmpty()) {
             text(R.string.workouts_none)
         } else {
             try {
-                val created = java.time.Instant.now()
-                val files = Workouts.files(sessions, TrainingPaces.from(_plan.value.race.predictions), created) +
-                    ownWorkouts.map { it.fitFile(created) }
                 val watch = container.usb.attached().firstOrNull()
                     ?: throw nl.tufein.openconnect.core.watch.WatchWriteException(nl.tufein.openconnect.core.watch.WatchWriteException.Kind.NO_USB_WATCH)
                 val result = container.usb.open(watch).use { Workouts.send(it.source, files) }
@@ -1763,6 +1753,45 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         tell(message)
+    }
+
+    /**
+     * v1.55.0 (B16): the same work-outs as [sendPlanToWatch], to the remembered Garmin watch over Bluetooth instead of the USB
+     * cable. The percentage of all the bytes the watch has confirmed goes into [PlanState.workoutsSending]; every way it can end is
+     * a sentence for the person, and a batch that stops half way says how many had arrived.
+     */
+    fun sendPlanOverBluetooth() = io {
+        val files = workoutFilesToSend()
+        if (files.isEmpty()) {
+            tell(text(R.string.workouts_none))
+            return@io
+        }
+        val uploads = files.map { nl.tufein.openconnect.watch.WatchUpload(it.name, nl.tufein.openconnect.core.watch.ble.GarminFileType.WORKOUTS, it.bytes) }
+        _plan.update { it.copy(workoutsSending = 0) }
+        val outcome = try {
+            container.watch.sendFiles(uploads) { percent -> _plan.update { it.copy(workoutsSending = percent) } }
+        } finally {
+            _plan.update { it.copy(workoutsSending = null) }
+        }
+        tell(uploadSentence(outcome) { report -> text(R.string.workouts_done, report.sent.size, report.alreadyThere.size) })
+    }
+
+    /**
+     * The FIT files the "send work-outs" buttons put on the watch: each planned run of the next 7 days (with pace windows when a 10 km
+     * prediction exists) and the work-outs made in the app. Empty when there are none. Export re-reads persisted settings under the
+     * same lock; a loaded PlanState may be one decision behind.
+     */
+    private suspend fun workoutFilesToSend(): List<nl.tufein.openconnect.core.WorkoutFile> {
+        val today = LocalDate.now(ZoneOffset.UTC)
+        val (sessions, ownWorkouts) = planMutex.withLock {
+            val plan = PlanConfig.decode(container.settings.trainingPlan)?.let(TrainingPlans::build)
+            val planned = plan?.let { Workouts.upcoming(it, today) }.orEmpty()
+            val own = WorkoutBook.decode(container.settings.workouts).workouts
+            planned to own
+        }
+        if (sessions.isEmpty() && ownWorkouts.isEmpty()) return emptyList()
+        val created = java.time.Instant.now()
+        return Workouts.files(sessions, TrainingPaces.from(_plan.value.race.predictions), created) + ownWorkouts.map { it.fitFile(created) }
     }
 
     // ------------------------------------------------------------------------------- routes (v1.39.0, B8)
@@ -1823,23 +1852,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         } finally {
             _plan.update { it.copy(routeSending = null) }
         }
-        return when (outcome) {
-            is nl.tufein.openconnect.watch.SendOutcome.Done ->
-                if (outcome.report.sent.isNotEmpty()) text(R.string.course_sent, course.name) else text(R.string.course_already)
+        return uploadSentence(outcome) { report -> if (report.sent.isNotEmpty()) text(R.string.course_sent, course.name) else text(R.string.course_already) }
+    }
+
+    /**
+     * What the person reads when a Bluetooth send ended as [outcome]: [done] words a success, every other ending has its own sentence.
+     * A refusal after some files had gone over (several work-outs go one after the other) adds how many arrived.
+     */
+    private fun uploadSentence(outcome: nl.tufein.openconnect.watch.SendOutcome, done: (nl.tufein.openconnect.watch.UploadReport) -> String): String =
+        when (outcome) {
+            is nl.tufein.openconnect.watch.SendOutcome.Done -> done(outcome.report)
             nl.tufein.openconnect.watch.SendOutcome.NoWatch -> text(R.string.bt_send_no_watch)
             nl.tufein.openconnect.watch.SendOutcome.Busy -> text(R.string.bt_send_busy)
             nl.tufein.openconnect.watch.SendOutcome.CannotConnect -> text(R.string.bt_send_cannot)
-            is nl.tufein.openconnect.watch.SendOutcome.Failed -> text(
-                when (outcome.why) {
-                    nl.tufein.openconnect.watch.WatchUploadException.Why.NO_SPACE -> R.string.bt_send_no_space
-                    nl.tufein.openconnect.watch.WatchUploadException.Why.NOT_SUPPORTED -> R.string.bt_send_not_supported
-                    nl.tufein.openconnect.watch.WatchUploadException.Why.NOT_READY -> R.string.bt_send_not_ready
-                    nl.tufein.openconnect.watch.WatchUploadException.Why.REFUSED -> R.string.bt_send_refused
-                    nl.tufein.openconnect.watch.WatchUploadException.Why.LOST -> R.string.bt_send_lost
-                },
-            )
+            is nl.tufein.openconnect.watch.SendOutcome.Failed -> {
+                val reason = text(
+                    when (outcome.why) {
+                        nl.tufein.openconnect.watch.WatchUploadException.Why.NO_SPACE -> R.string.bt_send_no_space
+                        nl.tufein.openconnect.watch.WatchUploadException.Why.NOT_SUPPORTED -> R.string.bt_send_not_supported
+                        nl.tufein.openconnect.watch.WatchUploadException.Why.NOT_READY -> R.string.bt_send_not_ready
+                        nl.tufein.openconnect.watch.WatchUploadException.Why.REFUSED -> R.string.bt_send_refused
+                        nl.tufein.openconnect.watch.WatchUploadException.Why.LOST -> R.string.bt_send_lost
+                    },
+                )
+                val arrived = outcome.report.sent.size + outcome.report.alreadyThere.size
+                if (arrived == 0) reason else "$reason ${text(R.string.bt_send_partial, arrived)}"
+            }
         }
-    }
 
     /** The track of a stored activity as a course on the watch. */
     fun sendActivityRouteToWatch(id: String) = io {

@@ -659,8 +659,8 @@ object PrivacyRegister {
         group = PrivacyGroup.LEAVES_FOR_WATCH,
         dataSources = setOf(DataSourceKind.WORKOUTS_TO_WATCH),
         operations = listOf(
-            // A workout made in the app becomes a FIT file in GARMIN/NewFiles on a watch connected by USB. The text of
-            // the workout itself goes to the watch, not to a server.
+            // A workout made in the app becomes a FIT file in GARMIN/NewFiles on a watch connected by USB, or (v1.55.0) a workout
+            // file sent over Bluetooth to the remembered watch. The text of the workout itself goes to the watch, not to a server.
             PrivacyOperation(
                 id = "SEND",
                 trigger = PrivacyTrigger.WORKOUT_SEND,
