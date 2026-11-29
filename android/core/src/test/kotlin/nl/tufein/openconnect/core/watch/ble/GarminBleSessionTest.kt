@@ -102,6 +102,36 @@ class GarminBleSessionTest {
         session.close()
     }
 
+    /**
+     * v1.43.0: on a plain link a message goes out as several writes, and the phone sends from more than one thread (the
+     * Bluetooth callback answers the watch while the app asks for a file or the battery). Without one message's writes
+     * kept together, two messages interleave and the watch can read neither: CI saw a download request lost that way
+     * ("File 3 stopped arriving" after the battery answer's acknowledgement got in between).
+     */
+    @Test
+    fun `on a plain link two threads sending at once never mix their messages`() {
+        val watch = FakeGarminWatch(files = emptyMap(), refuseReliable = true)
+        val session = connect(watch)
+        session.awaitReady(5_000)
+        watch.drain()
+        val before = watch.fromPhone.size
+        val each = 300
+        val start = java.util.concurrent.CountDownLatch(1)
+        val senders = List(2) {
+            Thread {
+                start.await()
+                repeat(each) { session.refreshBattery() }
+            }.apply { start() }
+        }
+        start.countDown()
+        senders.forEach { it.join(10_000) }
+        watch.drain()
+        // a battery question is several writes long; the watch answers each, and the phone acknowledges from the other thread
+        val asked = watch.fromPhone.drop(before).count { it.type == GfdiType.PROTOBUF_REQUEST }
+        assertEquals(2 * each, asked, "every question the phone sent reached the watch whole")
+        session.close()
+    }
+
     @Test
     fun `the directory and files come over in chunks, checked and acknowledged`() {
         val files = mapOf(

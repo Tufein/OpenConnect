@@ -71,6 +71,9 @@ class GarminBleSession(
     private val heartRate: Boolean = false,
 ) {
     private val lock = Any()
+
+    /** Held while one message's writes go out on a plain link; see [send]. */
+    private val plainWrites = Any()
     private val cobs = CobsStream()
     private val readyFuture = CompletableFuture<GarminDeviceInfo>()
     @Volatile private var batteryFuture = CompletableFuture<Int>()
@@ -428,12 +431,16 @@ class GarminBleSession(
             channel.send(payload)
             return
         }
+        // A plain link has no channel to keep a message's writes together, and the phone sends from more than one thread
+        // (the Bluetooth callback answering the watch, the app asking for a file): one message's writes go out as a block.
         val chunk = maxWrite - 1
-        var pos = 0
-        while (pos < payload.size) {
-            val end = minOf(payload.size, pos + chunk)
-            pipe.write(byteArrayOf(handle.toByte()) + payload.copyOfRange(pos, end))
-            pos = end
+        synchronized(plainWrites) {
+            var pos = 0
+            while (pos < payload.size) {
+                val end = minOf(payload.size, pos + chunk)
+                pipe.write(byteArrayOf(handle.toByte()) + payload.copyOfRange(pos, end))
+                pos = end
+            }
         }
     }
 
