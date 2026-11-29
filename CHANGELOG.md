@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.48.0: nachtwacht
+
+Deze versie verandert niets aan de app zelf, wel aan hoe het project op zichzelf let. Elke nacht draait een **nieuwe workflow** (*Nightly*) die de fuzz-tests met een nieuwe seed en tien keer zoveel gevallen laat lopen (A7), en die per workflow zegt of `main` **drie keer groen** is (A11) en of er runs pas na een herkansing groen werden (A12). Wiebelende tests hebben voortaan een **register** …
+
+[Release notes](docs/releases/v1.48.0.md)
+
 ## v1.47.0: meer dan één horloge
 
 Wie een sporthorloge en een horloge voor elke dag heeft, moest tot nu toe bij elke wissel het oude horloge vergeten en het nieuwe opnieuw zoeken. Nu **onthoudt Cercis de horloges die je eerder synchroniseerde**, en wissel je met één tik (B11). Er is telkens één **huidig horloge**: dat synchroniseert, krijgt je meldingen, agenda en muziek, en toont zijn batterij op Home. Er is geen schemawijziging …

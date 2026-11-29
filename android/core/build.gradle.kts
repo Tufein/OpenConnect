@@ -23,6 +23,11 @@ dependencies {
 
 tasks.test {
     useJUnit()
+    // v1.48.0 (A7): the nightly workflow gives a new seed and a larger scale to the fuzz tests (FuzzRun); an ordinary
+    // run passes nothing and every fuzz test keeps its fixed seed.
+    for (name in listOf("openconnect.fuzz.seed", "openconnect.fuzz.scale")) {
+        providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
+    }
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

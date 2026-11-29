@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.47.0, 2026-11-29)
+## 1. Waar we staan (v1.48.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.48.0: nachtwacht.** Elke nacht fuzzt de workflow *Nightly* de parsers met een nieuwe seed en tien keer
+  zoveel gevallen (de seed staat in de samenvatting, één commando herhaalt de run), en `tools/ci_health.py` zegt per
+  workflow of `main` drie keer groen is en welke runs pas na een herkansing groen werden; wiebels staan in
+  `docs/FLAKES.md` (A7, A11, A12).
 - **Sinds v1.47.0: meer dan één horloge.** De app onthoudt de drie horloges die je laatst synchroniseerde; met één tik
   wordt een ervan het huidige horloge, zonder opnieuw te koppelen. Synchroniseren, meldingen, muziek en de batterij op
   Home volgen het huidige horloge, en elk horloge houdt zijn eigen batterijmeting (B11).
@@ -228,12 +232,12 @@ versie waarin het uitkwam.
 | A4 | ✅ v1.14.0 Eén scroll-helper voor schermtests (`scrollToText`, ook in `clickText`) | De Home-tests die wisselend faalden gebruiken hem | S | — |
 | A5 | AppViewModel per scherm: eigen ViewModels voor Home, Gezondheid, Inzichten, Activiteiten, Horloge en Instellingen, gedeelde toestand in de repository. Stap 1 (toestanden en doorgeefluiken naar eigen bestanden) is ✅ v1.14.0 | Elke schermtest blijft groen zonder aanpassing van de verwachting | M | — |
 | A6 | Nul compilerwaarschuwingen in `app` en `core`, daarna `allWarningsAsErrors` als CI-poort | De build faalt op een nieuwe waarschuwing | S/M | H3 |
-| A7 | Nachtelijke fuzz-run met nieuwe seeds (geplande workflow); een gevonden fout komt als test met die seed terug | De workflow draait elke nacht en bewaart de seed | S | — |
+| A7 | ✅ v1.48.0 Nachtelijke fuzz-run met nieuwe seeds (geplande workflow); een gevonden fout komt als test met die seed terug | De workflow draait elke nacht en bewaart de seed | S | — |
 | A8 | Mutatietests (PIT) op de inzichtberekeningen in `core`, met een minimumscore | Rapport als CI-artefact; een daling faalt | M | — |
 | A9 | Opstartprofiel (baseline profile) en een opstartbudget in de prestatietest | Koude start gemeten op de emulator, budget in `PERFORMANCE.md` | M | — |
 | A10 | Gradle-configuratiecache en buildcache in CI | CI-tijd per job vóór en na in de release note | S | — |
-| A11 | "Drie keer groen" meten: een script leest de laatste runs van `main` en zegt of G4/P6 haalbaar is | Script met een test op een opgenomen API-antwoord | S | — |
-| A12 | Register van wiebelende tests: elke herkansing komt in een bestand, doel nul | De rooktest en de schermtests schrijven hun herkansing weg | S | — |
+| A11 | ✅ v1.48.0 "Drie keer groen" meten: een script leest de laatste runs van `main` en zegt of G4/P6 haalbaar is | Script met een test op een opgenomen API-antwoord | S | — |
+| A12 | ✅ v1.48.0 (deels: de schermtests schrijven hun herkansing nog niet zelf weg) Register van wiebelende tests: elke herkansing komt in een bestand, doel nul | De rooktest en de schermtests schrijven hun herkansing weg | S | — |
 | A13 | StrictMode in debug-builds: schijf of netwerk op de hoofdthread is een fout | Robolectric-test die een overtreding opvangt | S | — |
 | A14 | Afhankelijkheden bij zonder sprongen: Dependabot per familie blijft, elke grote sprong een eigen release | CI groen, rooktest groen | S per keer | — |
 
@@ -424,6 +428,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.45.0** ✅ | Horloge praat terug | Muziekknoppen van het horloge bedienen de speler van de telefoon (media-toetsen, of de mediasessie met toegang tot meldingen), het volume van de telefoon, en titel, artiest, album en speeltijd op het horloge; standaard uit, met nepwatch getest (B6) | M |
 | **v1.46.0** ✅ | Slaap | Begin en einde van elke nacht uit het horloge, de Garmin-account en Health Connect (schema 10, in de back-up en het open formaat), en de Sleep Regularity Index met je gewone bedtijd en opstaantijd op de kaart *Slaapritme* (D3) | S/M |
 | **v1.47.0** ✅ | Meer horloges | De drie laatst gebruikte horloges onthouden en met één tik wisselen zonder opnieuw te koppelen; synchroniseren, meldingen, muziek en de batterij volgen het huidige horloge (B11) | M |
+| **v1.48.0** ✅ | Nachtwacht | Nachtelijke fuzz met een nieuwe seed (A7), drie keer groen meten (A11), wiebelregister en een waarschuwing bij de tweede rooktest (A12) | S |
 | **later** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
@@ -442,7 +447,7 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 | Versie | Richting | Wat |
 |--------|----------|-----|
 | **v2.x** | Verdiepen | De onderdelen die op ❓ bleven wachten; routes via Bluetooth (B8, deel 2), protobuf-sync (B9), profiel uit het horloge (B10), weer (B7) als Stefan daarvoor kiest, zwemmen en kracht (C7, C8) |
-| **v2.x** | Kwaliteit | Mutatietests (A8), opstartprofiel (A9), nachtelijke fuzz (A7), wiebelregister (A12) |
+| **v2.x** | Kwaliteit | Mutatietests (A8), opstartprofiel (A9) |
 | **v3.0.0** | Je eigen sportlab | Eind-tot-eind versleuteld bijhouden tussen je eigen apparaten, analyses als gedocumenteerde bouwstenen, een coach die op de telefoon blijft; zie paragraaf 2 |
 
 ## 6. Wat alleen Stefan kan
@@ -602,6 +607,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v1.48.0 | Nachtwacht: `FuzzRun` in de core-tests (vaste seeds zonder instelling; met `-Popenconnect.fuzz.seed` en `-Popenconnect.fuzz.scale` een gemengde seed en meer gevallen), `.github/workflows/nightly.yml` met de taken *fuzz* en *health*, `tools/ci_health.py` over `actions/runs` (laatste drie afgeronde runs per workflow, `run_attempt` boven 1 als wiebel, `--strict`), `docs/FLAKES.md`, een waarschuwing *Wobbly test* in `release.yml`; geen appwijziging buiten het versienummer |
 | v1.47.0 | Meer horloges: `GarminWatchMemory.others()` en `saveOthers()` (hoogstens drie, als JSON in de voorkeuren onder `garmin_ble_others`), `WatchController.useGarmin`, `forgetOtherGarmin` en een gedeelde `makeCurrent` die het vorige horloge vooraan zet; `forgetGarmin` brengt het vorige terug; `onWatchChanged` laat `SettingsStore.switchWatchBattery` de batterijmeting per adres bewaren en het doorsturen van meldingen opnieuw verbinden |
 | v1.46.0 | Slaap: `SleepSummary` kreeg `start` en `end`; het horloge (eerste en laatste niveauwissel in de slaap-FIT), de Garmin-account (`sleepStartTimestampGMT`, `sleepEndTimestampGMT`) en Health Connect (de langste slaapsessie van de nacht) vullen ze; schema 10 voegt `start_ms` en `end_ms` toe aan `sleep` (oude nachten blijven zonder); back-up en open formaat schrijven `startTime` en `endTime` (optioneel, ISO-8601); `SleepRegularityCalculator` rekent de Sleep Regularity Index (Phillips 2017) per minuut over paren van opeenvolgende dagen, van middag tot middag, met een circulair gemiddelde voor de gewone tijden; grenzen 80 en 60 als eigen keuze |
 | v1.45.0 | Horloge praat terug: `core/watch/ble/GarminMusic.kt` antwoordt op de vraag welke muziekopdrachten de telefoon kan (alle negen, in de volgorde van Gadgetbridge), zet een opdracht van het horloge om naar de speler en stuurt wat er speelt als entiteitsupdate (titel, artiest, album, duur, afspeelregel, volume; alleen wat veranderde, tekst hoogstens 128 bytes); `AndroidPhoneMusic` gebruikt media-toetsen en het mediavolume zonder toestemming, en de mediasessie als toegang tot meldingen er is; schakelaar standaard uit, privacyregister `music`, het logboek zegt alleen *playing* of *paused* |
