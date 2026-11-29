@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.40.0: waarom zegt de app dit?
+
+Onder elke grafiek staat nu **Waarom zegt de app dit?** (F3). Tik erop en de app legt uit hoe ze tot haar oordeel komt: **waar het getal vandaan komt**, **welke grenzen** *in een goed bereik*, *redelijk* en *let hier op* scheiden, naast **je eigen gemiddelde**, **uit welke dagen** het komt en **wat de trend vergelijkt**. Geen zwarte doos meer: elk oordeel is na te rekenen. Er is geen …
+
+[Release notes](docs/releases/v1.40.0.md)
+
 ## v1.39.0: routes naar het horloge
 
 Een route die je ergens anders vond, in een routeplanner, op een wedstrijdsite of van een vriend, kun je nu **als parcours naar je horloge sturen** (B8). Kies op het tabblad *Plan* een GPX-bestand, zeg voor welke sport het is en tik op *Naar het horloge (USB)*, of sla het op als FIT-bestand om zelf te kopiëren. Ook **een eigen activiteit met GPS** kan als parcours naar het horloge: handig om een …

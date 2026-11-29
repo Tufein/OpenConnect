@@ -42,7 +42,7 @@ import nl.tufein.openconnect.core.Verdict
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private fun sourceName(source: InsightSource): Int = when (source) {
+internal fun sourceName(source: InsightSource): Int = when (source) {
     InsightSource.GARMIN -> R.string.day_source_garmin
     InsightSource.OURA -> R.string.day_source_oura
     InsightSource.WHOOP -> R.string.day_source_whoop

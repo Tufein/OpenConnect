@@ -1802,4 +1802,20 @@
     <string name="course_no_track">Diese Aktivität hat keine Route zum Folgen.</string>
     <string name="activity_route_save">Route (FIT)</string>
     <string name="activity_route_send">Route auf Uhr</string>
+    <string name="why_show">Warum sagt die App das?</string>
+    <string name="why_hide">Erklärung ausblenden</string>
+    <string name="why_basis_watch">Woher es kommt: deine Uhr, dein Garmin-Konto, Health Connect oder eine importierte Datei, so wie es ankam. Die App ändert die Zahl nicht.</string>
+    <string name="why_basis_device">Woher es kommt: %1$s, so wie es ankam. Die App ändert die Zahl nicht.</string>
+    <string name="why_basis_app">Woher es kommt: Die App berechnet das selbst, aus Schlaf (%1$d%%), Body Battery (%2$d%%), HRV (%3$d%%), Ruhepuls (%4$d%%) und Stress (%5$d%%). HRV und Ruhepuls zählen gegen dein eigenes Normal der letzten %6$d Tage; ein Teil ohne Wert fällt weg. Es ist nicht Garmins Training Readiness.</string>
+    <string name="why_rule_average">%2$s, weil dein Durchschnitt %1$s ist. Guter Bereich: %3$s. Ordentlich: %4$s. Sonst: im Blick behalten.</string>
+    <string name="why_rule_distance">%2$s, weil dein Durchschnitt %1$s von deinem Normal liegt. Guter Bereich: %3$s nach oben oder unten. Ordentlich: %4$s. Sonst: im Blick behalten.</string>
+    <string name="why_rule_own">%3$s: Die Herzfrequenzvariabilität ist persönlich, daher wird dein letzter Wert (%1$s) mit deinem eigenen Durchschnitt (%2$s) verglichen. Guter Bereich ab %4$d%% davon, ordentlich ab %5$d%%.</string>
+    <string name="why_at_most">%1$s oder weniger</string>
+    <string name="why_at_least">%1$s oder mehr</string>
+    <string name="why_between">%1$s bis %2$s</string>
+    <plurals name="why_numbers">
+        <item quantity="one">Berechnet aus %1$d Tag mit einem Wert, vom %2$s bis %3$s. Der letzte: %4$s.</item>
+        <item quantity="other">Berechnet aus %1$d Tagen mit einem Wert, vom %2$s bis %3$s. Der letzte: %4$s.</item>
+    </plurals>
+    <string name="why_trend">Der Trend vergleicht den Durchschnitt der letzten %1$d Messungen mit den %1$d davor; unter %2$d%% Änderung gilt als stabil.</string>
 </resources>

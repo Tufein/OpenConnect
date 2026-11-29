@@ -144,6 +144,7 @@ fun InsightCaption(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (insight != null) WhyFold(insight, metric, source)
         Text(
             stringResource(R.string.insight_note),
             style = MaterialTheme.typography.labelSmall,

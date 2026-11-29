@@ -64,6 +64,9 @@ data class ChartInsight(
     val improving: Boolean?,
     /** Steps only: days that reached the 10,000-step goal. */
     val goalDays: Int?,
+    /** The first and the last day with a value (v1.40.0, for "Why does the app say this?"). */
+    val firstDate: LocalDate = lowestDate,
+    val latestDate: LocalDate = highestDate,
 ) {
     companion object {
         const val STEP_GOAL = 10_000.0
@@ -81,7 +84,7 @@ data class ChartInsight(
             var change: Double? = null
             // A temperature difference sits around zero, so a percentage of it says nothing: no trend for it.
             if (values.size >= 6 && metric != ChartMetric.TEMPERATURE) {
-                val n = minOf(7, values.size / 2)
+                val n = Why.trendWindow(values.size)!!
                 val recent = values.takeLast(n).average()
                 val before = values.dropLast(n).takeLast(n).average()
                 if (before != 0.0) {
@@ -112,10 +115,13 @@ data class ChartInsight(
                 changePct = change,
                 improving = improving,
                 goalDays = if (metric == ChartMetric.STEPS) values.count { it >= STEP_GOAL } else null,
+                firstDate = present.first().first,
+                latestDate = present.last().first,
             )
         }
 
-        private fun verdictOf(metric: ChartMetric, avg: Double, latest: Double): Verdict = when (metric) {
+        /** Kept as written; [Why.bands] states the same limits as data, and a test holds the two together. */
+        internal fun verdictOf(metric: ChartMetric, avg: Double, latest: Double): Verdict = when (metric) {
             ChartMetric.STEPS -> pick(avg >= 10_000, avg >= 7_000)
             ChartMetric.SLEEP -> pick(avg in 7.0..9.0, avg >= 6.0)
             ChartMetric.RESTING_HR -> pick(avg <= 60, avg <= 80)
