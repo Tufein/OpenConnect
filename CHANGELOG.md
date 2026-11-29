@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.49.0: tests die bijten, en een plattegrond van de app
+
+Twee dingen voor wie aan de code werkt; de app zelf is op het versienummer na dezelfde als v1.48.0.
+
+[Release notes](docs/releases/v1.49.0.md)
+
 ## v1.48.0: nachtwacht
 
 Deze versie verandert niets aan de app zelf, wel aan hoe het project op zichzelf let. Elke nacht draait een **nieuwe workflow** (*Nightly*) die de fuzz-tests met een nieuwe seed en tien keer zoveel gevallen laat lopen (A7), en die per workflow zegt of `main` **drie keer groen** is (A11) en of er runs pas na een herkansing groen werden (A12). Wiebelende tests hebben voortaan een **register** …
