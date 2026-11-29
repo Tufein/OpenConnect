@@ -35,6 +35,17 @@ jobs:
             robolectric-${{ runner.os }}-
       - name: Core tests
         run: ./gradlew :core:test --console=plain
+      # v1.49.0 (A8): PIT changes the insight calculations one small thing at a time; the tests must notice. Fails below the
+      # threshold in core/build.gradle.kts; the report says which change went unnoticed.
+      - name: Mutation tests on the insight calculations
+        run: ./gradlew :core:mutationTest --console=plain
+      - name: Keep the mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: android/core/build/reports/pitest/
+          if-no-files-found: ignore
       - name: App tests (GitHub and store channels, includes UI smoke tests that write screenshots)
         run: ./gradlew :app:testGithubDebugUnitTest :app:testStoreDebugUnitTest --console=plain
       - name: Lint (GitHub and store channels)

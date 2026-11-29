@@ -7,7 +7,9 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.48.0.** **New in v1.48.0:** the night watch, for the project rather than the app: a nightly workflow
+> **Status: v1.49.0.** **New in v1.49.0:** tests that bite: mutation tests (PIT) on the insight calculations run on
+> every pull request with a minimum score of 88, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) now starts with the
+> Android app ([release notes](docs/releases/v1.49.0.md)). **Since v1.48.0:** the night watch, for the project rather than the app: a nightly workflow
 > fuzzes the parsers with a new seed, says per workflow whether `main` is three times green and which runs only went
 > green on a re-run, and wobbly tests have a register in [docs/FLAKES.md](docs/FLAKES.md)
 > ([release notes](docs/releases/v1.48.0.md)). **Since v1.47.0:** more than one watch: the app remembers the Garmins you synced before and

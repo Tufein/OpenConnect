@@ -1,8 +1,100 @@
 # Architecture
 
-OpenConnect is a small, layered, test-driven Python application. Everything that touches the
-outside world (Garmin, Claude, the filesystem) sits behind a narrow interface so the whole system
-runs and is tested offline.
+OpenConnect has two parts. The **Android app** (Cercis, `android/`) is the product: it reads the
+watch, the accounts and your files on your own phone. The **server** (`src/openconnect/`) is a
+small optional Python service for those who want the same data on their own machine, and was the
+first part to be built. Both follow the same rule: everything that touches the outside world sits
+behind a narrow interface, so the whole system runs and is tested offline.
+
+This page describes the app first, then the server.
+
+# The Android app
+
+## Modules
+
+| Module | What lives there | Android in it? |
+|--------|------------------|----------------|
+| `android/core` | Everything that can be decided without a phone: the domain model (`Domain.kt`), every insight calculation (training load, readiness, sleep regularity, zones, plans, records), the file formats (FIT, GPX, TCX, archives, backup), the Garmin account mapping, Oura, and the whole Garmin Bluetooth protocol (`watch/ble/`: GFDI messages, the session, file transfer, notifications, calendar, music) | No: plain Kotlin on the JVM, so its tests run in seconds |
+| `android/app` | The phone around it: Compose screens, the SQLite database, the Android Bluetooth, USB and folder links, Health Connect, notifications, widgets, background work, settings | Yes |
+
+The split is the main design decision: a calculation or a protocol message that can be tested
+without an emulator belongs in `core`. `app` holds only what needs Android, and translates
+between Android types and the `core` interfaces.
+
+## Layers in the app
+
+```
+ MainActivity ─▶ Navigation (ui/Navigation.kt) ─▶ screens (ui/*Screen.kt, ui/*Card.kt)
+                         │ events                         ▲ state (StateFlow)
+                         ▼                                │
+                AppViewModel (ui/AppViewModel.kt, + ui/AppViewModel*.kt extension files)
+                         │
+                AppContainer (OpenConnectApp.kt): one of each, built once per process
+     ┌───────────┬───────────────┼────────────────┬────────────────────┬──────────────┐
+ SqliteRepository SettingsStore WatchController  NotificationForwarder HealthConnect  sync, widgets,
+ (data/)          (data/)       (watch/)         (notify/)             (health/)      updates, lock
+     │                            │                   │
+ core.Repository        core.watch.ble.GarminBleSession  ◀── AndroidGarminBleLink (Android Bluetooth)
+```
+
+* **Screens are functions of state.** A screen takes a `…Ui` data class and lambdas, and never
+  reaches into the container. That is what lets a Robolectric test draw any screen with made-up
+  state (`WatchCalendarSwitchScreenTest`, `SleepRegularityCardTest`).
+* **`AppViewModel`** turns events into calls on the container and keeps the screens' state. It is
+  large; the first step of splitting it (roadmap A5) moved the state classes into `ui/AppState.kt`
+  and the watch and sensor actions into `ui/AppViewModelDevices.kt` as extension functions. The next
+  step, one view model per screen, is still open.
+* **`AppContainer`** is plain constructor wiring, no dependency-injection framework: every
+  collaborator is a constructor parameter, so a test builds a container with fakes
+  (`FakeGarminBle`, `InMemoryRepository`, an in-memory settings object).
+* **Controllers** own one device or flow each: `WatchController` (USB, folder and Bluetooth sync,
+  the remembered watches, live heart rate), `NotificationForwarder` (the long-lived notification
+  link to the watch, with its own log), `HealthConnectController`, the home-server and Oura
+  clients. Each publishes a `StateFlow` that the view model passes on.
+
+## Data flow
+
+```
+Garmin watch ─Bluetooth─▶ GarminBleSession ─files─▶ WatchFit ─┐
+Garmin watch ─USB/folder─▶ WatchLink ──────────────▶ WatchFit ─┤
+Garmin account ─HTTPS─▶ garmin/Mapping ────────────────────────┼─▶ Repository (SQLite, schema 10)
+Oura, Health Connect, FIT/GPX/TCX, Garmin and Strava archives ─┘        │
+                                                                        ▼
+                       core calculations (load, readiness, sleep, plans, records) ─▶ screens, widgets
+                       Backup / open JSON format ◀──────────────────────────────────┘
+phone notifications, calendar, music ─▶ GarminBleSession ─▶ watch
+```
+
+* Every source ends in the same `Repository` calls, so a night from the watch and a night from
+  Health Connect are the same `SleepSummary`; which one wins is decided in one place per kind.
+* The database schema is versioned (`SqliteRepository.VERSION`); every version has a fixture in
+  `SchemaMigrationTest`, and every table a decision in `BackupOnRealDatabaseTest`.
+* What leaves the phone is listed in one register (`core/privacy/PrivacyRegister.kt`), which
+  `docs/PRIVACY.md` and the in-app privacy screen are tested against.
+
+More detail: [BLUETOOTH.md](BLUETOOTH.md) (the watch protocol), [SYNC.md](SYNC.md) (sync rules),
+[OPEN-FORMAT.md](OPEN-FORMAT.md) (the backup format), [PRIVACY.md](PRIVACY.md),
+[DESIGN.md](DESIGN.md) (the look), [PERFORMANCE.md](PERFORMANCE.md) (budgets).
+
+## Test strategy (app)
+
+| Level | Where | What |
+|-------|-------|------|
+| Core unit | `android/core/src/test` | Calculations against known patterns, formats round-trip and fixtures, the Bluetooth session against a fake watch byte for byte |
+| Fuzz | `ParserFuzzTest`, `BleFuzzTest` | Every parser and the session fed damaged input; fixed seeds on every run, a new seed each night ([FLAKES.md](FLAKES.md) and the nightly workflow) |
+| Mutation | `./gradlew :core:mutationTest` | PIT on the insight calculations: are the tests checking the numbers, not just running the code (nightly, with a minimum score) |
+| App unit and screens | `android/app/src/test` | Robolectric: the database, settings, controllers with fakes, and Compose screens with the v2 test rule |
+| Emulator smoke | `android/scripts/emulator_smoke.py` | The signed APK walked through every tab on a real emulator, on every pull request and release |
+| Release gates | `tests/unit/test_release_gates.py` and friends | APK size budget, one version everywhere, the bill of materials, pinned Actions |
+
+## Extending the app
+
+[CONTRIBUTING.md](../CONTRIBUTING.md) lists per kind of addition (a watch model, a theme, a
+language, a data source, a table, a screen) what to change and which test guards it.
+
+# The server
+
+The server is a small, layered, test-driven Python application.
 
 ## Stack and why
 
