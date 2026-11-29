@@ -4,6 +4,8 @@ name: Nightly
 # - fuzz: the fuzz tests with a new seed and ten times the cases. A failure names the seed in the run summary, so the
 #   same command repeats it on any machine; the fix then gets a test with that input.
 # - health: is main three times green per workflow, and did a run need a re-run to go green (tools/ci_health.py).
+# - reproducible (v1.50.0, H8): the GitHub APK built twice, in two directories with two empty Gradle caches for the
+#   project, must hold the same entries (tools/apk_diff.py); only the signature may differ.
 # Nothing is pushed, published or commented; the results stay in the run.
 
 on:
@@ -91,3 +93,33 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/ci_health.py --repo "${GITHUB_REPOSITORY}" --branch main >> "$GITHUB_STEP_SUMMARY"
+
+  reproducible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: first
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: elsewhere/second
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+      - name: Build the GitHub APK in the first directory
+        working-directory: first/android
+        run: ./gradlew :app:assembleGithubRelease --console=plain --no-build-cache
+      - name: Build it again in another directory, from nothing
+        working-directory: elsewhere/second/android
+        run: ./gradlew :app:assembleGithubRelease --console=plain --no-build-cache
+      - name: Compare the two, the signature aside
+        run: >-
+          python3 first/tools/apk_diff.py
+          first/android/app/build/outputs/apk/github/release/app-github-release.apk
+          elsewhere/second/android/app/build/outputs/apk/github/release/app-github-release.apk
+          --summary "$GITHUB_STEP_SUMMARY"

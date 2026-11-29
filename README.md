@@ -7,7 +7,9 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.49.0.** **New in v1.49.0:** tests that bite: mutation tests (PIT) on the insight calculations run on
+> **Status: v1.50.0.** **New in v1.50.0:** a reproducible build: the same source gives the same APK, the signature
+> aside, and `tools/apk_diff.py` lets anyone check a release against their own build; the nightly workflow builds twice
+> in two places and compares ([release notes](docs/releases/v1.50.0.md)). **Since v1.49.0:** tests that bite: mutation tests (PIT) on the insight calculations run on
 > every pull request with a minimum score of 88, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) now starts with the
 > Android app ([release notes](docs/releases/v1.49.0.md)). **Since v1.48.0:** the night watch, for the project rather than the app: a nightly workflow
 > fuzzes the parsers with a new seed, says per workflow whether `main` is three times green and which runs only went
