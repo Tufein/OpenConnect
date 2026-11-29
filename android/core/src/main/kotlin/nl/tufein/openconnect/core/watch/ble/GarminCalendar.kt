@@ -2,7 +2,6 @@
 package nl.tufein.openconnect.core.watch.ble
 
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 /** One appointment from the phone's calendar, as far as the watch gets it: no organiser, no description, no guests. */
@@ -103,7 +102,7 @@ object GarminCalendar {
 
     /** Today 00:00 to the day after tomorrow 00:00, in [zone]. */
     fun window(now: Instant, zone: ZoneId): Pair<Instant, Instant> {
-        val today = LocalDate.ofInstant(now, zone)
+        val today = now.atZone(zone).toLocalDate()
         return today.atStartOfDay(zone).toInstant() to today.plusDays(DAYS).atStartOfDay(zone).toInstant()
     }
 

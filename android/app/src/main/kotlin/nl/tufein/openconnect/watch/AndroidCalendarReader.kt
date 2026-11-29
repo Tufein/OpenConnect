@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import nl.tufein.openconnect.core.watch.ble.CalendarItem
@@ -52,8 +51,8 @@ object AndroidCalendarReader {
                     var start = Instant.ofEpochMilli(c.getLong(2))
                     var end = Instant.ofEpochMilli(c.getLong(3))
                     if (allDay) {
-                        start = LocalDate.ofInstant(start, ZoneOffset.UTC).atStartOfDay(zone).toInstant()
-                        end = LocalDate.ofInstant(end, ZoneOffset.UTC).atStartOfDay(zone).toInstant()
+                        start = start.atZone(ZoneOffset.UTC).toLocalDate().atStartOfDay(zone).toInstant()
+                        end = end.atZone(ZoneOffset.UTC).toLocalDate().atStartOfDay(zone).toInstant()
                     }
                     if (!end.isAfter(from) && start != from || !start.isBefore(to)) continue
                     out += CalendarItem(
