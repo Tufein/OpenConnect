@@ -38,6 +38,24 @@ The app lives in `android/` with its own workflow (`android.yml`). Build and tes
 directory; sync, backup and Health Connect paths have their own test suites, and anything touching a
 real watch is verified manually and recorded in the release notes.
 
+## Adding something (since v1.44.0)
+
+Each kind of addition has one place to change and one test that tells you when you forgot something. Start with the
+test: add the case, see it fail, then make it pass.
+
+| You add | Change | The test that guards it | More |
+|---|---|---|---|
+| **A Garmin watch model** | a row in `android/core/.../core/watch/GarminModels.kt` (name as advertised without the size, FIT product numbers, `gb` when Gadgetbridge knows it) | `GarminDevicesTest` (two models may not share a name or a number) | [docs/GARMIN_DEVICES.md](docs/GARMIN_DEVICES.md#adding-or-fixing-a-model) |
+| **A colour theme** | an entry in `Palette` and `PaletteKeys` (`android/app/.../ui/Theme.kt`) and its name in every `strings.xml` | `ThemesLettersAndIconTest.everyThemeIsReadableInDarkAndInLight` (WCAG contrast in dark and light) and `PaletteContrastTest` | [docs/DESIGN.md](docs/DESIGN.md) |
+| **A language** | `values-<language>/strings.xml`, `AppLocale.SUPPORTED`, `res/xml/locales_config.xml` | `LanguageParityTest` (every key, placeholder and plural shape), `FmtTest`, `LocaleSwitchTest` | [docs/LANGUAGES.md](docs/LANGUAGES.md#adding-or-correcting-a-language) |
+| **A data source** (a watch path, a ring, an account, an export) | a `DataSourceKind` and its label in `core/SourceLabels.kt`, a subject or operation in `core/privacy/PrivacyRegister.kt` (every field it sends, with its wire path) | `SourceLabelsTest` (every source says whether it was tried on a real device), `PrivacyRegisterTest` (every source has a privacy subject), `NetworkSeamTest` and `PrivacyStatementTest` (no host the register does not name) | [docs/PRIVACY.md](docs/PRIVACY.md) |
+| **A table in the app's database** | `SqliteRepository` (raise `VERSION`, `CREATE TABLE IF NOT EXISTS`, `onUpgrade`, `clearAll`) | `SchemaMigrationTest` (a fixture per version), `BackupOnRealDatabaseTest` (in the backup, or left out with a reason) | [docs/OPEN-FORMAT.md](docs/OPEN-FORMAT.md) when it goes in the backup |
+| **A screen or card** | a composable in `android/app/.../ui/`, its texts in all four languages | a Compose test with the v2 rule (`createComposeRule` from `junit4.v2`), in its own class | [docs/DESIGN.md](docs/DESIGN.md#adding-a-screen) |
+
+Found a problem on a real device? The issue forms ask for what helps: **Hardware trial** for a source, **Watch over
+Bluetooth** for a feature on the watch (with the log from the watch card), and **Export import** for the report of a
+Garmin or Strava export. None of them ever asks for health values, a database or a route.
+
 ## Releases
 
 One tag drives both artifacts: it must equal `v<version>` in `pyproject.toml` **and** `versionName`

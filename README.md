@@ -7,7 +7,9 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.43.0.** **New in v1.43.0:** each activity's heart rate goes to Health Connect with it, if you allow
+> **Status: v1.44.0.** **New in v1.44.0:** easier to take part: [CONTRIBUTING.md](CONTRIBUTING.md) says per kind of
+> addition what to change and which test guards it, three issue forms ask exactly what helps, and the plan is here in
+> short in English ([release notes](docs/releases/v1.44.0.md)). **Since v1.43.0:** each activity's heart rate goes to Health Connect with it, if you allow
 > that (optional) ([release notes](docs/releases/v1.43.0.md)). **Since v1.42.0:** your calendar on the Garmin watch: switch it on, allow calendar access, and
 > when the watch asks it gets the title, place and times of today's and tomorrow's appointments over Bluetooth
 > ([release notes](docs/releases/v1.42.0.md)). **Since v1.41.0:** blood pressure on the Health tab, typed in or read from Health Connect, with the
@@ -293,6 +295,21 @@ arm64), and tests, lints and builds the Android app, and starts the shrunk APK o
 it. A release is the *Release* workflow run on `main`: it tests everything again, signs the APK, starts the signed APK
 on an emulator and only then publishes it with the wheel. Versions mean what [docs/VERSIONING.md](docs/VERSIONING.md)
 says. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## The plan in short
+
+The full plan is in Dutch in [docs/ROADMAP.md](docs/ROADMAP.md); this is the short English version (since v1.44.0).
+
+- **Now (1.x):** one feature per release, each test first, built and checked in CI, with release notes that say what
+  was tried on a real device and what was not. Recent ones: the calendar and find my phone on the Garmin watch, routes to
+  the watch, blood pressure, heart rate to Health Connect, a trash for deleted activities, and a Docker image for a Pi.
+- **Waiting on a real device or file:** Training Effect and recovery from a real fenix 8 activity, the Garmin and Strava
+  export confirmed on real exports, swimming and strength from real FIT files, and music control on the watch.
+- **Waiting on the owner:** moving the signing key into GitHub secrets, private vulnerability reporting, the store name
+  check, a Play developer account with testers, and native speakers for German and French.
+- **2.0:** no new features in the release candidate, only proof and repairs, until the seven gates in the plan are green.
+- **After 2.0:** routes and the newer file sync over Bluetooth, the watch's own profile and zones, weather on the watch
+  if the owner chooses it, and end-to-end encrypted sync between your own devices.
 
 ## License
 

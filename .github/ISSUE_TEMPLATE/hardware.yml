@@ -18,13 +18,15 @@ body:
         - Garmin watch over USB
         - Garmin watch over Bluetooth
         - Live heart rate with the screen off
-        - Training plan sent to the watch
-        - Health Connect
+        - Training plan or route sent to the watch
+        - Health Connect (steps, sleep, weight, blood pressure)
+        - Health Connect (sending activities and heart rate)
         - Oura Ring
-        - WHOOP
-        - Hume Band
         - FIT, GPX or TCX import
+        - Garmin or Strava export (archive import)
         - Claude or Gemini with my own key
+        - My own OpenConnect server
+        - Tasker or Home Assistant
         - In-app updater
         - Key vault or app lock
         - Something else
