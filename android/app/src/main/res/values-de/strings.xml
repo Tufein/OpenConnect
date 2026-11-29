@@ -1148,7 +1148,7 @@
     <string name="sleep_rhythm_text_steady">Deine Nächte sind etwa gleich lang, das lässt den Körper Schlaf planen.</string>
     <string name="sleep_rhythm_text_variable">Manche Nächte sind deutlich länger oder kürzer als andere. Eine feste Schlafenszeit gleicht das aus.</string>
     <string name="sleep_rhythm_text_erratic">Deine Nächte schwanken stark in der Länge. Das fühlt sich an wie Jetlag zu Hause: eine feste Schlafens- und Aufwachzeit hilft am meisten.</string>
-    <string name="sleep_rhythm_note">Die Streuung der Länge deiner letzten %1$d Nächte. Schlafenszeiten werden nicht gespeichert, daher zählt nur die Länge. Kein medizinischer Rat.</string>
+    <string name="sleep_rhythm_note">Die Streuung der Länge deiner letzten %1$d Nächte. Die Regelmäßigkeit vergleicht, wann du von einem Tag zum nächsten geschlafen hast, für Nächte mit bekanntem Beginn und Ende (die Uhr, das Garmin-Konto, Health Connect); 80 und 60 sind Grenzen dieser App, keine medizinische Norm. Kein medizinischer Rat.</string>
     <string name="resting_trend_title">Ruhepuls-Trend</string>
     <string name="resting_trend_lower">Niedriger als dein Normalwert</string>
     <string name="resting_trend_stable">Genau wie dein Normalwert</string>
@@ -1852,4 +1852,8 @@
     <string name="watch_music">Musiksteuerung auf der Uhr</string>
     <string name="watch_music_note">Die Musiktasten der Uhr starten, pausieren und überspringen die Musik auf diesem Telefon und ändern die Lautstärke. Mit Benachrichtigungszugriff (derselbe wie bei Benachrichtigungen auf der Uhr) zeigt die Uhr auch Titel, Künstler und Album der laufenden Musik, nur über Bluetooth. Gilt ab der nächsten Verbindung. Noch nicht auf einer echten Uhr ausprobiert.</string>
     <string name="privacy_subject_music">Musik auf der Uhr</string>
+    <string name="sleep_regularity_line">Regelmäßigkeit %1$d von 100: %2$s. Meist eingeschlafen gegen %3$s und wach gegen %4$s (%5$d Tagespaare).</string>
+    <string name="sleep_regularity_regular">regelmäßig</string>
+    <string name="sleep_regularity_mixed">wechselnd</string>
+    <string name="sleep_regularity_irregular">unregelmäßig</string>
 </resources>

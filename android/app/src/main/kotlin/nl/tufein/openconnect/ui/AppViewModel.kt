@@ -184,6 +184,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val importState: StateFlow<ImportUi> = _import.asStateFlow()
     private val importCancelled = java.util.concurrent.atomic.AtomicBoolean(false)
 
+    /**
+     * v1.46.0: each list load takes the next number and only the newest one publishes. Two loads run side by side on IO
+     * threads (an edit's refresh still busy when a delete starts its own); the older one could read the list before the
+     * delete and the trash after it, finish last, and leave the activity in both until the next refresh.
+     */
+    private val activitiesLoad = java.util.concurrent.atomic.AtomicLong(0)
+
     private val _health = MutableStateFlow(HealthState())
     val health: StateFlow<HealthState> = _health.asStateFlow()
 
@@ -761,6 +768,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             sleepConsistency = SleepConsistencyCalculator.compute(
                 repo.listSleep(todayLocal.minusDays((SleepConsistencyCalculator.WINDOW - 1).toLong()), todayLocal),
                 todayLocal,
+                // v1.46.0 (D3): with the phone's zone the nights that know their times also give the regularity
+                ZoneId.systemDefault(),
             ),
         )
         // v1.30.0: Home was worked out again, so Tasker and Home Assistant may have something new (only when on).
@@ -810,6 +819,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loadActivities(sport: Sport?) = io {
+        val load = activitiesLoad.incrementAndGet()
         // v1.35.0: what has been in the trash for 30 days goes for good, with its note
         forgetNotes(repo.purgeTrash(Trash.dueBefore(Instant.now())))
         val recorded = repo.listActivities(limit = 10_000)
@@ -818,15 +828,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // training load, records and trophies keep counting only what a watch or a file recorded.
         val ring = if (container.settings.useOura) RingWorkouts.extra(repo.listOuraDays(FIRST_DAY, LAST_DAY), recorded) else emptyList()
         val all = if (ring.isEmpty()) recorded else (recorded + ring).sortedByDescending { it.startTime }
-        _activities.value = ActivitiesState(
+        val trash = repo.listTrash()
+        val state = ActivitiesState(
             loaded = true,
             sport = sport,
             sports = all.map { it.sport }.distinct().sortedBy { it.ordinal },
             items = if (sport == null) all else all.filter { it.sport == sport },
             // Only what is stored: the ring's rows above are already left out when a recording starts near them.
             doubles = Duplicates.find(recorded, kept = Duplicates.decodeKept(container.settings.keptDoubles)),
-            trash = repo.listTrash(),
+            trash = trash,
         )
+        // a newer load started meanwhile: it read after this one and publishes what is true now. The check and the
+        // publish happen together, so an older load can never overwrite a newer one.
+        synchronized(activitiesLoad) { if (load == activitiesLoad.get()) _activities.value = state }
     }
 
     /**

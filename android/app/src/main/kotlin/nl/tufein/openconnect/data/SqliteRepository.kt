@@ -46,7 +46,8 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         db.execSQL(
             """CREATE TABLE sleep (
                 date TEXT PRIMARY KEY, duration_s INTEGER NOT NULL, deep_s INTEGER NOT NULL,
-                light_s INTEGER NOT NULL, rem_s INTEGER NOT NULL, awake_s INTEGER NOT NULL, score INTEGER)""",
+                light_s INTEGER NOT NULL, rem_s INTEGER NOT NULL, awake_s INTEGER NOT NULL, score INTEGER,
+                start_ms INTEGER, end_ms INTEGER)""",
         )
         db.execSQL("CREATE TABLE body_weight (date TEXT PRIMARY KEY, grams INTEGER NOT NULL, body_fat REAL)")
         db.execSQL("CREATE TABLE water_log (date TEXT PRIMARY KEY, ml INTEGER NOT NULL)")
@@ -155,6 +156,15 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         if (oldVersion < 9) {
             // v1.41.0: blood pressure. Nothing existing changes.
             createBloodPressureTable(db)
+        }
+        if (oldVersion < 10) {
+            // v1.46.0 (D3): when a night began and ended. Existing nights keep null: their sources never said.
+            // only what is missing: a database that already has a column (a half-finished upgrade, a test) keeps it
+            val have = db.rawQuery("PRAGMA table_info(sleep)", null).use { c ->
+                buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) }
+            }
+            if ("start_ms" !in have) db.execSQL("ALTER TABLE sleep ADD COLUMN start_ms INTEGER")
+            if ("end_ms" !in have) db.execSQL("ALTER TABLE sleep ADD COLUMN end_ms INTEGER")
         }
     }
 
@@ -384,6 +394,8 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
             put("rem_s", sleep.remS)
             put("awake_s", sleep.awakeS)
             put("score", sleep.score)
+            put("start_ms", sleep.start?.toEpochMilli())
+            put("end_ms", sleep.end?.toEpochMilli())
         }
         writableDatabase.insertWithOnConflict("sleep", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
@@ -402,6 +414,8 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                             remS = c.getInt(c.getColumnIndexOrThrow("rem_s")),
                             awakeS = c.getInt(c.getColumnIndexOrThrow("awake_s")),
                             score = c.intOrNull("score"),
+                            start = c.longOrNull("start_ms")?.let(Instant::ofEpochMilli),
+                            end = c.longOrNull("end_ms")?.let(Instant::ofEpochMilli),
                         ),
                     )
                 }
@@ -666,7 +680,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
     companion object {
         /** The schema version. Raise it with a migration in [onUpgrade] and a fixture in SchemaMigrationTest. */
-        const val VERSION = 9
+        const val VERSION = 10
 
         /** The columns `activities` and `trash` share, in table order. */
         private val ACTIVITY_COLUMNS = listOf(
@@ -678,6 +692,9 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
 private fun Cursor.intOrNull(column: String): Int? =
     getColumnIndexOrThrow(column).let { if (isNull(it)) null else getInt(it) }
+
+private fun Cursor.longOrNull(column: String): Long? =
+    getColumnIndexOrThrow(column).let { if (isNull(it)) null else getLong(it) }
 
 private fun Cursor.doubleOrNull(column: String): Double? =
     getColumnIndexOrThrow(column).let { if (isNull(it)) null else getDouble(it) }

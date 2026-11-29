@@ -37,7 +37,13 @@ class BackupTest {
             ),
         )
         repo.upsertDaily(DailySummary(date = day.plusDays(1)))
-        repo.upsertSleep(SleepSummary(date = day, durationS = 27000, deepS = 5000, lightS = 14000, remS = 6000, awakeS = 2000, score = 84))
+        repo.upsertSleep(
+            SleepSummary(
+                date = day, durationS = 27000, deepS = 5000, lightS = 14000, remS = 6000, awakeS = 2000, score = 84,
+                // v1.46.0 (D3): the night's times go along; the second night has none and must stay without
+                start = Instant.parse("2026-06-09T21:30:00Z"), end = Instant.parse("2026-06-10T05:30:00Z"),
+            ),
+        )
         repo.upsertSleep(SleepSummary(date = day.plusDays(1), durationS = 3600))
         repo.upsertBody(BodyEntry(date = day, grams = 81500, bodyFatPct = 17.0))
         repo.upsertBody(BodyEntry(date = day.plusDays(1), grams = 81400))
@@ -80,6 +86,27 @@ class BackupTest {
         assertEquals(2, report.nights)
         assertEquals(2, report.samples)
         assertEquals(Instant.parse("2026-11-13T12:00:00Z"), report.createdAt)
+    }
+
+    @Test
+    fun `a night's times survive a backup, and an older backup without them restores without times`() {
+        val target = InMemoryRepository()
+        Backup.restore(Backup.write(filled()), target)
+        val nights = target.listSleep(LocalDate.of(2000, 1, 1), LocalDate.of(2100, 1, 1))
+        assertEquals(Instant.parse("2026-06-09T21:30:00Z"), nights[0].start)
+        assertEquals(Instant.parse("2026-06-10T05:30:00Z"), nights[0].end)
+        assertEquals(null, nights[1].start)
+        val text = String(java.util.zip.GZIPInputStream(Backup.write(filled()).inputStream()).readBytes())
+        assertTrue("\"startTime\":\"2026-06-09T21:30:00Z\"" in text, "ISO-8601 in the open format")
+        // a damaged time is left out, the night still comes back
+        val damaged = text.replace("2026-06-09T21:30:00Z", "yesterday evening")
+        val again = InMemoryRepository()
+        val bytes = java.io.ByteArrayOutputStream().also { out -> java.util.zip.GZIPOutputStream(out).use { it.write(damaged.toByteArray()) } }.toByteArray()
+        Backup.restore(bytes, again)
+        val night = again.listSleep(LocalDate.of(2000, 1, 1), LocalDate.of(2100, 1, 1))[0]
+        assertEquals(null, night.start)
+        assertEquals(Instant.parse("2026-06-10T05:30:00Z"), night.end)
+        assertEquals(27000, night.durationS)
     }
 
     @Test

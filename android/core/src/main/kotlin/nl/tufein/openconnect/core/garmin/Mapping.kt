@@ -261,8 +261,14 @@ internal object SleepMapping {
             remS = rem ?: 0,
             awakeS = facts.reading("awakeSleepSeconds") ?: 0,
             score = facts.reading("overall.value", "overallScore", "sleepScore")?.takeIf { it in 1..100 },
+            start = moment(facts, "sleepStartTimestampGMT"),
+            end = moment(facts, "sleepEndTimestampGMT"),
         )
     }
+
+    /** v1.46.0 (D3): Garmin's sleep start and end, milliseconds since 1970 in UTC; anything before 2000 is no reading. */
+    private fun moment(facts: DayFacts, key: String): java.time.Instant? =
+        facts.number(key)?.toLong()?.takeIf { it > 946_684_800_000L }?.let(java.time.Instant::ofEpochMilli)
 }
 
 /**

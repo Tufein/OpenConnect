@@ -1150,7 +1150,7 @@
     <string name="sleep_rhythm_text_steady">Vos nuits durent à peu près toutes autant, ce qui permet au corps d\'anticiper le sommeil.</string>
     <string name="sleep_rhythm_text_variable">Certaines nuits sont nettement plus longues ou plus courtes que d\'autres. Une heure de coucher fixe les uniformise.</string>
     <string name="sleep_rhythm_text_erratic">La durée de vos nuits varie beaucoup. C\'est comme un décalage horaire à la maison : une heure de coucher et de lever fixe aide le plus.</string>
-    <string name="sleep_rhythm_note">L\'écart de durée de vos %1$d dernières nuits. Les heures de coucher ne sont pas enregistrées, donc seule la durée est prise en compte. Pas un avis médical.</string>
+    <string name="sleep_rhythm_note">L\'écart de durée de vos %1$d dernières nuits. La régularité compare quand vous dormiez d\'un jour à l\'autre, pour les nuits dont le début et la fin sont connus (la montre, le compte Garmin, Health Connect) ; 80 et 60 sont des seuils de cette application, pas une norme médicale. Pas un avis médical.</string>
     <string name="resting_trend_title">Tendance de la fréquence cardiaque au repos</string>
     <string name="resting_trend_lower">Plus basse que votre normale</string>
     <string name="resting_trend_stable">Exactement votre normale</string>
@@ -1861,4 +1861,8 @@
     <string name="watch_music">Commandes de musique sur la montre</string>
     <string name="watch_music_note">Les boutons de musique de la montre lancent, mettent en pause, passent la musique de ce téléphone et règlent le volume. Avec l’accès aux notifications (le même que pour Notifications sur la montre), la montre affiche aussi le titre, l’artiste et l’album en cours, par Bluetooth uniquement. S’applique à la prochaine connexion. Pas encore essayé sur une vraie montre.</string>
     <string name="privacy_subject_music">Musique sur la montre</string>
+    <string name="sleep_regularity_line">Régularité %1$d sur 100 : %2$s. Endormi en général vers %3$s et levé vers %4$s (%5$d paires de jours).</string>
+    <string name="sleep_regularity_regular">régulière</string>
+    <string name="sleep_regularity_mixed">variable</string>
+    <string name="sleep_regularity_irregular">irrégulière</string>
 </resources>

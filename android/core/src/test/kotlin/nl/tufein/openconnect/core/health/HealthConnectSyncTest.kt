@@ -23,6 +23,7 @@ class HealthConnectSyncTest {
         val weightByDay: Map<LocalDate, Int> = emptyMap(),
         val pressures: List<BloodPressureReading> = emptyList(),
         var heartRateAllowed: Boolean = false,
+        val times: Map<LocalDate, Pair<Instant, Instant>> = emptyMap(),
     ) : HealthConnectGateway {
         val written = ArrayList<HealthSession>()
         var batches = 0
@@ -37,6 +38,7 @@ class HealthConnectSyncTest {
         override suspend fun weight(from: LocalDate, to: LocalDate) = weightByDay.filterKeys { it in from..to }
         override suspend fun bloodPressure(from: LocalDate, to: LocalDate) = pressures
         override suspend fun canWriteHeartRate() = heartRateAllowed
+        override suspend fun sleepTimes(from: LocalDate, to: LocalDate) = times.filterKeys { it in from..to }
     }
 
     private val repo = InMemoryRepository()
@@ -102,6 +104,19 @@ class HealthConnectSyncTest {
         assertTrue(repo.listDaily(today.minusDays(40), today.minusDays(40)).isEmpty(), "outside the 30 days asked for")
         assertEquals(80, repo.listSleep(d1, d1).single().score)
         assertEquals(27_000, repo.listSleep(d2, d2).single().durationS)
+    }
+
+    @Test
+    fun `a night filled from Health Connect brings its start and end when the phone knows them`() = runBlocking {
+        val d1 = today.minusDays(1)
+        val d2 = today.minusDays(2)
+        val start = Instant.parse("2026-11-11T22:10:00Z")
+        val end = Instant.parse("2026-11-12T06:00:00Z")
+        val fake = Fake(sleepByDay = mapOf(d1 to 28_000, d2 to 27_000), times = mapOf(d1 to (start to end)))
+        sync(fake).import(days = 30, today = today)
+        assertEquals(start, repo.listSleep(d1, d1).single().start)
+        assertEquals(end, repo.listSleep(d1, d1).single().end)
+        assertEquals(null, repo.listSleep(d2, d2).single().start, "no times known: none made up")
     }
 
     @Test

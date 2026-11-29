@@ -182,6 +182,27 @@ class AndroidHealthConnectGateway(private val context: Context, private val zone
         byNight.mapValues { it.value.toInt() }
     }
 
+    /** v1.46.0 (D3): the start and end of each night's longest sleep session, by the day the person woke up. */
+    override suspend fun sleepTimes(from: LocalDate, to: LocalDate): Map<LocalDate, Pair<java.time.Instant, java.time.Instant>> = guarded {
+        val z = zone()
+        val filter = TimeRangeFilter.between(from.minusDays(1).atStartOfDay(z).toInstant(), to.plusDays(1).atTime(LocalTime.MIN).atZone(z).toInstant())
+        val byNight = HashMap<LocalDate, Pair<java.time.Instant, java.time.Instant>>()
+        var token: String? = null
+        do {
+            val page = client.readRecords(ReadRecordsRequest(SleepSessionRecord::class, filter, pageToken = token))
+            for (r in page.records) {
+                val woke = r.endTime.atZone(z).toLocalDate()
+                if (woke !in from..to) continue
+                val longest = byNight[woke]
+                if (longest == null || Duration.between(r.startTime, r.endTime) > Duration.between(longest.first, longest.second)) {
+                    byNight[woke] = r.startTime to r.endTime
+                }
+            }
+            token = page.pageToken
+        } while (token != null)
+        byNight
+    }
+
     override suspend fun weight(from: LocalDate, to: LocalDate): Map<LocalDate, Int> = guarded {
         // Weight is the optional permission: without it the Body card simply stays empty instead of the import failing.
         if (WEIGHT_PERMISSION !in client.permissionController.getGrantedPermissions()) return@guarded emptyMap()

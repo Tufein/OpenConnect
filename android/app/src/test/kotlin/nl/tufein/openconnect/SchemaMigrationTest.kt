@@ -57,6 +57,12 @@ class SchemaMigrationTest {
     private val sleep = """CREATE TABLE sleep (
         date TEXT PRIMARY KEY, duration_s INTEGER NOT NULL, deep_s INTEGER NOT NULL,
         light_s INTEGER NOT NULL, rem_s INTEGER NOT NULL, awake_s INTEGER NOT NULL, score INTEGER)"""
+
+    /** v1.46.0 (D3): the night's start and end, added as two nullable columns. */
+    private val sleepV10 = """CREATE TABLE sleep (
+        date TEXT PRIMARY KEY, duration_s INTEGER NOT NULL, deep_s INTEGER NOT NULL,
+        light_s INTEGER NOT NULL, rem_s INTEGER NOT NULL, awake_s INTEGER NOT NULL, score INTEGER,
+        start_ms INTEGER, end_ms INTEGER)"""
     private val reports = """CREATE TABLE reports (
         kind TEXT NOT NULL, subject TEXT NOT NULL, text TEXT NOT NULL, provider TEXT NOT NULL,
         model TEXT, facts_hash TEXT NOT NULL, created_ms INTEGER NOT NULL,
@@ -93,7 +99,7 @@ class SchemaMigrationTest {
         ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
     /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water). */
-    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9)
+    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
 
     /** The database as that release created it, with a little of everything in it. */
     private fun build(version: Int) {
@@ -102,7 +108,7 @@ class SchemaMigrationTest {
             db.execSQL(activities)
             db.execSQL(activitiesIndex)
             db.execSQL(if (version == 1) dailyV1 else dailyV2)
-            db.execSQL(sleep)
+            db.execSQL(if (version >= 10) sleepV10 else sleep)
             db.execSQL(reports)
             if (version >= 2) {
                 db.execSQL(samples)
@@ -121,7 +127,11 @@ class SchemaMigrationTest {
             if (version >= 9) db.execSQL(bloodPressure)
 
             db.execSQL("INSERT INTO daily (date, steps, steps_goal, distance_m, active_kcal, floors, moderate_min, vigorous_min, resting_hr, min_hr, max_hr, avg_stress, max_stress, bb_high, bb_low) VALUES ('2026-05-01', 8000, 10000, 6000.0, 300, 5, 20, 5, 52, 48, 150, 30, 80, 90, 20)")
-            db.execSQL("INSERT INTO sleep VALUES ('2026-05-01', 27000, 5000, 14000, 6000, 2000, 84)")
+            if (version >= 10) {
+                db.execSQL("INSERT INTO sleep VALUES ('2026-05-01', 27000, 5000, 14000, 6000, 2000, 84, 1777584600000, 1777613400000)")
+            } else {
+                db.execSQL("INSERT INTO sleep VALUES ('2026-05-01', 27000, 5000, 14000, 6000, 2000, 84)")
+            }
             db.execSQL(
                 "INSERT INTO activities VALUES ('garmin-1', 'garmin', '99', 'Morning run', 'running', 1777615200000, 1800.5, 5000.25, 31.0, 150, 175, 420, 'fenix 8', ?)",
                 arrayOf<Any?>(frozenTrack),
@@ -198,6 +208,8 @@ class SchemaMigrationTest {
                 if (version >= 5) assertEquals("""{"day":"2026-05-01","steps":4000}""", db.scalar("SELECT json FROM hume_days"), "v$version: Hume")
                 if (version >= 8) assertEquals("Deleted ride", db.scalar("SELECT name FROM trash WHERE id='watch-2'"), "v$version: trash")
                 if (version >= 9) assertEquals("128", db.scalar("SELECT systolic FROM blood_pressure WHERE time_ms=1777791600000"), "v$version: blood pressure")
+                // v1.46.0: a night from before schema 10 has no times; one from schema 10 keeps them
+                assertEquals(if (version >= 10) "1777584600000" else null, db.scalar("SELECT start_ms FROM sleep WHERE date='2026-05-01'"), "v$version: sleep start")
             } finally {
                 repo.close()
             }
@@ -213,6 +225,10 @@ class SchemaMigrationTest {
                 val daily = repo.listDaily(day, day).single()
                 assertEquals(8000, daily.steps, "v$version")
                 assertEquals(1, repo.listSleep(day, day).size, "v$version")
+                val night = repo.listSleep(day, day).single()
+                assertEquals(if (version >= 10) java.time.Instant.ofEpochMilli(1777613400000) else null, night.end, "v$version: sleep end")
+                repo.upsertSleep(night.copy(start = java.time.Instant.parse("2026-04-30T22:00:00Z"), end = java.time.Instant.parse("2026-05-01T06:00:00Z")))
+                assertEquals(java.time.Instant.parse("2026-04-30T22:00:00Z"), repo.listSleep(day, day).single().start, "v$version: times are written")
                 assertEquals("Morning run", repo.getActivity("garmin-1")!!.name, "v$version")
                 assertEquals(2, repo.getActivity("garmin-1")!!.track.size, "v$version")
                 // and it still takes new data, in the tables the old schema did not have

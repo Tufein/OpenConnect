@@ -1154,7 +1154,7 @@
     <string name="sleep_rhythm_text_steady">Je nachten zijn ongeveer even lang, zodat je lichaam op slaap kan rekenen.</string>
     <string name="sleep_rhythm_text_variable">Sommige nachten zijn duidelijk langer of korter dan andere. Een vaste bedtijd maakt het gelijker.</string>
     <string name="sleep_rhythm_text_erratic">Je nachten verschillen sterk in lengte. Dat voelt als jetlag thuis: een vaste bedtijd en opstaantijd helpen het meest.</string>
-    <string name="sleep_rhythm_note">De spreiding in de lengte van je laatste %1$d nachten. Bedtijden worden niet bewaard, dus dit kijkt alleen naar de lengte. Geen medisch advies.</string>
+    <string name="sleep_rhythm_note">De spreiding in de lengte van je laatste %1$d nachten. Regelmaat vergelijkt wanneer je sliep van de ene dag op de volgende, voor nachten die weten wanneer ze begonnen en eindigden (het horloge, de Garmin-account, Health Connect); 80 en 60 zijn grenzen van deze app, geen medische norm. Geen medisch advies.</string>
     <string name="resting_trend_title">Trend rusthartslag</string>
     <string name="resting_trend_lower">Lager dan je normaal</string>
     <string name="resting_trend_stable">Precies je normaal</string>
@@ -1852,4 +1852,8 @@
     <string name="watch_music">Muziekbediening op het horloge</string>
     <string name="watch_music_note">De muziekknoppen van het horloge spelen, pauzeren en verspringen de muziek op deze telefoon en zetten het volume harder of zachter. Met toegang tot meldingen (dezelfde als bij Meldingen op het horloge) toont het horloge ook titel, artiest en album van wat er speelt, via Bluetooth en verder nergens heen. Werkt vanaf de volgende verbinding. Nog niet op een echt horloge geprobeerd.</string>
     <string name="privacy_subject_music">Muziek op het horloge</string>
+    <string name="sleep_regularity_line">Regelmaat %1$d van 100: %2$s. Meestal in slaap rond %3$s en op rond %4$s (%5$d paren van dagen).</string>
+    <string name="sleep_regularity_regular">regelmatig</string>
+    <string name="sleep_regularity_mixed">wisselend</string>
+    <string name="sleep_regularity_irregular">onregelmatig</string>
 </resources>
