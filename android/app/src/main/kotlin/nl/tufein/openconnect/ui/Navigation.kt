@@ -624,6 +624,7 @@ fun OpenConnectRoot(
                     onSyncGarmin = vm::syncGarmin,
                     onForgetGarmin = vm::forgetGarmin,
                     onGarminArchive = vm::setGarminArchive,
+                    onGarminFindPhone = vm::setGarminFindPhone,
                     onGarminBackground = vm::setGarminBackground,
                     forward = forward,
                     forwardLog = forwardLog,

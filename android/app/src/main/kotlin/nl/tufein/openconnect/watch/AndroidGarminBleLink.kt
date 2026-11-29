@@ -68,6 +68,8 @@ class AndroidGarminBleLink(
     private val diagnostics: (String) -> Unit = {},
     /** The charge the watch reports when it connects, 0..100; the battery card keeps it with the time. */
     private val onBattery: (Int) -> Unit = {},
+    /** v1.33.0 (B5): the watch looks for the phone (true) or stops looking (false); called on the main thread. */
+    private val onFindPhone: (Boolean) -> Unit = {},
 ) : GarminBleLink {
     companion object {
         private val CLIENT_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -329,6 +331,7 @@ class AndroidGarminBleLink(
         // The watch pushes later charges itself; every one of them must reach the battery card, not only the answer
         // to the request we sent during the handshake. Keep the Bluetooth callback thread free of preference writes.
         session.onBatteryReported = { level -> CompletableFuture.runAsync { onBattery(level) } }
+        session.onFindPhone = { start -> Handler(Looper.getMainLooper()).post { onFindPhone(start) } }
         connection.onNotification = session::onNotification
         connection.onLost = { session.onDisconnected() }
         try {

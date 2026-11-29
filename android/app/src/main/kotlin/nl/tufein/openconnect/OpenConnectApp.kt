@@ -91,6 +91,8 @@ class AppContainer(
     backgroundSync: BackgroundSync = BackgroundSync { },
     /** Garmin's own Bluetooth protocol. Tests pass a fake; the app passes [AndroidGarminBleLink]. */
     garminBle: GarminBleLink = NoGarminBleLink,
+    /** v1.33.0 (B5): rings when the watch looks for the phone. Tests pass their own; the default never rings. */
+    val findPhone: nl.tufein.openconnect.core.findphone.FindPhone = nl.tufein.openconnect.findphone.quietFindPhone(),
     /** Bumped by the Bluetooth link when the watch reports a new charge, so the battery card can re-read it. */
     val batteryChanges: MutableStateFlow<Int> = MutableStateFlow(0),
     /** Starts and stops the experimental background Bluetooth job. Tests pass a fake; the app passes WorkManager. */
@@ -353,6 +355,12 @@ class OpenConnectApp : Application() {
             val apps = AndroidInstalledApps(this)
             val trail = nl.tufein.openconnect.notify.ForwardTrail()
             val batteryChanges = MutableStateFlow(0)
+            val findPhone = nl.tufein.openconnect.core.findphone.FindPhone(
+                alarm = nl.tufein.openconnect.findphone.AndroidPhoneAlarm(this),
+                enabled = { settingsStore.garminBle.findPhone },
+                timer = nl.tufein.openconnect.findphone.MainThreadTimer(),
+                log = trail::add,
+            )
             val garminBle = AndroidGarminBleLink(
                 this,
                 archiveAfterRead = { settingsStore.garminBle.archiveAfterRead },
@@ -369,6 +377,9 @@ class OpenConnectApp : Application() {
                     settingsStore.watchBatteryAt = System.currentTimeMillis()
                     batteryChanges.value++
                 },
+                onFindPhone = { start ->
+                    if (start) findPhone.watchAsks() else findPhone.stop(nl.tufein.openconnect.core.findphone.FindPhoneStop.WATCH)
+                },
             )
             AppContainer(
             SqliteRepository(this),
@@ -381,6 +392,7 @@ class OpenConnectApp : Application() {
             folder = SafFolderLink(this),
             backgroundSync = WorkManagerBackgroundSync(this),
             garminBle = garminBle,
+            findPhone = findPhone,
             batteryChanges = batteryChanges,
             bleBackgroundSync = WorkManagerBleBackgroundSync(this),
             nudgeNotifier = AndroidNudgeNotifier(this),

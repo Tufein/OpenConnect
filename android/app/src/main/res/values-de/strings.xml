@@ -1742,4 +1742,10 @@
     <string name="home_server_status_remaining">%1$d weitere gehen beim nächsten Mal mit.</string>
     <string name="source_home_server">Dein eigener Server</string>
     <string name="privacy_place_own_server">dein eigener OpenConnect-Server, unter der Adresse, die du eingegeben hast</string>
+    <string name="watch_find_phone">Mein Telefon suchen</string>
+    <string name="watch_find_phone_note">Wählst du auf der Uhr „Telefon suchen“, spielt das Telefon seinen Alarmton, auch im Lautlos-Modus, bis du auf Stopp tippst, die Uhr die Suche beendet oder zwei Minuten vergangen sind. Funktioniert, solange die Uhr verbunden ist: beim Synchronisieren, bei Live-Herzfrequenz oder mit eingeschalteten Benachrichtigungen auf der Uhr.</string>
+    <string name="find_phone_channel">Telefon suchen</string>
+    <string name="find_phone_title">Deine Uhr sucht dieses Telefon</string>
+    <string name="find_phone_text">Tippe auf Stopp, wenn du es gefunden hast.</string>
+    <string name="find_phone_stop">Stopp</string>
 </resources>

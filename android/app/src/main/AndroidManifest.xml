@@ -201,6 +201,11 @@
                 android:resource="@xml/home_widget_info" />
         </receiver>
 
+        <!-- v1.33.0: Stop on the notification that rings when the watch looks for the phone (findphone/AndroidPhoneAlarm.kt). -->
+        <receiver
+            android:name=".findphone.FindPhoneStopReceiver"
+            android:exported="false" />
+
         <!-- Keeps a live heart-rate recording running with the screen off, with a notification to stop it. -->
         <service
             android:name=".watch.LiveRecordingService"

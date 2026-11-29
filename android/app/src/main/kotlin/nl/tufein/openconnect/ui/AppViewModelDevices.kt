@@ -67,6 +67,12 @@ fun AppViewModel.setHealthAutoImport(on: Boolean) = container.health.setAutoImpo
 
 fun AppViewModel.setGarminArchive(on: Boolean) = container.watch.setGarminArchive(on)
 
+/** v1.33.0: switching *Find my phone* off while the phone rings stops it at once. */
+fun AppViewModel.setGarminFindPhone(on: Boolean) {
+    container.watch.setGarminFindPhone(on)
+    if (!on) container.findPhone.stop(nl.tufein.openconnect.core.findphone.FindPhoneStop.SWITCHED_OFF)
+}
+
 fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
 
 /** Where forwarding stands, the person's choices and what was sent; lives in [AppContainer.forwarding]. */

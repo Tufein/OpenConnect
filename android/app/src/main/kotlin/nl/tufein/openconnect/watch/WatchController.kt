@@ -45,6 +45,8 @@ data class GarminBleUi(
     val archiveAfterRead: Boolean = false,
     /** Switch (experimental): look for the watch in the background. */
     val background: Boolean = false,
+    /** Switch (v1.33.0): ring when the watch looks for the phone. */
+    val findPhone: Boolean = true,
 )
 
 sealed interface SyncStatus {
@@ -129,6 +131,7 @@ class WatchController(
                 remembered = garminMemory.load(),
                 archiveAfterRead = garminOptions.archiveAfterRead,
                 background = garminOptions.background,
+                findPhone = garminOptions.findPhone,
             ),
             autoLive = liveOptions.autoStart,
         ),
@@ -255,6 +258,11 @@ class WatchController(
     fun setGarminArchive(on: Boolean) {
         garminOptions.archiveAfterRead = on
         _state.update { it.copy(garmin = it.garmin.copy(archiveAfterRead = on)) }
+    }
+
+    fun setGarminFindPhone(on: Boolean) {
+        garminOptions.findPhone = on
+        _state.update { it.copy(garmin = it.garmin.copy(findPhone = on)) }
     }
 
     /** Experimental: asks Android to look for the remembered watch about every three hours, with the app closed. */

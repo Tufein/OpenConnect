@@ -163,6 +163,25 @@ reconnects by itself.
 Phone makers differ in how hard they limit apps in the background. If notifications stop arriving after a while, switch off
 battery optimisation for OpenConnect in Android's settings (and see <https://dontkillmyapp.com> for the phone).
 
+## Find my phone (v1.33.0)
+
+Choose *Find my phone* in the watch's controls menu and the phone **plays its alarm sound, also on silent and on vibrate**,
+until you tap *Stop* on the notification (or the notification itself), the watch stops looking, or **two minutes** have
+passed. The alarm volume goes to full while it rings and back to what it was afterwards. Without notification permission
+the sound still plays; the watch or the two minutes stop it then.
+
+- It works **while the watch is connected to the app**: with notifications on the watch switched on (the connection is
+  kept all day), during a sync, or during a live heart-rate recording. With Garmin Connect as the watch's phone, it is
+  Garmin Connect that rings.
+- *Watch* tab, Garmin Bluetooth card: **Find my phone** switches it off (it is on by default, because the watch's own menu
+  asks for it). Switching it off while the phone rings stops it at once.
+- Nothing leaves the phone: the watch sends GFDI message 5039 (and 5040 when it stops looking), the app answers each with
+  the plain ACK it always sent, and plays the sound. The log on the card says *the watch is looking for the phone* with the
+  size of the message, so a real fenix 8 can confirm the protocol.
+- In the code: `GarminBleSession.onFindPhone` (core), `core/findphone/FindPhone.kt` (when it rings and what stops it),
+  `findphone/AndroidPhoneAlarm.kt` (the sound on the alarm stream, the notification with *Stop*, its receiver).
+- **Not tried on a real watch yet.** The messages are Gadgetbridge's and tested against the fake watch.
+
 ## Privacy
 
 The text of your notifications goes **from the phone to the watch over Bluetooth and nowhere else**. The app does not store

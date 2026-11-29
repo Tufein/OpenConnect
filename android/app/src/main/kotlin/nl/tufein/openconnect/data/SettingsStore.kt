@@ -464,7 +464,7 @@ class SettingsStore(
         }
     }
 
-    /** The two Bluetooth switches (archive on the watch, background sync), both off by default. */
+    /** The Bluetooth switches: archive on the watch and background sync (off by default), find my phone (on). */
     val garminBle: GarminBleOptions = object : GarminBleOptions {
         override var archiveAfterRead: Boolean
             get() = prefs.getBoolean(KEY_BLE_ARCHIVE, false)
@@ -472,6 +472,9 @@ class SettingsStore(
         override var background: Boolean
             get() = prefs.getBoolean(KEY_BLE_BACKGROUND, false)
             set(value) = prefs.edit().putBoolean(KEY_BLE_BACKGROUND, value).apply()
+        override var findPhone: Boolean
+            get() = prefs.getBoolean(KEY_BLE_FIND_PHONE, true)
+            set(value) = prefs.edit().putBoolean(KEY_BLE_FIND_PHONE, value).apply()
     }
 
     /** The sensor that last streamed a live heart rate, and whether the app starts it by itself. */
@@ -635,6 +638,7 @@ class SettingsStore(
         private const val KEY_NUDGES = "nudges_enabled"
         private const val KEY_NUDGES_SENT = "nudges_sent"
         private const val KEY_BLE_ARCHIVE = "ble_archive_after_read"
+        private const val KEY_BLE_FIND_PHONE = "ble_find_phone"
         private const val KEY_BLE_BACKGROUND = "ble_background"
         private const val KEY_LIVE_ADDRESS = "live_sensor_address"
         private const val KEY_LIVE_NAME = "live_sensor_name"
