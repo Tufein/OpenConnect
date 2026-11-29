@@ -663,6 +663,7 @@ fun OpenConnectRoot(
                     undo = historyUndo,
                     onCutStop = { vm.cutForgottenStop(id) },
                     onUndo = vm::undoHistoryEdit,
+                    onEdit = { name, sport, note -> vm.editActivity(id, name, sport, note) },
                 )
             }
         }

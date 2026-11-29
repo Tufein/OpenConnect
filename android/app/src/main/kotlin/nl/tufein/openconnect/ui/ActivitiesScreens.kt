@@ -30,6 +30,8 @@ import nl.tufein.openconnect.R
 import kotlin.math.roundToInt
 import nl.tufein.openconnect.ai.ActiveAi
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.ActivityEdit
+import nl.tufein.openconnect.core.ActivityNotes
 import nl.tufein.openconnect.core.Lap
 import nl.tufein.openconnect.core.ActivitySort
 import nl.tufein.openconnect.core.ManualActivity
@@ -261,6 +263,7 @@ fun ActivityDetailScreen(
     undo: HistoryUndo? = null,
     onCutStop: () -> Unit = {},
     onUndo: () -> Unit = {},
+    onEdit: (name: String, sport: Sport, note: String) -> Unit = { _, _, _ -> },
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     LazyColumn(
@@ -294,6 +297,8 @@ fun ActivityDetailScreen(
                 }
             }
         }
+        // v1.34.0 (E5): where it came from stays in view; the name, the sport and a note can be changed afterwards.
+        item { ActivitySourceAndEdit(activity, state.note, editable = !state.fromRing, onEdit = onEdit) }
         item { SummaryTiles(activity) }
         // v1.29.0 (E3): a merge or cut that made this activity can be undone here; a forgotten stop is offered to be cut.
         undo?.takeIf { it.resultId == activity.id }?.let { item { HistoryUndoBar(it, onUndo) } }
@@ -440,6 +445,102 @@ private fun LapTable(laps: List<Lap>) {
             Text(Fmt.pace(lap.pace), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(lap.avgHr?.toString() ?: "–", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text("${lap.climbM} m", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * v1.34.0 (E5): the source line, the note, and "Edit": an inline form (no dialog) for the name, the sport and the note.
+ * The source, the times and the measurements are not in the form: they stay what the watch or the service recorded.
+ */
+@Composable
+private fun ActivitySourceAndEdit(activity: Activity, note: String?, editable: Boolean, onEdit: (String, Sport, String) -> Unit) {
+    var editing by rememberSaveable(activity.id) { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val source = sourceLabel(activity.source)
+        // The device, unless the source already names it ("Oura Ring · Oura Ring").
+        val device = activity.deviceName?.takeIf { it.isNotBlank() && !source.contains(it, ignoreCase = true) }
+        Text(
+            stringResource(R.string.activity_source, source + (device?.let { " · $it" } ?: "")),
+            modifier = Modifier.testTag("activity-source"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (editing) {
+            ActivityEditForm(
+                activity,
+                note.orEmpty(),
+                onSave = { name, sport, text ->
+                    onEdit(name, sport, text)
+                    editing = false
+                },
+                onCancel = { editing = false },
+            )
+        } else {
+            note?.let { Text(it, modifier = Modifier.testTag("activity-note"), style = MaterialTheme.typography.bodyMedium) }
+            if (editable) {
+                QuietButton(onClick = { editing = true }, modifier = Modifier.testTag("activity-edit")) {
+                    Text(stringResource(R.string.activity_edit))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActivityEditForm(activity: Activity, note: String, onSave: (String, Sport, String) -> Unit, onCancel: () -> Unit) {
+    var name by rememberSaveable(activity.id) { mutableStateOf(activity.name) }
+    var sport by rememberSaveable(activity.id) { mutableStateOf(activity.sport) }
+    var text by rememberSaveable(activity.id) { mutableStateOf(note) }
+    val blank = name.isBlank()
+    SurfaceCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.activity_edit_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.activity_edit_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(ActivityEdit.MAX_NAME) },
+                modifier = Modifier.fillMaxWidth().testTag("activity-edit-name"),
+                singleLine = true,
+                isError = blank,
+                label = { Text(stringResource(R.string.activity_edit_name)) },
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(Sport.entries) { entry ->
+                    PixelChip(
+                        selected = sport == entry,
+                        onClick = { sport = entry },
+                        label = { Text(stringResource(sportLabel(entry))) },
+                        modifier = Modifier.testTag("activity-edit-sport-${entry.key}"),
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it.take(ActivityNotes.MAX_LENGTH) },
+                modifier = Modifier.fillMaxWidth().testTag("activity-edit-note"),
+                minLines = 3,
+                label = { Text(stringResource(R.string.activity_edit_note)) },
+            )
+            if (blank) {
+                Text(
+                    stringResource(R.string.activity_edit_name_needed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton(onClick = { onSave(name, sport, text) }, enabled = !blank, modifier = Modifier.testTag("activity-edit-save")) {
+                    Text(stringResource(R.string.activity_edit_save))
+                }
+                SecondaryButton(onClick = onCancel, modifier = Modifier.testTag("activity-edit-cancel")) {
+                    Text(stringResource(R.string.activity_edit_cancel))
+                }
+            }
         }
     }
 }

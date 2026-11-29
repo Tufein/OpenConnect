@@ -208,6 +208,11 @@ class SettingsStore(
         get() = prefs.getString(KEY_GEAR, "") ?: ""
         set(value) = prefs.edit().putString(KEY_GEAR, value).apply()
 
+    /** v1.34.0 (E5): the notes written on activities, as [nl.tufein.openconnect.core.ActivityNotes] writes them. */
+    var activityNotes: String
+        get() = prefs.getString(KEY_ACTIVITY_NOTES, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_ACTIVITY_NOTES, value).apply()
+
     /** Work-outs made in the app, as [nl.tufein.openconnect.core.WorkoutBook] writes them. */
     var workouts: String
         get() = prefs.getString(KEY_WORKOUTS, "") ?: ""
@@ -287,7 +292,7 @@ class SettingsStore(
         set(value) = prefs.edit().putBoolean(KEY_RING_BATTERY_REFUSED, value).apply()
 
     /** What the person wrote or chose (journal, shoes, plan, race, max heart rate, goals) for the backup. No keys. */
-    fun userData() = nl.tufein.openconnect.core.UserData(journal, gear, trainingPlan, raceGoal, maxHr, weeklyGoals, workouts, initials)
+    fun userData() = nl.tufein.openconnect.core.UserData(journal, gear, trainingPlan, raceGoal, maxHr, weeklyGoals, workouts, initials, activityNotes)
 
     /** Stores what a restore merged ([nl.tufein.openconnect.core.UserData.mergedWith]); each field only changes if it differs. */
     fun applyUserData(data: nl.tufein.openconnect.core.UserData) {
@@ -299,11 +304,12 @@ class SettingsStore(
         if (data.weeklyGoals != weeklyGoals) weeklyGoals = data.weeklyGoals
         if (data.workouts != workouts) workouts = data.workouts
         if (data.initials != initials) initials = data.initials
+        if (data.activityNotes != activityNotes) activityNotes = data.activityNotes
     }
 
     /**
      * Removes everything the person wrote or chose, so that *Delete all data* is true for the settings side too:
-     * the journal, shoes, training plan, race, maximum heart rate, weekly goals, work-outs, hi-score initials, the duplicate groups kept apart, the sync log, the Health
+     * the journal, shoes, activity notes, training plan, race, maximum heart rate, weekly goals, work-outs, hi-score initials, the duplicate groups kept apart, the sync log, the Health
      * Connect ledger and the record of nudges already sent.
      *
      * Keys, tokens, onboarding, theme, language, app lock and the device switches stay: the key vault is cleared by
@@ -314,6 +320,7 @@ class SettingsStore(
         prefs.edit()
             .remove(KEY_JOURNAL)
             .remove(KEY_GEAR)
+            .remove(KEY_ACTIVITY_NOTES)
             .remove(KEY_PLAN)
             .remove(KEY_RACE)
             .remove(KEY_MAX_HR)
@@ -619,6 +626,7 @@ class SettingsStore(
         private const val KEY_RACE = "race_goal"
         private const val KEY_MAX_HR = "max_hr"
         private const val KEY_GEAR = "gear"
+        private const val KEY_ACTIVITY_NOTES = "activity_notes"
         private const val KEY_WORKOUTS = "workouts"
         private const val KEY_WATCH_BATTERY = "watch_battery"
         private const val KEY_WATCH_BATTERY_AT = "watch_battery_at"

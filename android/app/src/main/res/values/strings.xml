@@ -1751,4 +1751,14 @@
     <string name="find_phone_title">Your watch is looking for this phone</string>
     <string name="find_phone_text">Tap Stop when you have found it.</string>
     <string name="find_phone_stop">Stop</string>
+    <!-- v1.34.0 (E5): edit an activity afterwards -->
+    <string name="activity_source">Source: %1$s</string>
+    <string name="activity_edit">Edit name, sport or note</string>
+    <string name="activity_edit_title">Edit activity</string>
+    <string name="activity_edit_body">The source, the times and the measurements stay as they were recorded.</string>
+    <string name="activity_edit_name">Name</string>
+    <string name="activity_edit_note">Note (only on this phone and in your backup)</string>
+    <string name="activity_edit_name_needed">An activity needs a name.</string>
+    <string name="activity_edit_save">Save</string>
+    <string name="activity_edit_cancel">Cancel</string>
 </resources>

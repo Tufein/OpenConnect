@@ -18,6 +18,8 @@ data class UserData(
     val workouts: String = "",
     /** The three letters on the hi-score table, empty until chosen ([nl.tufein.openconnect.core.retro.Initials]). Added in v1.17.0. */
     val initials: String = "",
+    /** The notes written on activities, as [ActivityNotes] writes them. Added in v1.34.0. */
+    val activityNotes: String = "",
 ) {
     /**
      * This phone's data with a backup's added to it, and nothing of this phone's overwritten:
@@ -34,6 +36,7 @@ data class UserData(
         weeklyGoals = if (weeklyGoals == WeeklyGoals()) backup.weeklyGoals else weeklyGoals,
         workouts = mergeWorkouts(workouts, backup.workouts),
         initials = initials.ifBlank { backup.initials },
+        activityNotes = mergeNotes(activityNotes, backup.activityNotes),
     )
 
     private companion object {
@@ -51,6 +54,14 @@ data class UserData(
             val b = GearBook.decode(theirs)
             val known = a.shoes.map { it.id }.toSet()
             return GearBook(a.shoes + b.shoes.filter { it.id !in known }, b.overrides + a.overrides).encode()
+        }
+
+        /** A note this phone has stays; the backup adds notes for activities this phone has none for. */
+        fun mergeNotes(mine: String, theirs: String): String {
+            if (theirs.isBlank()) return mine
+            val a = ActivityNotes.decode(mine).notes
+            val b = ActivityNotes.decode(theirs).notes
+            return ActivityNotes(b + a).encode()
         }
 
         fun mergeWorkouts(mine: String, theirs: String): String {

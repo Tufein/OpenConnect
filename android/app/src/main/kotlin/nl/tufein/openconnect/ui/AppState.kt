@@ -137,11 +137,15 @@ data class HistoryUndo(
     val gearBefore: String,
     /** The activity the repair left (the merged or trimmed one). */
     val resultId: String,
+    /** v1.34.0: the activity notes as they were, because a merge moves a note onto the activity that stays. */
+    val notesBefore: String? = null,
 )
 
 data class DetailState(
     val loaded: Boolean = false,
     val activity: Activity? = null,
+    /** v1.34.0 (E5): the note written on this activity, if any. */
+    val note: String? = null,
     val laps: List<Lap> = emptyList(),
     val efforts: List<Effort> = emptyList(),
     /** Pace on the flat, cadence and stride of a run (v1.19.0); null for other sports and for tracks without distance. */

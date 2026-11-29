@@ -1752,4 +1752,13 @@
     <string name="find_phone_title">Ta montre cherche ce téléphone</string>
     <string name="find_phone_text">Touche Arrêter quand tu l’as trouvé.</string>
     <string name="find_phone_stop">Arrêter</string>
+    <string name="activity_source">Source : %1$s</string>
+    <string name="activity_edit">Modifier le nom, le sport ou la note</string>
+    <string name="activity_edit_title">Modifier l\'activité</string>
+    <string name="activity_edit_body">La source, les temps et les mesures restent tels qu\'ils ont été enregistrés.</string>
+    <string name="activity_edit_name">Nom</string>
+    <string name="activity_edit_note">Note (uniquement sur ce téléphone et dans ta sauvegarde)</string>
+    <string name="activity_edit_name_needed">Une activité a besoin d\'un nom.</string>
+    <string name="activity_edit_save">Enregistrer</string>
+    <string name="activity_edit_cancel">Annuler</string>
 </resources>
