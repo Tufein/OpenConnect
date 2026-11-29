@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.52.0: de naam van de muziekspeler op het horloge, en een lijst naast Garmin Connect
+
+Het muziekscherm van je horloge laat naast titel, artiest en album nu ook zien welke app het afspeelt (*Spotify*, *YouTube Music*, *Poweramp*). Verder staat er een nieuw document, `docs/CONNECT-PARITY.md`: alles wat de Garmin Connect-app op een gekoppeld horloge doet, naast wat Cercis ervan doet, met per regel of het nog gebouwd moet worden. Dit is gebouwd uit Gadgetbridges berichtopbouw en …
+
+[Release notes](docs/releases/v1.52.0.md)
+
 ## v1.51.0: weer op het horloge
 
 De weerwidget van je horloge krijgt weer van de telefoon. Het horloge noemt zelf de plek waar het weer voor wil, de telefoon zoekt die plek (op een kilometer afgerond) op bij Open-Meteo, zonder account of sleutel, en stuurt het antwoord terug in de vorm waarin het horloge erom vroeg. Standaard uit: je zet het aan onder *Watch → Weer op het horloge*. Dit is gebouwd uit Gadgetbridges protocol en …

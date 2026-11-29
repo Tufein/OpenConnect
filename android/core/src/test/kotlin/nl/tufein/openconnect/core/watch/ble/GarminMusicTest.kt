@@ -184,6 +184,54 @@ class GarminMusicTest {
     }
 
     @Test
+    fun `the watch learns the name of the player, once, and an empty one when it goes away`() {
+        val player = ListPlayer()
+        player.first = NowPlaying("Blue Monday", "New Order", null, 448, playing = true, positionSec = 1.0, player = "Spotify")
+        val session = connect(player)
+
+        val first = fields(updates().single())
+        assertEquals("Spotify", first[0 to 0], "entity player, attribute name")
+        assertEquals("Blue Monday", first[2 to 2])
+
+        player.listener!!(player.first.copy(positionSec = 30.0))
+        settle()
+        assertEquals(1, updates().size, "the same player again sends nothing")
+
+        val temptation = player.first.copy(title = "Temptation", positionSec = 0.0)
+        player.listener!!(temptation)
+        settle()
+        assertFalse(fields(updates().last()).containsKey(0 to 0), "a new track on the same player does not send the name again")
+
+        player.listener!!(temptation.copy(player = "Poweramp"))
+        settle()
+        assertEquals(mapOf((0 to 0) to "Poweramp"), fields(updates().last()), "another app sends only its name")
+
+        player.listener!!(NowPlaying.NOTHING)
+        settle()
+        assertEquals("", fields(updates().last())[0 to 0], "no player any more: the old name must not linger")
+        assertTrue(log.none { "Spotify" in it || "Poweramp" in it }, "the name never goes in the log")
+        session.close()
+    }
+
+    @Test
+    fun `a player without a known name sends no name at all`() {
+        val player = ListPlayer()
+        player.first = NowPlaying("Blue Monday", "New Order", null, 448, playing = true)
+        val session = connect(player)
+        assertFalse(fields(updates().single()).containsKey(0 to 0))
+        session.close()
+    }
+
+    @Test
+    fun `the name of the player is cut like any other text`() {
+        val long = "é".repeat(100)
+        val message = GarminMusic.update(NowPlaying("x", player = long), null)!!
+        val name = fields(message)[0 to 0]!!
+        assertTrue(name.toByteArray(Charsets.UTF_8).size <= GarminMusic.MAX_TEXT_BYTES)
+        assertTrue(name.all { it == 'é' }, "no character is split")
+    }
+
+    @Test
     fun `asking for the capabilities again gets the whole picture again`() {
         val player = ListPlayer()
         player.first = NowPlaying("Song", "Band", "Record", 200, playing = true, positionSec = 3.0, volumePercent = 50)

@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.51.0, 2026-11-29)
+## 1. Waar we staan (v1.52.0, 2026-11-29)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.52.0: de naam van de muziekspeler, en een lijst naast Garmin Connect.** Het muziekscherm van het horloge toont
+  welke app speelt (met toegang tot meldingen, standaard uit zoals de rest van de muziek); `docs/CONNECT-PARITY.md` zet
+  alles wat de Connect-app op een gekoppeld horloge doet naast wat Cercis doet, met per regel of het te bouwen is (B6, B13).
 - **Sinds v1.51.0: weer op het horloge.** De weerwidget van het horloge krijgt weer van de telefoon: het horloge noemt
   zijn plek, de telefoon zoekt hem (op een kilometer afgerond) op bij Open-Meteo en antwoordt als FIT-records of als de JSON
   van Garmins weerserver, wat het horloge ook vraagt; standaard uit, met een regel van het laatst gestuurde weer. Nog niet op
@@ -267,6 +270,8 @@ versie waarin het uitkwam.
 | B10 | **Profiel en zones uit het horloge** lezen (gewicht, maximale hartslag, zones) en voorstellen om ze over te nemen | Nepwatch; nooit stil overschrijven | M | bevestiging op fenix 8 |
 | B11 | ✅ v1.47.0 (met twee echte horloges te bevestigen) **Meer dan één horloge:** wisselen zonder opnieuw te koppelen, met per horloge een eigen batterij | Twee nepwatches in één test | M | — |
 | B12 | USB-proef (T6) en scherm-uit-proef (T8) en batterijproef (T16) uit `PUBLIC_RELEASE.md` | Gedateerde rij in het register | S | ❓ Stefan |
+| B13 | **Zoek mijn horloge** vanaf de telefoon: een knop op de horlogekaart laat het horloge trillen en piepen (protobuf `GdiFindMyWatch`, zoals Gadgetbridge) | Nepwatch | S | bevestiging op fenix 8 |
+| B14 | **Weer als het horloge geen plek noemt:** nu zegt het logboek *zonder plek* en stuurt de telefoon niets; een plek van de telefoon of een vaste plek zou het vullen | Nepwatch | S/M | ❓ Stefan: eerst het logboek van een echte weervraag, dan de privacykeuze over de plek |
 
 ### C. Training en analyse
 
@@ -442,6 +447,8 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.49.0** ✅ | Tests die bijten | Mutatietests op de inzichtberekeningen met een minimumscore in elke pull request (A8), de app in `ARCHITECTURE.md` met een linkcontrole (L2) | S/M |
 | **v1.50.0** ✅ | Reproduceerbaar | Dezelfde bron geeft dezelfde APK op de handtekening na, `tools/apk_diff.py` om het na te gaan, elke nacht twee builds vergeleken (H8) | M |
 | **v1.51.0** ✅ | Weer op het horloge | De weerwidget krijgt weer van de telefoon (Open-Meteo), als FIT-records of als Garmins eigen JSON, met een schakelaar en een regel van het laatst gestuurde weer (B7) | M |
+| **v1.52.0** ✅ | Muziek: spelernaam | Het muziekscherm van het horloge toont de naam van de app die speelt; `docs/CONNECT-PARITY.md`, de lijst van alles wat Garmin Connect op het horloge doet naast wat Cercis doet (B6) | S |
+| **v1.53.0** | Zoek mijn horloge | Een knop op de horlogekaart laat het horloge trillen en piepen, met annuleren en een regel in het logboek (B13) | S |
 | **later** | Echte data ❓ | Training Effect en co (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
@@ -620,6 +627,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v1.52.0 | Muziek, spelernaam: `NowPlaying.player`, `GarminMusic.update` stuurt entiteit 0 (player), attribuut 0 (name) alleen als de naam verandert (leeg als de speler weg is, op 128 bytes zonder gesplitst teken); `AndroidPhoneMusic.playerName` leest `MediaController.packageName` en `PackageManager.getApplicationLabel` (één keer per app onthouden, de bestaande launcher-`<queries>` maakt muziekapps zichtbaar, geen `QUERY_ALL_PACKAGES`); privacyveld `MUSIC_PLAYBACK` met `player.name`; shuffle en herhalen bewust niet (Gadgetbridge stuurt de *queue*-velden nooit, het horloge kent geen opdracht ervoor); `docs/CONNECT-PARITY.md` |
 | v1.51.0 | Weer op het horloge: `core/weather/` (`OpenMeteo` één GET met de plek op twee decimalen, `WeatherService` met tien minuten cache en drie uur noodantwoord, `Weather` met 20 luchtsoorten en vier talen); `core/watch/ble/GarminWeather.kt` (FIT-definitie `weather_conditions` en records in stukken van het pakket, na elke bevestiging) en `GarminWeatherHttp.kt` (de JSON van Garmins weerserver voor `raw_resource_request` en `connect_iq_http_request`, gzip, `GarminJson`, data-overdracht), `ProtoWire.kt`; in de sessie een eigen werkdraad en protobuf-antwoorden in stukken; privacyonderwerp `WEATHER` met `OpenMeteo.kt` als nieuwe netwerkgrens; 47 nieuwe core-tests, 3 in de app; nog niet op een echte fenix 8 gezien |
 | v1.50.0 | Reproduceerbaar: `tools/apk_diff.py` vergelijkt de bestanden van twee APK's op naam en SHA-256 zonder de v1-handtekening (de v2/v3-handtekening zit buiten de bestanden); taak *reproducible* in `nightly.yml` bouwt in `first` en `elsewhere/second` zonder cache en vergelijkt; lokaal 428 van 428 gelijk over drie builds en twee mappen; geen appwijziging buiten het versienummer |
 | v1.49.0 | Tests die bijten: taak `:core:mutationTest` (PIT 1.30.2 via de opdrachtregel, zes inzichtklassen, zonder testklassen en fuzz-tests, drempel 88 via `openconnect.mutation.threshold`), stap en artefact in `android.yml`, `InsightBoundariesTest` op de grenzen van trainingsbelasting en slaapregelmaat (85 naar 91%); `docs/ARCHITECTURE.md` met *The Android app* en `tests/unit/test_docs_links.py`; geen appwijziging buiten het versienummer |
