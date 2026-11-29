@@ -1847,7 +1847,7 @@
     <string name="bp_problem_range">Ça ne peut pas être juste : haut 50 à 300, bas 30 à 200, pouls 20 à 250. Rien n\'a été enregistré.</string>
     <string name="bp_problem_order">Le chiffre du haut doit être plus élevé que celui du bas. Rien n\'a été enregistré.</string>
     <string name="bp_note">Catégories des cardiologues européens (ESC 2024) : non élevée sous 120/70, élevée jusqu\'à 139/89, haute à partir de 140/90. Un repère, pas un diagnostic : ton médecin décide. Rien ne quitte ton téléphone.</string>
-    <string name="health_more_permissions">Autoriser plus (tension)</string>
+    <string name="health_more_permissions">Autoriser plus (tension, fréquence cardiaque)</string>
     <plurals name="health_read_pressures">
         <item quantity="one">et %1$d mesure de tension.</item>
         <item quantity="many">et %1$d mesures de tension.</item>
@@ -1857,4 +1857,5 @@
     <string name="watch_calendar_note">Quand la montre le demande, elle reçoit le titre, le lieu et les heures de tes rendez-vous d\'aujourd\'hui et de demain par Bluetooth. Jamais la description, l\'organisateur ou les invités, et rien ne part vers un serveur. Android demande d\'abord l\'accès à l\'agenda. Pas encore essayé sur une vraie montre.</string>
     <string name="watch_calendar_denied">Sans accès à l\'agenda, la montre reçoit un agenda vide. Tu peux l\'autoriser dans les réglages Android de Cercis.</string>
     <string name="privacy_subject_calendar">Agenda sur la montre</string>
+    <string name="health_heart_note">Si tu autorises la fréquence cardiaque, celle de chaque activité est envoyée avec elle : une mesure toutes les cinq secondes, seulement pendant l\'activité. Les activités déjà envoyées reçoivent leur fréquence cardiaque au prochain envoi automatique, ou touche Envoyer les activités maintenant.</string>
 </resources>

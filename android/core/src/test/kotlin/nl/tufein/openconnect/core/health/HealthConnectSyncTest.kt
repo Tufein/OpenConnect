@@ -8,6 +8,7 @@ import nl.tufein.openconnect.core.DailySummary
 import nl.tufein.openconnect.core.InMemoryRepository
 import nl.tufein.openconnect.core.SleepSummary
 import nl.tufein.openconnect.core.Sport
+import nl.tufein.openconnect.core.TrackPoint
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -21,6 +22,7 @@ class HealthConnectSyncTest {
         val sleepByDay: Map<LocalDate, Int> = emptyMap(),
         val weightByDay: Map<LocalDate, Int> = emptyMap(),
         val pressures: List<BloodPressureReading> = emptyList(),
+        var heartRateAllowed: Boolean = false,
     ) : HealthConnectGateway {
         val written = ArrayList<HealthSession>()
         var batches = 0
@@ -34,6 +36,7 @@ class HealthConnectSyncTest {
         override suspend fun sleep(from: LocalDate, to: LocalDate) = sleepByDay.filterKeys { it in from..to }
         override suspend fun weight(from: LocalDate, to: LocalDate) = weightByDay.filterKeys { it in from..to }
         override suspend fun bloodPressure(from: LocalDate, to: LocalDate) = pressures
+        override suspend fun canWriteHeartRate() = heartRateAllowed
     }
 
     private val repo = InMemoryRepository()
@@ -223,5 +226,81 @@ class HealthConnectSyncTest {
         val stored = repo.listBloodPressure(Instant.EPOCH, Instant.parse("2027-01-01T00:00:00Z"))
         assertEquals(listOf(124 to BloodPressureReading.SOURCE_HEALTH_CONNECT, 130 to BloodPressureReading.SOURCE_HAND), stored.map { it.systolic to it.source })
         assertEquals(0, sync(fake).import(today = today).bloodPressureFilled, "the second time nothing new")
+    }
+
+    private fun runWithHeart(id: String, hour: Int = 8): Activity {
+        val start = Instant.parse("2026-11-12T00:00:00Z").plusSeconds(hour * 3600L)
+        // one reading a second for ten minutes, with a misreading and a reading after the end
+        val track = (0 until 600).map { s -> TrackPoint(start.plusSeconds(s.toLong()), hr = if (s == 7) 12 else 120 + s % 30) } +
+            TrackPoint(start.plusSeconds(700), hr = 150)
+        return run(id, hour = hour).copy(avgHr = 135, maxHr = 149, track = track)
+    }
+
+    @Test
+    fun `with permission the heart rate goes along, every five seconds inside the session, and without it nothing changes`() = runBlocking {
+        repo.upsertActivity(runWithHeart("h1"))
+        repo.upsertActivity(run("plain", hour = 10))
+        val without = Fake()
+        sync(without).export()
+        assertTrue(without.written.all { !it.withHeartRate && it.heartRate.isEmpty() }, "no permission: as before v1.43.0")
+
+        val allowed = Fake(heartRateAllowed = true)
+        sync(allowed).export()
+        val heart = allowed.written.single { it.clientId == "openconnect-h1" }
+        val plain = allowed.written.single { it.clientId == "openconnect-plain" }
+        assertTrue(heart.withHeartRate)
+        assertEquals(120, heart.heartRate.size, "600 seconds, one reading per 5 s")
+        assertTrue(heart.heartRate.all { it.bpm in 25..250 && !it.time.isBefore(heart.start) && it.time.isBefore(heart.end) })
+        assertTrue(heart.heartRate.zipWithNext().all { (a, b) -> b.time.epochSecond - a.time.epochSecond >= 5 })
+        assertEquals(false, plain.withHeartRate, "an activity without heart rate has nothing to add")
+        assertTrue(plain.heartRate.isEmpty())
+    }
+
+    @Test
+    fun `allowing heart rate later sends the activities that have one once more, and the others stay unchanged`() = runBlocking {
+        repo.upsertActivity(runWithHeart("h1"))
+        repo.upsertActivity(run("plain", hour = 10))
+        val fake = Fake()
+        val export = HealthConnectSync(repo, fake, ZoneOffset.UTC, InMemoryExportLedger())
+        assertEquals(2, export.export(onlyNew = true).sent)
+
+        fake.heartRateAllowed = true
+        val after = export.export(onlyNew = true)
+        assertEquals(1, after.sent)
+        assertEquals(1, after.unchanged)
+        assertEquals("openconnect-h1", fake.written.last().clientId)
+        assertTrue(fake.written.last().heartRate.isNotEmpty())
+        assertEquals(0, export.export(onlyNew = true).sent, "and then it is remembered")
+    }
+
+    @Test
+    fun `a fingerprint without heart rate is the same as before v1_43, so an update resends nothing by itself`() {
+        val s = HealthSession("openconnect-a", "running", "Run", Instant.parse("2026-11-12T08:00:00Z"), Instant.parse("2026-11-12T08:10:00Z"), 1500.0, null)
+        val old = java.security.MessageDigest.getInstance("SHA-256")
+            .digest("running|Run|${s.start.epochSecond}|${s.end.epochSecond}|1500.0|-1".toByteArray()).take(8).joinToString("") { "%02x".format(it) }
+        assertEquals(old, ExportLedger.fingerprint(s))
+        assertTrue(ExportLedger.fingerprint(s.copy(withHeartRate = true)) != old)
+    }
+
+    @Test
+    fun `heart rate samples leave out misreadings and are thinned evenly to the cap, ends kept`() {
+        val start = Instant.parse("2026-11-12T06:00:00Z")
+        val long = (0 until 20_000).map { TrackPoint(start.plusSeconds(it * 5L), hr = 100 + it % 50) }
+        val end = start.plusSeconds(20_000 * 5L)
+        val samples = HeartRateSamples.from(long, start, end)
+        assertEquals(HeartRateSamples.MAX, samples.size)
+        assertEquals(start, samples.first().time)
+        assertEquals(long.last().time, samples.last().time)
+        assertTrue(samples.zipWithNext().all { (a, b) -> b.time.isAfter(a.time) })
+
+        val odd = listOf(
+            TrackPoint(start.minusSeconds(10), hr = 100), // before the start
+            TrackPoint(start, hr = 300), // a misreading
+            TrackPoint(start.plusSeconds(1), hr = 90),
+            TrackPoint(start.plusSeconds(2), hr = 91), // too close to the one before
+            TrackPoint(start.plusSeconds(8)), // no heart rate
+            TrackPoint(start.plusSeconds(9), hr = 95),
+        )
+        assertEquals(listOf(90, 95), HeartRateSamples.from(odd.shuffled(java.util.Random(4)), start, start.plusSeconds(60)).map { it.bpm })
     }
 }

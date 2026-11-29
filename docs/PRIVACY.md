@@ -46,7 +46,7 @@ radio/on-device connections):
 | **Calendar on the watch** (since v1.42.0, off unless you switch it on and allow calendar access) | the connected watch asks for the calendar | your watch, over Bluetooth | the title, place, start, end and "all day" of today's and tomorrow's appointments; never the description, organiser, guests or reminders | nothing; nothing is kept and no server is involved |
 | **Work-outs to the watch** | you press send for a work-out | your watch, over USB | the work-out as a FIT file in `GARMIN/NewFiles` | nothing; no server is involved |
 | **Watch and live heart rate** | you read a watch or start live heart rate | your watch, over USB, a folder or Bluetooth | nothing is sent; FIT files and heart-rate samples come in | activities, daily data, sleep, stress, Body Battery, SpO2, HRV and live heart rate |
-| **Health Connect** | you switch it on and grant types | on this phone only | exercise session, distance and calories when you ask to save an activity | steps, sleep, weight and blood pressure, only where Cercis has no data yet |
+| **Health Connect** | you switch it on and grant types | on this phone only | exercise session, distance and calories when you ask to save an activity, and since v1.43.0 its heart rate (one reading per five seconds) if you allowed that | steps, sleep, weight and blood pressure, only where Cercis has no data yet |
 | **Files you choose** | you import, back up, export everything or share diagnostics | a file or app you choose | a FIT/GPX/TCX/gzip/ZIP import, a backup, an export, or the diagnostics text | a file you pick; no server is involved |
 | **Keys and app lock** | you save a key or turn on the lock | this phone only | nothing | nothing; keys stay in the Keystore-backed preferences |
 | **Tasker and Home Assistant** (since v1.30.0, off unless you switch it on) | the app opens or new data arrives, and the numbers changed | other apps on this phone that listen for the broadcast `nl.tufein.openconnect.SUMMARY`; Home Assistant passes it on to your own server | steps, resting heart rate, HRV, Body Battery, readiness, sleep minutes and score, today's advice, this week's kilometres and activities, and the sport, start, distance and duration of your last activity ([docs/AUTOMATION.md](AUTOMATION.md)); never names, routes, the journal or keys | nothing; Cercis takes no commands |
@@ -92,7 +92,7 @@ contacts or calendar, and it does not collect your location for itself.
 - **Foreground service (connected device)**: while live heart rate runs or the watch connection is kept for forwarding.
 - **Biometrics**: only for the app lock, if you switch it on.
 - **Health Connect**: only the types you allow. Cercis reads steps, sleep, weight and blood pressure, and writes exercise, distance and
-  calories. It does not read heart rate, HRV, SpO2, active calories or exercise sessions from Health Connect.
+  calories, and since v1.43.0 an activity's heart rate if you allow that one too (optional). It does not read heart rate, HRV, SpO2, active calories or exercise sessions from Health Connect.
 - **Photos/files**: only when you choose a file to import or a place to save a backup/export.
 
 ### Deleting your data
@@ -160,7 +160,7 @@ zijn lokale radio- of toestelverbindingen):
 | **Agenda op het horloge** (sinds v1.42.0, uit tenzij je het aanzet en toegang tot je agenda geeft) | het verbonden horloge vraagt om de agenda | je horloge, via Bluetooth | titel, plaats, begin, einde en "hele dag" van je afspraken van vandaag en morgen; nooit de beschrijving, organisator, gasten of herinneringen | niets; er wordt niets bewaard en er is geen server bij betrokken |
 | **Work-outs naar het horloge** | je drukt op verzenden | je horloge, via USB | de work-out als FIT-bestand in `GARMIN/NewFiles` | niets; er is geen server bij betrokken |
 | **Horloge en live hartslag** | je leest een horloge of start live hartslag | je horloge, via USB, een map of Bluetooth | er gaat niets uit; FIT-bestanden en hartslagmetingen komen binnen | activiteiten, dagcijfers, slaap, stress, Body Battery, SpO2, HRV en live hartslag |
-| **Health Connect** | je zet het aan en geeft soorten toestemming | alleen op deze telefoon | training, afstand en calorieën als je een activiteit opslaat | stappen, slaap, gewicht en bloeddruk, alleen waar Cercis nog niets heeft |
+| **Health Connect** | je zet het aan en geeft soorten toestemming | alleen op deze telefoon | training, afstand en calorieën als je een activiteit opslaat, en sinds v1.43.0 de hartslag ervan (één meting per vijf seconden) als je dat toestaat | stappen, slaap, gewicht en bloeddruk, alleen waar Cercis nog niets heeft |
 | **Bestanden die jij kiest** | je importeert, maakt een back-up, exporteert alles of deelt diagnostiek | een bestand of app die jij kiest | een FIT/GPX/TCX/gzip/ZIP-import, een back-up, een export of de diagnosetekst | een bestand dat jij kiest; geen server |
 | **Sleutels en app-vergrendeling** | je bewaart een sleutel of zet de vergrendeling aan | alleen op deze telefoon | niets | niets; sleutels blijven in de Keystore-opslag |
 | **Tasker en Home Assistant** (sinds v1.30.0, uit tenzij je het aanzet) | de app opent of er komen nieuwe gegevens binnen, en de cijfers zijn veranderd | andere apps op deze telefoon die luisteren naar de broadcast `nl.tufein.openconnect.SUMMARY`; Home Assistant stuurt hem door naar je eigen server | stappen, rusthartslag, HRV, Body Battery, paraatheid, slaapminuten en -score, het advies van vandaag, de kilometers en activiteiten van deze week, en sport, start, afstand en duur van je laatste activiteit ([docs/AUTOMATION.md](AUTOMATION.md)); nooit namen, routes, het journaal of sleutels | niets; Cercis neemt geen opdrachten aan |
@@ -207,7 +207,7 @@ authenticatieheader. De app leest je contacten of agenda niet en verzamelt niet 
 - **Voorgrondservice (verbonden apparaat)**: zolang live hartslag loopt of de horlogeverbinding voor doorsturen open blijft.
 - **Biometrie**: alleen voor de app-vergrendeling, als je die aanzet.
 - **Health Connect**: alleen de soorten die je toestaat. Cercis leest stappen, slaap, gewicht en bloeddruk, en schrijft training,
-  afstand en calorieën. Het leest geen hartslag, HRV, SpO2, actieve calorieën of trainingen uit Health Connect.
+  afstand en calorieën, en sinds v1.43.0 de hartslag van een activiteit als je die ook toestaat (optioneel). Het leest geen hartslag, HRV, SpO2, actieve calorieën of trainingen uit Health Connect.
 - **Foto's/bestanden**: alleen als je een bestand kiest om te importeren of een plek om een back-up/export te bewaren.
 
 ### Je gegevens wissen

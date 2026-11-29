@@ -16,7 +16,9 @@ interface ExportLedger {
     companion object {
         /** A short, stable fingerprint of what an activity looks like to Health Connect. */
         fun fingerprint(s: HealthSession): String {
-            val text = listOf(s.sportKey, s.name, s.start.epochSecond, s.end.epochSecond, s.distanceM, s.calories ?: -1).joinToString("|")
+            // v1.43.0: "|hr" only when the heart rate goes along, so every fingerprint from before stays the same
+            val text = listOf(s.sportKey, s.name, s.start.epochSecond, s.end.epochSecond, s.distanceM, s.calories ?: -1)
+                .joinToString("|") + if (s.withHeartRate) "|hr" else ""
             return MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).take(8).joinToString("") { "%02x".format(it) }
         }
 

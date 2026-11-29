@@ -195,8 +195,8 @@ object PrivacyFields {
     val NOTIFICATION_CATEGORY = PrivacyField("NOTIFICATION_CATEGORY", "ble.notification.category")
     val NOTIFICATION_FLAGS = PrivacyField("NOTIFICATION_FLAGS", "ble.notification.canDismiss")
     val WORKOUT_SPEC = PrivacyField("WORKOUT_SPEC", "watchFile:GARMIN/NewFiles/<workout>.fit")
-    val HEALTH_READ_TYPES = PrivacyField("HEALTH_READ_TYPES", "healthConnect.read(StepsRecord,SleepSessionRecord,WeightRecord)")
-    val HEALTH_WRITE_TYPES = PrivacyField("HEALTH_WRITE_TYPES", "healthConnect.write(ExerciseSessionRecord,DistanceRecord,TotalCaloriesBurnedRecord)")
+    val HEALTH_READ_TYPES = PrivacyField("HEALTH_READ_TYPES", "healthConnect.read(StepsRecord,SleepSessionRecord,WeightRecord,BloodPressureRecord)")
+    val HEALTH_WRITE_TYPES = PrivacyField("HEALTH_WRITE_TYPES", "healthConnect.write(ExerciseSessionRecord,DistanceRecord,TotalCaloriesBurnedRecord,HeartRateRecord)")
     val FILE_CONTENT = PrivacyField("FILE_CONTENT", "file:user-chosen")
     val DIAGNOSTICS = PrivacyField("DIAGNOSTICS", "file:user-chosen (diagnostics text)")
     val DAILY_METRICS = PrivacyField("DAILY_METRICS", "response.dailySummaries[]")
@@ -622,7 +622,7 @@ object PrivacyRegister {
         group = PrivacyGroup.STAYS_ON_PHONE,
         dataSources = setOf(DataSourceKind.HEALTH_CONNECT),
         operations = listOf(
-            // Read: steps, sleep and weight, only where OpenConnect has nothing yet. No GPS, journal or notes.
+            // Read: steps, sleep, weight and blood pressure, only where OpenConnect has nothing yet. No GPS, journal or notes.
             PrivacyOperation(
                 id = "READ",
                 trigger = PrivacyTrigger.BACKGROUND,
@@ -631,7 +631,7 @@ object PrivacyRegister {
                 receives = listOf(PrivacyFields.HEALTH_READ_TYPES),
                 never = healthNever(),
             ),
-            // Write: an exercise session with its distance and calories. No track is written.
+            // Write: an exercise session with its distance and calories, and (v1.43.0, if allowed) its heart rate. No GPS track is written.
             PrivacyOperation(
                 id = "WRITE",
                 trigger = PrivacyTrigger.MANUAL_SYNC,

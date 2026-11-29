@@ -135,6 +135,7 @@ an activity. The manifest declares exactly these permissions (`android/app/src/m
 | `android.permission.health.WRITE_EXERCISE` | Saves an activity as an exercise session | Only when the user asks to save an activity |
 | `android.permission.health.WRITE_DISTANCE` | Writes the activity distance | Same |
 | `android.permission.health.WRITE_TOTAL_CALORIES_BURNED` | Writes the activity calories | Same |
+| `android.permission.health.WRITE_HEART_RATE` | Optional: writes the activity's heart rate (one reading per five seconds, only during the activity) with the session (since v1.43.0) | Only if granted; sessions go without it otherwise |
 
 Suggested declaration text (edit to match the final UI):
 

@@ -1839,7 +1839,7 @@
     <string name="bp_problem_range">Das kann nicht stimmen: oben 50 bis 300, unten 30 bis 200, Puls 20 bis 250. Nichts wurde gespeichert.</string>
     <string name="bp_problem_order">Der obere Wert muss höher sein als der untere. Nichts wurde gespeichert.</string>
     <string name="bp_note">Einteilung der europäischen Kardiologen (ESC 2024): nicht erhöht unter 120/70, erhöht bis 139/89, hoch ab 140/90. Eine Orientierung, keine Diagnose: Das entscheidet deine Ärztin oder dein Arzt. Nichts verlässt dein Telefon.</string>
-    <string name="health_more_permissions">Mehr erlauben (Blutdruck)</string>
+    <string name="health_more_permissions">Mehr erlauben (Blutdruck, Herzfrequenz)</string>
     <plurals name="health_read_pressures">
         <item quantity="one">und %1$d Blutdruckmessung.</item>
         <item quantity="other">und %1$d Blutdruckmessungen.</item>
@@ -1848,4 +1848,5 @@
     <string name="watch_calendar_note">Wenn die Uhr fragt, bekommt sie Titel, Ort und Zeiten deiner Termine von heute und morgen über Bluetooth. Nie die Beschreibung, den Organisator oder die Gäste, und nichts geht an einen Server. Android fragt zuerst nach Zugriff auf den Kalender. Noch nicht auf einer echten Uhr ausprobiert.</string>
     <string name="watch_calendar_denied">Ohne Zugriff auf den Kalender bekommt die Uhr weiter einen leeren Kalender. Du kannst ihn in den Android-Einstellungen von Cercis erlauben.</string>
     <string name="privacy_subject_calendar">Kalender auf der Uhr</string>
+    <string name="health_heart_note">Wenn du die Herzfrequenz erlaubst, geht die Herzfrequenz jeder Aktivität mit: ein Wert alle fünf Sekunden, nur während der Aktivität. Bereits gesendete Aktivitäten bekommen ihre Herzfrequenz beim nächsten automatischen Senden, oder tippe auf Aktivitäten jetzt senden.</string>
 </resources>
