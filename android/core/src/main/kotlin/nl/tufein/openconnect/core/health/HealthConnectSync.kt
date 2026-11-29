@@ -7,6 +7,7 @@ import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.DailySummary
 import nl.tufein.openconnect.core.Repository
 import nl.tufein.openconnect.core.SleepSummary
+import nl.tufein.openconnect.core.TrackPoint
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -20,7 +21,43 @@ data class HealthSession(
     val end: Instant,
     val distanceM: Double,
     val calories: Int?,
+    /**
+     * v1.43.0 (D7): true when the heart rate goes along: Health Connect lets this app write it and the activity has a
+     * heart rate. Part of the fingerprint, so granting the permission later sends those activities once more.
+     */
+    val withHeartRate: Boolean = false,
+    /** The heart rate during the activity, filled just before sending ([HeartRateSamples.from]); empty otherwise. */
+    val heartRate: List<HeartRateSample> = emptyList(),
 )
+
+/** One heart-rate reading for Health Connect. */
+data class HeartRateSample(val time: Instant, val bpm: Int)
+
+/**
+ * v1.43.0 (D7): the heart rate of an activity as Health Connect takes it: readings Health Connect accepts (1 to 300 bpm;
+ * a wrist reading outside [MIN_BPM]..[MAX_BPM] is left out as a misreading), inside the session, at least [STEP_S]
+ * seconds apart and at most [MAX] of them, evenly thinned, so a long ride does not become one enormous record.
+ */
+object HeartRateSamples {
+    const val MIN_BPM = 25
+    const val MAX_BPM = 250
+    const val STEP_S = 5L
+    const val MAX = 3000
+
+    fun from(track: List<TrackPoint>, start: Instant, end: Instant): List<HeartRateSample> {
+        val out = ArrayList<HeartRateSample>()
+        var last: Instant? = null
+        for (p in track.sortedBy { it.time }) {
+            val bpm = p.hr ?: continue
+            if (bpm !in MIN_BPM..MAX_BPM || p.time.isBefore(start) || !p.time.isBefore(end)) continue
+            if (last != null && p.time.isBefore(last.plusSeconds(STEP_S))) continue
+            out += HeartRateSample(p.time, bpm)
+            last = p.time
+        }
+        if (out.size <= MAX) return out
+        return List(MAX) { i -> out[(i.toLong() * (out.size - 1) / (MAX - 1)).toInt()] }
+    }
+}
 
 /** What this phone says about Health Connect. */
 enum class HealthAccess {
@@ -57,6 +94,12 @@ interface HealthConnectGateway {
      * phone does not allow reading blood pressure, which is not an error, and for a gateway that has none.
      */
     suspend fun bloodPressure(from: LocalDate, to: LocalDate): List<BloodPressureReading> = emptyList()
+
+    /**
+     * v1.43.0 (D7): true when the person allowed this app to write heart rate. Optional: without it the sessions go
+     * without their heart rate, as before. A gateway that cannot tell says no.
+     */
+    suspend fun canWriteHeartRate(): Boolean = false
 }
 
 /** [skipped] could not be sent at all (no duration); [unchanged] were left out of an automatic export because Health Connect already has them. */
@@ -83,6 +126,7 @@ class HealthConnectSync(
     companion object {
         const val SOURCE = "healthconnect"
         const val BATCH = 100
+        private const val CLIENT_PREFIX = "openconnect-"
         private const val MIN_DURATION_S = 1.0
     }
 
@@ -92,12 +136,15 @@ class HealthConnectSync(
      */
     suspend fun export(onlyNew: Boolean = false): HealthExportReport {
         val all = repo.listActivities(limit = Int.MAX_VALUE).filter { it.source != SOURCE }
-        val sessions = all.mapNotNull(::session)
+        val heartRate = gateway.canWriteHeartRate()
+        val sessions = all.mapNotNull { session(it, heartRate) }
         val known = if (onlyNew) ledger.fingerprints() else emptyMap()
         val prints = sessions.associate { it.clientId to ExportLedger.fingerprint(it) }
         val due = sessions.filter { known[it.clientId] != prints.getValue(it.clientId) }
         var sent = 0
-        for (batch in due.chunked(BATCH)) {
+        for (chunk in due.chunked(BATCH)) {
+            // the track is read only for what goes out now, one batch at a time, never for the whole history at once
+            val batch = chunk.map(::withSamples)
             val accepted = gateway.write(batch)
             sent += accepted
             if (accepted == batch.size) ledger.remember(batch.associate { it.clientId to prints.getValue(it.clientId) })
@@ -105,16 +152,23 @@ class HealthConnectSync(
         return HealthExportReport(sent, all.size - sessions.size, sessions.size - due.size)
     }
 
-    private fun session(a: Activity): HealthSession? {
+    private fun withSamples(s: HealthSession): HealthSession {
+        if (!s.withHeartRate) return s
+        val track = repo.getActivity(s.clientId.removePrefix(CLIENT_PREFIX))?.track.orEmpty()
+        return s.copy(heartRate = HeartRateSamples.from(track, s.start, s.end))
+    }
+
+    private fun session(a: Activity, heartRate: Boolean): HealthSession? {
         if (a.durationS < MIN_DURATION_S) return null // Health Connect refuses a session that ends when it starts
         return HealthSession(
-            clientId = "openconnect-${a.id}",
+            clientId = CLIENT_PREFIX + a.id,
             sportKey = a.sport.key,
             name = a.name,
             start = a.startTime,
             end = a.startTime.plusMillis((a.durationS * 1000).toLong()),
             distanceM = a.distanceM,
             calories = a.calories,
+            withHeartRate = heartRate && (a.avgHr != null || a.maxHr != null),
         )
     }
 

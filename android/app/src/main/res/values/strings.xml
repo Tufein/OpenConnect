@@ -1848,7 +1848,7 @@
     <string name="bp_problem_range">That cannot be right: upper 50 to 300, lower 30 to 200, pulse 20 to 250. Nothing was saved.</string>
     <string name="bp_problem_order">The upper number must be higher than the lower one. Nothing was saved.</string>
     <string name="bp_note">Categories of the European cardiologists (ESC 2024): not raised below 120/70, raised up to 139/89, high from 140/90. A guide, not a diagnosis: your doctor decides. Nothing leaves your phone.</string>
-    <string name="health_more_permissions">Allow more (blood pressure)</string>
+    <string name="health_more_permissions">Allow more (blood pressure, heart rate)</string>
     <plurals name="health_read_pressures">
         <item quantity="one">and %1$d blood pressure reading.</item>
         <item quantity="other">and %1$d blood pressure readings.</item>
@@ -1858,4 +1858,6 @@
     <string name="watch_calendar_note">When the watch asks, it gets the title, place and times of today\'s and tomorrow\'s appointments over Bluetooth. Never the description, the organiser or the guests, and nothing goes to a server. Android asks for calendar access first. Not tried on a real watch yet.</string>
     <string name="watch_calendar_denied">Without calendar access the watch keeps getting an empty calendar. You can allow it in Android\'s settings for Cercis.</string>
     <string name="privacy_subject_calendar">Calendar on the watch</string>
+    <!-- v1.43.0 D7 heart rate to Health Connect -->
+    <string name="health_heart_note">If you allow heart rate, each activity\'s heart rate goes along with it: one reading every five seconds, only during the activity. Activities sent before get their heart rate with the next automatic send, or tap Send activities now.</string>
 </resources>

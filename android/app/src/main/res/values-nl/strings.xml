@@ -1839,7 +1839,7 @@
     <string name="bp_problem_range">Dat kan niet kloppen: boven 50 tot 300, onder 30 tot 200, pols 20 tot 250. Er is niets opgeslagen.</string>
     <string name="bp_problem_order">Het bovenste getal moet hoger zijn dan het onderste. Er is niets opgeslagen.</string>
     <string name="bp_note">Indeling van de Europese cardiologen (ESC 2024): niet verhoogd onder 120/70, verhoogd tot 139/89, hoog vanaf 140/90. Een richtlijn, geen diagnose: je arts beslist. Er gaat niets van je telefoon af.</string>
-    <string name="health_more_permissions">Meer toestaan (bloeddruk)</string>
+    <string name="health_more_permissions">Meer toestaan (bloeddruk, hartslag)</string>
     <plurals name="health_read_pressures">
         <item quantity="one">en %1$d bloeddrukmeting.</item>
         <item quantity="other">en %1$d bloeddrukmetingen.</item>
@@ -1848,4 +1848,5 @@
     <string name="watch_calendar_note">Vraagt het horloge erom, dan krijgt het de titel, plaats en tijden van je afspraken van vandaag en morgen via Bluetooth. Nooit de beschrijving, de organisator of de gasten, en er gaat niets naar een server. Android vraagt eerst toegang tot je agenda. Nog niet op een echt horloge geprobeerd.</string>
     <string name="watch_calendar_denied">Zonder toegang tot je agenda krijgt het horloge een lege agenda. Je kunt het toestaan in de Android-instellingen van Cercis.</string>
     <string name="privacy_subject_calendar">Agenda op het horloge</string>
+    <string name="health_heart_note">Sta je hartslag toe, dan gaat de hartslag van elke activiteit mee: één meting per vijf seconden, alleen tijdens de activiteit. Activiteiten die al verstuurd waren, krijgen hun hartslag bij de volgende automatische verzending, of tik op Activiteiten nu versturen.</string>
 </resources>

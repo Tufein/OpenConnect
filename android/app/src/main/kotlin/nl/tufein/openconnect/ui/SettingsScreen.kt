@@ -785,6 +785,7 @@ private fun HealthConnectBody(
             QuietButton(onClick = { permission.launch(AndroidHealthConnectGateway.ASKED_PERMISSIONS) }, modifier = Modifier.testTag("health-more-permissions")) {
                 Text(stringResource(R.string.health_more_permissions))
             }
+            Text(stringResource(R.string.health_heart_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SwitchRow(checked = health.auto, onCheckedChange = onAuto) {
                 Text(stringResource(R.string.health_auto), style = MaterialTheme.typography.bodyMedium)
             }

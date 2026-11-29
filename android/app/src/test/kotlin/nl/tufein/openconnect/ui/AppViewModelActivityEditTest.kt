@@ -124,7 +124,11 @@ class AppViewModelActivityEditTest {
         await("the report") { vm.activities.value.doubles.size == 1 }
 
         vm.mergeDoubles(listOf("garmin:1", "manual:1"))
-        await("the merge") { vm.historyUndo.value != null && repo.getActivity("manual:1") == null }
+        // the merge deletes the twin first and moves its note right after: wait for both, not only the delete
+        await("the merge") {
+            vm.historyUndo.value != null && repo.getActivity("manual:1") == null &&
+                ActivityNotes.decode(settings.activityNotes).of("garmin:1") != null
+        }
         val notes = ActivityNotes.decode(settings.activityNotes)
         assertNull(notes.of("manual:1"))
         assertEquals("Sam set the pace", notes.of("garmin:1"))

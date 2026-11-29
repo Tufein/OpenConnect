@@ -61,7 +61,8 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   answers the watch in one protobuf chunk. Nothing is stored. Refuse it and the watch gets an empty calendar, as before.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
-  sending activities needs the three write permissions. Since v1.2.0 a WorkManager job tops up missing days when you
+  sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each
+  activity's heart rate from its track, one reading per five seconds, at most 3000 per activity (`HeartRateSamples`). Since v1.2.0 a WorkManager job tops up missing days when you
   turn that on; it asks for no network and waits until the battery is not low.
 - Text from imported files (activity names) only travels inside the data block of the prompt.
 

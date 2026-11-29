@@ -8,6 +8,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -57,7 +58,10 @@ class AndroidHealthConnectGateway(private val context: Context, private val zone
         /** v1.41.0: optional like weight; it fills the Blood pressure card with what a monitor wrote. */
         val BLOOD_PRESSURE_PERMISSION: String = HealthPermission.getReadPermission(BloodPressureRecord::class)
 
-        val OPTIONAL_PERMISSIONS: Set<String> = setOf(WEIGHT_PERMISSION, BLOOD_PRESSURE_PERMISSION)
+        /** v1.43.0 (D7): optional too; with it each activity's heart rate goes along with the session. */
+        val HEART_RATE_WRITE_PERMISSION: String = HealthPermission.getWritePermission(HeartRateRecord::class)
+
+        val OPTIONAL_PERMISSIONS: Set<String> = setOf(WEIGHT_PERMISSION, BLOOD_PRESSURE_PERMISSION, HEART_RATE_WRITE_PERMISSION)
 
         /** Everything the permission screen asks for. */
         val ASKED_PERMISSIONS: Set<String> = PERMISSIONS + OPTIONAL_PERMISSIONS
@@ -86,6 +90,14 @@ class AndroidHealthConnectGateway(private val context: Context, private val zone
         } catch (e: Exception) {
             HealthAccess.UNAVAILABLE
         }
+    }
+
+    override suspend fun canWriteHeartRate(): Boolean = try {
+        HEART_RATE_WRITE_PERMISSION in client.permissionController.getGrantedPermissions()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false // cannot tell: the sessions go without heart rate, as before
     }
 
     private inline fun <T> guarded(block: () -> T): T = try {
@@ -118,6 +130,14 @@ class AndroidHealthConnectGateway(private val context: Context, private val zone
                 records += DistanceRecord(
                     startTime = s.start, startZoneOffset = startOffset, endTime = s.end, endZoneOffset = endOffset,
                     distance = Length.meters(s.distanceM), metadata = Metadata.autoRecorded(device = device, clientRecordId = s.clientId + "-distance", clientRecordVersion = version),
+                )
+            }
+            // v1.43.0 (D7): the samples are already inside the session and within Health Connect's 1..300 bpm
+            if (s.heartRate.isNotEmpty()) {
+                records += HeartRateRecord(
+                    startTime = s.start, startZoneOffset = startOffset, endTime = s.end, endZoneOffset = endOffset,
+                    samples = s.heartRate.map { HeartRateRecord.Sample(time = it.time, beatsPerMinute = it.bpm.toLong()) },
+                    metadata = Metadata.autoRecorded(device = device, clientRecordId = s.clientId + "-heartrate", clientRecordVersion = version),
                 )
             }
             val kcal = s.calories
