@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.35.0: een prullenbak voor verwijderde activiteiten
+
+Per ongeluk de verkeerde training verwijderd? Vanaf nu gaat een verwijderde activiteit **30 dagen naar de prullenbak** onderaan de tab Activiteiten, en zet je haar met één tik terug: **spoor, naam, sport en notitie zoals ze waren** (E4). Zolang ze in de prullenbak staat, **haalt geen synchronisatie of import haar terug** als "nieuwe" activiteit. Na 30 dagen is ze echt weg. De database gaat naar …
+
+[Release notes](docs/releases/v1.35.0.md)
+
 ## v1.34.0: een activiteit achteraf aanpassen
 
 Heette je loop "Running" en was het eigenlijk een trailrun met Sam? Open de activiteit, tik op **Naam, sport of notitie aanpassen** en verander de **naam**, de **sport** en schrijf er een **notitie** bij (E5). Wat het horloge of de dienst opnam blijft zoals het was: de bron, de tijden, de afstand, de hartslag en de route. De bron staat voortaan zichtbaar bovenaan. Er is geen schemawijziging en er …

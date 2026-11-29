@@ -8,6 +8,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.Repository
+import nl.tufein.openconnect.core.hasActivityNear
 import nl.tufein.openconnect.core.SleepSummary
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.formats.FormatError
@@ -336,7 +337,8 @@ class GarminSyncService(
         var stopped: GarminApiException? = null
         var cancelled = false
         val fresh = summaries.sortedByDescending { it.start }.filter { summary ->
-            val isKnown = repo.listActivities(start = summary.start.minusSeconds(120), end = summary.start.plusSeconds(120), limit = 1).isNotEmpty()
+            // v1.35.0: one in the trash counts as known, so a deleted activity is not fetched again while it can be put back
+            val isKnown = repo.hasActivityNear(summary.start, 120)
             if (isKnown) known++
             !isKnown
         }

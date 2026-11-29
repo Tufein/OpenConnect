@@ -107,7 +107,7 @@
     <string name="device">Device</string>
     <string name="export">Export</string>
     <string name="delete_activity">Delete activity</string>
-    <string name="delete_activity_body">This activity is removed from the app. Files you exported are not touched.</string>
+    <string name="delete_activity_body">It goes to the trash at the bottom of Activities, where you can put it back for 30 days. Files you exported are not touched.</string>
     <string name="sleep">Sleep</string>
     <string name="avg_per_day">%1$s per day on average</string>
     <string name="avg_hours_per_night">%1$s h per night on average</string>
@@ -1761,4 +1761,19 @@
     <string name="activity_edit_name_needed">An activity needs a name.</string>
     <string name="activity_edit_save">Save</string>
     <string name="activity_edit_cancel">Cancel</string>
+    <!-- v1.35.0 (E4): the trash -->
+    <string name="trash_moved">Moved to the trash. You can put it back for 30 days, at the bottom of Activities.</string>
+    <string name="trash_restored">Put back.</string>
+    <string name="trash_title">Trash (%1$d)</string>
+    <string name="trash_intro">Deleted activities stay here for 30 days, then they are gone for good. While they are here, no sync or import brings them back.</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">Gone for good in %d day</item>
+        <item quantity="other">Gone for good in %d days</item>
+    </plurals>
+    <string name="trash_restore">Put back</string>
+    <string name="trash_more">And %1$d older ones; put back or empty the ones above first.</string>
+    <string name="trash_empty">Empty the trash</string>
+    <string name="trash_empty_question">Everything in the trash goes for good, with the notes on it. This cannot be undone.</string>
+    <string name="trash_empty_sure">Delete for good</string>
+    <string name="trash_empty_cancel">Keep them</string>
 </resources>

@@ -31,7 +31,26 @@ interface Repository {
         offset: Int = 0,
     ): List<Activity>
 
+    /** Removes the activity for good. The person's delete goes to the trash instead ([trashActivity]). */
     fun deleteActivity(id: String)
+
+    /**
+     * v1.35.0 (E4): moves the activity, track and all, to the trash at [now]. False when there is no such activity.
+     * Storing an activity with the same id again ([upsertActivity]) takes it out of the trash.
+     */
+    fun trashActivity(id: String, now: Instant): Boolean
+
+    /** What is in the trash, most recently deleted first, with empty tracks. */
+    fun listTrash(): List<TrashedActivity>
+
+    /** Puts a trashed activity back as it was. False when it is not in the trash. */
+    fun restoreActivity(id: String): Boolean
+
+    /** Removes for good what went into the trash before [before], or everything when it is null. Returns their ids. */
+    fun purgeTrash(before: Instant?): List<String>
+
+    /** True when the trash holds an activity that starts at or after [start] and before [end]. */
+    fun trashHolds(start: Instant, end: Instant): Boolean
 
     fun upsertDaily(daily: DailySummary)
 
@@ -89,6 +108,7 @@ interface Repository {
 
 class InMemoryRepository : Repository {
     private val activities = LinkedHashMap<String, Activity>()
+    private val trash = LinkedHashMap<String, TrashedActivity>()
     private val dailies = HashMap<LocalDate, DailySummary>()
     private val sleeps = HashMap<LocalDate, SleepSummary>()
     private val body = HashMap<LocalDate, BodyEntry>()
@@ -102,6 +122,7 @@ class InMemoryRepository : Repository {
 
     override fun upsertActivity(activity: Activity) {
         activities[activity.id] = activity
+        trash.remove(activity.id)
     }
 
     override fun getActivity(id: String): Activity? = activities[id]
@@ -119,6 +140,30 @@ class InMemoryRepository : Repository {
     override fun deleteActivity(id: String) {
         activities.remove(id)
     }
+
+    override fun trashActivity(id: String, now: Instant): Boolean {
+        val activity = activities.remove(id) ?: return false
+        trash[id] = TrashedActivity(activity, now)
+        return true
+    }
+
+    override fun listTrash(): List<TrashedActivity> =
+        trash.values.sortedByDescending { it.trashedAt }.map { it.copy(activity = it.activity.copy(track = emptyList())) }
+
+    override fun restoreActivity(id: String): Boolean {
+        val item = trash.remove(id) ?: return false
+        activities[id] = item.activity
+        return true
+    }
+
+    override fun purgeTrash(before: Instant?): List<String> {
+        val due = trash.values.filter { before == null || it.trashedAt < before }.map { it.activity.id }
+        due.forEach(trash::remove)
+        return due
+    }
+
+    override fun trashHolds(start: Instant, end: Instant): Boolean =
+        trash.values.any { it.activity.startTime >= start && it.activity.startTime < end }
 
     override fun upsertDaily(daily: DailySummary) {
         dailies[daily.date] = daily
@@ -189,6 +234,7 @@ class InMemoryRepository : Repository {
         humeDays.values.filter { it.date in start..end }.sortedBy { it.date }
 
     override fun clearAll() {
+        trash.clear()
         ouraDays.clear()
         whoopDays.clear()
         humeDays.clear()

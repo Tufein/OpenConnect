@@ -107,7 +107,7 @@
     <string name="device">Appareil</string>
     <string name="export">Exporter</string>
     <string name="delete_activity">Supprimer l\'activité</string>
-    <string name="delete_activity_body">Cette activité est supprimée de l\'application. Les fichiers que vous avez exportés ne sont pas touchés.</string>
+    <string name="delete_activity_body">Elle va dans la corbeille en bas des Activités, où vous pouvez la remettre pendant 30 jours. Les fichiers que vous avez exportés ne sont pas touchés.</string>
     <string name="sleep">Sommeil</string>
     <string name="avg_per_day">%1$s par jour en moyenne</string>
     <string name="avg_hours_per_night">%1$s h par nuit en moyenne</string>
@@ -1761,4 +1761,19 @@
     <string name="activity_edit_name_needed">Une activité a besoin d\'un nom.</string>
     <string name="activity_edit_save">Enregistrer</string>
     <string name="activity_edit_cancel">Annuler</string>
+    <string name="trash_moved">Mise à la corbeille. Tu peux la remettre pendant 30 jours, en bas des Activités.</string>
+    <string name="trash_restored">Remise en place.</string>
+    <string name="trash_title">Corbeille (%1$d)</string>
+    <string name="trash_intro">Les activités supprimées restent ici 30 jours, puis elles disparaissent pour de bon. Tant qu\'elles sont ici, aucune synchronisation ni importation ne les ramène.</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">Supprimée pour de bon dans %d jour</item>
+        <item quantity="many">Supprimée pour de bon dans %d jours</item>
+        <item quantity="other">Supprimée pour de bon dans %d jours</item>
+    </plurals>
+    <string name="trash_restore">Remettre</string>
+    <string name="trash_more">Et %1$d plus anciennes ; remets d\'abord celles du haut ou vide la corbeille.</string>
+    <string name="trash_empty">Vider la corbeille</string>
+    <string name="trash_empty_question">Tout ce qui est dans la corbeille disparaît pour de bon, avec les notes. C\'est irréversible.</string>
+    <string name="trash_empty_sure">Supprimer pour de bon</string>
+    <string name="trash_empty_cancel">Les garder</string>
 </resources>

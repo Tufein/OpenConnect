@@ -124,6 +124,8 @@ data class ActivitiesState(
     val items: List<Activity> = emptyList(),
     /** Activities that are probably the same training recorded twice (v1.29.0), newest first; groups kept apart are left out. */
     val doubles: List<nl.tufein.openconnect.core.DuplicateGroup> = emptyList(),
+    /** v1.35.0 (E4): deleted activities that can still be put back, most recently deleted first. */
+    val trash: List<nl.tufein.openconnect.core.TrashedActivity> = emptyList(),
 )
 
 /** What the last repair to the history did (v1.29.0), so it can be undone until the next one or until the app closes. */

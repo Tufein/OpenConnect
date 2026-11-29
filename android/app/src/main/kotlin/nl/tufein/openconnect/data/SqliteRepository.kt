@@ -13,6 +13,7 @@ import nl.tufein.openconnect.core.SleepSummary
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.StoredReport
 import nl.tufein.openconnect.core.TrackCodec
+import nl.tufein.openconnect.core.TrashedActivity
 import nl.tufein.openconnect.core.WaterEntry
 import nl.tufein.openconnect.core.watch.Metric
 import nl.tufein.openconnect.core.watch.MetricSample
@@ -58,6 +59,22 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         createOuraTable(db)
         createWhoopTable(db)
         createHumeTable(db)
+        createTrashTable(db)
+    }
+
+    /**
+     * v1.35.0 (E4): deleted activities, kept 30 days. The same columns as `activities` (so a row moves across whole, track
+     * and all, without being decoded) plus the moment it was deleted.
+     */
+    private fun createTrashTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS trash (
+                id TEXT PRIMARY KEY, source TEXT NOT NULL, external_id TEXT, name TEXT NOT NULL,
+                sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
+                distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
+                calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL)""",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_trash_start ON trash(start_ms)")
     }
 
     /** v0.50.0: the Hume Band's days (read from Health Connect), one JSON row per day, kept apart from the other devices' tables. */
@@ -120,6 +137,10 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
             // v1.1.0: the water the person logged, a running total per day.
             createWaterTable(db)
         }
+        if (oldVersion < 8) {
+            // v1.35.0: the trash. Nothing existing changes.
+            createTrashTable(db)
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -145,7 +166,16 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
             put("device", activity.deviceName)
             put("track", TrackCodec.encode(activity.track))
         }
-        writableDatabase.insertWithOnConflict("activities", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.insertWithOnConflict("activities", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            // an id lives in one place: storing it again (a restore from a backup, say) takes it out of the trash
+            db.delete("trash", "id = ?", arrayOf(activity.id))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     private fun Cursor.activity(withTrack: Boolean): Activity = Activity(
@@ -203,6 +233,70 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
     override fun deleteActivity(id: String) {
         writableDatabase.delete("activities", "id = ?", arrayOf(id))
     }
+
+    // ------------------------------------------------------------------------------ trash
+
+    override fun trashActivity(id: String, now: Instant): Boolean = moveRow("activities", "trash", id, deletedMs = now.toEpochMilli())
+
+    override fun restoreActivity(id: String): Boolean = moveRow("trash", "activities", id, deletedMs = null)
+
+    /** Moves one row between `activities` and `trash` in one transaction, the track as stored. False when it is not there. */
+    private fun moveRow(from: String, to: String, id: String, deletedMs: Long?): Boolean {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val columns = ACTIVITY_COLUMNS.joinToString(", ")
+            if (deletedMs != null) {
+                db.execSQL(
+                    "INSERT OR REPLACE INTO $to ($columns, deleted_ms) SELECT $columns, ? FROM $from WHERE id = ?",
+                    arrayOf<Any?>(deletedMs, id),
+                )
+            } else {
+                db.execSQL("INSERT OR REPLACE INTO $to ($columns) SELECT $columns FROM $from WHERE id = ?", arrayOf<Any?>(id))
+            }
+            val moved = db.delete(from, "id = ?", arrayOf(id)) > 0
+            db.setTransactionSuccessful()
+            return moved
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    override fun listTrash(): List<TrashedActivity> =
+        readableDatabase.query(
+            "trash", (ACTIVITY_COLUMNS - "track").toTypedArray() + "deleted_ms", null, null, null, null, "deleted_ms DESC, id",
+        ).use { cursor ->
+            val out = ArrayList<TrashedActivity>(cursor.count)
+            while (cursor.moveToNext()) {
+                out.add(TrashedActivity(cursor.activity(withTrack = false), Instant.ofEpochMilli(cursor.getLong(cursor.getColumnIndexOrThrow("deleted_ms")))))
+            }
+            out
+        }
+
+    override fun purgeTrash(before: Instant?): List<String> {
+        val where = before?.let { "deleted_ms < ?" }
+        val args = before?.let { arrayOf(it.toEpochMilli().toString()) }
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val ids = db.query("trash", arrayOf("id"), where, args, null, null, "id").use { c ->
+                val out = ArrayList<String>(c.count)
+                while (c.moveToNext()) out.add(c.getString(0))
+                out
+            }
+            db.delete("trash", where, args)
+            db.setTransactionSuccessful()
+            return ids
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    override fun trashHolds(start: Instant, end: Instant): Boolean =
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM trash WHERE start_ms >= ? AND start_ms < ? LIMIT 1",
+            arrayOf(start.toEpochMilli().toString(), end.toEpochMilli().toString()),
+        ).use { it.moveToFirst() }
 
     fun countActivities(): Int =
         readableDatabase.rawQuery("SELECT COUNT(*) FROM activities", null).use { if (it.moveToFirst()) it.getInt(0) else 0 }
@@ -495,7 +589,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         writableDatabase.beginTransaction()
         try {
             for (table in listOf(
-                "activities", "daily", "sleep", "body_weight", "water_log", "reports", "samples", "watch_files",
+                "activities", "trash", "daily", "sleep", "body_weight", "water_log", "reports", "samples", "watch_files",
                 "oura_days", "whoop_days", "hume_days",
             )) writableDatabase.delete(table, null, null)
             writableDatabase.setTransactionSuccessful()
@@ -519,7 +613,13 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
     companion object {
         /** The schema version. Raise it with a migration in [onUpgrade] and a fixture in SchemaMigrationTest. */
-        const val VERSION = 7
+        const val VERSION = 8
+
+        /** The columns `activities` and `trash` share, in table order. */
+        private val ACTIVITY_COLUMNS = listOf(
+            "id", "source", "external_id", "name", "sport", "start_ms", "duration_s", "distance_m",
+            "elevation_m", "avg_hr", "max_hr", "calories", "device", "track",
+        )
     }
 }
 

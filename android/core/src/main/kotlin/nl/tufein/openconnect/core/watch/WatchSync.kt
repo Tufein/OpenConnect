@@ -1,6 +1,7 @@
 package nl.tufein.openconnect.core.watch
 
 import nl.tufein.openconnect.core.Repository
+import nl.tufein.openconnect.core.hasActivityNear
 import nl.tufein.openconnect.core.formats.FormatError
 import nl.tufein.openconnect.core.formats.Formats
 import java.time.LocalDate
@@ -135,8 +136,8 @@ class WatchSyncService(private val zone: ZoneId = ZoneId.systemDefault()) {
                         // the file knows which Garmin wrote it (file_id); the transport only knows what the cable or the folder is called
                         .let { it.copy(source = "watch", deviceName = it.deviceName ?: source.deviceName) }
                     // the same run may already be here under another id, for instance from the Garmin account route
-                    val twin = repo.listActivities(start = activity.startTime.minusSeconds(120), end = activity.startTime.plusSeconds(120), limit = 1)
-                    if (repo.getActivity(activity.id) == null && twin.isEmpty()) {
+                    // the same run may be in the trash too (v1.35.0): then it stays there until it is put back
+                    if (repo.getActivity(activity.id) == null && !repo.hasActivityNear(activity.startTime, 120)) {
                         repo.upsertActivity(activity)
                         added++
                     } else {

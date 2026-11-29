@@ -409,6 +409,21 @@ class GarminSyncTest {
     }
 
     @Test
+    fun `an activity in the trash is not downloaded again while it can be put back`() {
+        // v1.35.0 (E4): deleting moves it to the trash; the next sync must not bring it back as new.
+        answerEverything()
+        repo.upsertActivity(fitActivity.copy(source = "garmin"))
+        repo.trashActivity(fitActivity.id, now)
+        http.json("/activitylist-service/activities/search/activities", "[" + summaryJson(20123456789, fitActivity.startTime, "Morning Run") + "]")
+        val report = service().sync(days = 7)
+        assertEquals(0, report.activitiesAdded)
+        assertEquals(1, report.activitiesKnown)
+        assertTrue(http.callsTo("/download-service").isEmpty())
+        assertTrue(repo.listActivities().isEmpty(), "it stays deleted")
+        assertEquals(fitActivity.id, repo.listTrash().single().activity.id)
+    }
+
+    @Test
     fun `only a limited number of new activities is fetched per sync, newest first`() {
         answerEverything()
         val base = Instant.parse("2026-11-11T06:00:00Z")

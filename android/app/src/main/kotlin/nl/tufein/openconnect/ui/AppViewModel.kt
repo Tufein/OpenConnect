@@ -83,6 +83,7 @@ import nl.tufein.openconnect.core.Duplicates
 import nl.tufein.openconnect.core.ForgottenStop
 import nl.tufein.openconnect.core.ActivityEdit
 import nl.tufein.openconnect.core.ActivityNotes
+import nl.tufein.openconnect.core.Trash
 import nl.tufein.openconnect.core.ManualActivity
 import nl.tufein.openconnect.core.Streaks
 import nl.tufein.openconnect.core.GearBook
@@ -807,6 +808,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loadActivities(sport: Sport?) = io {
+        // v1.35.0: what has been in the trash for 30 days goes for good, with its note
+        forgetNotes(repo.purgeTrash(Trash.dueBefore(Instant.now())))
         val recorded = repo.listActivities(limit = 10_000)
         // For someone who chose the Oura Ring, what the ring recorded and no watch or file did is listed too (v0.43.0).
         // These rows are made here from the ring's stored days and are not written to the activities table, so totals,
@@ -820,6 +823,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             items = if (sport == null) all else all.filter { it.sport == sport },
             // Only what is stored: the ring's rows above are already left out when a recording starts near them.
             doubles = Duplicates.find(recorded, kept = Duplicates.decodeKept(container.settings.keptDoubles)),
+            trash = repo.listTrash(),
         )
     }
 
@@ -1729,12 +1733,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return if (activity != null) Formats.filename(activity, format) else "activity.$format"
     }
 
+    /**
+     * v1.35.0 (E4): the person's delete moves the activity to the trash for [Trash.KEEP] (30 days); its note stays, so
+     * [restoreFromTrash] brings everything back. Merges still remove for good: they have their own way back.
+     */
     fun deleteActivity(id: String) = io {
         if (_historyUndo.value?.resultId == id) _historyUndo.value = null
-        repo.deleteActivity(id)
-        changeNotes { it.without(id) }
+        if (repo.trashActivity(id, Instant.now())) tell(text(R.string.trash_moved))
         currentActivityId = null
         refreshAll()
+    }
+
+    /** v1.35.0 (E4): puts a deleted activity back as it was, track, name, sport and note. */
+    fun restoreFromTrash(id: String) = io {
+        if (repo.restoreActivity(id)) tell(text(R.string.trash_restored))
+        refreshAll()
+    }
+
+    /** v1.35.0 (E4): removes everything in the trash for good, with the notes written on it. */
+    fun emptyTrash() = io {
+        forgetNotes(repo.purgeTrash(null))
+        refreshAll()
+    }
+
+    private fun forgetNotes(ids: List<String>) {
+        if (ids.isNotEmpty()) changeNotes { notes -> ids.fold(notes) { acc, id -> acc.without(id) } }
     }
 
     fun generateActivityReport(force: Boolean) {

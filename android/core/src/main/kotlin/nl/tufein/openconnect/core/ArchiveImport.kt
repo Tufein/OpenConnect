@@ -204,16 +204,12 @@ object ArchiveImport {
             pending.clear()
         }
 
-        /** Another activity that starts within [NEAR_SECONDS]: in the app, or waiting in this batch. */
+        /** Another activity that starts within [NEAR_SECONDS]: in the app, in its trash (v1.35.0), or waiting in this batch. */
         fun nearOneThere(a: Activity): Boolean {
             val sec = a.startTime.epochSecond
             val near = pendingStarts.ceiling(sec - NEAR_SECONDS)
             if (near != null && near <= sec + NEAR_SECONDS) return true
-            return repo.listActivities(
-                start = a.startTime.minusSeconds(NEAR_SECONDS),
-                end = a.startTime.plusSeconds(NEAR_SECONDS + 1),
-                limit = 1,
-            ).isNotEmpty()
+            return repo.hasActivityNear(a.startTime, NEAR_SECONDS)
         }
 
         fun add(a: Activity) {
