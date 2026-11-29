@@ -1,0 +1,51 @@
+# Cercis naast Garmin Connect: wat het horloge van de telefoon krijgt
+
+Stefan (2026-11-29): *"zorgen dat dezelfde verbindingen en zaken binnen komen als met de reguliere Connect"*. Dit is de
+lijst: alles wat de Connect-app op een gekoppeld horloge doet, naast wat Cercis ervan doet. De bron voor "wat bestaat" is
+Gadgetbridge (`GarminSupport.java`, `GFDIMessage.GarminMessage`, de protobuf-bestanden): alles wat daar een ingang heeft,
+begrijpt een Garmin-horloge ook. Wat Connect doet en Gadgetbridge niet, staat onderaan als *onbekend*.
+
+Een ✅ betekent: gebouwd en met een nagemaakt horloge getest. **Op een echte fenix 8 is bijna alles hieronder nog niet
+gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
+
+## Wat al binnenkomt
+
+| Wat Connect doet | Bericht of dienst | Cercis | Echt horloge |
+|---|---|---|---|
+| Koppelen, tijd, instellingen, apparaatinfo, bestandstypen | AUTH 5101, CURRENT_TIME 5052, CONFIGURATION 5050, DEVICE_INFORMATION 5024, SUPPORTED_FILE_TYPES 5031, SYSTEM_EVENT 5030 | ✅ | ✅ v1.13.13 |
+| Activiteiten, slaap, hartslag, stress, stappen binnenhalen | bestandssync: DOWNLOAD_REQUEST 5002, FILE_TRANSFER_DATA 5004, SET_FILE_FLAG 5008, FILE_AVAILABLE 5009 | ✅ (Bluetooth en USB) | ✅ v1.13.13 |
+| Batterij van het horloge | BATTERY_STATUS 5023 en protobuf | ✅ | ✅ v1.13.13 |
+| Meldingen van de telefoon | NOTIFICATION 5033 tot 5036 | ✅ sinds v1.0.0-rc.3 | ✅ v1.13.13 |
+| Agenda | protobuf-dienst *calendar* | ✅ v1.42.0, standaard uit | nog te bevestigen |
+| Zoek mijn telefoon (horloge belt de telefoon) | FIND_MY_PHONE 5039 en 5040 | ✅ v1.33.0 | nog te bevestigen |
+| Muziekbediening en wat er speelt | MUSIC_CONTROL 5041, CAPABILITIES 5042, ENTITY_UPDATE 5049 | ✅ v1.45.0, standaard uit | nog te bevestigen |
+| **Weer** | WEATHER_REQUEST 5014 met FIT 5011 en 5012, en protobuf-webvragen naar Garmins weerserver | ✅ v1.51.0, standaard uit | nog te bevestigen |
+| Routes naar het horloge | FIT-course; via USB en als bestand, via Bluetooth nog niet | ✅ v1.39.0 (USB) | nog te bevestigen |
+| Live hartslag, meer dan één horloge | GFDI-berichten, per-horloge instellingen | ✅ v0.40.0 (live hartslag), v1.47.0 (meer horloges) | deels |
+
+## Wat Connect doet en Cercis (nog) niet
+
+| Wat | Hoe Garmin het doet | Waarom niet | Te bouwen? |
+|---|---|---|---|
+| **Spelernaam op het muziekscherm** | `MusicControlEntityUpdate`, entiteit *player*, attribuut *name* | Alleen de titel, artiest, album, duur, afspeelregel en volume gaan nu mee | **Ja, v1.52.0** (zekere vorm: een tekst) |
+| Shuffle en herhalen op het muziekscherm | entiteit *queue*, attributen *shuffle* en *repeat* | De negen opdrachten die het horloge kent (`MusicCommand`) bevatten geen shuffle of herhalen, en Android laat een andere app niet vertellen of die staat | Nee: er is geen draad voor |
+| **Zoek mijn horloge** (vanaf de telefoon) | protobuf `GdiFindMyWatch` | Alleen de andere richting bestaat | Ja: voorgesteld voor v1.53.0 |
+| Weer waar het horloge geen plek noemt | horloge noemt zijn plek, of Connect geeft de plek van de telefoon | Nu schrijft het logboek *zonder plek* en stuurt de telefoon niets | Open: eerst een echte weervraag van de fenix 8 zien |
+| Weerwaarschuwingen | WEATHER_ALERT 5015 | Open-Meteo geeft ze niet in het gratis antwoord | Nee |
+| Plek van de telefoon naar het horloge (gps van de telefoon) | protobuf locatiedienst (`onSetGpsLocation`) | Vraagt locatietoestemming en stuurt een plek over Bluetooth; nu antwoordt de app *geen plek* | Open: eerst privacykeuze van Stefan |
+| Wekkers naar het horloge | FIT-instellingen (`FitAlarmSettings`) | Schrijft in de instellingen van het horloge: een fout kan ze onbruikbaar maken | Later, met een echt horloge erbij |
+| Trainingen (workouts) naar het horloge | FIT-workout (`GarminWorkoutFitEncoder`) | De app heeft eigen trainingen; ze naar het horloge sturen kan nog niet | Later |
+| Connect IQ-apps tonen, starten, verwijderen en instellen | `GdiInstalledApps`, `onInstallApp` | Groot en ongetest; het horloge werkt zonder | Later |
+| Telefoongesprekken op het horloge | `CallSpec` (melding met opnemen en weigeren) | Android geeft dit alleen met telefoontoestemming; gesprekken zijn het scherm van de beller zelf (`NotificationRules`) | Nee, bewust |
+| Snelle antwoorden (*canned messages*) | `CannedMessagesSpec` | Vraagt sms-toestemming | Nee, bewust |
+| Navigatie-informatie en klantenkaarten | `onSetNavigationInfo`, `onSetLoyaltyCards` | Weinig gevraagd | Nee |
+| Live stappen | `onEnableRealtimeSteps` | Hartslag live is er; stappen komen mee met de sync | Mogelijk |
+| LiveTrack, satellietgegevens (EPO), spelletjes (*chores*, *coins*) | 5016 tot 5029, 5046 tot 5048, 5060 tot 5066 | Hangen aan Garmins eigen servers en accounts, en niemand heeft erom gevraagd | Nee |
+
+## Zo lees je dit
+
+- **Bijna alles in de eerste tabel is af.** Wat er mist is geen verbinding, maar bevestiging op het echte horloge.
+- De volgende bouw is klein en zeker: spelernaam (v1.52.0), dan zoek mijn horloge (v1.53.0).
+- De rest wacht op een gegeven van Stefan: wat de fenix 8 bij een weervraag doet (het logboek met regels die met
+  `weather:` beginnen), of de telefoonplek naar het horloge mag, en of wekkers en trainingen naar het horloge de moeite
+  zijn.

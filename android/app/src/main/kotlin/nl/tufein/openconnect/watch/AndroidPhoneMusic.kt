@@ -35,6 +35,9 @@ class AndroidPhoneMusic(private val context: Context) : PhoneMusic {
     private val main = Handler(Looper.getMainLooper())
     private val audio: AudioManager? get() = context.getSystemService(AudioManager::class.java)
 
+    /** App labels by package name, so the name is looked up once per player (main thread only). */
+    private val labels = HashMap<String, String?>()
+
     /** Each open [watch] gets a nudge after a volume button, so the watch sees the new volume at once. */
     private val refreshers = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
@@ -139,7 +142,22 @@ class AndroidPhoneMusic(private val context: Context) : PhoneMusic {
             playing = playing,
             positionSec = position,
             volumePercent = volume,
+            player = playerName(controller.packageName),
         )
+    }
+
+    /**
+     * v1.52.0: the label of the app behind [packageName] ("Spotify"), or null when Android does not let this app see it.
+     * The launcher query in the manifest is what makes media apps visible.
+     */
+    internal fun playerName(packageName: String?): String? {
+        if (packageName.isNullOrEmpty()) return null
+        return labels.getOrPut(packageName) {
+            runCatching {
+                val packages = context.packageManager
+                packages.getApplicationLabel(packages.getApplicationInfo(packageName, 0)).toString().trim().takeIf { it.isNotEmpty() }
+            }.getOrNull()
+        }
     }
 
     /** Where the track is now: the reported position, moved on by the time since it was reported while it plays. */

@@ -38,6 +38,8 @@ data class NowPlaying(
     val positionSec: Double = 0.0,
     /** The phone's media volume, 0..100. */
     val volumePercent: Int? = null,
+    /** v1.52.0: the name of the app that plays ("Spotify"), as the watch's music screen shows it; null when unknown. */
+    val player: String? = null,
 ) {
     companion object {
         /** Nothing plays (no player, or the switch was turned off): the watch shows an empty, paused screen. */
@@ -63,6 +65,7 @@ object GarminMusic {
 
     private const val PLAYER = 0
     private const val TRACK = 2
+    private const val PLAYER_NAME = 0
     private const val PLAYER_PLAYBACK_INFO = 1
     private const val PLAYER_VOLUME = 2
     private const val TRACK_ARTIST = 0
@@ -82,8 +85,9 @@ object GarminMusic {
 
     /**
      * The entity update that brings the watch from [before] to [now]: the track's four fields when the track changed,
-     * the playback line when playing or pausing, a seek while paused or a new track, the volume when it changed. Null when
-     * nothing the watch shows changed, so a player that reports the same thing ten times sends it once.
+     * the name of the player when it changed (v1.52.0; sent empty when the player went away, so the old name does not
+     * linger), the playback line when playing or pausing, a seek while paused or a new track, the volume when it changed.
+     * Null when nothing the watch shows changed, so a player that reports the same thing ten times sends it once.
      */
     fun update(now: NowPlaying, before: NowPlaying?): GfdiMessage? {
         val fields = ArrayList<Triple<Int, Int, String>>()
@@ -95,6 +99,7 @@ object GarminMusic {
             fields += Triple(TRACK, TRACK_TITLE, now.title.orEmpty())
             fields += Triple(TRACK, TRACK_DURATION, (now.durationSec ?: 0).toString())
         }
+        if (now.player != before?.player) fields += Triple(PLAYER, PLAYER_NAME, now.player.orEmpty())
         if (trackChanged || before == null || now.playing != before.playing || jumped(now, before)) {
             fields += Triple(PLAYER, PLAYER_PLAYBACK_INFO, playbackInfo(now))
         }

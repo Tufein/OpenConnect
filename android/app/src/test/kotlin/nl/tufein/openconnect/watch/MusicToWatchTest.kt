@@ -1,6 +1,8 @@
 package nl.tufein.openconnect.watch
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.media.AudioManager
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
@@ -75,6 +77,20 @@ class MusicToWatchTest {
             val volume = command == MusicCommand.VOLUME_UP || command == MusicCommand.VOLUME_DOWN
             assertEquals(volume, AndroidPhoneMusic.mediaKey(command) == null, command.name)
         }
+    }
+
+    @Test
+    fun theWatchGetsTheNameOfTheAppThatPlays() {
+        val info = ApplicationInfo().apply {
+            packageName = "com.example.pocketplayer"
+            nonLocalizedLabel = "Pocket Player"
+        }
+        shadowOf(app.packageManager).installPackage(PackageInfo().apply { packageName = info.packageName; applicationInfo = info })
+        val music = AndroidPhoneMusic(app)
+        assertEquals("Pocket Player", music.playerName("com.example.pocketplayer"), "the label of the app, as the launcher shows it")
+        assertNull(music.playerName("com.example.not.installed"), "an app Android does not show us has no name; the watch gets none")
+        assertNull(music.playerName(null))
+        assertNull(music.playerName(""))
     }
 
     @Test

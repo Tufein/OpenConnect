@@ -228,7 +228,7 @@ object PrivacyFields {
     val CALENDAR_LOCATION = PrivacyField("CALENDAR_LOCATION", "ble.protobuf.calendar_response.events[].location")
     val CALENDAR_TIMES = PrivacyField("CALENDAR_TIMES", "ble.protobuf.calendar_response.events[].start_date,end_date,all_day")
     val MUSIC_TRACK = PrivacyField("MUSIC_TRACK", "ble.gfdi.music_control_entity_update.track.artist,album,title,duration")
-    val MUSIC_PLAYBACK = PrivacyField("MUSIC_PLAYBACK", "ble.gfdi.music_control_entity_update.player.playback_info,volume")
+    val MUSIC_PLAYBACK = PrivacyField("MUSIC_PLAYBACK", "ble.gfdi.music_control_entity_update.player.name,playback_info,volume")
     val WEATHER_PLACE = PrivacyField("WEATHER_PLACE", "query.latitude,query.longitude")
     val WEATHER_FORECAST = PrivacyField("WEATHER_FORECAST", "response.json (current, hourly, daily)")
     val WEATHER_FOR_WATCH = PrivacyField(
@@ -591,8 +591,8 @@ object PrivacyRegister {
     )
 
     /**
-     * v1.45.0 (B6): while the watch is connected, the title, artist, album and length of what plays, whether it plays,
-     * where it is and the media volume go to the watch's music screen over Bluetooth, and its buttons work the phone's
+     * v1.45.0 (B6): while the watch is connected, the title, artist, album and length of what plays, the name of the app
+     * that plays it (v1.52.0), whether it plays, where it is and the media volume go to the watch's music screen over Bluetooth, and its buttons work the phone's
      * player. Off until switched on; the track needs Android's notification access, the buttons do not. Nothing is
      * kept, the log only says "playing" or "paused", nothing goes to a server.
      */

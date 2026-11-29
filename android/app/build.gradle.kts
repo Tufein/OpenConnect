@@ -15,8 +15,8 @@ android {
         applicationId = "nl.tufein.openconnect"
         minSdk = 28
         targetSdk = 36
-        versionCode = 144
-        versionName = "1.51.0"
+        versionCode = 145
+        versionName = "1.52.0"
     }
 
     // Two channels from one code base. The GitHub build keeps the in-app updater (the install permission and the
