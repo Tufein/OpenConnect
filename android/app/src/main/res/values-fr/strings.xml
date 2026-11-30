@@ -1939,6 +1939,7 @@
     <string name="watch_check_f_breathing">Respiration en direct</string>
     <string name="watch_check_f_upload">Parcours et entraînements par Bluetooth</string>
     <string name="watch_check_f_connect_iq">Applications Connect IQ sur la montre</string>
+    <string name="watch_check_f_auto_sync">Synchroniser quand la montre le demande</string>
     <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
     <string name="watch_apps_title">Applications Connect IQ sur la montre</string>
     <string name="watch_apps_note">Les applications Connect IQ, cadrans, widgets, champs de données et fournisseurs de musique présents sur %1$s, comme Garmin Connect les affiche. Le téléphone ne fait que demander : rien ne change sur la montre, et la liste reste uniquement en mémoire.</string>
@@ -1976,6 +1977,15 @@
         <item quantity="many">Plus %1$d applications et activités propres à la montre.</item>
         <item quantity="other">Plus %1$d applications et activités propres à la montre.</item>
     </plurals>
+    <!-- v1.61.0 (B21): sync when the watch asks -->
+    <string name="watch_auto_sync">Synchroniser quand la montre le demande</string>
+    <string name="watch_auto_sync_note">Après une activité, après la nuit ou quand vous choisissez Synchroniser sur la montre, la montre demande au téléphone de synchroniser, comme avec Garmin Connect. Cela fonctionne tant que les notifications gardent la connexion à la montre ouverte.</string>
+    <string name="watch_auto_sync_never">La montre ne l’a pas encore demandé depuis le démarrage de l’application.</string>
+    <string name="watch_auto_sync_waiting">La montre l’a demandé à %1$s ; synchronisation dans un instant.</string>
+    <string name="watch_auto_sync_syncing">La montre l’a demandé à %1$s ; synchronisation en cours.</string>
+    <string name="watch_auto_sync_synced">La montre l’a demandé à %1$s ; synchronisé.</string>
+    <string name="watch_auto_sync_failed">La montre l’a demandé à %1$s ; la synchronisation n’a pas abouti (voir ci-dessus).</string>
+    <string name="watch_auto_sync_busy">La montre l’a demandé à %1$s ; ignoré, la connexion était occupée. La prochaine demande réessaiera.</string>
     <string name="privacy_subject_weather">Météo sur la montre</string>
     <string name="sleep_regularity_line">Régularité %1$d sur 100 : %2$s. Endormi en général vers %3$s et levé vers %4$s (%5$d paires de jours).</string>
     <string name="sleep_regularity_regular">régulière</string>

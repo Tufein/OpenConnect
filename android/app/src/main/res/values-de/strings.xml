@@ -1930,6 +1930,7 @@
     <string name="watch_check_f_breathing">Live-Atmung</string>
     <string name="watch_check_f_upload">Strecken und Trainings über Bluetooth</string>
     <string name="watch_check_f_connect_iq">Connect IQ-Apps auf der Uhr</string>
+    <string name="watch_check_f_auto_sync">Synchronisieren, wenn die Uhr fragt</string>
     <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
     <string name="watch_apps_title">Connect IQ-Apps auf der Uhr</string>
     <string name="watch_apps_note">Welche Connect IQ-Apps, Zifferblätter, Widgets, Datenfelder und Musikanbieter auf %1$s sind, so wie Garmin Connect sie zeigt. Das Telefon fragt nur: Auf der Uhr ändert sich nichts, und die Liste bleibt nur im Speicher.</string>
@@ -1965,6 +1966,15 @@
         <item quantity="one">Dazu %1$d eigene App oder Aktivität der Uhr.</item>
         <item quantity="other">Dazu %1$d eigene Apps und Aktivitäten der Uhr.</item>
     </plurals>
+    <!-- v1.61.0 (B21): sync when the watch asks -->
+    <string name="watch_auto_sync">Synchronisieren, wenn die Uhr fragt</string>
+    <string name="watch_auto_sync_note">Nach einer Aktivität, nach der Nacht oder wenn du auf der Uhr „Synchronisieren“ wählst, bittet die Uhr das Telefon um eine Synchronisierung, wie bei Garmin Connect. Das klappt, solange die Benachrichtigungen die Verbindung zur Uhr offen halten.</string>
+    <string name="watch_auto_sync_never">Die Uhr hat seit dem Start der App noch nicht gefragt.</string>
+    <string name="watch_auto_sync_waiting">Die Uhr hat um %1$s gefragt; gleich wird synchronisiert.</string>
+    <string name="watch_auto_sync_syncing">Die Uhr hat um %1$s gefragt; wird gerade synchronisiert.</string>
+    <string name="watch_auto_sync_synced">Die Uhr hat um %1$s gefragt; synchronisiert.</string>
+    <string name="watch_auto_sync_failed">Die Uhr hat um %1$s gefragt; die Synchronisierung hat nicht geklappt (siehe oben).</string>
+    <string name="watch_auto_sync_busy">Die Uhr hat um %1$s gefragt; übersprungen, die Verbindung war belegt. Die nächste Anfrage versucht es erneut.</string>
     <string name="privacy_subject_weather">Wetter auf der Uhr</string>
     <string name="sleep_regularity_line">Regelmäßigkeit %1$d von 100: %2$s. Meist eingeschlafen gegen %3$s und wach gegen %4$s (%5$d Tagespaare).</string>
     <string name="sleep_regularity_regular">regelmäßig</string>

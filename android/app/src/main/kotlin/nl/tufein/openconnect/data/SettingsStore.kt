@@ -558,6 +558,9 @@ class SettingsStore(
         override var liveStats: Boolean
             get() = prefs.getBoolean(KEY_BLE_LIVE_STATS, false)
             set(value) = prefs.edit().putBoolean(KEY_BLE_LIVE_STATS, value).apply()
+        override var autoSync: Boolean
+            get() = prefs.getBoolean(KEY_BLE_AUTO_SYNC, true)
+            set(value) = prefs.edit().putBoolean(KEY_BLE_AUTO_SYNC, value).apply()
 
         // health data again: memory only
         @Volatile
@@ -758,6 +761,7 @@ class SettingsStore(
         private const val KEY_BLE_WEATHER = "ble_weather"
         private const val KEY_BLE_LIVE_STEPS = "ble_live_steps"
         private const val KEY_BLE_LIVE_STATS = "ble_live_stats"
+        private const val KEY_BLE_AUTO_SYNC = "ble_auto_sync"
         private const val KEY_BLE_WEATHER_AT = "ble_weather_at"
         private const val KEY_BLE_WEATHER_TEMP = "ble_weather_temp"
         private const val KEY_BLE_WEATHER_SKY = "ble_weather_sky"

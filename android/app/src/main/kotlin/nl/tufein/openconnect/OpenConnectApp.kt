@@ -280,11 +280,16 @@ class AppContainer(
             batteryChanges.value++
             forwarding.reconnect()
         },
+        // v1.61.0 (B21): the automatic sync writes its lines where the Bluetooth side writes, so the watch check sees them
+        log = forwardTrail::add,
         // v1.56.0 (B14): the places that fit a typed name, in the app's language; only that name leaves the phone
         searchPlaces = { query ->
             nl.tufein.openconnect.core.weather.PlaceSearch(weatherHttp).search(query, AppLocale.resolve(settings.appLanguage))
         },
-    )
+    ).also { controller ->
+        // v1.61.0 (B21): the open notification connection hears the watch ask for a sync; the controller decides
+        liveRegistry.onSyncWanted = { address, request -> controller.watchAsksSync(address, request) }
+    }
 
     /** Sends phone notifications to the watch (the card on the Watch screen). */
     val forwarding = NotificationForwarder(

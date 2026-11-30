@@ -3,6 +3,7 @@ package nl.tufein.openconnect.watch
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,7 @@ import nl.tufein.openconnect.core.watch.LiveHeartRate
 import nl.tufein.openconnect.core.watch.WatchSyncProgress
 import nl.tufein.openconnect.core.watch.WatchSyncReport
 import nl.tufein.openconnect.core.watch.WatchSyncService
+import nl.tufein.openconnect.core.watch.ble.GarminSyncRequest
 import nl.tufein.openconnect.core.watch.ble.LiveStats
 import nl.tufein.openconnect.core.weather.PlaceSearch
 import nl.tufein.openconnect.core.weather.WeatherPlace
@@ -107,6 +109,39 @@ data class GarminBleUi(
     val findFailure: FindFailure? = null,
     /** v1.60.0 (B20): the Connect IQ apps on the current watch (memory only). */
     val apps: WatchAppsUi = WatchAppsUi(),
+    /** Switch (v1.61.0, B21): sync when the watch asks for it. On by default. */
+    val autoSync: Boolean = true,
+    /** v1.61.0: when the watch last asked for a sync and what became of it (memory only); null until it asks. */
+    val autoSyncSeen: AutoSyncSeen? = null,
+)
+
+/** v1.61.0 (B21): what became of the watch's last request for a sync. */
+enum class AutoSyncOutcome {
+    /** The phone waits a moment (for the watch to finish writing, or for the pause between two automatic syncs). */
+    WAITING,
+    SYNCING,
+
+    /** The sync ran; it may have found nothing new. */
+    SYNCED,
+    FAILED,
+
+    /** The connection was busy with something else, twice: the next request tries again. */
+    BUSY,
+}
+
+/** v1.61.0 (B21): when the watch last asked for a sync (milliseconds) and what became of it. */
+data class AutoSyncSeen(val askedAtMillis: Long, val outcome: AutoSyncOutcome)
+
+/** v1.61.0 (B21): how an automatic sync waits; the tests make it short. */
+data class AutoSyncTimings(
+    /** After the watch asks, so it has finished writing its file and the connection is quiet. */
+    val settleMs: Long = 2_000L,
+    /** The least time between two automatic syncs; requests in between make one sync at its end. */
+    val cooldownMs: Long = 2 * 60_000L,
+    /** Each automatic sync in a row that found nothing new doubles that pause, up to this. */
+    val maxCooldownMs: Long = 60 * 60_000L,
+    /** When the connection is busy (a sync, a send, find my watch), one more try after this. */
+    val retryMs: Long = 60_000L,
 )
 
 /** v1.56.0 (B14): a search for the place that the weather on the watch is for, when the watch names none. */
@@ -222,6 +257,10 @@ class WatchController(
      */
     private val onWatchChanged: (GarminBleWatch?, GarminBleWatch?) -> Unit = { _, _ -> },
     private val findTimings: FindTimings = FindTimings(),
+    /** v1.61.0 (B21): how an automatic sync waits (see [AutoSyncTimings]). */
+    private val autoSyncTimings: AutoSyncTimings = AutoSyncTimings(),
+    /** v1.61.0: a line for the log on the Watch screen; the app gives the forwarding trail, which the watch check reads. */
+    private val log: (String) -> Unit = {},
     /**
      * v1.56.0 (B14): the places that fit a typed name (at most five), looked up in the weather service; called on [io],
      * and it throws when the network fails. Tests give a fake, the app gives [PlaceSearch].
@@ -245,6 +284,7 @@ class WatchController(
                 liveStats = garminOptions.liveStats,
                 lastStats = garminOptions.lastStats,
                 weatherPlace = garminOptions.weatherPlace,
+                autoSync = garminOptions.autoSync,
             ),
             autoLive = liveOptions.autoStart,
         ),
@@ -291,19 +331,24 @@ class WatchController(
     fun syncFolder(treeUri: String) =
         startSync("", SyncFailure.NO_FILES_IN_FOLDER, SyncSource.FOLDER, refreshAfter = false) { folder.open(treeUri) }
 
+    /** Starts a sync unless one is running; false when it did not start. [onResult] hears how it ended (v1.61.0). */
     private fun startSync(
         name: String,
         whenEmpty: SyncFailure,
         source: SyncSource,
         refreshAfter: Boolean,
+        onResult: (SyncStatus) -> Unit = {},
         open: suspend () -> OpenedWatch,
-    ) {
-        if (_state.value.sync is SyncStatus.Running) return
+    ): Boolean {
+        if (_state.value.sync is SyncStatus.Running) return false
         _state.update { it.copy(sync = SyncStatus.Running(name, 0, 0, ""), syncSource = source) }
         scope.launch(io) {
             // Not inside update { }: that lambda is run again when another thread changed the state meanwhile.
-            publish(source, runSync(whenEmpty, open), refreshAfter)
+            val result = runSync(whenEmpty, open)
+            publish(source, result, refreshAfter)
+            onResult(result)
         }
+        return true
     }
 
     private fun publish(source: SyncSource, result: SyncStatus, refreshAfter: Boolean) {
@@ -358,14 +403,130 @@ class WatchController(
 
     /** Pairs if needed, connects and copies what is new on the watch, like a USB sync. */
     fun syncGarmin(watch: GarminBleWatch) {
+        startGarminSync(watch)
+    }
+
+    /** Syncs [watch] over Bluetooth; false when it could not start. [onResult] hears how it ended (v1.61.0). */
+    private fun startGarminSync(watch: GarminBleWatch, onResult: (SyncStatus) -> Unit = {}): Boolean {
         // v1.54.0: files are going to the watch over the link it has room for; v1.60.0: or the list of apps is asked
-        if (synchronized(lock) { sendingFiles || askingApps }) return
+        if (synchronized(lock) { sendingFiles || askingApps }) return false
         stopFindGarmin()
-        startSync(watch.name, SyncFailure.NO_FILES, SyncSource.GARMIN_BLE, refreshAfter = false) {
+        return startSync(watch.name, SyncFailure.NO_FILES, SyncSource.GARMIN_BLE, refreshAfter = false, onResult = onResult) {
             val opened = garminBle.open(watch) { step -> _state.update { it.copy(garmin = it.garmin.copy(step = step)) } }
             makeCurrent(watch.copy(paired = true))
             _state.update { it.copy(garmin = it.garmin.copy(step = null)) }
             opened
+        }
+    }
+
+    // ------------------------------------------------------------------------ v1.61.0 (B21): sync when the watch asks
+
+    /** An automatic sync waiting to start (guarded by [lock]); a request while one waits is part of that one. */
+    private var autoSyncJob: Job? = null
+
+    /** When that waiting sync is due (epoch milliseconds, guarded by [lock]). */
+    private var autoSyncDueAt = 0L
+
+    /** When the last automatic sync started (epoch milliseconds, guarded by [lock]); 0 is never. */
+    private var lastAutoSyncAt = 0L
+
+    /** Automatic syncs in a row that found nothing new (guarded by [lock]); each doubles the pause before the next. */
+    private var quietAutoSyncs = 0
+
+    fun setWatchAutoSync(on: Boolean) {
+        garminOptions.autoSync = on
+        if (!on) synchronized(lock) { autoSyncJob?.cancel() }
+        _state.update { it.copy(garmin = it.garmin.copy(autoSync = on, autoSyncSeen = if (on) it.garmin.autoSyncSeen else null)) }
+    }
+
+    /**
+     * v1.61.0 (B21): the watch at [address] asks for a sync. With the switch on, a request [GarminSyncRequest.worthSyncing]
+     * from the current watch starts a sync after [AutoSyncTimings.settleMs], the same sync as the Sync button (it reads
+     * through the open notification connection). Automatic syncs keep [AutoSyncTimings.cooldownMs] between them, doubled
+     * after each one in a row that found nothing new, so a watch that keeps asking cannot keep the phone busy; *Sync* chosen
+     * on the watch itself does not wait for that pause. Called on a Bluetooth thread: it only starts a coroutine.
+     */
+    fun watchAsksSync(address: String, request: GarminSyncRequest) {
+        if (!garminOptions.autoSync || !request.worthSyncing) return
+        val watch = _state.value.garmin.remembered ?: return
+        if (!watch.address.equals(address, ignoreCase = true)) return
+        val asked = now().toEpochMilli()
+        val manual = request.type == GarminSyncRequest.Type.MANUAL
+        val job = synchronized(lock) {
+            if (autoSyncJob?.isActive == true) {
+                // one is waiting already and will fetch this too; only the person's own request cuts a long pause short
+                if (!manual || autoSyncDueAt - asked <= autoSyncTimings.settleMs) return
+                autoSyncJob?.cancel()
+            }
+            val pause = if (manual || lastAutoSyncAt == 0L) {
+                0L
+            } else {
+                val cooldown = (autoSyncTimings.cooldownMs shl quietAutoSyncs.coerceAtMost(10)).coerceAtMost(autoSyncTimings.maxCooldownMs)
+                cooldown - (asked - lastAutoSyncAt)
+            }
+            val wait = maxOf(autoSyncTimings.settleMs, pause)
+            autoSyncDueAt = asked + wait
+            scope.launch(start = CoroutineStart.LAZY) {
+                delay(wait)
+                runAutoSync(watch, asked, retry = true)
+            }.also { autoSyncJob = it }
+        }
+        showAutoSync(watch, asked, AutoSyncOutcome.WAITING)
+        job.start()
+    }
+
+    private suspend fun runAutoSync(watch: GarminBleWatch, asked: Long, retry: Boolean) {
+        // the person may have switched the feature off or chosen another watch while it waited
+        if (!garminOptions.autoSync || _state.value.garmin.remembered?.address != watch.address) return
+        val busy = synchronized(lock) { sendingFiles || askingApps || finding != null } || _state.value.sync is SyncStatus.Running
+        if (busy || !startAutoSync(watch, asked)) {
+            if (retry) {
+                delay(autoSyncTimings.retryMs)
+                return runAutoSync(watch, asked, retry = false)
+            }
+            log("auto sync: skipped, the connection was busy")
+            showAutoSync(watch, asked, AutoSyncOutcome.BUSY)
+        }
+    }
+
+    /**
+     * Starts the sync itself; false when something else took the connection first. The card and the log say so before
+     * the sync starts, because a sync can end before the call that started it returns.
+     */
+    private fun startAutoSync(watch: GarminBleWatch, asked: Long): Boolean {
+        val before = synchronized(lock) { lastAutoSyncAt.also { lastAutoSyncAt = now().toEpochMilli() } }
+        showAutoSync(watch, asked, AutoSyncOutcome.SYNCING)
+        log("auto sync: the watch asked, syncing")
+        val started = startGarminSync(watch, onResult = { result -> afterAutoSync(watch, asked, result) })
+        if (!started) {
+            synchronized(lock) { lastAutoSyncAt = before }
+            showAutoSync(watch, asked, AutoSyncOutcome.WAITING)
+        }
+        return started
+    }
+
+    private fun afterAutoSync(watch: GarminBleWatch, asked: Long, result: SyncStatus) {
+        val nothingNew = (result is SyncStatus.Done && result.report.filesRead == 0) ||
+            (result is SyncStatus.Failed && result.reason == SyncFailure.NO_FILES)
+        synchronized(lock) { quietAutoSyncs = if (nothingNew) quietAutoSyncs + 1 else 0 }
+        val ok = result is SyncStatus.Done || nothingNew
+        log(
+            when {
+                result is SyncStatus.Done -> result.report.let { "auto sync: done, ${it.activitiesAdded} activities, ${it.daysUpdated} days, ${it.nightsUpdated} nights" }
+                nothingNew -> "auto sync: done, nothing new"
+                result is SyncStatus.Failed -> "auto sync: failed (${result.reason.name.lowercase()})"
+                else -> "auto sync: failed"
+            },
+        )
+        showAutoSync(watch, asked, if (ok) AutoSyncOutcome.SYNCED else AutoSyncOutcome.FAILED)
+    }
+
+    private fun showAutoSync(watch: GarminBleWatch, asked: Long, outcome: AutoSyncOutcome) {
+        _state.update { s ->
+            // a newer request already has the line; the switch may have gone off, or another watch become current, meanwhile
+            val seen = s.garmin.autoSyncSeen
+            val stale = !s.garmin.autoSync || s.garmin.remembered?.address != watch.address || (seen != null && seen.askedAtMillis > asked)
+            if (stale) s else s.copy(garmin = s.garmin.copy(autoSyncSeen = AutoSyncSeen(asked, outcome)))
         }
     }
 
@@ -691,7 +852,7 @@ class WatchController(
         garminMemory.save(next)
         garminMemory.saveOthers(others.drop(1))
         // a question still on its way keeps the button waiting; its answer is dropped, since it belongs to the watch before
-        _state.update { it.copy(garmin = it.garmin.copy(remembered = next, others = others.drop(1), apps = WatchAppsUi(asking = it.garmin.apps.asking))) }
+        _state.update { it.copy(garmin = it.garmin.copy(remembered = next, others = others.drop(1), apps = WatchAppsUi(asking = it.garmin.apps.asking), autoSyncSeen = null)) }
         onWatchChanged(before, next)
     }
 
@@ -718,8 +879,10 @@ class WatchController(
         garminMemory.save(watch)
         garminMemory.saveOthers(others)
         _state.update {
-            val apps = if (before?.address != watch.address) WatchAppsUi(asking = it.garmin.apps.asking) else it.garmin.apps
-            it.copy(garmin = it.garmin.copy(remembered = watch, others = others, apps = apps))
+            val moved = before?.address != watch.address
+            val apps = if (moved) WatchAppsUi(asking = it.garmin.apps.asking) else it.garmin.apps
+            // v1.61.0: the line about the last request for a sync belongs to the watch that asked
+            it.copy(garmin = it.garmin.copy(remembered = watch, others = others, apps = apps, autoSyncSeen = if (moved) null else it.garmin.autoSyncSeen))
         }
         if (before?.address != watch.address) onWatchChanged(before, watch)
     }

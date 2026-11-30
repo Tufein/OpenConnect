@@ -139,6 +139,27 @@ class GarminBleSession(
     /** The request id of our last question for the apps, until the whole answer is in (guarded by [lock]). */
     private var appsRequestId: Int? = null
 
+    /**
+     * v1.61.0 (B21): the watch asks for a sync ([GarminSyncRequest.worthSyncing] only: new activities, workouts, a night, or
+     * the person chose *Sync* on the watch). The watch often asks right after it connects, before anyone could listen: a
+     * request that comes while nobody listens is kept (the latest one) and handed over as soon as a listener is set. A
+     * listener that fails is logged and costs nothing.
+     */
+    var onSyncWanted: ((GarminSyncRequest) -> Unit)?
+        get() = syncListener
+        set(value) {
+            val held = synchronized(lock) {
+                syncListener = value
+                heldSyncRequest.takeIf { value != null }.also { if (value != null) heldSyncRequest = null }
+            }
+            if (value != null && held != null) deliverSyncRequest(value, held)
+        }
+
+    @Volatile private var syncListener: ((GarminSyncRequest) -> Unit)? = null
+
+    /** A request that came while nobody listened (guarded by [lock]). */
+    private var heldSyncRequest: GarminSyncRequest? = null
+
     /** The pieces of that answer so far (guarded by [lock]): a long list comes in several. */
     private val appsJoiner = ChunkJoiner()
 
@@ -728,8 +749,12 @@ class GarminBleSession(
             GfdiType.MUSIC_CONTROL_CAPABILITIES -> onMusicCapabilities()
             GfdiType.MUSIC_CONTROL -> onMusicCommand(message)
             GfdiType.WEATHER_REQUEST -> onWeatherRequest(message)
-            GfdiType.BATTERY_STATUS, GfdiType.FILE_AVAILABLE, GfdiType.SYNCHRONIZATION,
+            GfdiType.BATTERY_STATUS, GfdiType.FILE_AVAILABLE,
             -> send(GfdiMessage.response(message.type))
+            GfdiType.SYNCHRONIZATION -> {
+                send(GfdiMessage.response(message.type))
+                onSyncRequest(message)
+            }
             GfdiType.FIND_MY_PHONE_REQUEST, GfdiType.FIND_MY_PHONE_CANCEL -> {
                 send(GfdiMessage.response(message.type))
                 val start = message.type == GfdiType.FIND_MY_PHONE_REQUEST
@@ -743,6 +768,34 @@ class GarminBleSession(
             }
             // every message gets an answer, as Gadgetbridge does: one we do not handle gets "unsupported", never silence
             else -> send(GfdiMessage.response(message.type, GfdiStatus.UNSUPPORTED))
+        }
+    }
+
+    /**
+     * v1.61.0 (B21): the watch has something new. The log says what kind of request it was and which kinds of file it named
+     * (never a file or a value); one worth a sync goes to [onSyncWanted], or waits there for a listener.
+     */
+    private fun onSyncRequest(message: GfdiMessage) {
+        val request = GarminSyncRequest.parse(message.payload)
+        if (request == null) {
+            log("the watch asked for a sync in a way this app cannot read (${message.payload.size} bytes)")
+            return
+        }
+        val what = "${request.type.name.lowercase()}: ${request.kinds.joinToString(", ").ifEmpty { "nothing named" }}"
+        if (!request.worthSyncing) {
+            log("the watch has something new ($what); that waits for the next sync")
+            return
+        }
+        log("the watch asks for a sync ($what)")
+        val listener = synchronized(lock) { syncListener ?: run { heldSyncRequest = request; null } } ?: return
+        deliverSyncRequest(listener, request)
+    }
+
+    private fun deliverSyncRequest(listener: (GarminSyncRequest) -> Unit, request: GarminSyncRequest) {
+        try {
+            listener(request)
+        } catch (e: Exception) {
+            log("sync request: ${e::class.java.simpleName}")
         }
     }
 

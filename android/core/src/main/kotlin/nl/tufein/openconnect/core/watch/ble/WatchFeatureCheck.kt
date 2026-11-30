@@ -26,6 +26,9 @@ enum class WatchFeature(val key: String) {
 
     /** v1.60.0: the list of Connect IQ apps on the watch. */
     CONNECT_IQ("connect_iq_apps"),
+
+    /** v1.61.0: the watch asks for a sync when it has something new, and the phone syncs. */
+    AUTO_SYNC("sync_on_request"),
 }
 
 /** How far a feature got with this watch, weakest first. */
@@ -45,7 +48,7 @@ enum class FeatureState {
 
 object WatchFeatureCheck {
     private val calendarSent = Regex("""answered: (\d+) calendar events""")
-    private val exceptionAfter = Regex("""\b(weather|calendar|watch music|find my watch|connect iq|find my phone could not \w+|real-time [a-z ]+): [A-Z]\w*(Exception|Error)\b""")
+    private val exceptionAfter = Regex("""\b(weather|calendar|watch music|find my watch|connect iq|sync request|find my phone could not \w+|real-time [a-z ]+): [A-Z]\w*(Exception|Error)\b""")
     private val watchInfo = Regex("""\bwatch: (.+, software .+, protocol .+)$""")
 
     /** The live services as their log lines name them (see [GarminLiveStats.name]), with the feature each one is. */
@@ -72,12 +75,13 @@ object WatchFeatureCheck {
                 m.groupValues[1] == "watch music" -> WatchFeature.MUSIC
                 m.groupValues[1] == "find my watch" -> WatchFeature.FIND_WATCH
                 m.groupValues[1] == "connect iq" -> WatchFeature.CONNECT_IQ
+                m.groupValues[1] == "sync request" -> WatchFeature.AUTO_SYNC
                 m.groupValues[1].startsWith("find my phone") -> WatchFeature.FIND_PHONE
                 else -> live.firstOrNull { (name, _) -> m.groupValues[1] == "real-time $name" }?.second
             }
             if (feature != null) return feature to FeatureState.PROBLEM
         }
-        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line) ?: connectIq(line)
+        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line) ?: connectIq(line) ?: autoSync(line)
     }
 
     /** The watch's own introduction line (`fenix 8 …, software …, protocol …`), or null. It names a model, not a person. */
@@ -160,6 +164,18 @@ object WatchFeatureCheck {
         // an answer the app could not read, a watch that wants another start or stopped half way
         "upload: " in line && ("could not be read" in line || "not from the start" in line ||
             "the watch stopped the upload" in line || "but the piece ended at" in line) -> WatchFeature.UPLOAD to FeatureState.PROBLEM
+        else -> null
+    }
+
+    /**
+     * v1.61.0: the session logs that the watch asked; the app logs how the sync it started for that went (`auto sync: `).
+     * A request that only names files that wait for the next sync is not counted: the feature is the sync it starts.
+     */
+    private fun autoSync(line: String): Pair<WatchFeature, FeatureState>? = when {
+        "the watch asks for a sync (" in line -> WatchFeature.AUTO_SYNC to FeatureState.ASKED
+        "auto sync: done" in line -> WatchFeature.AUTO_SYNC to FeatureState.WORKS
+        "auto sync: failed" in line || "the watch asked for a sync in a way this app cannot read" in line ->
+            WatchFeature.AUTO_SYNC to FeatureState.PROBLEM
         else -> null
     }
 

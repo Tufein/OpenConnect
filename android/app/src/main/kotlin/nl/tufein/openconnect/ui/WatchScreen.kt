@@ -39,6 +39,8 @@ import nl.tufein.openconnect.notify.ForwardHint
 import nl.tufein.openconnect.notify.ForwardPhase
 import nl.tufein.openconnect.notify.ForwardTrail
 import nl.tufein.openconnect.notify.ForwardUi
+import nl.tufein.openconnect.watch.AutoSyncOutcome
+import nl.tufein.openconnect.watch.AutoSyncSeen
 import nl.tufein.openconnect.watch.BleSensor
 import nl.tufein.openconnect.core.watch.BleSync
 import nl.tufein.openconnect.watch.FindFailure
@@ -87,6 +89,8 @@ fun WatchScreen(
     onFindMyWatch: () -> Unit = {},
     onStopFindMyWatch: () -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
+    /** v1.61.0 (B21): sync when the watch asks for it. */
+    onWatchAutoSync: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
     /** What forwarding did, line by line, for "What is happening?". */
     forwardLog: List<ForwardTrail.Line> = emptyList(),
@@ -185,6 +189,7 @@ fun WatchScreen(
                     onFindMyWatch = { withBluetooth(onFindMyWatch) },
                     onStopFindMyWatch = onStopFindMyWatch,
                     onBackground = onGarminBackground,
+                    onAutoSync = onWatchAutoSync,
                 )
             }
         }
@@ -582,6 +587,7 @@ private fun GarminBleControls(
     onForgetWeatherPlace: () -> Unit = {},
     onFindMyWatch: () -> Unit = {},
     onStopFindMyWatch: () -> Unit = {},
+    onAutoSync: (Boolean) -> Unit = {},
 ) {
     val g = ui.garmin
     val running = ui.sync is SyncStatus.Running
@@ -663,6 +669,12 @@ private fun GarminBleControls(
         Text(stringResource(R.string.watch_ble_background), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.watch_ble_background_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    // v1.61.0 (B21): the watch asks over the connection notifications keep open; the line says when it last asked
+    SwitchRow(checked = g.autoSync, onCheckedChange = onAutoSync, modifier = Modifier.testTag("watch-auto-sync")) {
+        Text(stringResource(R.string.watch_auto_sync), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.watch_auto_sync_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (g.autoSync) AutoSyncLine(g.autoSyncSeen)
     SwitchRow(checked = g.findPhone, onCheckedChange = onFindPhone, modifier = Modifier.testTag("watch-find-phone")) {
         Text(stringResource(R.string.watch_find_phone), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.watch_find_phone_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -875,4 +887,31 @@ private fun SyncResult(sync: SyncStatus, source: SyncSource) {
             color = MaterialTheme.colorScheme.error,
         )
     }
+}
+
+/** v1.61.0 (B21): when the watch last asked for a sync and what became of it, or that it has not asked since the app started. */
+@Composable
+private fun AutoSyncLine(seen: AutoSyncSeen?) {
+    val context = LocalContext.current
+    val text = if (seen == null) {
+        stringResource(R.string.watch_auto_sync_never)
+    } else {
+        val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(seen.askedAtMillis))
+        stringResource(
+            when (seen.outcome) {
+                AutoSyncOutcome.WAITING -> R.string.watch_auto_sync_waiting
+                AutoSyncOutcome.SYNCING -> R.string.watch_auto_sync_syncing
+                AutoSyncOutcome.SYNCED -> R.string.watch_auto_sync_synced
+                AutoSyncOutcome.FAILED -> R.string.watch_auto_sync_failed
+                AutoSyncOutcome.BUSY -> R.string.watch_auto_sync_busy
+            },
+            time,
+        )
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("watch-auto-sync-last"),
+    )
 }

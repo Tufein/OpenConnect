@@ -57,4 +57,10 @@ class LiveWatchRegistry {
 
     /** True while a sync holds its own connection; the notification side waits. */
     val syncBusy: Boolean get() = syncing.get() > 0
+
+    /**
+     * v1.61.0 (B21): the open connection heard the watch at an address ask for a sync. The app sets this once, to its
+     * watch controller; called on a Bluetooth thread, so the listener only starts work and returns.
+     */
+    @Volatile var onSyncWanted: (address: String, request: nl.tufein.openconnect.core.watch.ble.GarminSyncRequest) -> Unit = { _, _ -> }
 }

@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.61.0: synchroniseren als het horloge erom vraagt
+
+Garmin Connect heeft een activiteit binnen zodra je hem op het horloge opslaat. Dat werkt zo: het horloge laat de telefoon weten dat het iets nieuws heeft, en de telefoon haalt het meteen op. Cercis kreeg dat bericht ook (GFDI 5037, *synchronization*), maar bevestigde het alleen en wachtte daarna op de knop *Synchroniseren* of op de achtergrondsynchronisatie. Nu synchroniseert de app zelf als het …
+
+[Release notes](docs/releases/v1.61.0.md)
+
 ## v1.60.0: Connect IQ-apps op het horloge
 
 Garmin Connect laat onder je toestel zien welke Connect IQ-apps er op je horloge staan: wijzerplaten, apps, activiteiten, widgets, gegevensvelden en muziek. Cercis kon dat niet. Op het horlogescherm staat nu een kaart *Connect IQ-apps op het horloge*: druk op *Toon de apps* en de telefoon vraagt het horloge via Bluetooth welke apps erop staan, met hun versie en grootte, en hoeveel ruimte er nog …

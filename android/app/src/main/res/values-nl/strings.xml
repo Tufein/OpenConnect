@@ -1930,6 +1930,7 @@
     <string name="watch_check_f_breathing">Live ademhaling</string>
     <string name="watch_check_f_upload">Routes en trainingen via Bluetooth</string>
     <string name="watch_check_f_connect_iq">Connect IQ-apps op het horloge</string>
+    <string name="watch_check_f_auto_sync">Synchroniseren als het horloge erom vraagt</string>
     <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
     <string name="watch_apps_title">Connect IQ-apps op het horloge</string>
     <string name="watch_apps_note">Welke Connect IQ-apps, wijzerplaten, widgets, gegevensvelden en muziekaanbieders er op %1$s staan, zoals Garmin Connect ze toont. De telefoon vraagt het alleen: op het horloge verandert niets, en de lijst blijft alleen in het geheugen.</string>
@@ -1965,6 +1966,15 @@
         <item quantity="one">Plus %1$d eigen app of activiteit van het horloge.</item>
         <item quantity="other">Plus %1$d eigen apps en activiteiten van het horloge.</item>
     </plurals>
+    <!-- v1.61.0 (B21): sync when the watch asks -->
+    <string name="watch_auto_sync">Synchroniseren als het horloge erom vraagt</string>
+    <string name="watch_auto_sync_note">Na een activiteit, na de nacht of als je op het horloge Synchroniseren kiest, vraagt het horloge de telefoon om te synchroniseren, zoals bij Garmin Connect. Dat werkt terwijl de meldingen de verbinding met het horloge openhouden.</string>
+    <string name="watch_auto_sync_never">Het horloge heeft het nog niet gevraagd sinds de app startte.</string>
+    <string name="watch_auto_sync_waiting">Het horloge vroeg het om %1$s; de telefoon synchroniseert zo.</string>
+    <string name="watch_auto_sync_syncing">Het horloge vroeg het om %1$s; bezig met synchroniseren.</string>
+    <string name="watch_auto_sync_synced">Het horloge vroeg het om %1$s; gesynchroniseerd.</string>
+    <string name="watch_auto_sync_failed">Het horloge vroeg het om %1$s; synchroniseren lukte niet (zie hierboven).</string>
+    <string name="watch_auto_sync_busy">Het horloge vroeg het om %1$s; overgeslagen, de verbinding was bezig. De volgende vraag probeert het opnieuw.</string>
     <string name="privacy_subject_weather">Weer op het horloge</string>
     <string name="sleep_regularity_line">Regelmaat %1$d van 100: %2$s. Meestal in slaap rond %3$s en op rond %4$s (%5$d paren van dagen).</string>
     <string name="sleep_regularity_regular">regelmatig</string>
