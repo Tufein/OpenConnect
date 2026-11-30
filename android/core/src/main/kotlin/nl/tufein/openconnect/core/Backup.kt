@@ -282,6 +282,9 @@ object Backup {
         putOptional(this, "trainingLoad", a.trainingLoad)
         // v1.66.0 (C8): only for a workout with sets
         if (a.sets.isNotEmpty()) put("sets", StrengthSets.toJson(a.sets))
+        // v1.67.0 (C7): only for a pool swim
+        putOptional(this, "poolLengthM", Swimming.pool(a.poolLengthM))
+        if (a.lengths.isNotEmpty()) put("lengths", Swimming.toJson(a.lengths))
         // a track point is [time, lat, lon, ele, hr, cadence, power, distance] with null for what is missing
         put("track", buildJsonArray {
             a.track.forEach { p ->
@@ -438,6 +441,8 @@ object Backup {
         feel = TrainingEffects.feel(o.int("feel")),
         trainingLoad = TrainingEffects.load(o.dbl("trainingLoad")),
         sets = (o["sets"] as? JsonArray)?.let(StrengthSets::fromJson).orEmpty(),
+        poolLengthM = Swimming.pool(o.dbl("poolLengthM")),
+        lengths = (o["lengths"] as? JsonArray)?.let(Swimming::fromJson).orEmpty(),
         track = o.list("track").map { pt ->
             val a = pt.jsonArray
             TrackPoint(

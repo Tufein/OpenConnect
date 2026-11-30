@@ -74,6 +74,10 @@ data class Activity(
     val trainingLoad: Double? = null,
     /** v1.66.0 (C8): the sets of a strength workout, rests included, as the watch recorded them; empty for anything else. */
     val sets: List<StrengthSet> = emptyList(),
+    /** v1.67.0 (C7): the length of the pool in metres, as set on the watch for a pool swim; null for anything else. */
+    val poolLengthM: Double? = null,
+    /** v1.67.0 (C7): the lengths of a pool swim, rests at the wall included, as the watch recorded them; empty for anything else. */
+    val lengths: List<SwimLength> = emptyList(),
 ) {
     val avgSpeedMps: Double?
         get() = if (durationS <= 0 || distanceM <= 0) null else distanceM / durationS

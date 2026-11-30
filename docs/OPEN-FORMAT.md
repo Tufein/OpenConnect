@@ -57,6 +57,8 @@ One object per activity, with its track.
 | `perceivedEffort` | integer, optional | How hard it felt, `1` to `10`, as answered on the watch (since v1.65.0). |
 | `feel` | integer, optional | How you felt, `0` (very weak) to `100` (very strong), as answered on the watch (since v1.65.0). |
 | `sets` | array, optional | The sets of a strength workout, rests included, in order (since v1.66.0); see below. |
+| `poolLengthM` | number, optional | The length of the pool in metres, `10` to `150`, as set on the watch for a pool swim (since v1.67.0). A pool of 25 yards is `22.86`. |
+| `lengths` | array, optional | The lengths of a pool swim, rests at the wall included, in order (since v1.67.0); see below. |
 | `track` | array | The samples, see below; empty when there is no track. |
 
 A **track point** is an array, in this order: `[time, lat, lon, ele, hr, cadence, power, distance]`. `time` is an ISO 8601
@@ -74,6 +76,16 @@ A **set** (since v1.66.0) is an object; every key except `type` is left out when
 | `reps` | integer | Repetitions, `0` to `1000`. |
 | `weightKg` | number | Kilograms, `0` to `1000`. |
 | `exercise` | string | The exercise category by its name in Garmin's FIT profile (`exercise_category`), such as `bench_press` or `squat`. A name Cercis does not know reads as no exercise. |
+
+A **length** (since v1.67.0) is an object; every key except `type` is left out when the watch did not record it:
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `start` | string | ISO 8601 instant, UTC. |
+| `durationS` | number | Seconds, `0` to `3600`. |
+| `type` | string | `active` for a length swum, `rest` for a rest at the wall. |
+| `strokes` | integer | Strokes counted on the length, `0` to `500`. |
+| `stroke` | string | The stroke by its name in Garmin's FIT profile (`swim_stroke`): `freestyle`, `backstroke`, `breaststroke`, `butterfly`, `drill`, `mixed`, `im`, `im_by_round` or `rimo` (reverse medley). A name Cercis does not know reads as no stroke. |
 
 ### `daily`
 

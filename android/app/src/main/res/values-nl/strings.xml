@@ -944,6 +944,30 @@
     <string name="exercise_tire">Band omkiepen</string>
     <string name="exercise_run_indoor">Binnen hardlopen</string>
     <string name="exercise_bike_outdoor">Buiten fietsen</string>
+    <string name="swim_title">Banen</string>
+    <plurals name="swim_lengths">
+        <item quantity="one">%1$d baan</item>
+        <item quantity="other">%1$d banen</item>
+    </plurals>
+    <string name="swim_pool">bad van %1$s m</string>
+    <string name="swim_metres">%1$s m</string>
+    <string name="swim_swolf">SWOLF %1$d</string>
+    <plurals name="swim_strokes">
+        <item quantity="one">%1$d slag per baan</item>
+        <item quantity="other">%1$d slagen per baan</item>
+    </plurals>
+    <string name="swim_pace">%1$s per 100 m</string>
+    <string name="swim_note">SWOLF is de tijd in seconden plus het aantal slagen van één baan, gemiddeld over de banen die je zwom: hoe lager, hoe zuiniger je zwemt. Rust aan de kant telt niet als baan.</string>
+    <string name="stroke_unknown">Zwemmen</string>
+    <string name="stroke_freestyle">Vrije slag</string>
+    <string name="stroke_backstroke">Rugslag</string>
+    <string name="stroke_breaststroke">Schoolslag</string>
+    <string name="stroke_butterfly">Vlinderslag</string>
+    <string name="stroke_drill">Techniekoefening</string>
+    <string name="stroke_mixed">Gemengd</string>
+    <string name="stroke_im">Wisselslag</string>
+    <string name="stroke_im_by_round">Wisselslag per ronde</string>
+    <string name="stroke_rimo">Omgekeerde wisselslag</string>
     <string name="zones_table_title">Zonegrenzen</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d tot %4$d slagen/min</string>
     <string name="zones_range_top">Zone %1$d, %2$s: vanaf %3$d slagen/min</string>
