@@ -32,6 +32,9 @@ enum class WatchFeature(val key: String) {
 
     /** v1.62.0: the watch keeps the phone's time and time zone. */
     TIME("time"),
+
+    /** v1.63.0: the watch took the phone's settings (uploads by itself, weather). */
+    SETTINGS("phone_settings"),
 }
 
 /** How far a feature got with this watch, weakest first. */
@@ -84,7 +87,7 @@ object WatchFeatureCheck {
             }
             if (feature != null) return feature to FeatureState.PROBLEM
         }
-        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line) ?: connectIq(line) ?: autoSync(line) ?: time(line)
+        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line) ?: connectIq(line) ?: autoSync(line) ?: time(line) ?: settings(line)
     }
 
     /** The watch's own introduction line (`fenix 8 …, software …, protocol …`), or null. It names a model, not a person. */
@@ -189,6 +192,14 @@ object WatchFeatureCheck {
     private fun time(line: String): Pair<WatchFeature, FeatureState>? = when {
         "time: the watch asked for the time; answered" in line -> WatchFeature.TIME to FeatureState.WORKS
         "time: told the watch the phone's time changed" in line -> WatchFeature.TIME to FeatureState.ASKED
+        else -> null
+    }
+
+    /** v1.63.0: the phone told the watch its settings (asked); the watch took them (works) or said no (refused). */
+    private fun settings(line: String): Pair<WatchFeature, FeatureState>? = when {
+        "settings: the watch took them" in line -> WatchFeature.SETTINGS to FeatureState.WORKS
+        "settings: the watch said " in line -> WatchFeature.SETTINGS to FeatureState.REFUSED
+        "settings: told the watch (" in line -> WatchFeature.SETTINGS to FeatureState.ASKED
         else -> null
     }
 

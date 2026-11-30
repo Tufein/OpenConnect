@@ -91,6 +91,8 @@ class AndroidGarminBleLink(
     private val onSteps: (steps: Int, goal: Int?) -> Unit = { _, _ -> },
     /** v1.58.0: whether to ask the watch for its calories, floors, Body Battery and breathing; asked once per connection. */
     private val liveStats: () -> Boolean = { false },
+    /** v1.63.0 (B23): whether the watch may upload new files by itself (the switch *Sync when the watch asks*). */
+    private val autoUpload: () -> Boolean = { true },
     /** v1.58.0: the watch reported one of those values. Called on a Bluetooth thread. */
     private val onStat: (nl.tufein.openconnect.core.watch.ble.GarminLiveStats.Reading) -> Unit = {},
 ) : GarminBleLink {
@@ -384,6 +386,7 @@ class AndroidGarminBleLink(
                     link.session.askInstalledApps()
                 },
                 tellTime = { link.session.tellTimeChanged() },
+                changeAutoUpload = { on -> link.session.changeAutoUpload(on) },
             ),
         )
         // v1.61.0 (B21): only this long-lived connection listens; a request that came during the handshake is handed over now,
@@ -491,6 +494,7 @@ class AndroidGarminBleLink(
         session.liveSteps = runCatching { liveSteps() }.getOrDefault(false)
         session.onSteps = onSteps
         session.liveStats = runCatching { liveStats() }.getOrDefault(false)
+        session.autoUpload = runCatching { autoUpload() }.getOrDefault(true)
         session.onStat = onStat
         connection.onNotification = session::onNotification
         connection.onLost = { session.onDisconnected() }

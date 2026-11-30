@@ -262,6 +262,11 @@ class WatchController(
     /** v1.61.0: a line for the log on the Watch screen; the app gives the forwarding trail, which the watch check reads. */
     private val log: (String) -> Unit = {},
     /**
+     * v1.63.0 (B23): the switch *Sync when the watch asks* changed; the app tells the watch over the open connection whether
+     * it may upload new files by itself. Every new connection tells it anyway.
+     */
+    private val onAutoSyncChanged: (Boolean) -> Unit = {},
+    /**
      * v1.56.0 (B14): the places that fit a typed name (at most five), looked up in the weather service; called on [io],
      * and it throws when the network fails. Tests give a fake, the app gives [PlaceSearch].
      */
@@ -437,6 +442,8 @@ class WatchController(
         garminOptions.autoSync = on
         if (!on) synchronized(lock) { autoSyncJob?.cancel() }
         _state.update { it.copy(garmin = it.garmin.copy(autoSync = on, autoSyncSeen = if (on) it.garmin.autoSyncSeen else null)) }
+        // v1.63.0 (B23): the watch hears it too, so it stops (or starts) asking
+        runCatching { onAutoSyncChanged(on) }
     }
 
     /**

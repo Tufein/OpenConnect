@@ -250,6 +250,14 @@ class GarminBleSession(
     @Volatile
     var liveStats: Boolean = false
 
+    /**
+     * v1.63.0 (B23): whether the watch may upload new files by itself, told to it after the handshake (Gadgetbridge always
+     * says yes). The watch then asks the phone to sync when it has something new ([onSyncWanted]). Set it before [start];
+     * [changeAutoUpload] tells an open connection again.
+     */
+    @Volatile
+    var autoUpload: Boolean = true
+
     @Volatile
     var onStat: (GarminLiveStats.Reading) -> Unit = {}
 
@@ -1048,6 +1056,8 @@ class GarminBleSession(
             send(GfdiOut.systemEvent(SystemEvent.SYNC_COMPLETE))
             send(GfdiOut.systemEvent(SystemEvent.SETUP_WIZARD_COMPLETE))
         }
+        // v1.63.0 (B23): after the messages above, so the start of the handshake stays as the fenix 8 knows it
+        tellSettings()
         notifier?.let { n ->
             // the watch normally asks for notifications by itself soon after the introductions; if it does not, send anyway
             assumeTimer = scheduler.schedule(askGraceMs) { n.assumeSubscribed() }
@@ -1403,6 +1413,7 @@ class GarminBleSession(
             GfdiType.UPLOAD_REQUEST -> onUploadAnswer(status, r)
             GfdiType.FILE_TRANSFER_DATA -> onPieceAnswer(status, r)
             GfdiType.SET_FILE_FLAG -> flagAck?.complete(status)
+            GfdiType.DEVICE_SETTINGS -> log(if (status == GfdiStatus.ACK) "settings: the watch took them" else "settings: the watch said ${GfdiStatus.name(status)}")
             GfdiType.FIT_DEFINITION, GfdiType.FIT_DATA -> onFitAnswer(original, status, if (r.remaining >= 1) r.byte() else 0)
             else -> if (status != GfdiStatus.ACK) log("watch answered $status to message $original")
         }
@@ -1690,6 +1701,25 @@ class GarminBleSession(
         send(GfdiOut.systemEvent(SystemEvent.TIME_UPDATED))
         log("time: told the watch the phone's time changed")
         return true
+    }
+
+    /**
+     * v1.63.0 (B23): tells an open connection whether the watch may upload new files by itself, as the switch *Sync when
+     * the watch asks* says. False when the session is not ready yet or already over; the next handshake tells it anyway.
+     */
+    fun changeAutoUpload(on: Boolean): Boolean {
+        autoUpload = on
+        if (!ready || closed) return false
+        tellSettings()
+        return true
+    }
+
+    /** DEVICE_SETTINGS with what this connection does: uploads by the watch itself, and weather when the phone gives it. */
+    private fun tellSettings() {
+        val upload = autoUpload
+        val givesWeather = weather != null
+        send(GfdiOut.deviceSettings(upload, givesWeather))
+        log("settings: told the watch (auto upload ${if (upload) "on" else "off"}, weather ${if (givesWeather) "on" else "off"})")
     }
 
     /** The watch asks for the time when it connects and after [tellTimeChanged]. The log names only the offset from UTC. */

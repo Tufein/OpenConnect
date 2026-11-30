@@ -104,4 +104,5 @@ private fun featureName(feature: WatchFeature): Int = when (feature) {
     WatchFeature.CONNECT_IQ -> R.string.watch_check_f_connect_iq
     WatchFeature.AUTO_SYNC -> R.string.watch_check_f_auto_sync
     WatchFeature.TIME -> R.string.watch_check_f_time
+    WatchFeature.SETTINGS -> R.string.watch_check_f_settings
 }

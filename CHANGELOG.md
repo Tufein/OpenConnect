@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.63.0: instellingen van de telefoon naar het horloge
+
+Na de handdruk vertellen Garmin Connect en Gadgetbridge het horloge drie dingen:
+
+[Release notes](docs/releases/v1.63.0.md)
+
 ## v1.62.0: tijd en tijdzone naar het horloge
 
 Garmin Connect houdt de tijd van het horloge gelijk met de telefoon. Land je in een andere tijdzone, dan staat het horloge goed zodra de telefoon de nieuwe tijd heeft. Cercis gaf het horloge de tijd alleen als het horloge er zelf om vroeg. Nu vertelt de open verbinding het horloge dat de tijd veranderd is, in twee gevallen:

@@ -1932,6 +1932,7 @@
     <string name="watch_check_f_connect_iq">Connect IQ-apps op het horloge</string>
     <string name="watch_check_f_auto_sync">Synchroniseren als het horloge erom vraagt</string>
     <string name="watch_check_f_time">Tijd en tijdzone</string>
+    <string name="watch_check_f_settings">Instellingen van de telefoon</string>
     <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
     <string name="watch_apps_title">Connect IQ-apps op het horloge</string>
     <string name="watch_apps_note">Welke Connect IQ-apps, wijzerplaten, widgets, gegevensvelden en muziekaanbieders er op %1$s staan, zoals Garmin Connect ze toont. De telefoon vraagt het alleen: op het horloge verandert niets, en de lijst blijft alleen in het geheugen.</string>

@@ -95,6 +95,7 @@ class WatchCheckTest {
             connect_iq_apps: not seen
             sync_on_request: not seen
             time: not seen
+            phone_settings: not seen
             """.trimIndent(),
             WatchCheck.text(check.report.value, "1.59.0", amsterdam),
         )

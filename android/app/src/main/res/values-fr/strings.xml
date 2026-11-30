@@ -1941,6 +1941,7 @@
     <string name="watch_check_f_connect_iq">Applications Connect IQ sur la montre</string>
     <string name="watch_check_f_auto_sync">Synchroniser quand la montre le demande</string>
     <string name="watch_check_f_time">Heure et fuseau horaire</string>
+    <string name="watch_check_f_settings">Réglages du téléphone sur la montre</string>
     <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
     <string name="watch_apps_title">Applications Connect IQ sur la montre</string>
     <string name="watch_apps_note">Les applications Connect IQ, cadrans, widgets, champs de données et fournisseurs de musique présents sur %1$s, comme Garmin Connect les affiche. Le téléphone ne fait que demander : rien ne change sur la montre, et la liste reste uniquement en mémoire.</string>

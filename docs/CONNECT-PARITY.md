@@ -26,6 +26,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | **Connect IQ-apps op het horloge** (de lijst, alleen lezen) | protobuf `connect_iq_installed_apps_service`, `get_installed_apps_request` | ✅ v1.60.0 | nog te bevestigen |
 | **Synchroniseren als het horloge erom vraagt** (na een activiteit, na de nacht, of *Synchroniseren* op het horloge) | SYNCHRONIZATION 5037: de soort (handmatig of automatisch) en een bitmasker van wat er nieuw is | ✅ v1.61.0, standaard aan, terwijl de meldingen de verbinding openhouden | nog te bevestigen |
 | **Tijd en tijdzone bijhouden** (op reis, klok verzet, bij elke verbinding) | SYSTEM_EVENT TIME_UPDATED, waarna het horloge CURRENT_TIME_REQUEST 5052 stuurt | ✅ v1.62.0 | nog te bevestigen |
+| **Instellingen van de telefoon naar het horloge** (automatisch uploaden, weer, geen weerwaarschuwingen) | DEVICE_SETTINGS 5026: per instelling de index, lengte 1 en de waarde | ✅ v1.63.0, bij elke verbinding en als de schakelaar omgaat | nog te bevestigen |
 | **Live stappen** (de teller die meeloopt) | multi-link-dienst *realtime steps* (7): het horloge stuurt de stappen van vandaag en het dagdoel zelf zodra de dienst een handvat heeft | ✅ v1.57.0, standaard uit | nog te bevestigen |
 | **Meer live waarden** (calorieën, verdiepingen, Body Battery, ademhaling) | multi-link-diensten *realtime calories* (8), *floors* (9), *body battery* (20) en *respiration* (21): het horloge stuurt elk getal zelf zodra de dienst een handvat heeft | ✅ v1.58.0, standaard uit | nog te bevestigen |
 | Live hartslag, meer dan één horloge | GFDI-berichten, per-horloge instellingen | ✅ v0.40.0 (live hartslag), v1.47.0 (meer horloges) | deels |
@@ -68,6 +69,10 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
   telefoon verandert en bij elke verbinding van de meldingen; het horloge vraagt dan de tijd. Het antwoord zelf is
   hetzelfde als voorheen en geeft de volgende twee klokwisselingen mee. De horlogecontrole heeft er een regel voor
   (`time`).
+- Instellingen naar het horloge (v1.63.0): Connect en Gadgetbridge vertellen het horloge na de handdruk of het nieuwe
+  bestanden zelf mag uploaden en of de telefoon weer geeft. Cercis deed dat niet, en daar kan het van afhangen of het
+  horloge na een activiteit uit zichzelf om een synchronisatie vraagt (v1.61.0) en of het om weer vraagt. De
+  horlogecontrole heeft er een regel voor (`phone_settings`).
 - Sinds v1.59.0 is de kolom *Echt horloge* in één keer te vullen: klap op het horlogescherm de *Horlogecontrole* open nadat
   je de functies gebruikte, druk op *Controle kopiëren* en stuur de tekst. Per functie staat er *works*, *asked*,
   *refused*, *problem* of *not seen*, met het tijdstip.
