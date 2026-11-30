@@ -59,6 +59,7 @@ One object per activity, with its track.
 | `sets` | array, optional | The sets of a strength workout, rests included, in order (since v1.66.0); see below. |
 | `poolLengthM` | number, optional | The length of the pool in metres, `10` to `150`, as set on the watch for a pool swim (since v1.67.0). A pool of 25 yards is `22.86`. |
 | `lengths` | array, optional | The lengths of a pool swim, rests at the wall included, in order (since v1.67.0); see below. |
+| `laps` | array, optional | The laps the watch recorded (lap button, auto lap or the steps of a workout), in order (since v1.68.0); left out when the watch wrote only one; see below. |
 | `track` | array | The samples, see below; empty when there is no track. |
 
 A **track point** is an array, in this order: `[time, lat, lon, ele, hr, cadence, power, distance]`. `time` is an ISO 8601
@@ -86,6 +87,18 @@ A **length** (since v1.67.0) is an object; every key except `type` is left out w
 | `type` | string | `active` for a length swum, `rest` for a rest at the wall. |
 | `strokes` | integer | Strokes counted on the length, `0` to `500`. |
 | `stroke` | string | The stroke by its name in Garmin's FIT profile (`swim_stroke`): `freestyle`, `backstroke`, `breaststroke`, `butterfly`, `drill`, `mixed`, `im`, `im_by_round` or `rimo` (reverse medley). A name Cercis does not know reads as no stroke. |
+
+A **lap** (since v1.68.0) is an object; every key is left out when the watch did not record it:
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `start` | string | ISO 8601 instant, UTC. |
+| `durationS` | number | Seconds on the timer (a pause does not count), `0` to `86400`. |
+| `distanceM` | number | Metres, `0` to `1000000`. |
+| `avgHr` | integer | Average heart rate, `20` to `250` beats per minute. |
+| `avgPower` | integer | Average power, `0` to `3000` watts. |
+| `ascentM` | integer | Metres climbed, `0` to `10000`. |
+| `intensity` | string | What the lap was, by its name in Garmin's FIT profile (`intensity`): `active`, `rest`, `warmup`, `cooldown`, `recovery`, `interval` or `other`. A workout sets it per step. |
 
 ### `daily`
 

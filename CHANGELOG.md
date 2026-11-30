@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.68.0: ronden van het horloge
+
+Garmin Connect toont bij een activiteit de ronden die je horloge vastlegde: elke keer dat je op de rondeknop drukte, elke automatische ronde (standaard elke kilometer) en elke stap van een training die je op het horloge volgde. Per ronde staan er de afstand, de tijd, het tempo, de hartslag en meer. Het horloge schrijft die ronden in het activiteitsbestand. Cercis las dat bestand al, maar sloeg de …
+
+[Release notes](docs/releases/v1.68.0.md)
+
 ## v1.67.0: banen zwemmen
 
 Garmin Connect toont bij een zwembadtraining elke baan die je horloge telde, in intervallen tussen twee pauzes: de slag, het aantal banen, de afstand, de tijd, de SWOLF en de rust. Het horloge schrijft die banen in het activiteitsbestand, in een eigen bericht, en de lengte van het bad in de samenvatting. Cercis las dat bestand al, maar sloeg beide over. Nu leest het ze, bewaart het ze en toont …

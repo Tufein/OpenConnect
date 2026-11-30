@@ -57,7 +57,7 @@ between Android types and the `core` interfaces.
 ```
 Garmin watch ─Bluetooth─▶ GarminBleSession ─files─▶ WatchFit ─┐
 Garmin watch ─USB/folder─▶ WatchLink ──────────────▶ WatchFit ─┤
-Garmin account ─HTTPS─▶ garmin/Mapping ────────────────────────┼─▶ Repository (SQLite, schema 13)
+Garmin account ─HTTPS─▶ garmin/Mapping ────────────────────────┼─▶ Repository (SQLite, schema 14)
 Oura, Health Connect, FIT/GPX/TCX, Garmin and Strava archives ─┘        │
                                                                         ▼
                        core calculations (load, readiness, sleep, plans, records) ─▶ screens, widgets

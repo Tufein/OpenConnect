@@ -113,6 +113,8 @@ object ActivityMerge {
             // v1.67.0 (C7): the pool and the lengths of whichever recording has them
             poolLengthM = keep.poolLengthM ?: other.poolLengthM,
             lengths = keep.lengths.ifEmpty { other.lengths },
+            // v1.68.0: the watch's laps of whichever recording has them
+            laps = keep.laps.ifEmpty { other.laps },
         )
     }
 

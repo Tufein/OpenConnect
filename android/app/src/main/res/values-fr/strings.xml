@@ -970,6 +970,20 @@
     <string name="stroke_im">4 nages</string>
     <string name="stroke_im_by_round">4 nages par tour</string>
     <string name="stroke_rimo">4 nages inversé</string>
+    <string name="laps_title">Tours</string>
+    <plurals name="laps_summary">
+        <item quantity="one">%1$d tour tel que votre montre l’a enregistré</item>
+        <item quantity="many">%1$d tours tels que votre montre les a enregistrés</item>
+        <item quantity="other">%1$d tours tels que votre montre les a enregistrés</item>
+    </plurals>
+    <string name="lap_active">Actif</string>
+    <string name="lap_rest">Repos</string>
+    <string name="lap_warmup">Échauffement</string>
+    <string name="lap_cooldown">Retour au calme</string>
+    <string name="lap_recovery">Récupération</string>
+    <string name="lap_interval">Intervalle</string>
+    <string name="lap_other">Autre</string>
+    <string name="laps_note">Un tour se termine quand vous appuyez sur le bouton de tour, quand le tour automatique le clôt, ou à l’étape suivante d’un entraînement. Le temps est celui du chronomètre : une pause ne compte pas.</string>
     <string name="zones_table_title">Limites des zones</string>
     <string name="zones_range">Zone %1$d, %2$s : de %3$d à %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s : %3$d bpm et plus</string>

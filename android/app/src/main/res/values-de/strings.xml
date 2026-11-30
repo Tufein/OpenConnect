@@ -965,6 +965,19 @@
     <string name="stroke_im">Lagen</string>
     <string name="stroke_im_by_round">Lagen pro Runde</string>
     <string name="stroke_rimo">Lagen rückwärts</string>
+    <string name="laps_title">Runden</string>
+    <plurals name="laps_summary">
+        <item quantity="one">%1$d Runde, wie deine Uhr sie aufgezeichnet hat</item>
+        <item quantity="other">%1$d Runden, wie deine Uhr sie aufgezeichnet hat</item>
+    </plurals>
+    <string name="lap_active">Aktiv</string>
+    <string name="lap_rest">Pause</string>
+    <string name="lap_warmup">Aufwärmen</string>
+    <string name="lap_cooldown">Abwärmen</string>
+    <string name="lap_recovery">Erholung</string>
+    <string name="lap_interval">Intervall</string>
+    <string name="lap_other">Sonstiges</string>
+    <string name="laps_note">Eine Runde endet, wo du die Rundentaste gedrückt hast, wo Auto Lap sie beendet hat, oder mit dem nächsten Schritt eines Trainings. Die Zeit ist die des Timers: Eine Pause zählt nicht.</string>
     <string name="zones_table_title">Zonengrenzen</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d bis %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s: ab %3$d bpm</string>

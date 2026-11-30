@@ -156,6 +156,10 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   (`Swimming.fromFit`, at most 2000) and the session's pool length (field 44) into `Activity.poolLengthM`; schema 13 keeps
   them in the columns `lengths` (JSON, read only for one activity) and `pool_m` of `activities` and `trash`, and
   `SwimLengthsCard` shows them per interval between two rests, with SWOLF, strokes per length and pace per 100 m.
+- An activity lists the watch's own laps (since v1.68.0): `Fit.kt` reads the FIT `lap` messages (19) into
+  `Activity.laps` (`WatchLaps.fromFit`; one lap is the whole activity and is kept as none), schema 14 keeps them as JSON
+  in a `laps` column of `activities` and `trash` (read only for one activity), and `WatchLapsCard` shows them under the
+  splits, with the kind of step for a workout.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each
