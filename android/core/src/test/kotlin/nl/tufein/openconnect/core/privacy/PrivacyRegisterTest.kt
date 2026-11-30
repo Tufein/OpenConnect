@@ -133,10 +133,21 @@ class PrivacyRegisterTest {
         assertEquals(listOf("api.anthropic.com"), PrivacyRegister.called.getValue("claude"))
         assertEquals(listOf("generativelanguage.googleapis.com"), PrivacyRegister.called.getValue("gemini"))
         assertEquals(listOf("api.github.com", "github.com"), PrivacyRegister.called.getValue("github"))
-        assertEquals(listOf("api.open-meteo.com"), PrivacyRegister.called.getValue("weather"))
+        assertEquals(listOf("api.open-meteo.com", "geocoding-api.open-meteo.com"), PrivacyRegister.called.getValue("weather"))
         assertEquals(PrivacyRegister.called.values.flatten().toSet(), PrivacyRegister.activeHosts)
         assertTrue(PrivacyRegister.hostsFor(PrivacyPlace.YOUR_WATCH).isEmpty())
         assertTrue(PrivacyRegister.hostsFor(PrivacyPlace.THIS_PHONE).isEmpty())
+    }
+
+    @Test
+    fun theWeatherSearchForAPlaceSendsOnlyTheTypedNameAndTheLanguage() {
+        // v1.56.0 (B14): the person types a name, and that name goes to Open-Meteo's search, started by their own tap
+        val search = PrivacyRegister.bySubject.getValue(PrivacySubject.WEATHER).operations.single { it.id == "PLACE_SEARCH" }
+        assertEquals(PrivacyPlace.OPEN_METEO, search.destination)
+        assertEquals(PrivacyTrigger.USER_ACTION, search.trigger)
+        assertEquals(listOf("WEATHER_PLACE_NAME"), search.sends.map { it.key })
+        assertEquals("query.name,query.language", PrivacyRegister.wirePaths(PrivacySubject.WEATHER, "PLACE_SEARCH")["WEATHER_PLACE_NAME"])
+        assertTrue("geocoding-api.open-meteo.com" in PrivacyRegister.hostsFor(PrivacyPlace.OPEN_METEO))
     }
 
     @Test

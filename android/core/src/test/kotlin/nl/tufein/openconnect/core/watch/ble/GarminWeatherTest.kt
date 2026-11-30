@@ -5,6 +5,7 @@ import nl.tufein.openconnect.core.weather.Sky
 import nl.tufein.openconnect.core.weather.Weather
 import nl.tufein.openconnect.core.weather.WeatherFailure
 import nl.tufein.openconnect.core.weather.WeatherFixtures
+import nl.tufein.openconnect.core.weather.WeatherPlace
 import nl.tufein.openconnect.core.weather.WeatherResult
 import nl.tufein.openconnect.core.weather.WeatherService
 import java.nio.ByteBuffer
@@ -350,6 +351,60 @@ class GarminWeatherTest {
         ask(52.37, 4.89) // the link still works
         settle()
         assertEquals(2, answersTo(GfdiType.WEATHER_REQUEST).size)
+        session.close()
+    }
+
+    // ------------------------------------------------------------------------------ v1.56.0 (B14): a place the person chose
+
+    private val utrecht = WeatherPlace("Utrecht", "Nederland", 52.09, 5.12)
+
+    @Test
+    fun `a request without a place uses the place the person chose, and the log says so without saying where`() {
+        val asked = CopyOnWriteArrayList<Pair<Double, Double>>()
+        val sent = CopyOnWriteArrayList<Weather>()
+        val session = connect({ lat, lon -> asked += lat to lon; WeatherResult.Got(WeatherFixtures.weather(), fromCache = false) }, onSent = { sent += it })
+        session.weatherPlace = { utrecht }
+        ask(null, null)
+        waitUntil("the weather to arrive") { sent.isNotEmpty() }
+
+        assertEquals(1, asked.size)
+        assertEquals(52.09, asked[0].first, 1e-6)
+        assertEquals(5.12, asked[0].second, 1e-6)
+        assertEquals(1, watch.fitDefinitions.size, "the watch got its weather")
+        assertTrue(log.any { it == "weather: the watch named no place; the place chosen in the app is used" })
+        assertTrue(log.none { "52.09" in it || "5.12" in it || "Utrecht" in it }, "the log never says where the person is: $log")
+        session.close()
+    }
+
+    @Test
+    fun `the place the watch names wins over the one the person chose`() {
+        val asked = CopyOnWriteArrayList<Pair<Double, Double>>()
+        val sent = CopyOnWriteArrayList<Weather>()
+        val session = connect({ lat, lon -> asked += lat to lon; WeatherResult.Got(WeatherFixtures.weather(), fromCache = false) }, onSent = { sent += it })
+        session.weatherPlace = { utrecht }
+        ask(52.37, 4.89)
+        waitUntil("the weather to arrive") { sent.isNotEmpty() }
+
+        assertEquals(1, asked.size)
+        assertEquals(52.37, asked[0].first, 1e-6)
+        assertTrue(log.none { "chosen in the app" in it }, "the chosen place is only a stand-in")
+        session.close()
+    }
+
+    @Test
+    fun `without a usable chosen place a request without a place is left alone, as in v1_55_0`() {
+        val calls = AtomicInteger()
+        val session = connect({ _, _ -> calls.incrementAndGet(); WeatherResult.Failed(WeatherFailure.NO_NETWORK) })
+        // nothing chosen (the default), a place that is no place, and a source that fails
+        for (choice in listOf<() -> WeatherPlace?>({ null }, { WeatherPlace("Null island", "", 0.0, 0.0) }, { error("settings are gone") })) {
+            session.weatherPlace = choice
+            ask(null, null)
+            settle()
+        }
+        assertEquals(0, calls.get(), "nothing was looked up")
+        assertEquals(3, answersTo(GfdiType.WEATHER_REQUEST).size, "each request was still acknowledged")
+        assertEquals(3, log.count { it == "weather: the watch named no place, so there is nothing to look up" })
+        assertTrue(watch.fitDefinitions.isEmpty())
         session.close()
     }
 }

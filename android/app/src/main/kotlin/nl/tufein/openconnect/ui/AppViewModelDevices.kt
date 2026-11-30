@@ -93,6 +93,13 @@ fun AppViewModel.stopFindMyWatch() = container.watch.stopFindMyWatch()
 /** v1.51.0: the weather for the watch's weather widget, looked up on the phone (Open-Meteo); needs no permission, the watch names the place. */
 fun AppViewModel.setGarminWeather(on: Boolean) = container.watch.setGarminWeather(on)
 
+/** v1.56.0 (B14): the place for the weather when the watch names none: search by name, choose from the answers, forget. */
+fun AppViewModel.searchWeatherPlace(query: String) = container.watch.searchWeatherPlace(query)
+
+fun AppViewModel.chooseWeatherPlace(place: nl.tufein.openconnect.core.weather.WeatherPlace) = container.watch.chooseWeatherPlace(place)
+
+fun AppViewModel.forgetWeatherPlace() = container.watch.forgetWeatherPlace()
+
 fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
 
 /** Where forwarding stands, the person's choices and what was sent; lives in [AppContainer.forwarding]. */

@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.55.0.** **New in v1.55.0:** workouts to the watch over Bluetooth: the planned runs of the next seven days and the
+> **Status: v1.56.0.** **New in v1.56.0:** a place for the weather: under *Weather on the watch* you can search a place by
+> name and choose it, and the phone uses it when the watch asks for weather without naming a place (a watch without a position
+> fix does that); the place the watch names always wins, only the name you typed goes to Open-Meteo's search, and nothing is
+> chosen until you choose ([release notes](docs/releases/v1.56.0.md)). **Since v1.55.0:** workouts to the watch over Bluetooth: the planned runs of the next seven days and the
 > workouts you made in the app go to the watch as workout files without a cable, with one progress bar for the whole batch; not
 > yet seen on a real fenix 8 ([release notes](docs/releases/v1.55.0.md)). **Since v1.54.0:** routes to the watch over Bluetooth: a
 > picked GPX route or the track of a recorded run goes to the watch as a course without a cable, the first file the app sends

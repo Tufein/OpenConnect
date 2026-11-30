@@ -3,6 +3,7 @@ package nl.tufein.openconnect.watch
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
@@ -21,6 +22,9 @@ import nl.tufein.openconnect.core.watch.LiveHeartRate
 import nl.tufein.openconnect.core.watch.WatchSyncProgress
 import nl.tufein.openconnect.core.watch.WatchSyncReport
 import nl.tufein.openconnect.core.watch.WatchSyncService
+import nl.tufein.openconnect.core.weather.PlaceSearch
+import nl.tufein.openconnect.core.weather.WeatherPlace
+import nl.tufein.openconnect.core.weather.WeatherService
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -71,10 +75,28 @@ data class GarminBleUi(
     val weather: Boolean = false,
     /** The last weather the watch was given, or null when none yet. */
     val lastWeather: LastWeather? = null,
+    /** v1.56.0 (B14): the place the person chose for when the watch names none, or null. */
+    val weatherPlace: WeatherPlace? = null,
+    /** v1.56.0 (B14): where a search for such a place stands. */
+    val placeSearch: PlaceSearchUi = PlaceSearchUi.Idle,
     /** v1.53.0 (B13): the phone asked the current watch to ring. */
     val finding: WatchFinding = WatchFinding.IDLE,
     val findFailure: FindFailure? = null,
 )
+
+/** v1.56.0 (B14): a search for the place that the weather on the watch is for, when the watch names none. */
+sealed interface PlaceSearchUi {
+    /** Nothing asked yet, or the person chose a place (or left the list). */
+    data object Idle : PlaceSearchUi
+
+    data object Searching : PlaceSearchUi
+
+    /** The service answered; [places] is empty when it knows no place by that name. */
+    data class Found(val places: List<WeatherPlace>) : PlaceSearchUi
+
+    /** The service could not be reached or sent something unreadable. */
+    data object Failed : PlaceSearchUi
+}
 
 /** v1.54.0 (B15): how sending files to the remembered watch over Bluetooth ended. */
 sealed interface SendOutcome {
@@ -175,6 +197,11 @@ class WatchController(
      */
     private val onWatchChanged: (GarminBleWatch?, GarminBleWatch?) -> Unit = { _, _ -> },
     private val findTimings: FindTimings = FindTimings(),
+    /**
+     * v1.56.0 (B14): the places that fit a typed name (at most five), looked up in the weather service; called on [io],
+     * and it throws when the network fails. Tests give a fake, the app gives [PlaceSearch].
+     */
+    private val searchPlaces: (String) -> List<WeatherPlace> = { emptyList() },
 ) {
     private val _state = MutableStateFlow(
         WatchUi(
@@ -188,6 +215,7 @@ class WatchController(
                 music = garminOptions.music,
                 weather = garminOptions.weather,
                 lastWeather = garminOptions.lastWeather,
+                weatherPlace = garminOptions.weatherPlace,
             ),
             autoLive = liveOptions.autoStart,
         ),
@@ -341,6 +369,51 @@ class WatchController(
     /** The link gave the watch weather: show when and what. */
     fun refreshWeather() {
         _state.update { it.copy(garmin = it.garmin.copy(lastWeather = garminOptions.lastWeather)) }
+    }
+
+    // ------------------------------------------------------------------------- the place for the weather (v1.56.0, B14)
+
+    private var placeSearchJob: Job? = null
+
+    /**
+     * Looks for places that fit [query] and shows them; only the typed name leaves the phone. A name too short to ask
+     * about, or a new search while one runs, leaves the list as the last answer made it. Never throws.
+     */
+    fun searchWeatherPlace(query: String) {
+        val text = query.trim()
+        if (text.length < PlaceSearch.MIN_QUERY) return
+        placeSearchJob?.cancel()
+        setPlaceSearch(PlaceSearchUi.Searching)
+        placeSearchJob = scope.launch {
+            val outcome = try {
+                PlaceSearchUi.Found(withContext(io) { searchPlaces(text) }.take(PlaceSearch.MAX_RESULTS))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                PlaceSearchUi.Failed
+            }
+            setPlaceSearch(outcome)
+        }
+    }
+
+    /** The person picked [place] from the list: it becomes the place for the weather when the watch names none. */
+    fun chooseWeatherPlace(place: WeatherPlace) {
+        placeSearchJob?.cancel()
+        val kept = place.copy(latitude = WeatherService.round(place.latitude), longitude = WeatherService.round(place.longitude))
+        if (!WeatherService.valid(kept.latitude, kept.longitude)) return
+        garminOptions.weatherPlace = kept
+        _state.update { it.copy(garmin = it.garmin.copy(weatherPlace = kept, placeSearch = PlaceSearchUi.Idle)) }
+    }
+
+    /** Forgets the chosen place: a question without a place is left alone again. */
+    fun forgetWeatherPlace() {
+        placeSearchJob?.cancel()
+        garminOptions.weatherPlace = null
+        _state.update { it.copy(garmin = it.garmin.copy(weatherPlace = null, placeSearch = PlaceSearchUi.Idle)) }
+    }
+
+    private fun setPlaceSearch(search: PlaceSearchUi) {
+        _state.update { it.copy(garmin = it.garmin.copy(placeSearch = search)) }
     }
 
     // ------------------------------------------------------------------------- find my watch (v1.53.0, B13)

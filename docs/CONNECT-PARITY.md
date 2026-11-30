@@ -31,7 +31,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 |---|---|---|---|
 | **Spelernaam op het muziekscherm** | `MusicControlEntityUpdate`, entiteit *player*, attribuut *name* | Was er niet; sinds v1.52.0 gaat de naam mee | Gedaan (v1.52.0), op de fenix 8 te bevestigen |
 | Shuffle en herhalen op het muziekscherm | entiteit *queue*, attributen *shuffle* en *repeat* | De negen opdrachten die het horloge kent (`MusicCommand`) bevatten geen shuffle of herhalen, en Android laat een andere app niet vertellen of die staat | Nee: er is geen draad voor |
-| Weer waar het horloge geen plek noemt | horloge noemt zijn plek, of Connect geeft de plek van de telefoon | Nu schrijft het logboek *zonder plek* en stuurt de telefoon niets | Open: eerst een echte weervraag van de fenix 8 zien |
+| Weer waar het horloge geen plek noemt | horloge noemt zijn plek, of Connect geeft de plek van de telefoon | Sinds v1.56.0 gebruikt de telefoon een plek die je zelf koos (zoeken op naam onder *Weer op het horloge*); zonder keuze schrijft het logboek nog steeds *zonder plek* en stuurt de telefoon niets. De gps van de telefoon is het niet: dat vraagt locatietoestemming | Gedaan (v1.56.0), op de fenix 8 te bevestigen; de gps-plek blijft open (keuze van Stefan) |
 | Weerwaarschuwingen | WEATHER_ALERT 5015 | Open-Meteo geeft ze niet in het gratis antwoord | Nee |
 | Plek van de telefoon naar het horloge (gps van de telefoon) | protobuf locatiedienst (`onSetGpsLocation`) | Vraagt locatietoestemming en stuurt een plek over Bluetooth; nu antwoordt de app *geen plek* | Open: eerst privacykeuze van Stefan |
 | Wekkers naar het horloge | FIT-instellingen (`FitAlarmSettings`) | Schrijft in de instellingen van het horloge: een fout kan ze onbruikbaar maken | Later, met een echt horloge erbij |
@@ -47,5 +47,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 - **Bijna alles in de eerste tabel is af.** Wat er mist is geen verbinding, maar bevestiging op het echte horloge.
 - De twee kleine bouwsels uit deze lijst zijn af: spelernaam (v1.52.0) en zoek mijn horloge (v1.53.0). Routes over
   Bluetooth (v1.54.0) is het eerste bestand dat de app naar het horloge stuurt; trainingen (v1.55.0) namen dezelfde weg.
+- Weer waar het horloge geen plek noemt is sinds v1.56.0 te vullen met een plek die je zelf kiest.
 - De rest wacht op een gegeven van Stefan: wat de fenix 8 bij een weervraag doet (het logboek met regels die met
-  `weather:` beginnen), of de telefoonplek naar het horloge mag, en of wekkers naar het horloge de moeite zijn.
+  `weather:` beginnen; staat er *the watch named no place*, dan helpt de gekozen plek), of de telefoonplek naar het horloge
+  mag, en of wekkers naar het horloge de moeite zijn.

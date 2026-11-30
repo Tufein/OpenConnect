@@ -1283,7 +1283,7 @@
     <string name="privacy_host_claude">Claude (api.anthropic.com): een korte samenvatting van je cijfers en activiteitsnamen, nooit je route, en wat je aan de coach typt, als je een Claude-sleutel toevoegt.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): hetzelfde, als je een Gemini-sleutel toevoegt.</string>
     <string name="privacy_host_github">GitHub (api.github.com, github.com): de updater vraagt de nieuwste release op en haalt hem binnen. Er gaat niets over jou mee, maar GitHub ziet je netwerkadres, zoals elke website.</string>
-    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com): alleen als het horloge om weer vraagt en de schakelaar aan staat. Het krijgt de plek die het horloge noemt, afgerond op ongeveer een kilometer, en niets anders: geen account, geen sleutel. Open-Meteo ziet je netwerkadres, zoals elke website.</string>
+    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, en geocoding-api.open-meteo.com voor het zoeken van een plaats): alleen als het horloge om weer vraagt en de schakelaar aan staat, en alleen als je een plaats zoekt. Het weer opzoeken krijgt de plek die het horloge noemt, of die je koos, afgerond op ongeveer een kilometer, en niets anders. Het zoeken krijgt de naam die je typte en de taal van de app. Geen account, geen sleutel. Open-Meteo ziet je netwerkadres, zoals elke website.</string>
     <string name="about_privacy_statement">Lees de volledige privacyverklaring</string>
 
     <!-- Notifications on the watch (v1.0.0-rc.3) -->
@@ -1871,6 +1871,16 @@
     <string name="watch_weather">Weer op het horloge</string>
     <string name="watch_weather_note">De weerwidget van het horloge krijgt het weer voor de plek die het horloge zelf noemt (op een kilometer nauwkeurig), opgezocht vanaf deze telefoon bij Open-Meteo, waarvoor je geen account nodig hebt. Er gaat verder niets over jou mee. Werkt vanaf de volgende verbinding. Nog niet op een echt horloge geprobeerd.</string>
     <string name="watch_weather_none">Er is nog geen weer naar het horloge gestuurd. Open na het verbinden de weerwidget op het horloge.</string>
+    <string name="watch_weather_place_title">Plek voor het weer</string>
+    <string name="watch_weather_place_none">Geen plek gekozen. Noemt het horloge zelf geen plek (bijvoorbeeld zonder gps-bepaling), dan krijgt het geen weer.</string>
+    <string name="watch_weather_place_saved">Gekozen plek: %1$s. Alleen gebruikt als het horloge zelf geen plek noemt.</string>
+    <string name="watch_weather_place_label">Zoek een plaats</string>
+    <string name="watch_weather_place_search">Zoeken</string>
+    <string name="watch_weather_place_searching">Zoeken…</string>
+    <string name="watch_weather_place_failed">Zoeken lukte niet. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="watch_weather_place_empty">Geen plaats gevonden met die naam.</string>
+    <string name="watch_weather_place_pick">Kies een plaats. Alleen de naam die je typte ging naar Open-Meteo.</string>
+    <string name="watch_weather_place_forget">Gekozen plek vergeten</string>
     <string name="watch_find_my_watch">Zoek mijn horloge</string>
     <string name="watch_find_my_watch_stop">Stop met zoeken</string>
     <string name="watch_find_my_watch_asking">Het horloge wordt gevraagd te piepen…</string>

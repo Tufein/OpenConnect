@@ -1279,7 +1279,7 @@
     <string name="privacy_host_claude">Claude (api.anthropic.com) : un court résumé de vos chiffres et des noms d\'activités, jamais votre parcours, ainsi que ce que vous écrivez au coach, lorsque vous ajoutez une clé Claude.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com) : la même chose, lorsque vous ajoutez une clé Gemini.</string>
     <string name="privacy_host_github">GitHub (api.github.com, github.com) : le module de mise à jour demande la dernière version et la télécharge. Il n\'envoie rien sur vous, mais GitHub voit votre adresse réseau, comme n\'importe quel site web.</string>
-    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com) : seulement quand la montre demande la météo et que l’interrupteur est activé. Il reçoit le lieu indiqué par la montre, arrondi à environ un kilomètre, et rien d’autre : pas de compte, pas de clé. Open-Meteo voit votre adresse réseau, comme n’importe quel site web.</string>
+    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, et geocoding-api.open-meteo.com pour la recherche d’un lieu) : seulement quand la montre demande la météo et que l’interrupteur est activé, et seulement quand vous cherchez un lieu. La recherche de météo reçoit le lieu indiqué par la montre, ou celui que vous avez choisi, arrondi à environ un kilomètre, et rien d’autre. La recherche d’un lieu reçoit le nom saisi et la langue de l’appli. Pas de compte, pas de clé. Open-Meteo voit votre adresse réseau, comme n’importe quel site web.</string>
     <string name="about_privacy_statement">Lire la déclaration de confidentialité complète</string>
 
     <!-- Notifications on the watch (v1.0.0-rc.3) -->
@@ -1880,6 +1880,16 @@
     <string name="watch_weather">Météo sur la montre</string>
     <string name="watch_weather_note">Le widget météo de la montre reçoit la météo du lieu que la montre indique elle-même (à un kilomètre près), demandée depuis ce téléphone à Open-Meteo, qui n’a pas besoin de compte. Rien d’autre sur vous n’est envoyé. S’applique à la prochaine connexion. Pas encore essayé sur une vraie montre.</string>
     <string name="watch_weather_none">Aucune météo n’a encore été envoyée à la montre. Après la connexion, ouvrez le widget météo sur la montre.</string>
+    <string name="watch_weather_place_title">Lieu pour la météo</string>
+    <string name="watch_weather_place_none">Aucun lieu choisi. Si la montre n’indique pas de lieu (par exemple sans position), elle ne reçoit pas de météo.</string>
+    <string name="watch_weather_place_saved">Lieu choisi : %1$s. Utilisé seulement quand la montre n’indique pas de lieu.</string>
+    <string name="watch_weather_place_label">Chercher un lieu</string>
+    <string name="watch_weather_place_search">Chercher</string>
+    <string name="watch_weather_place_searching">Recherche…</string>
+    <string name="watch_weather_place_failed">La recherche a échoué. Vérifiez votre connexion et réessayez.</string>
+    <string name="watch_weather_place_empty">Aucun lieu trouvé sous ce nom.</string>
+    <string name="watch_weather_place_pick">Choisissez un lieu. Seul le nom saisi a été envoyé à Open-Meteo.</string>
+    <string name="watch_weather_place_forget">Oublier le lieu choisi</string>
     <string name="watch_find_my_watch">Trouver ma montre</string>
     <string name="watch_find_my_watch_stop">Arrêter la recherche</string>
     <string name="watch_find_my_watch_asking">On demande à la montre de sonner…</string>

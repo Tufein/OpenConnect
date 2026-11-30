@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.56.0: een plek voor het weer
+
+Het weer op je horloge (v1.51.0) werkt zolang het horloge zelf zegt voor welke plek het weer wil. Een horloge dat geen positie heeft bepaald, bijvoorbeeld net aangezet of binnen, vraagt soms zonder plek, en dan stuurde de telefoon niets: de weerwidget bleef leeg. Nu kun je een plek kiezen die de telefoon in dat geval gebruikt. Onder *Weer op het horloge* zoek je een plaats op naam, tik je er een …
+
+[Release notes](docs/releases/v1.56.0.md)
+
 ## v1.55.0: trainingen naar het horloge, zonder kabel
 
 De geplande lopen van de komende 7 dagen en de trainingen die je zelf in de app maakte gaan nu ook over Bluetooth naar het horloge, als dezelfde trainingsbestanden die al via USB gingen (v0.26.0). Het is de tweede reis over de weg die v1.54.0 aanlegde voor routes: één verbinding, bestand na bestand, met één voortgangsbalk. Gebouwd op de uploadmotor van v1.54.0 en getest tegen een nagemaakt …

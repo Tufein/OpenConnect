@@ -8,7 +8,9 @@
 package nl.tufein.openconnect.core.watch.ble
 
 import nl.tufein.openconnect.core.weather.Weather
+import nl.tufein.openconnect.core.weather.WeatherPlace
 import nl.tufein.openconnect.core.weather.WeatherResult
+import nl.tufein.openconnect.core.weather.WeatherService
 import nl.tufein.openconnect.core.weather.WeatherWords
 import java.time.Instant
 import java.time.ZoneId
@@ -157,6 +159,14 @@ class GarminBleSession(
      */
     @Volatile
     var weather: PhoneWeather? = null
+
+    /**
+     * v1.56.0 (B14): the place the person chose in the app, for a weather question in which the watch names none (a watch
+     * without a position fix asks like that). Asked at every question, so a new choice counts at once. The default
+     * answers null, which keeps v1.55.0: no place, no weather. A place the watch names always wins.
+     */
+    @Volatile
+    var weatherPlace: () -> WeatherPlace? = { null }
 
     /** The words a weather description is written in (the app gives the phone's language). */
     @Volatile
@@ -936,12 +946,21 @@ class GarminBleSession(
         log("weather: the watch asks (format ${request.format}, ${request.hours} hours, ${if (request.hasPlace) "with a place" else "without a place"})")
         val latitude = request.latitude
         val longitude = request.longitude
-        if (!request.hasPlace || latitude == null || longitude == null) {
+        val named = if (request.hasPlace && latitude != null && longitude != null) latitude to longitude else null
+        val place = named ?: chosenPlace()
+        if (place == null) {
             log("weather: the watch named no place, so there is nothing to look up")
             return
         }
-        runOnWeatherWorker { pushWeather(provider, latitude, longitude) }
+        if (named == null) log("weather: the watch named no place; the place chosen in the app is used")
+        runOnWeatherWorker { pushWeather(provider, place.first, place.second) }
     }
+
+    /** The place the person chose, as latitude and longitude, or null when there is none or it is not a place. Never logged. */
+    private fun chosenPlace(): Pair<Double, Double>? =
+        runCatching { weatherPlace() }.getOrNull()
+            ?.takeIf { WeatherService.valid(it.latitude, it.longitude) }
+            ?.let { it.latitude to it.longitude }
 
     private fun runOnWeatherWorker(task: () -> Unit) {
         try {
@@ -1019,10 +1038,13 @@ class GarminBleSession(
         try {
             val latitude = question.latitude
             val longitude = question.longitude
-            if (!question.hasPlace || latitude == null || longitude == null) {
+            val named = if (question.hasPlace && latitude != null && longitude != null) latitude to longitude else null
+            val place = named ?: chosenPlace()
+            if (place == null) {
                 log("weather: $where names no place; the watch hears \"timed out\"")
             } else {
-                when (val result = provider.get(latitude, longitude)) {
+                if (named == null) log("weather: $where names no place; the place chosen in the app is used")
+                when (val result = provider.get(place.first, place.second)) {
                     is WeatherResult.Failed -> log("weather: none for $where (${result.why.name.lowercase()}); the watch hears \"timed out\"")
                     is WeatherResult.Got -> {
                         val body = GarminWeatherHttp.body(question, result.weather, weatherWords)

@@ -16,6 +16,7 @@ import nl.tufein.openconnect.core.weather.Sky
 import nl.tufein.openconnect.core.weather.Weather
 import nl.tufein.openconnect.core.weather.WeatherFailure
 import nl.tufein.openconnect.core.weather.WeatherFixtures
+import nl.tufein.openconnect.core.weather.WeatherPlace
 import nl.tufein.openconnect.core.weather.WeatherResult
 import nl.tufein.openconnect.core.weather.WeatherService
 import nl.tufein.openconnect.core.weather.WeatherWords
@@ -558,6 +559,44 @@ class GarminWeatherHttpTest {
         question(49, rawQuestion(v2Current))
         val json = Json.parseToJsonElement(String(smartField(answerTo(49), 2, 6, 3).data!!)).jsonObject
         assertEquals(WeatherWords.DUTCH.of(Sky.OVERCAST), json.getValue("description").jsonPrimitive.content)
+        session.close()
+    }
+
+    // ------------------------------------------------------------------------------ v1.56.0 (B14): a place the person chose
+
+    @Test
+    fun `a question without a place gets the weather of the place the person chose`() {
+        val asked = CopyOnWriteArrayList<Pair<Double, Double>>()
+        val session = connect({ lat, lon -> asked += lat to lon; got() })
+        session.weatherPlace = { WeatherPlace("Utrecht", "Nederland", 52.09, 5.12) }
+        question(50, rawQuestion("https://api.gcs.garmin.com/weather/v2/current"))
+        assertEquals(100L, smartField(answerTo(50), 2, 6, 1).value, "answered, not timed out")
+        assertEquals(listOf(52.09 to 5.12), asked.toList())
+        assertTrue(log.any { it == "weather: api.gcs.garmin.com/weather/v2/current names no place; the place chosen in the app is used" }, log.toString())
+        assertTrue(log.none { "52.09" in it || "5.12" in it || "Utrecht" in it }, "the log never says where the person is: $log")
+
+        // the place in the question still wins, and a question for another host is still not ours
+        question(51, rawQuestion(v2Current))
+        assertEquals(100L, smartField(answerTo(51), 2, 6, 1).value)
+        assertEquals(52.37 to 4.9, asked.last())
+        question(52, rawQuestion("https://example.org/weather/v2/current?lat=52&lon=5"))
+        assertEquals(200L, smartField(answerTo(52), 2, 6, 1).value, "another host: timed out")
+        assertEquals(2, asked.size)
+        session.close()
+    }
+
+    @Test
+    fun `a chosen place that is no place leaves a question without a place timed out`() {
+        val calls = AtomicInteger()
+        val session = connect({ _, _ -> calls.incrementAndGet(); got() })
+        session.weatherPlace = { WeatherPlace("Null island", "", 0.0, 0.0) }
+        question(53, rawQuestion("https://api.gcs.garmin.com/weather/v2/current"))
+        assertEquals(200L, smartField(answerTo(53), 2, 6, 1).value)
+        session.weatherPlace = { error("settings are gone") }
+        question(54, rawQuestion("https://api.gcs.garmin.com/weather/v2/current"))
+        assertEquals(200L, smartField(answerTo(54), 2, 6, 1).value)
+        assertEquals(0, calls.get())
+        assertEquals(2, log.count { it == "weather: api.gcs.garmin.com/weather/v2/current names no place; the watch hears \"timed out\"" })
         session.close()
     }
 }
