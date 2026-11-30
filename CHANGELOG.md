@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.58.0: meer live waarden
+
+Garmin Connect laat naast de stappen ook de calorieën, de verdiepingen, de Body Battery en de ademhaling meelopen; Cercis kreeg die tot nu toe alleen mee met de synchronisatie, uren later. Op de horlogekaart staat nu onder *Live stappen* een tweede schakelaar, *Meer live waarden*. Staat hij aan en is het horloge verbonden, dan laat de app per waarde één regel zien, met het tijdstip waarop de …
+
+[Release notes](docs/releases/v1.58.0.md)
+
 ## v1.57.0: live stappen
 
 Garmin Connect laat de stappenteller meelopen terwijl je loopt; Cercis kreeg de stappen tot nu toe alleen mee met de synchronisatie, uren later. Nu staat er op de horlogekaart een schakelaar *Live stappen*. Staat hij aan en is het horloge verbonden, dan laat de app onder de schakelaar zien hoeveel stappen het horloge vandaag telde, van welk doel, en hoe laat de telefoon het hoorde. Het horloge …

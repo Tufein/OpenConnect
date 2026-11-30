@@ -96,6 +96,9 @@ fun AppViewModel.setGarminWeather(on: Boolean) = container.watch.setGarminWeathe
 /** v1.57.0: the steps the watch counts today, live on the watch card; needs no permission and nothing leaves the phone. */
 fun AppViewModel.setGarminLiveSteps(on: Boolean) = container.watch.setGarminLiveSteps(on)
 
+/** v1.58.0: calories, floors, Body Battery and breathing, live on the watch card; needs no permission and nothing leaves the phone. */
+fun AppViewModel.setGarminLiveStats(on: Boolean) = container.watch.setGarminLiveStats(on)
+
 /** v1.56.0 (B14): the place for the weather when the watch names none: search by name, choose from the answers, forget. */
 fun AppViewModel.searchWeatherPlace(query: String) = container.watch.searchWeatherPlace(query)
 

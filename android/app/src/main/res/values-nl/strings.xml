@@ -1895,6 +1895,15 @@
     <string name="watch_live_steps_none">Nog geen stappen ontvangen. Ze verschijnen zodra het horloge verbonden is en een stap heeft geteld.</string>
     <string name="watch_live_steps_last">Stappen vandaag: %1$s van %2$s, om %3$s</string>
     <string name="watch_live_steps_last_plain">Stappen vandaag: %1$s, om %2$s</string>
+    <string name="watch_live_stats">Meer live waarden</string>
+    <string name="watch_live_stats_note">Zolang het horloge verbonden is, laten de regels onder deze schakelaar de calorieën van vandaag, de verdiepingen, de Body Battery-lading en de ademhaling zien die het horloge doorgeeft, zoals de Garmin Connect-app. De waarden worden alleen van het horloge gelezen en in het geheugen gehouden: ze worden niet opgeslagen en gaan nergens heen. Werkt vanaf de volgende verbinding. Een waarde verschijnt alleen als je horloge hem geeft. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="watch_live_stats_none">Nog niets ontvangen. De waarden verschijnen zodra het horloge verbonden is en iets te melden heeft.</string>
+    <string name="watch_live_stats_calories">Calorieën vandaag: %1$s kcal, waarvan %2$s actief, om %3$s</string>
+    <string name="watch_live_stats_calories_plain">Calorieën vandaag: %1$s kcal, om %2$s</string>
+    <string name="watch_live_stats_floors">Verdiepingen vandaag: %1$s op, %2$s af, doel %3$s op, om %4$s</string>
+    <string name="watch_live_stats_floors_plain">Verdiepingen vandaag: %1$s op, %2$s af, om %3$s</string>
+    <string name="watch_live_stats_battery">Body Battery: %1$s%%, om %2$s</string>
+    <string name="watch_live_stats_breathing">Ademhaling: %1$s per minuut, om %2$s</string>
     <string name="privacy_subject_weather">Weer op het horloge</string>
     <string name="sleep_regularity_line">Regelmaat %1$d van 100: %2$s. Meestal in slaap rond %3$s en op rond %4$s (%5$d paren van dagen).</string>
     <string name="sleep_regularity_regular">regelmatig</string>

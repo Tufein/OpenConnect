@@ -102,6 +102,13 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   count is a plain field of `SettingsStore.garminBle`, so it lives in memory only and never reaches the settings file or the
   database; the Watch card shows it with the time it was heard. Like music and weather, the switch takes effect at the next
   connection, and switching it off forgets the count at once.
+- *More live values* (since v1.58.0, off by default, apart from *Live steps*) works the same way for four more services
+  of the same multi-link link: calories (8: total and active, two unsigned 32-bit numbers), floors (9: climbed, descended
+  and the climbing goal, three unsigned 16-bit numbers), Body Battery (20: one byte, 127 means not known) and breathing (21:
+  one signed byte, below zero means not known). `core/watch/ble/GarminLiveStats.kt` reads the packets as Gadgetbridge does and
+  drops what no body can have; `GarminBleSession` registers each service once the handshake is done and only when the app
+  asks, and a refusal of one service costs nothing for the others. The newest of each value (`LiveStats`, each with its own
+  time) is a plain field of `SettingsStore.garminBle`: memory only, forgotten at once when the switch goes off.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

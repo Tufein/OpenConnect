@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.57.0.** **New in v1.57.0:** live steps: with the new *Live steps* switch on the Watch card, the steps your watch
+> **Status: v1.58.0.** **New in v1.58.0:** more live values: with the new *More live values* switch on the Watch card, the
+> calories burnt today, the floors climbed, the Body Battery charge and the breathing rate your watch reports show up live
+> while the watch is connected; they only come in from the watch, stay in memory and go nowhere, the switch is off until you
+> turn it on, and a value only appears if your watch gives it; not yet seen on a real fenix 8
+> ([release notes](docs/releases/v1.58.0.md)). **Since v1.57.0:** live steps: with the new *Live steps* switch on the Watch card, the steps your watch
 > has counted today (and its goal) show up live while the watch is connected, as in Garmin Connect; the count only comes in
 > from the watch, stays in memory and goes nowhere, and the switch is off until you turn it on; not yet seen on a real
 > fenix 8 ([release notes](docs/releases/v1.57.0.md)). **Since v1.56.0:** a place for the weather: under *Weather on the watch* you can search a place by

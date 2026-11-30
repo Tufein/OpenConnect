@@ -49,6 +49,8 @@ class FakeGarminWatch(
     private val uploadStartOffset: Int = 0,
     /** v1.57.0: the watch says no (status 2) to the real-time steps service, as a model without it would. */
     private val refuseSteps: Boolean = false,
+    /** v1.58.0: the real-time services (see GarminLiveStats.SERVICES) this watch says no to, as a model without them would. */
+    private val refuseStats: Set<Int> = emptySet(),
 ) {
     lateinit var phone: GarminBleSession
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "fake-watch").apply { isDaemon = true } }
@@ -107,6 +109,11 @@ class FakeGarminWatch(
     @Volatile var stepsHandle = 0
         private set
     val stepsRegistrations = java.util.concurrent.atomic.AtomicInteger()
+
+    /** v1.58.0: the handle the watch gave each calories, floors, Body Battery and breathing service (service to handle), and how often each was registered. */
+    val statHandles = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+    val statRegistrations = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicInteger>()
+
     /** A fenix 8 ignores service registrations before it has sent its configuration. */
     private val configurationSent = AtomicBoolean(false)
     var heartRateSubscribed = false
@@ -190,6 +197,17 @@ class FakeGarminWatch(
                     toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(0); put(stepsHandle.toByte()); put(0) })
                     return
                 }
+                if (service in GarminLiveStats.SERVICES) {
+                    statRegistrations.getOrPut(service) { java.util.concurrent.atomic.AtomicInteger() }.incrementAndGet()
+                    if (service in refuseStats || !configurationSent.get()) {
+                        toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(2) })
+                        return
+                    }
+                    val granted = 0x04 + GarminLiveStats.SERVICES.indexOf(service)
+                    statHandles[service] = granted
+                    toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(0); put(granted.toByte()); put(0) })
+                    return
+                }
                 if (service == MultiLink.SERVICE_REALTIME_HR) {
                     if (!configurationSent.get()) {
                         toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(1) })
@@ -231,6 +249,18 @@ class FakeGarminWatch(
         val routing = stepsHandle
         if (routing == 0) return
         toPhone(byteArrayOf(routing.toByte()) + payload)
+    }
+
+    /** The bytes the watch sends on the handle of one of the calories, floors, Body Battery or breathing services (nothing if it has none). */
+    fun sendStat(service: Int, payload: ByteArray) {
+        val routing = statHandles[service] ?: return
+        toPhone(byteArrayOf(routing.toByte()) + payload)
+    }
+
+    /** The watch closes the handle of one of those services (the answer it gives to a close request), as it does when it stops a service by itself. */
+    fun closeStat(service: Int) {
+        val routing = statHandles[service] ?: return
+        toPhone(managementAnswer(3, MultiLink.CLIENT_ID) { putShort(service.toShort()); put(routing.toByte()) })
     }
 
     /** One real-time heart-rate sample, as the watch sends it on its service handle. */

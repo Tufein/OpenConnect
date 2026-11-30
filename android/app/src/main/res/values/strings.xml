@@ -1907,6 +1907,15 @@
     <string name="watch_live_steps_none">No steps received yet. They appear after the watch has connected and counted a step.</string>
     <string name="watch_live_steps_last">Steps today: %1$s of %2$s, at %3$s</string>
     <string name="watch_live_steps_last_plain">Steps today: %1$s, at %2$s</string>
+    <string name="watch_live_stats">More live values</string>
+    <string name="watch_live_stats_note">While the watch is connected, the lines under this switch show the calories burnt today, the floors climbed, the Body Battery charge and the breathing rate the watch reports, as the Garmin Connect app does. The values are only read from the watch and kept in memory: they are not saved and go nowhere. Takes effect at the next connection. A value only appears if your watch offers it. Not tried on a real watch yet.</string>
+    <string name="watch_live_stats_none">Nothing received yet. Values appear after the watch has connected and has something to report.</string>
+    <string name="watch_live_stats_calories">Calories today: %1$s kcal, of which %2$s active, at %3$s</string>
+    <string name="watch_live_stats_calories_plain">Calories today: %1$s kcal, at %2$s</string>
+    <string name="watch_live_stats_floors">Floors today: %1$s up, %2$s down, goal %3$s up, at %4$s</string>
+    <string name="watch_live_stats_floors_plain">Floors today: %1$s up, %2$s down, at %3$s</string>
+    <string name="watch_live_stats_battery">Body Battery: %1$s%%, at %2$s</string>
+    <string name="watch_live_stats_breathing">Breathing: %1$s per minute, at %2$s</string>
     <string name="privacy_subject_weather">Weather on the watch</string>
     <!-- v1.46.0 D3 sleep regularity -->
     <string name="sleep_regularity_line">Regularity %1$d of 100: %2$s. Usually asleep around %3$s and up around %4$s (%5$d pairs of days).</string>

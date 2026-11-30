@@ -1895,6 +1895,15 @@
     <string name="watch_live_steps_none">Noch keine Schritte empfangen. Sie erscheinen, sobald die Uhr verbunden ist und einen Schritt gezählt hat.</string>
     <string name="watch_live_steps_last">Schritte heute: %1$s von %2$s, um %3$s</string>
     <string name="watch_live_steps_last_plain">Schritte heute: %1$s, um %2$s</string>
+    <string name="watch_live_stats">Weitere Live-Werte</string>
+    <string name="watch_live_stats_note">Solange die Uhr verbunden ist, zeigen die Zeilen unter diesem Schalter die heute verbrannten Kalorien, die Stockwerke, die Body-Battery-Ladung und die Atemfrequenz, die die Uhr meldet, wie die Garmin-Connect-App. Die Werte werden nur von der Uhr gelesen und im Speicher gehalten: Sie werden nicht gespeichert und gehen nirgendwohin. Gilt ab der nächsten Verbindung. Ein Wert erscheint nur, wenn deine Uhr ihn liefert. Noch nicht auf einer echten Uhr ausprobiert.</string>
+    <string name="watch_live_stats_none">Noch nichts empfangen. Die Werte erscheinen, sobald die Uhr verbunden ist und etwas zu melden hat.</string>
+    <string name="watch_live_stats_calories">Kalorien heute: %1$s kcal, davon %2$s aktiv, um %3$s</string>
+    <string name="watch_live_stats_calories_plain">Kalorien heute: %1$s kcal, um %2$s</string>
+    <string name="watch_live_stats_floors">Stockwerke heute: %1$s hoch, %2$s runter, Ziel %3$s hoch, um %4$s</string>
+    <string name="watch_live_stats_floors_plain">Stockwerke heute: %1$s hoch, %2$s runter, um %3$s</string>
+    <string name="watch_live_stats_battery">Body Battery: %1$s%%, um %2$s</string>
+    <string name="watch_live_stats_breathing">Atmung: %1$s pro Minute, um %2$s</string>
     <string name="privacy_subject_weather">Wetter auf der Uhr</string>
     <string name="sleep_regularity_line">Regelmäßigkeit %1$d von 100: %2$s. Meist eingeschlafen gegen %3$s und wach gegen %4$s (%5$d Tagespaare).</string>
     <string name="sleep_regularity_regular">regelmäßig</string>
