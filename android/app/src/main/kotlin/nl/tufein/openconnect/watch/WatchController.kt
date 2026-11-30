@@ -53,6 +53,20 @@ data class FindTimings(val answerMs: Long = 15_000, val ringMs: Long = 65_000, v
 /** Why "find my watch" did not make the watch ring. */
 enum class FindFailure { CANNOT_CONNECT, NO_ANSWER, REFUSED }
 
+/** v1.60.0 (B20): why the list of Connect IQ apps did not come. */
+enum class AppsFailure { CANNOT_CONNECT, NO_ANSWER, UNREADABLE, BUSY }
+
+/**
+ * v1.60.0 (B20): the Connect IQ apps on the current watch, once asked: [listing] with the moment it came, or why it did not.
+ * Kept in memory only; a failure leaves the last list in place.
+ */
+data class WatchAppsUi(
+    val asking: Boolean = false,
+    val listing: nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing? = null,
+    val atMillis: Long? = null,
+    val failure: AppsFailure? = null,
+)
+
 /** The Bluetooth sync with a Garmin watch: looking for watches, the one remembered, and how far a connection is. */
 data class GarminBleUi(
     val searching: Boolean = false,
@@ -91,6 +105,8 @@ data class GarminBleUi(
     /** v1.53.0 (B13): the phone asked the current watch to ring. */
     val finding: WatchFinding = WatchFinding.IDLE,
     val findFailure: FindFailure? = null,
+    /** v1.60.0 (B20): the Connect IQ apps on the current watch (memory only). */
+    val apps: WatchAppsUi = WatchAppsUi(),
 )
 
 /** v1.56.0 (B14): a search for the place that the weather on the watch is for, when the watch names none. */
@@ -342,7 +358,8 @@ class WatchController(
 
     /** Pairs if needed, connects and copies what is new on the watch, like a USB sync. */
     fun syncGarmin(watch: GarminBleWatch) {
-        if (synchronized(lock) { sendingFiles }) return // v1.54.0: files are going to the watch over the link it has room for
+        // v1.54.0: files are going to the watch over the link it has room for; v1.60.0: or the list of apps is asked
+        if (synchronized(lock) { sendingFiles || askingApps }) return
         stopFindGarmin()
         startSync(watch.name, SyncFailure.NO_FILES, SyncSource.GARMIN_BLE, refreshAfter = false) {
             val opened = garminBle.open(watch) { step -> _state.update { it.copy(garmin = it.garmin.copy(step = step)) } }
@@ -473,6 +490,59 @@ class WatchController(
     /** True while [sendFiles] holds the link (guarded by [lock]); a sync, a find-my-watch round and a second send wait for it. */
     private var sendingFiles = false
 
+    /** v1.60.0: true while [listWatchApps] waits for the watch (guarded by [lock]). */
+    private var askingApps = false
+
+    /**
+     * v1.60.0 (B20): asks the current watch which Connect IQ apps it has (over the notification connection when one is open,
+     * otherwise over a connection of its own). One question at a time, and none while files are sent or the watch is asked
+     * to ring: the watch has room for one phone. Only asks; nothing on the watch changes.
+     */
+    fun listWatchApps() {
+        val watch = _state.value.garmin.remembered ?: return
+        val busy = synchronized(lock) {
+            if (askingApps) return
+            val busy = sendingFiles || finding != null || _state.value.sync is SyncStatus.Running
+            if (!busy) askingApps = true
+            busy
+        }
+        if (busy) {
+            _state.update { it.copy(garmin = it.garmin.copy(apps = it.garmin.apps.copy(failure = AppsFailure.BUSY))) }
+            return
+        }
+        _state.update { it.copy(garmin = it.garmin.copy(apps = it.garmin.apps.copy(asking = true, failure = null))) }
+        scope.launch {
+            var listing: nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing? = null
+            var failure: AppsFailure? = null
+            try {
+                listing = garminBle.installedApps(
+                    watch,
+                    onStep = { step -> _state.update { it.copy(garmin = it.garmin.copy(step = step)) } },
+                )
+            } catch (e: CancellationException) {
+                synchronized(lock) { askingApps = false }
+                _state.update { it.copy(garmin = it.garmin.copy(step = null, apps = it.garmin.apps.copy(asking = false))) }
+                throw e
+            } catch (e: WatchAppsException) {
+                failure = if (e.unreadable) AppsFailure.UNREADABLE else AppsFailure.NO_ANSWER
+            } catch (e: Exception) {
+                // a link that failed in a way it did not foresee still ends as a message, never as a crash
+                failure = AppsFailure.CANNOT_CONNECT
+            }
+            synchronized(lock) { askingApps = false }
+            _state.update { s ->
+                // the person may have switched watches meanwhile: a list belongs to the watch it came from
+                if (s.garmin.remembered?.address != watch.address) {
+                    s.copy(garmin = s.garmin.copy(step = null, apps = WatchAppsUi()))
+                } else if (listing != null) {
+                    s.copy(garmin = s.garmin.copy(step = null, apps = WatchAppsUi(listing = listing, atMillis = now().toEpochMilli())))
+                } else {
+                    s.copy(garmin = s.garmin.copy(step = null, apps = s.garmin.apps.copy(asking = false, failure = failure)))
+                }
+            }
+        }
+    }
+
     /**
      * v1.54.0 (B15): puts [files] on the remembered Garmin watch over Bluetooth (a course, a workout), one after the other.
      * [onProgress] gets the percentage of all the bytes the watch has confirmed. One send at a time, and none while a sync or a
@@ -482,7 +552,7 @@ class WatchController(
         val watch = _state.value.garmin.remembered ?: return SendOutcome.NoWatch
         if (files.isEmpty()) return SendOutcome.Done(UploadReport.NOTHING)
         synchronized(lock) {
-            if (sendingFiles || finding != null || _state.value.sync is SyncStatus.Running) return SendOutcome.Busy
+            if (sendingFiles || askingApps || finding != null || _state.value.sync is SyncStatus.Running) return SendOutcome.Busy
             sendingFiles = true
         }
         try {
@@ -513,7 +583,7 @@ class WatchController(
         val watch = _state.value.garmin.remembered ?: return
         val round = Finding()
         synchronized(lock) {
-            if (finding != null || sendingFiles) return
+            if (finding != null || sendingFiles || askingApps) return
             finding = round
         }
         _state.update { it.copy(garmin = it.garmin.copy(finding = WatchFinding.ASKING, findFailure = null)) }
@@ -598,7 +668,7 @@ class WatchController(
     suspend fun syncGarminInBackground(): BleBackgroundOutcome {
         val watch = garminMemory.load()
         if (!garminOptions.background || watch == null) return BleBackgroundOutcome.SKIPPED
-        if (_state.value.sync is SyncStatus.Running || synchronized(lock) { sendingFiles }) return BleBackgroundOutcome.SKIPPED
+        if (_state.value.sync is SyncStatus.Running || synchronized(lock) { sendingFiles || askingApps }) return BleBackgroundOutcome.SKIPPED
         _state.update { it.copy(sync = SyncStatus.Running(watch.name, 0, 0, ""), syncSource = SyncSource.GARMIN_BLE) }
         val result = withContext(io) { runSync(SyncFailure.NO_FILES) { garminBle.open(watch.copy(paired = true)) } }
         publish(SyncSource.GARMIN_BLE, result, refreshAfter = false)
@@ -620,7 +690,8 @@ class WatchController(
         val next = others.firstOrNull()
         garminMemory.save(next)
         garminMemory.saveOthers(others.drop(1))
-        _state.update { it.copy(garmin = it.garmin.copy(remembered = next, others = others.drop(1))) }
+        // a question still on its way keeps the button waiting; its answer is dropped, since it belongs to the watch before
+        _state.update { it.copy(garmin = it.garmin.copy(remembered = next, others = others.drop(1), apps = WatchAppsUi(asking = it.garmin.apps.asking))) }
         onWatchChanged(before, next)
     }
 
@@ -646,7 +717,10 @@ class WatchController(
             .take(GarminWatchMemory.MAX_OTHERS)
         garminMemory.save(watch)
         garminMemory.saveOthers(others)
-        _state.update { it.copy(garmin = it.garmin.copy(remembered = watch, others = others)) }
+        _state.update {
+            val apps = if (before?.address != watch.address) WatchAppsUi(asking = it.garmin.apps.asking) else it.garmin.apps
+            it.copy(garmin = it.garmin.copy(remembered = watch, others = others, apps = apps))
+        }
         if (before?.address != watch.address) onWatchChanged(before, watch)
     }
 

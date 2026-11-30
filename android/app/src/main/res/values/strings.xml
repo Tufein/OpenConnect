@@ -1941,6 +1941,42 @@
     <string name="watch_check_f_body_battery">Live Body Battery</string>
     <string name="watch_check_f_breathing">Live breathing</string>
     <string name="watch_check_f_upload">Routes and workouts over Bluetooth</string>
+    <string name="watch_check_f_connect_iq">Connect IQ apps on the watch</string>
+    <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
+    <string name="watch_apps_title">Connect IQ apps on the watch</string>
+    <string name="watch_apps_note">Which Connect IQ apps, watch faces, widgets, data fields and music providers are on %1$s, as Garmin Connect lists them. The phone only asks: nothing on the watch changes, and the list is kept in memory only.</string>
+    <string name="watch_apps_no_watch">Sync your watch over Bluetooth first; then the phone can ask it which apps it has.</string>
+    <string name="watch_apps_list">Show the apps</string>
+    <string name="watch_apps_again">Ask again</string>
+    <string name="watch_apps_asking">Asking the watch…</string>
+    <string name="watch_apps_cannot">Could not connect to the watch. Is it near, with Bluetooth on?</string>
+    <string name="watch_apps_no_answer">The watch did not answer. Try again; if it stays silent, this watch may not give its list.</string>
+    <string name="watch_apps_unreadable">The watch answered, but the answer could not be read.</string>
+    <string name="watch_apps_busy">The watch is busy with a sync, a send or find my watch; try again in a moment.</string>
+    <string name="watch_apps_free_space">%1$s free</string>
+    <string name="watch_apps_asked_at">asked at %1$s</string>
+    <string name="watch_apps_none">No Connect IQ apps on this watch yet.</string>
+    <string name="watch_apps_kind_face">Watch faces (%1$d)</string>
+    <string name="watch_apps_kind_app">Apps (%1$d)</string>
+    <string name="watch_apps_kind_activity">Activities (%1$d)</string>
+    <string name="watch_apps_kind_widget">Widgets and glances (%1$d)</string>
+    <string name="watch_apps_kind_field">Data fields (%1$d)</string>
+    <string name="watch_apps_kind_music">Music (%1$d)</string>
+    <string name="watch_apps_kind_other">Other (%1$d)</string>
+    <string name="watch_apps_version">version %1$d</string>
+    <string name="watch_apps_favorite">favourite</string>
+    <string name="watch_apps_off">switched off</string>
+    <string name="watch_apps_nameless">(no name)</string>
+    <string name="watch_apps_show_own">Show the watch\'s own too</string>
+    <string name="watch_apps_hide_own">Only the Connect IQ apps</string>
+    <plurals name="watch_apps_free_slots">
+        <item quantity="one">room for %1$d more app</item>
+        <item quantity="other">room for %1$d more apps</item>
+    </plurals>
+    <plurals name="watch_apps_own">
+        <item quantity="one">Plus %1$d of the watch\'s own apps and activities.</item>
+        <item quantity="other">Plus %1$d of the watch\'s own apps and activities.</item>
+    </plurals>
     <string name="privacy_subject_weather">Weather on the watch</string>
     <!-- v1.46.0 D3 sleep regularity -->
     <string name="sleep_regularity_line">Regularity %1$d of 100: %2$s. Usually asleep around %3$s and up around %4$s (%5$d pairs of days).</string>

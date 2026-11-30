@@ -12,6 +12,9 @@ class WatchLinkException(val reason: Reason, message: String? = null) : Exceptio
     enum class Reason { NOT_FOUND, NO_PERMISSION, CANNOT_OPEN, NOT_PAIRED }
 }
 
+/** v1.60.0 (B20): the connection was there, but the list of apps did not come: no answer in time, or one that could not be read. */
+class WatchAppsException(val unreadable: Boolean, message: String) : Exception(message)
+
 /** An open connection to a watch: read through [source], then [close] to let the USB device go. */
 class OpenedWatch(val source: WatchSource, private val onClose: () -> Unit) : AutoCloseable {
     override fun close() = onClose()
@@ -138,6 +141,18 @@ interface GarminBleLink {
         onProgress: (percent: Int) -> Unit = {},
         onStep: (GarminStep) -> Unit = {},
     ): UploadReport = throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Sending files to the watch is not available")
+
+    /**
+     * v1.60.0 (B20): the Connect IQ apps, watch faces, widgets, data fields and music providers on the watch, asked over the
+     * notification connection when one is open and over a connection of its own otherwise (let go once the answer is in).
+     * Only asks: nothing on the watch changes. Throws [WatchLinkException] when no connection could be made, and
+     * [WatchAppsException] when the watch did not answer or its answer could not be read.
+     */
+    suspend fun installedApps(
+        watch: GarminBleWatch,
+        onStep: (GarminStep) -> Unit = {},
+    ): nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing =
+        throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The list of apps is not available")
 
     /**
      * Streams the watch's own heart rate over Garmin's Bluetooth connection, without the watch's "broadcast heart

@@ -1929,6 +1929,42 @@
     <string name="watch_check_f_body_battery">Live Body Battery</string>
     <string name="watch_check_f_breathing">Live ademhaling</string>
     <string name="watch_check_f_upload">Routes en trainingen via Bluetooth</string>
+    <string name="watch_check_f_connect_iq">Connect IQ-apps op het horloge</string>
+    <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
+    <string name="watch_apps_title">Connect IQ-apps op het horloge</string>
+    <string name="watch_apps_note">Welke Connect IQ-apps, wijzerplaten, widgets, gegevensvelden en muziekaanbieders er op %1$s staan, zoals Garmin Connect ze toont. De telefoon vraagt het alleen: op het horloge verandert niets, en de lijst blijft alleen in het geheugen.</string>
+    <string name="watch_apps_no_watch">Synchroniseer je horloge eerst via Bluetooth; dan kan de telefoon vragen welke apps erop staan.</string>
+    <string name="watch_apps_list">Toon de apps</string>
+    <string name="watch_apps_again">Opnieuw vragen</string>
+    <string name="watch_apps_asking">Het horloge wordt gevraagd…</string>
+    <string name="watch_apps_cannot">Geen verbinding met het horloge. Is het dichtbij, met Bluetooth aan?</string>
+    <string name="watch_apps_no_answer">Het horloge gaf geen antwoord. Probeer het opnieuw; blijft het stil, dan geeft dit horloge zijn lijst misschien niet.</string>
+    <string name="watch_apps_unreadable">Het horloge antwoordde, maar het antwoord kon niet gelezen worden.</string>
+    <string name="watch_apps_busy">Het horloge is bezig met een synchronisatie, een verzending of zoek mijn horloge; probeer het zo opnieuw.</string>
+    <string name="watch_apps_free_space">%1$s vrij</string>
+    <string name="watch_apps_asked_at">gevraagd om %1$s</string>
+    <string name="watch_apps_none">Nog geen Connect IQ-apps op dit horloge.</string>
+    <string name="watch_apps_kind_face">Wijzerplaten (%1$d)</string>
+    <string name="watch_apps_kind_app">Apps (%1$d)</string>
+    <string name="watch_apps_kind_activity">Activiteiten (%1$d)</string>
+    <string name="watch_apps_kind_widget">Widgets en glances (%1$d)</string>
+    <string name="watch_apps_kind_field">Gegevensvelden (%1$d)</string>
+    <string name="watch_apps_kind_music">Muziek (%1$d)</string>
+    <string name="watch_apps_kind_other">Overig (%1$d)</string>
+    <string name="watch_apps_version">versie %1$d</string>
+    <string name="watch_apps_favorite">favoriet</string>
+    <string name="watch_apps_off">uitgeschakeld</string>
+    <string name="watch_apps_nameless">(geen naam)</string>
+    <string name="watch_apps_show_own">Toon ook die van het horloge zelf</string>
+    <string name="watch_apps_hide_own">Alleen de Connect IQ-apps</string>
+    <plurals name="watch_apps_free_slots">
+        <item quantity="one">plaats voor nog %1$d app</item>
+        <item quantity="other">plaats voor nog %1$d apps</item>
+    </plurals>
+    <plurals name="watch_apps_own">
+        <item quantity="one">Plus %1$d eigen app of activiteit van het horloge.</item>
+        <item quantity="other">Plus %1$d eigen apps en activiteiten van het horloge.</item>
+    </plurals>
     <string name="privacy_subject_weather">Weer op het horloge</string>
     <string name="sleep_regularity_line">Regelmaat %1$d van 100: %2$s. Meestal in slaap rond %3$s en op rond %4$s (%5$d paren van dagen).</string>
     <string name="sleep_regularity_regular">regelmatig</string>

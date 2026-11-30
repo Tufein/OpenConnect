@@ -90,6 +90,9 @@ fun AppViewModel.findMyWatch() = container.watch.findMyWatch()
 
 fun AppViewModel.stopFindMyWatch() = container.watch.stopFindMyWatch()
 
+/** v1.60.0 (B20): asks the current watch which Connect IQ apps it has. */
+fun AppViewModel.listWatchApps() = container.watch.listWatchApps()
+
 /** v1.51.0: the weather for the watch's weather widget, looked up on the phone (Open-Meteo); needs no permission, the watch names the place. */
 fun AppViewModel.setGarminWeather(on: Boolean) = container.watch.setGarminWeather(on)
 

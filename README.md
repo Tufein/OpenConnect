@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.59.0.** **New in v1.59.0:** a watch check: a folded *Watch check* card on the Watch screen lists, for each of
+> **Status: v1.60.0.** **New in v1.60.0:** the Connect IQ apps on your watch: a folded *Connect IQ apps on the watch* card on
+> the Watch screen asks the watch over Bluetooth which watch faces, apps, activities, widgets, data fields and music providers
+> it holds, with their version and size and the free space, grouped as Garmin Connect shows them; the watch's own built-in apps
+> are counted and shown on request; only reading (nothing is deleted, started or installed), the list stays in memory and the
+> log only counts the apps; not yet seen on a real fenix 8 ([release notes](docs/releases/v1.60.0.md)). **Since v1.59.0:** a watch check: a folded *Watch check* card on the Watch screen lists, for each of
 > the app's watch features (notifications, calendar, music, weather, find my phone and find my watch, the live values, routes
 > and workouts over Bluetooth), whether your watch really took part, how far it got and when, read from what the Bluetooth
 > side already writes down; *Copy the check* puts the list on the clipboard to send, and it holds only the watch's model and

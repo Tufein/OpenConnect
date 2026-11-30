@@ -1938,6 +1938,44 @@
     <string name="watch_check_f_body_battery">Body Battery en direct</string>
     <string name="watch_check_f_breathing">Respiration en direct</string>
     <string name="watch_check_f_upload">Parcours et entraînements par Bluetooth</string>
+    <string name="watch_check_f_connect_iq">Applications Connect IQ sur la montre</string>
+    <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
+    <string name="watch_apps_title">Applications Connect IQ sur la montre</string>
+    <string name="watch_apps_note">Les applications Connect IQ, cadrans, widgets, champs de données et fournisseurs de musique présents sur %1$s, comme Garmin Connect les affiche. Le téléphone ne fait que demander : rien ne change sur la montre, et la liste reste uniquement en mémoire.</string>
+    <string name="watch_apps_no_watch">Synchronisez d’abord votre montre par Bluetooth ; le téléphone pourra ensuite lui demander ses applications.</string>
+    <string name="watch_apps_list">Afficher les applications</string>
+    <string name="watch_apps_again">Demander à nouveau</string>
+    <string name="watch_apps_asking">Question posée à la montre…</string>
+    <string name="watch_apps_cannot">Impossible de se connecter à la montre. Est-elle à proximité, avec le Bluetooth activé ?</string>
+    <string name="watch_apps_no_answer">La montre n’a pas répondu. Réessayez ; si elle reste muette, cette montre ne donne peut-être pas sa liste.</string>
+    <string name="watch_apps_unreadable">La montre a répondu, mais la réponse n’a pas pu être lue.</string>
+    <string name="watch_apps_busy">La montre est occupée par une synchronisation, un envoi ou « Trouver ma montre » ; réessayez dans un instant.</string>
+    <string name="watch_apps_free_space">%1$s libres</string>
+    <string name="watch_apps_asked_at">demandé à %1$s</string>
+    <string name="watch_apps_none">Aucune application Connect IQ sur cette montre pour l’instant.</string>
+    <string name="watch_apps_kind_face">Cadrans (%1$d)</string>
+    <string name="watch_apps_kind_app">Applications (%1$d)</string>
+    <string name="watch_apps_kind_activity">Activités (%1$d)</string>
+    <string name="watch_apps_kind_widget">Widgets et aperçus (%1$d)</string>
+    <string name="watch_apps_kind_field">Champs de données (%1$d)</string>
+    <string name="watch_apps_kind_music">Musique (%1$d)</string>
+    <string name="watch_apps_kind_other">Autres (%1$d)</string>
+    <string name="watch_apps_version">version %1$d</string>
+    <string name="watch_apps_favorite">favori</string>
+    <string name="watch_apps_off">désactivée</string>
+    <string name="watch_apps_nameless">(sans nom)</string>
+    <string name="watch_apps_show_own">Afficher aussi celles de la montre</string>
+    <string name="watch_apps_hide_own">Seulement les applications Connect IQ</string>
+    <plurals name="watch_apps_free_slots">
+        <item quantity="one">place pour encore %1$d application</item>
+        <item quantity="many">place pour encore %1$d applications</item>
+        <item quantity="other">place pour encore %1$d applications</item>
+    </plurals>
+    <plurals name="watch_apps_own">
+        <item quantity="one">Plus %1$d application ou activité propre à la montre.</item>
+        <item quantity="many">Plus %1$d applications et activités propres à la montre.</item>
+        <item quantity="other">Plus %1$d applications et activités propres à la montre.</item>
+    </plurals>
     <string name="privacy_subject_weather">Météo sur la montre</string>
     <string name="sleep_regularity_line">Régularité %1$d sur 100 : %2$s. Endormi en général vers %3$s et levé vers %4$s (%5$d paires de jours).</string>
     <string name="sleep_regularity_regular">régulière</string>
