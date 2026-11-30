@@ -78,6 +78,8 @@ data class Activity(
     val poolLengthM: Double? = null,
     /** v1.67.0 (C7): the lengths of a pool swim, rests at the wall included, as the watch recorded them; empty for anything else. */
     val lengths: List<SwimLength> = emptyList(),
+    /** v1.68.0: the laps as the watch recorded them (lap button, auto lap, workout steps); empty when it wrote only one. */
+    val laps: List<WatchLap> = emptyList(),
 ) {
     val avgSpeedMps: Double?
         get() = if (durationS <= 0 || distanceM <= 0) null else distanceM / durationS

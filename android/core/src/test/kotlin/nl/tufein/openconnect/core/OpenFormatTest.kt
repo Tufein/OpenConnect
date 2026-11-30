@@ -35,6 +35,10 @@ class OpenFormatTest {
                 sets = listOf(StrengthSet(Instant.parse("2026-06-10T06:00:00Z"), 45.0, reps = 10, weightKg = 60.0, exercise = ExerciseCategory.SQUAT)),
                 poolLengthM = 25.0,
                 lengths = listOf(SwimLength(Instant.parse("2026-06-10T06:00:00Z"), 31.0, strokes = 16, stroke = SwimStroke.FREESTYLE)),
+                laps = listOf(
+                    WatchLap(Instant.parse("2026-06-10T06:00:00Z"), 900.0, 2500.0, avgHr = 140, intensity = LapIntensity.WARMUP),
+                    WatchLap(Instant.parse("2026-06-10T06:15:00Z"), 900.5, 2500.25, avgHr = 160, avgPower = 280, ascentM = 31, intensity = LapIntensity.ACTIVE),
+                ),
                 track = listOf(
                     TrackPoint(Instant.parse("2026-06-10T06:00:00Z"), 52.1, 5.1, 10.5, 120, 80, 200, 0.0),
                     TrackPoint(Instant.parse("2026-06-10T06:00:01Z"), 52.1001, 5.1001, 10.6, 121, 81, 201, 3.2),

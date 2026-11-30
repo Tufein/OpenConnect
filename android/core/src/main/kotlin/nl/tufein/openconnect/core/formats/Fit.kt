@@ -7,6 +7,8 @@ import nl.tufein.openconnect.core.StrengthSet
 import nl.tufein.openconnect.core.StrengthSets
 import nl.tufein.openconnect.core.SwimLength
 import nl.tufein.openconnect.core.Swimming
+import nl.tufein.openconnect.core.WatchLap
+import nl.tufein.openconnect.core.WatchLaps
 import nl.tufein.openconnect.core.TrainingEffects
 import nl.tufein.openconnect.core.FitStep
 import nl.tufein.openconnect.core.clampInt
@@ -72,6 +74,8 @@ internal object Fit {
     private val LAP = listOf(
         FieldDef(254, UINT16), FieldDef(253, UINT32), FieldDef(2, UINT32), FieldDef(7, UINT32),
         FieldDef(8, UINT32), FieldDef(9, UINT32), FieldDef(0, ENUM), FieldDef(1, ENUM),
+        // v1.68.0: average heart rate, average power, ascent and intensity of a lap the watch recorded
+        FieldDef(15, UINT8), FieldDef(19, UINT16), FieldDef(21, UINT16), FieldDef(23, ENUM),
     )
     private val SESSION = listOf(
         FieldDef(254, UINT16), FieldDef(253, UINT32), FieldDef(2, UINT32), FieldDef(7, UINT32),
@@ -229,7 +233,35 @@ internal object Fit {
         }
 
         w.define(2, 19, LAP)
-        w.data(2, LAP, listOf(0, endTs, startTs, elapsedMs, elapsedMs, distanceCm, 9, 1))
+        val laps = activity.laps.take(WatchLaps.MAX_LAPS)
+        if (laps.isEmpty()) {
+            // one lap for the whole activity, as before
+            w.data(2, LAP, listOf(0, endTs, startTs, elapsedMs, elapsedMs, distanceCm, 9, 1, null, null, null, null))
+        } else {
+            // v1.68.0: the watch's own laps, each with its own time and values
+            laps.forEachIndexed { i, l ->
+                val lapStart = l.start?.let { fitTs(it) }
+                val ms = WatchLaps.duration(l.durationS)?.let { Math.rint(it * 1000).toLong() }
+                w.data(
+                    2,
+                    LAP,
+                    listOf(
+                        i.toLong(),
+                        lapStart?.let { it + (ms ?: 0L) / 1000 },
+                        lapStart,
+                        ms,
+                        ms,
+                        WatchLaps.distance(l.distanceM)?.let { Math.rint(it * 100).toLong() },
+                        9,
+                        1,
+                        WatchLaps.heartRate(l.avgHr)?.toLong(),
+                        WatchLaps.power(l.avgPower)?.toLong(),
+                        WatchLaps.ascent(l.ascentM)?.toLong(),
+                        l.intensity?.fit?.toLong(),
+                    ),
+                )
+            }
+        }
 
         w.define(3, 18, SESSION)
         w.data(
@@ -364,6 +396,7 @@ internal object Fit {
     private const val SESSION_MSG = 18
     private const val SET_MSG = 225
     private const val LENGTH_MSG = 101
+    private const val LAP_MSG = 19
     /** file_id: manufacturer and product, which name the device that wrote the file. */
     private val FILE_ID_FIELDS = setOf(1, 2)
     private val RECORD_FIELDS = setOf(253, 0, 1, 2, 78, 3, 4, 5, 7)
@@ -375,12 +408,16 @@ internal object Fit {
     /** v1.67.0 (C7): `length` 253 timestamp, 2 start_time, 3 elapsed and 4 timer time, 5 strokes, 7 stroke, 12 length_type. */
     private val LENGTH_FIELDS = setOf(253, 2, 3, 4, 5, 7, 12)
 
+    /** v1.68.0: `lap` 253 timestamp, 2 start, 7 elapsed and 8 timer time, 9 distance, 15 heart rate, 19 power, 21 ascent, 23 intensity. */
+    private val LAP_FIELDS = setOf(253, 2, 7, 8, 9, 15, 19, 21, 23)
+
     fun parse(data: ByteArray): Activity {
         val track = ArrayList<TrackPoint>()
         var session: Map<Int, Long>? = null
         var device: String? = null
         val sets = ArrayList<StrengthSet>()
         val lengths = ArrayList<SwimLength>()
+        val laps = ArrayList<WatchLap>()
 
         FitReader.read(
             data,
@@ -391,6 +428,7 @@ internal object Fit {
                     SESSION_MSG -> SESSION_FIELDS
                     SET_MSG -> SET_FIELDS
                     LENGTH_MSG -> LENGTH_FIELDS
+                    LAP_MSG -> LAP_FIELDS
                     else -> null
                 }
             },
@@ -441,6 +479,14 @@ internal object Fit {
                         timerMs = ms, strokes = v[5], stroke = v[7], lengthType = v[12],
                     )?.let { lengths += it }
                 }
+                LAP_MSG -> if (laps.size < WatchLaps.MAX_LAPS) {
+                    val ms = v[8] ?: v[7]
+                    val start = v[2] ?: v[253]?.let { end -> end - (ms ?: 0L) / 1000 }
+                    WatchLaps.fromFit(
+                        start = start?.let { Instant.ofEpochSecond(it + FIT_EPOCH_OFFSET) },
+                        timerMs = ms, distanceCm = v[9], avgHr = v[15], avgPower = v[19], ascent = v[21], intensity = v[23],
+                    )?.let { laps += it }
+                }
                 SESSION_MSG -> if (session == null) {
                     // the session's own timestamp (when it ended) comes along, for a session that lacks its start time
                     session = (SESSION_FIELDS + FitReader.FIELD_TIMESTAMP).mapNotNull { num -> v[num]?.let { num to it } }.toMap()
@@ -458,7 +504,10 @@ internal object Fit {
             ?: track.firstOrNull()?.time
             ?: s?.get(FitReader.FIELD_TIMESTAMP)?.let { end -> Instant.ofEpochSecond(end + FIT_EPOCH_OFFSET - (s[7] ?: 0L) / 1000) }
             ?: throw NoActivityData("FIT session has no start time and no track points")
-        var activity = Activity(id = "pending", source = "import", startTime = start, track = track, deviceName = device, sets = sets, lengths = lengths)
+        var activity = Activity(
+            id = "pending", source = "import", startTime = start, track = track, deviceName = device, sets = sets, lengths = lengths,
+            laps = WatchLaps.kept(laps),
+        )
         if (s != null) {
             val timer = s[8]?.takeIf { it != 0L } ?: s[7] ?: 0L
             activity = activity.copy(

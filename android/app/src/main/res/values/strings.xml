@@ -968,6 +968,19 @@
     <string name="stroke_im">Individual medley</string>
     <string name="stroke_im_by_round">Medley by round</string>
     <string name="stroke_rimo">Reverse medley</string>
+    <string name="laps_title">Laps</string>
+    <plurals name="laps_summary">
+        <item quantity="one">%1$d lap as your watch recorded it</item>
+        <item quantity="other">%1$d laps as your watch recorded them</item>
+    </plurals>
+    <string name="lap_active">Active</string>
+    <string name="lap_rest">Rest</string>
+    <string name="lap_warmup">Warm-up</string>
+    <string name="lap_cooldown">Cool-down</string>
+    <string name="lap_recovery">Recovery</string>
+    <string name="lap_interval">Interval</string>
+    <string name="lap_other">Other</string>
+    <string name="laps_note">A lap ends where you pressed the lap button, where auto lap ended it, or at the next step of a workout. The time is the timer’s: a pause does not count.</string>
     <string name="zones_table_title">Zone limits</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d to %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s: %3$d bpm and up</string>

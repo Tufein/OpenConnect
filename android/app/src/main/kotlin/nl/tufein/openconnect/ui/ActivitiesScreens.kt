@@ -366,6 +366,7 @@ fun ActivityDetailScreen(
                 FoldableCard("activity-splits", stringResource(R.string.splits)) { LapTable(state.laps) }
             }
         }
+        if (hasWatchLaps(activity)) item { WatchLapsCard(activity) }
         state.form?.takeIf { it.hasGap || it.avgSpm != null }?.let { form -> item { RunningFormCard(form) } }
         state.intervals?.let { intervals -> item { IntervalsCard(intervals) } }
         if (state.splitsBest != null || state.splitsPrevious != null) item { SplitCompareCard(state.splitsBest, state.splitsPrevious) }
