@@ -33,6 +33,8 @@ class OpenFormatTest {
                 avgHr = 150, maxHr = 175, calories = 420, deviceName = "fenix 8",
                 aerobicEffect = 3.2, anaerobicEffect = 1.1, perceivedEffort = 7, feel = 75, trainingLoad = 144.0,
                 sets = listOf(StrengthSet(Instant.parse("2026-06-10T06:00:00Z"), 45.0, reps = 10, weightKg = 60.0, exercise = ExerciseCategory.SQUAT)),
+                poolLengthM = 25.0,
+                lengths = listOf(SwimLength(Instant.parse("2026-06-10T06:00:00Z"), 31.0, strokes = 16, stroke = SwimStroke.FREESTYLE)),
                 track = listOf(
                     TrackPoint(Instant.parse("2026-06-10T06:00:00Z"), 52.1, 5.1, 10.5, 120, 80, 200, 0.0),
                     TrackPoint(Instant.parse("2026-06-10T06:00:01Z"), 52.1001, 5.1001, 10.6, 121, 81, 201, 3.2),

@@ -944,6 +944,30 @@
     <string name="exercise_tire">Tyre</string>
     <string name="exercise_run_indoor">Indoor run</string>
     <string name="exercise_bike_outdoor">Outdoor bike</string>
+    <string name="swim_title">Lengths</string>
+    <plurals name="swim_lengths">
+        <item quantity="one">%1$d length</item>
+        <item quantity="other">%1$d lengths</item>
+    </plurals>
+    <string name="swim_pool">%1$s m pool</string>
+    <string name="swim_metres">%1$s m</string>
+    <string name="swim_swolf">SWOLF %1$d</string>
+    <plurals name="swim_strokes">
+        <item quantity="one">%1$d stroke per length</item>
+        <item quantity="other">%1$d strokes per length</item>
+    </plurals>
+    <string name="swim_pace">%1$s per 100 m</string>
+    <string name="swim_note">SWOLF is the seconds plus the strokes of one length, averaged over the lengths you swam: the lower, the more efficiently you swim. A rest at the wall does not count as a length.</string>
+    <string name="stroke_unknown">Swim</string>
+    <string name="stroke_freestyle">Freestyle</string>
+    <string name="stroke_backstroke">Backstroke</string>
+    <string name="stroke_breaststroke">Breaststroke</string>
+    <string name="stroke_butterfly">Butterfly</string>
+    <string name="stroke_drill">Drill</string>
+    <string name="stroke_mixed">Mixed</string>
+    <string name="stroke_im">Individual medley</string>
+    <string name="stroke_im_by_round">Medley by round</string>
+    <string name="stroke_rimo">Reverse medley</string>
     <string name="zones_table_title">Zone limits</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d to %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s: %3$d bpm and up</string>

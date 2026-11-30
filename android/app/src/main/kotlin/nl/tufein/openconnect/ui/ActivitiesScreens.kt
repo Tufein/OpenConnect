@@ -345,6 +345,7 @@ fun ActivityDetailScreen(
         // v1.65.0 (B2): what the watch worked out and what was answered on it
         if (hasTrainingEffect(activity)) item { TrainingEffectCard(activity) }
         if (activity.sets.isNotEmpty()) item { StrengthSetsCard(activity.sets) }
+        if (activity.lengths.isNotEmpty()) item { SwimLengthsCard(activity.lengths, activity.poolLengthM) }
         state.paceZones?.let { times -> state.paceThreshold?.let { pace -> item { ActivityPaceZonesCard(times, pace) } } }
         if (state.shoeChoices.isNotEmpty()) item { ActivityShoesCard(state, onShoe) }
         val ele = activity.track.map { it.ele }

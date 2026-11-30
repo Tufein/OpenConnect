@@ -941,6 +941,30 @@
     <string name="exercise_tire">Reifen</string>
     <string name="exercise_run_indoor">Laufen drinnen</string>
     <string name="exercise_bike_outdoor">Radfahren draußen</string>
+    <string name="swim_title">Bahnen</string>
+    <plurals name="swim_lengths">
+        <item quantity="one">%1$d Bahn</item>
+        <item quantity="other">%1$d Bahnen</item>
+    </plurals>
+    <string name="swim_pool">%1$s-m-Becken</string>
+    <string name="swim_metres">%1$s m</string>
+    <string name="swim_swolf">SWOLF %1$d</string>
+    <plurals name="swim_strokes">
+        <item quantity="one">%1$d Zug pro Bahn</item>
+        <item quantity="other">%1$d Züge pro Bahn</item>
+    </plurals>
+    <string name="swim_pace">%1$s pro 100 m</string>
+    <string name="swim_note">SWOLF ist die Zeit in Sekunden plus die Züge einer Bahn, gemittelt über die Bahnen, die du geschwommen bist: je niedriger, desto effizienter schwimmst du. Eine Pause am Beckenrand zählt nicht als Bahn.</string>
+    <string name="stroke_unknown">Schwimmen</string>
+    <string name="stroke_freestyle">Freistil</string>
+    <string name="stroke_backstroke">Rücken</string>
+    <string name="stroke_breaststroke">Brust</string>
+    <string name="stroke_butterfly">Schmetterling</string>
+    <string name="stroke_drill">Technikübung</string>
+    <string name="stroke_mixed">Gemischt</string>
+    <string name="stroke_im">Lagen</string>
+    <string name="stroke_im_by_round">Lagen pro Runde</string>
+    <string name="stroke_rimo">Lagen rückwärts</string>
     <string name="zones_table_title">Zonengrenzen</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d bis %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s: ab %3$d bpm</string>

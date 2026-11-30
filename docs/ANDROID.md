@@ -152,6 +152,10 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
 - A strength workout lists its sets (since v1.66.0): `Fit.kt` reads the FIT `set` messages (225) into `Activity.sets`
   (`StrengthSets.fromFit`, at most 500), schema 12 keeps them as JSON in a `sets` column of `activities` and `trash`
   (read only for one activity, like the track), and `StrengthSetsCard` shows them with the totals.
+- A pool swim lists its lengths (since v1.67.0): `Fit.kt` reads the FIT `length` messages (101) into `Activity.lengths`
+  (`Swimming.fromFit`, at most 2000) and the session's pool length (field 44) into `Activity.poolLengthM`; schema 13 keeps
+  them in the columns `lengths` (JSON, read only for one activity) and `pool_m` of `activities` and `trash`, and
+  `SwimLengthsCard` shows them per interval between two rests, with SWOLF, strokes per length and pace per 100 m.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

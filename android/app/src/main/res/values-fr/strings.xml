@@ -944,6 +944,32 @@
     <string name="exercise_tire">Pneu</string>
     <string name="exercise_run_indoor">Course en salle</string>
     <string name="exercise_bike_outdoor">Vélo en extérieur</string>
+    <string name="swim_title">Longueurs</string>
+    <plurals name="swim_lengths">
+        <item quantity="one">%1$d longueur</item>
+        <item quantity="many">%1$d longueurs</item>
+        <item quantity="other">%1$d longueurs</item>
+    </plurals>
+    <string name="swim_pool">bassin de %1$s m</string>
+    <string name="swim_metres">%1$s m</string>
+    <string name="swim_swolf">SWOLF %1$d</string>
+    <plurals name="swim_strokes">
+        <item quantity="one">%1$d mouvement par longueur</item>
+        <item quantity="many">%1$d mouvements par longueur</item>
+        <item quantity="other">%1$d mouvements par longueur</item>
+    </plurals>
+    <string name="swim_pace">%1$s aux 100 m</string>
+    <string name="swim_note">Le SWOLF additionne les secondes et les mouvements d’une longueur, en moyenne sur les longueurs nagées : plus il est bas, plus vous nagez efficacement. Une pause au bord ne compte pas comme une longueur.</string>
+    <string name="stroke_unknown">Nage</string>
+    <string name="stroke_freestyle">Nage libre</string>
+    <string name="stroke_backstroke">Dos</string>
+    <string name="stroke_breaststroke">Brasse</string>
+    <string name="stroke_butterfly">Papillon</string>
+    <string name="stroke_drill">Éducatif</string>
+    <string name="stroke_mixed">Mixte</string>
+    <string name="stroke_im">4 nages</string>
+    <string name="stroke_im_by_round">4 nages par tour</string>
+    <string name="stroke_rimo">4 nages inversé</string>
     <string name="zones_table_title">Limites des zones</string>
     <string name="zones_range">Zone %1$d, %2$s : de %3$d à %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s : %3$d bpm et plus</string>

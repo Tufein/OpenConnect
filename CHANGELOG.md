@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.67.0: banen zwemmen
+
+Garmin Connect toont bij een zwembadtraining elke baan die je horloge telde, in intervallen tussen twee pauzes: de slag, het aantal banen, de afstand, de tijd, de SWOLF en de rust. Het horloge schrijft die banen in het activiteitsbestand, in een eigen bericht, en de lengte van het bad in de samenvatting. Cercis las dat bestand al, maar sloeg beide over. Nu leest het ze, bewaart het ze en toont …
+
+[Release notes](docs/releases/v1.67.0.md)
+
 ## v1.66.0: sets van een krachttraining
 
 Garmin Connect toont bij een krachttraining elke set die je horloge telde: de oefening, de herhalingen, het gewicht, de tijd en de rust ertussen. Het horloge schrijft die sets in het activiteitsbestand, in een eigen bericht. Cercis las dat bestand al, maar sloeg dat bericht over. Nu leest het de sets, bewaart het ze en toont het ze op een kaart bij de activiteit (C8).

@@ -110,6 +110,9 @@ object ActivityMerge {
             trainingLoad = keep.trainingLoad ?: other.trainingLoad,
             // v1.66.0 (C8): the sets of whichever recording has them
             sets = keep.sets.ifEmpty { other.sets },
+            // v1.67.0 (C7): the pool and the lengths of whichever recording has them
+            poolLengthM = keep.poolLengthM ?: other.poolLengthM,
+            lengths = keep.lengths.ifEmpty { other.lengths },
         )
     }
 
