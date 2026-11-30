@@ -72,6 +72,8 @@ data class Activity(
     val feel: Int? = null,
     /** v1.65.0: the watch's exercise load for this activity (its EPOC estimate, Garmin's "Training Load"); null when none. */
     val trainingLoad: Double? = null,
+    /** v1.66.0 (C8): the sets of a strength workout, rests included, as the watch recorded them; empty for anything else. */
+    val sets: List<StrengthSet> = emptyList(),
 ) {
     val avgSpeedMps: Double?
         get() = if (durationS <= 0 || distanceM <= 0) null else distanceM / durationS
