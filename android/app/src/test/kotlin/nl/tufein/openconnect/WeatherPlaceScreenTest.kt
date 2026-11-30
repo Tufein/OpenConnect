@@ -112,6 +112,8 @@ class WeatherPlaceScreenTest {
         assertTrue(has("Utrecht, Utrecht, Nederland"))
         assertTrue(has("Utrecht, Utah, Verenigde Staten"))
         assertTrue(has("Only the name you typed was sent to Open-Meteo", substring = true))
+        // the second answer sits below the first one; a tap only reaches it once it is scrolled into view
+        rule.onNodeWithTag("watch-weather-place-result-1").performScrollTo()
         rule.onNodeWithTag("watch-weather-place-result-1").performClick()
         rule.waitForIdle()
         assertEquals(listOf(utah), chosen)
