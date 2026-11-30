@@ -179,7 +179,19 @@ interface GarminBleOptions {
      * phone sends nothing, as before). It is the person's own choice, a name and a place rounded to about a kilometre.
      */
     var weatherPlace: nl.tufein.openconnect.core.weather.WeatherPlace?
+
+    /** v1.57.0: the steps the watch counts today are shown live on the watch card while the connection is open. Off until switched on. */
+    var liveSteps: Boolean
+
+    /**
+     * v1.57.0: the last steps the watch reported on the open connection, or null. Health data: it is kept in memory only,
+     * never written to the settings or the database, and it is gone when the app stops.
+     */
+    var lastSteps: LiveSteps?
 }
+
+/** The steps the watch had counted today, the day's goal when the watch said one, and when the phone heard it (milliseconds). */
+data class LiveSteps(val steps: Int, val goal: Int?, val atMillis: Long)
 
 /** What the watch card shows about the last weather sent: whole degrees, the sky's key (see `Sky.key`) and the time in milliseconds. */
 data class LastWeather(val tempC: Int, val skyKey: String?, val atMillis: Long)
@@ -193,6 +205,8 @@ class InMemoryGarminBleOptions(
     override var weather: Boolean = false,
     override var lastWeather: LastWeather? = null,
     override var weatherPlace: nl.tufein.openconnect.core.weather.WeatherPlace? = null,
+    override var liveSteps: Boolean = false,
+    override var lastSteps: LiveSteps? = null,
 ) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */

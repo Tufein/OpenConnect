@@ -23,6 +23,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Trainingen (workouts) naar het horloge | FIT-workout (bestandssoort 128/5), dezelfde bestandsweg als routes | ✅ v0.26.0 (USB), ✅ v1.55.0 (Bluetooth) | nog te bevestigen |
 | Routes naar het horloge | FIT-course; via USB, als bestand en sinds v1.54.0 via Bluetooth (`CREATE_FILE` 5005, `UPLOAD_REQUEST` 5003, `FILE_TRANSFER_DATA` 5004) | ✅ v1.39.0 (USB), ✅ v1.54.0 (Bluetooth) | nog te bevestigen |
 | **Zoek mijn horloge** (vanaf de telefoon) | protobuf `find_my_watch_service` | ✅ v1.53.0 | nog te bevestigen |
+| **Live stappen** (de teller die meeloopt) | multi-link-dienst *realtime steps* (7): het horloge stuurt de stappen van vandaag en het dagdoel zelf zodra de dienst een handvat heeft | ✅ v1.57.0, standaard uit | nog te bevestigen |
 | Live hartslag, meer dan één horloge | GFDI-berichten, per-horloge instellingen | ✅ v0.40.0 (live hartslag), v1.47.0 (meer horloges) | deels |
 
 ## Wat Connect doet en Cercis (nog) niet
@@ -39,7 +40,6 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Telefoongesprekken op het horloge | `CallSpec` (melding met opnemen en weigeren) | Android geeft dit alleen met telefoontoestemming; gesprekken zijn het scherm van de beller zelf (`NotificationRules`) | Nee, bewust |
 | Snelle antwoorden (*canned messages*) | `CannedMessagesSpec` | Vraagt sms-toestemming | Nee, bewust |
 | Navigatie-informatie en klantenkaarten | `onSetNavigationInfo`, `onSetLoyaltyCards` | Weinig gevraagd | Nee |
-| Live stappen | `onEnableRealtimeSteps` | Hartslag live is er; stappen komen mee met de sync | Mogelijk |
 | LiveTrack, satellietgegevens (EPO), spelletjes (*chores*, *coins*) | 5016 tot 5029, 5046 tot 5048, 5060 tot 5066 | Hangen aan Garmins eigen servers en accounts, en niemand heeft erom gevraagd | Nee |
 
 ## Zo lees je dit
@@ -48,6 +48,8 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 - De twee kleine bouwsels uit deze lijst zijn af: spelernaam (v1.52.0) en zoek mijn horloge (v1.53.0). Routes over
   Bluetooth (v1.54.0) is het eerste bestand dat de app naar het horloge stuurt; trainingen (v1.55.0) namen dezelfde weg.
 - Weer waar het horloge geen plek noemt is sinds v1.56.0 te vullen met een plek die je zelf kiest.
+- Live stappen (v1.57.0) volgen de weg van live hartslag: een tweede dienst op dezelfde Bluetooth-verbinding. Het getal
+  blijft in het geheugen en wordt nergens opgeslagen.
 - De rest wacht op een gegeven van Stefan: wat de fenix 8 bij een weervraag doet (het logboek met regels die met
   `weather:` beginnen; staat er *the watch named no place*, dan helpt de gekozen plek), of de telefoonplek naar het horloge
   mag, en of wekkers naar het horloge de moeite zijn.

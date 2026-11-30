@@ -1902,6 +1902,11 @@
     <string name="watch_find_my_watch_refused">The watch said no.</string>
     <string name="watch_weather_last">Last weather sent to the watch: %1$d °C, %2$s, at %3$s</string>
     <string name="watch_weather_last_plain">Last weather sent to the watch: %1$d °C, at %2$s</string>
+    <string name="watch_live_steps">Live steps</string>
+    <string name="watch_live_steps_note">While the watch is connected, the line under this switch shows the steps it has counted today and its goal, as the Garmin Connect app does. The count is only read from the watch and kept in memory: it is not saved and goes nowhere. Takes effect at the next connection. Not tried on a real watch yet.</string>
+    <string name="watch_live_steps_none">No steps received yet. They appear after the watch has connected and counted a step.</string>
+    <string name="watch_live_steps_last">Steps today: %1$s of %2$s, at %3$s</string>
+    <string name="watch_live_steps_last_plain">Steps today: %1$s, at %2$s</string>
     <string name="privacy_subject_weather">Weather on the watch</string>
     <!-- v1.46.0 D3 sleep regularity -->
     <string name="sleep_regularity_line">Regularity %1$d of 100: %2$s. Usually asleep around %3$s and up around %4$s (%5$d pairs of days).</string>

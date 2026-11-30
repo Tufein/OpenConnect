@@ -93,6 +93,9 @@ fun AppViewModel.stopFindMyWatch() = container.watch.stopFindMyWatch()
 /** v1.51.0: the weather for the watch's weather widget, looked up on the phone (Open-Meteo); needs no permission, the watch names the place. */
 fun AppViewModel.setGarminWeather(on: Boolean) = container.watch.setGarminWeather(on)
 
+/** v1.57.0: the steps the watch counts today, live on the watch card; needs no permission and nothing leaves the phone. */
+fun AppViewModel.setGarminLiveSteps(on: Boolean) = container.watch.setGarminLiveSteps(on)
+
 /** v1.56.0 (B14): the place for the weather when the watch names none: search by name, choose from the answers, forget. */
 fun AppViewModel.searchWeatherPlace(query: String) = container.watch.searchWeatherPlace(query)
 

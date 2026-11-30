@@ -79,6 +79,7 @@ fun WatchScreen(
     onGarminCalendar: (Boolean) -> Unit = {},
     onGarminMusic: (Boolean) -> Unit = {},
     onGarminWeather: (Boolean) -> Unit = {},
+    onGarminLiveSteps: (Boolean) -> Unit = {},
     onSearchWeatherPlace: (String) -> Unit = {},
     onChooseWeatherPlace: (nl.tufein.openconnect.core.weather.WeatherPlace) -> Unit = {},
     onForgetWeatherPlace: () -> Unit = {},
@@ -170,6 +171,7 @@ fun WatchScreen(
                     calendarDenied = calendarDenied,
                     onMusic = onGarminMusic,
                     onWeather = onGarminWeather,
+                    onLiveSteps = onGarminLiveSteps,
                     onSearchWeatherPlace = onSearchWeatherPlace,
                     onChooseWeatherPlace = onChooseWeatherPlace,
                     onForgetWeatherPlace = onForgetWeatherPlace,
@@ -549,6 +551,7 @@ private fun GarminBleControls(
     calendarDenied: Boolean = false,
     onMusic: (Boolean) -> Unit = {},
     onWeather: (Boolean) -> Unit = {},
+    onLiveSteps: (Boolean) -> Unit = {},
     onSearchWeatherPlace: (String) -> Unit = {},
     onChooseWeatherPlace: (nl.tufein.openconnect.core.weather.WeatherPlace) -> Unit = {},
     onForgetWeatherPlace: () -> Unit = {},
@@ -678,6 +681,30 @@ private fun GarminBleControls(
             modifier = Modifier.testTag("watch-weather-last"),
         )
         WeatherPlaceBody(g, onSearchWeatherPlace, onChooseWeatherPlace, onForgetWeatherPlace)
+    }
+    // v1.57.0: the steps the watch counts today, live; no permission, and the count stays in memory
+    SwitchRow(checked = g.liveSteps, onCheckedChange = onLiveSteps, modifier = Modifier.testTag("watch-live-steps")) {
+        Text(stringResource(R.string.watch_live_steps), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.watch_live_steps_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (g.liveSteps) {
+        val steps = g.lastSteps
+        Text(
+            if (steps == null) {
+                stringResource(R.string.watch_live_steps_none)
+            } else {
+                val time = android.text.format.DateFormat.getTimeFormat(LocalContext.current).format(java.util.Date(steps.atMillis))
+                val count = java.text.NumberFormat.getIntegerInstance().format(steps.steps)
+                if (steps.goal == null) {
+                    stringResource(R.string.watch_live_steps_last_plain, count, time)
+                } else {
+                    stringResource(R.string.watch_live_steps_last, count, java.text.NumberFormat.getIntegerInstance().format(steps.goal), time)
+                }
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("watch-live-steps-last"),
+        )
     }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }

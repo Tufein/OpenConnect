@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.57.0: live stappen
+
+Garmin Connect laat de stappenteller meelopen terwijl je loopt; Cercis kreeg de stappen tot nu toe alleen mee met de synchronisatie, uren later. Nu staat er op de horlogekaart een schakelaar *Live stappen*. Staat hij aan en is het horloge verbonden, dan laat de app onder de schakelaar zien hoeveel stappen het horloge vandaag telde, van welk doel, en hoe laat de telefoon het hoorde. Het horloge …
+
+[Release notes](docs/releases/v1.57.0.md)
+
 ## v1.56.0: een plek voor het weer
 
 Het weer op je horloge (v1.51.0) werkt zolang het horloge zelf zegt voor welke plek het weer wil. Een horloge dat geen positie heeft bepaald, bijvoorbeeld net aangezet of binnen, vraagt soms zonder plek, en dan stuurde de telefoon niets: de weerwidget bleef leeg. Nu kun je een plek kiezen die de telefoon in dat geval gebruikt. Onder *Weer op het horloge* zoek je een plaats op naam, tik je er een …

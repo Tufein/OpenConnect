@@ -1890,6 +1890,11 @@
     <string name="watch_find_my_watch_refused">Die Uhr hat abgelehnt.</string>
     <string name="watch_weather_last">Zuletzt an die Uhr gesendetes Wetter: %1$d °C, %2$s, um %3$s</string>
     <string name="watch_weather_last_plain">Zuletzt an die Uhr gesendetes Wetter: %1$d °C, um %2$s</string>
+    <string name="watch_live_steps">Live-Schritte</string>
+    <string name="watch_live_steps_note">Solange die Uhr verbunden ist, zeigt die Zeile unter diesem Schalter die Schritte, die sie heute gezählt hat, mit dem Tagesziel, wie die Garmin-Connect-App. Die Zahl wird nur von der Uhr gelesen und im Speicher gehalten: Sie wird nicht gespeichert und geht nirgendwohin. Gilt ab der nächsten Verbindung. Noch nicht auf einer echten Uhr ausprobiert.</string>
+    <string name="watch_live_steps_none">Noch keine Schritte empfangen. Sie erscheinen, sobald die Uhr verbunden ist und einen Schritt gezählt hat.</string>
+    <string name="watch_live_steps_last">Schritte heute: %1$s von %2$s, um %3$s</string>
+    <string name="watch_live_steps_last_plain">Schritte heute: %1$s, um %2$s</string>
     <string name="privacy_subject_weather">Wetter auf der Uhr</string>
     <string name="sleep_regularity_line">Regelmäßigkeit %1$d von 100: %2$s. Meist eingeschlafen gegen %3$s und wach gegen %4$s (%5$d Tagespaare).</string>
     <string name="sleep_regularity_regular">regelmäßig</string>

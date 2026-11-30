@@ -1899,6 +1899,11 @@
     <string name="watch_find_my_watch_refused">La montre a refusé.</string>
     <string name="watch_weather_last">Dernière météo envoyée à la montre : %1$d °C, %2$s, à %3$s</string>
     <string name="watch_weather_last_plain">Dernière météo envoyée à la montre : %1$d °C, à %2$s</string>
+    <string name="watch_live_steps">Pas en direct</string>
+    <string name="watch_live_steps_note">Tant que la montre est connectée, la ligne sous ce bouton montre les pas qu’elle a comptés aujourd’hui, avec l’objectif du jour, comme l’application Garmin Connect. Le nombre est seulement lu depuis la montre et gardé en mémoire : il n’est pas enregistré et ne va nulle part. S’applique à la prochaine connexion. Pas encore essayé sur une vraie montre.</string>
+    <string name="watch_live_steps_none">Aucun pas reçu pour l’instant. Ils apparaissent une fois la montre connectée et un pas compté.</string>
+    <string name="watch_live_steps_last">Pas aujourd’hui : %1$s sur %2$s, à %3$s</string>
+    <string name="watch_live_steps_last_plain">Pas aujourd’hui : %1$s, à %2$s</string>
     <string name="privacy_subject_weather">Météo sur la montre</string>
     <string name="sleep_regularity_line">Régularité %1$d sur 100 : %2$s. Endormi en général vers %3$s et levé vers %4$s (%5$d paires de jours).</string>
     <string name="sleep_regularity_regular">régulière</string>

@@ -1890,6 +1890,11 @@
     <string name="watch_find_my_watch_refused">Het horloge zei nee.</string>
     <string name="watch_weather_last">Laatst naar het horloge gestuurde weer: %1$d °C, %2$s, om %3$s</string>
     <string name="watch_weather_last_plain">Laatst naar het horloge gestuurde weer: %1$d °C, om %2$s</string>
+    <string name="watch_live_steps">Live stappen</string>
+    <string name="watch_live_steps_note">Zolang het horloge verbonden is, laat de regel onder deze schakelaar de stappen zien die het vandaag heeft geteld, met het doel van de dag, zoals de Garmin Connect-app. Het aantal wordt alleen van het horloge gelezen en in het geheugen gehouden: het wordt niet opgeslagen en gaat nergens heen. Werkt vanaf de volgende verbinding. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="watch_live_steps_none">Nog geen stappen ontvangen. Ze verschijnen zodra het horloge verbonden is en een stap heeft geteld.</string>
+    <string name="watch_live_steps_last">Stappen vandaag: %1$s van %2$s, om %3$s</string>
+    <string name="watch_live_steps_last_plain">Stappen vandaag: %1$s, om %2$s</string>
     <string name="privacy_subject_weather">Weer op het horloge</string>
     <string name="sleep_regularity_line">Regelmaat %1$d van 100: %2$s. Meestal in slaap rond %3$s en op rond %4$s (%5$d paren van dagen).</string>
     <string name="sleep_regularity_regular">regelmatig</string>

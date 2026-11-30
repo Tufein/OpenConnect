@@ -47,6 +47,8 @@ class FakeGarminWatch(
     private val ignoreNewFiles: Boolean = false,
     /** The watch wants the upload to start here instead of at the start (a thing it should not do). */
     private val uploadStartOffset: Int = 0,
+    /** v1.57.0: the watch says no (status 2) to the real-time steps service, as a model without it would. */
+    private val refuseSteps: Boolean = false,
 ) {
     lateinit var phone: GarminBleSession
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "fake-watch").apply { isDaemon = true } }
@@ -100,6 +102,11 @@ class FakeGarminWatch(
 
     private var handle = 0
     private var heartRateHandle = 0
+
+    /** v1.57.0: the handle the watch gave its real-time steps service (0: none yet) and how many times the phone registered it. */
+    @Volatile var stepsHandle = 0
+        private set
+    val stepsRegistrations = java.util.concurrent.atomic.AtomicInteger()
     /** A fenix 8 ignores service registrations before it has sent its configuration. */
     private val configurationSent = AtomicBoolean(false)
     var heartRateSubscribed = false
@@ -173,6 +180,16 @@ class FakeGarminWatch(
                     toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(1) })
                     return
                 }
+                if (service == MultiLink.SERVICE_REALTIME_STEPS) {
+                    stepsRegistrations.incrementAndGet()
+                    if (refuseSteps || !configurationSent.get()) {
+                        toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(2) })
+                        return
+                    }
+                    stepsHandle = 0x03
+                    toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(0); put(stepsHandle.toByte()); put(0) })
+                    return
+                }
                 if (service == MultiLink.SERVICE_REALTIME_HR) {
                     if (!configurationSent.get()) {
                         toPhone(managementAnswer(1, client) { putShort(service.toShort()); put(1) })
@@ -198,6 +215,22 @@ class FakeGarminWatch(
         buf.putLong(client)
         buf.body()
         return buf.array().copyOf(buf.position())
+    }
+
+    /** One real-time steps packet, as the watch sends it on its service handle: the steps so far today and the day's goal. */
+    fun sendSteps(steps: Long, goal: Long = 10_000) {
+        val routing = stepsHandle
+        if (routing == 0) return
+        val buf = ByteBuffer.allocate(9).order(ByteOrder.LITTLE_ENDIAN)
+        buf.put(routing.toByte()).putInt(steps.toInt()).putInt(goal.toInt())
+        toPhone(buf.array())
+    }
+
+    /** Whatever bytes after the steps handle, for a packet the phone cannot read. */
+    fun sendStepsRaw(payload: ByteArray) {
+        val routing = stepsHandle
+        if (routing == 0) return
+        toPhone(byteArrayOf(routing.toByte()) + payload)
     }
 
     /** One real-time heart-rate sample, as the watch sends it on its service handle. */
