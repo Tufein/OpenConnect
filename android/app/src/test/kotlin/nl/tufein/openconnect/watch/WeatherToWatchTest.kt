@@ -183,7 +183,7 @@ class WeatherToWatchTest {
     fun atMostFiveAnswersAreShown() {
         val many = (1..9).map { WeatherPlace("P$it", "", 40.0 + it, it.toDouble()) }
         val watch = controller(InMemoryGarminBleOptions()) { many }
-        watch.searchWeatherPlace("P")
+        watch.searchWeatherPlace("Pa")
         assertEquals(many.take(5), (watch.state.value.garmin.placeSearch as PlaceSearchUi.Found).places)
     }
 }

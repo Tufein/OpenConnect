@@ -69,7 +69,7 @@ class PlaceSearchTest {
         assertEquals(emptyList(), search("""{"generationtime_ms":0.6}""").search("Qwxz", "en"))
         assertEquals(emptyList(), search("""{"results":[]}""").search("Qwxz", "en"))
         val many = (1..9).joinToString(",", "{\"results\":[", "]}") { """{"name":"P$it","latitude":${40 + it}.5,"longitude":${it}.5}""" }
-        val places = search(many).search("P", "en")
+        val places = search(many).search("Pa", "en")
         assertEquals(listOf("P1", "P2", "P3", "P4", "P5"), places.map { it.name })
     }
 
@@ -93,7 +93,7 @@ class PlaceSearchTest {
     @Test
     fun `a name that the service sends back too long is cut before it is shown or stored`() {
         val json = """{"results":[{"name":"${"N".repeat(400)}","latitude":52.0,"longitude":5.0,"country":"${"C".repeat(400)}"}]}"""
-        val place = search(json).search("N", "en").single()
+        val place = search(json).search("Nn", "en").single()
         assertTrue(place.name.length <= PlaceSearch.MAX_NAME)
         assertTrue(place.detail.length <= PlaceSearch.MAX_DETAIL)
     }
