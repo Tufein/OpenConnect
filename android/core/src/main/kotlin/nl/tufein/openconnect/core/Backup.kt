@@ -287,6 +287,8 @@ object Backup {
         if (a.lengths.isNotEmpty()) put("lengths", Swimming.toJson(a.lengths))
         // v1.68.0: only when the watch recorded laps
         if (a.laps.isNotEmpty()) put("laps", WatchLaps.toJson(a.laps))
+        // v1.69.0: only when the watch wrote any
+        a.stats?.takeUnless { it.isEmpty }?.let { put("stats", ActivityStats.toJson(it)) }
         // a track point is [time, lat, lon, ele, hr, cadence, power, distance] with null for what is missing
         put("track", buildJsonArray {
             a.track.forEach { p ->
@@ -446,6 +448,7 @@ object Backup {
         poolLengthM = Swimming.pool(o.dbl("poolLengthM")),
         lengths = (o["lengths"] as? JsonArray)?.let(Swimming::fromJson).orEmpty(),
         laps = (o["laps"] as? JsonArray)?.let(WatchLaps::fromJson).orEmpty(),
+        stats = (o["stats"] as? JsonObject)?.let(ActivityStats::fromJson),
         track = o.list("track").map { pt ->
             val a = pt.jsonArray
             TrackPoint(

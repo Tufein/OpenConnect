@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.ActivityStats
 import nl.tufein.openconnect.core.BloodPressureReading
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.DailySummary
@@ -37,7 +38,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                 sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
                 distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
                 calories INTEGER, device TEXT, track BLOB NOT NULL,
-                te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL, sets TEXT, pool_m REAL, lengths TEXT, laps TEXT)""",
+                te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL, sets TEXT, pool_m REAL, lengths TEXT, laps TEXT, stats TEXT)""",
         )
         db.execSQL("CREATE INDEX idx_activities_start ON activities(start_ms)")
         db.execSQL(
@@ -90,7 +91,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                 sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
                 distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
                 calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL,
-                te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL, sets TEXT, pool_m REAL, lengths TEXT, laps TEXT)""",
+                te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL, sets TEXT, pool_m REAL, lengths TEXT, laps TEXT, stats TEXT)""",
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_trash_start ON trash(start_ms)")
     }
@@ -212,6 +213,15 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                 if ("laps" !in have) db.execSQL("ALTER TABLE $table ADD COLUMN laps TEXT")
             }
         }
+        if (oldVersion < 15) {
+            // v1.69.0: the watch's stats of an activity, as JSON. Existing activities keep null: none were read.
+            for (table in listOf("activities", "trash")) {
+                val have = db.rawQuery("PRAGMA table_info($table)", null).use { c ->
+                    buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) }
+                }
+                if ("stats" !in have) db.execSQL("ALTER TABLE $table ADD COLUMN stats TEXT")
+            }
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -245,6 +255,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
             put("pool_m", Swimming.pool(activity.poolLengthM))
             put("lengths", Swimming.encode(activity.lengths))
             put("laps", WatchLaps.encode(activity.laps))
+            put("stats", ActivityStats.encode(activity.stats))
         }
         val db = writableDatabase
         db.beginTransaction()
@@ -283,6 +294,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         poolLengthM = Swimming.pool(doubleOrNull("pool_m")),
         lengths = if (withTrack) Swimming.decode(stringOrNull("lengths")) else emptyList(),
         laps = if (withTrack) WatchLaps.decode(stringOrNull("laps")) else emptyList(),
+        stats = if (withTrack) ActivityStats.decode(stringOrNull("stats")) else null,
     )
 
     override fun getActivity(id: String): Activity? =
@@ -355,7 +367,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
     override fun listTrash(): List<TrashedActivity> =
         readableDatabase.query(
-            "trash", (ACTIVITY_COLUMNS - "track" - "sets" - "lengths" - "laps").toTypedArray() + "deleted_ms", null, null, null, null, "deleted_ms DESC, id",
+            "trash", (ACTIVITY_COLUMNS - "track" - "sets" - "lengths" - "laps" - "stats").toTypedArray() + "deleted_ms", null, null, null, null, "deleted_ms DESC, id",
         ).use { cursor ->
             val out = ArrayList<TrashedActivity>(cursor.count)
             while (cursor.moveToNext()) {
@@ -746,13 +758,13 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
     companion object {
         /** The schema version. Raise it with a migration in [onUpgrade] and a fixture in SchemaMigrationTest. */
-        const val VERSION = 14
+        const val VERSION = 15
 
         /** The columns `activities` and `trash` share (the trash adds `deleted_ms`); copied by name, so their order does not matter. */
         private val ACTIVITY_COLUMNS = listOf(
             "id", "source", "external_id", "name", "sport", "start_ms", "duration_s", "distance_m",
             "elevation_m", "avg_hr", "max_hr", "calories", "device", "track",
-            "te_aerobic", "te_anaerobic", "effort", "feel", "te_load", "sets", "pool_m", "lengths", "laps",
+            "te_aerobic", "te_anaerobic", "effort", "feel", "te_load", "sets", "pool_m", "lengths", "laps", "stats",
         )
 
         /** v1.65.0 (B2): the columns schema 11 added to `activities` and `trash`, with their types. */

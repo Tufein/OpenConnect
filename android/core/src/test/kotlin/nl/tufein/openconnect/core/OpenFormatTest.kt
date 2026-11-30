@@ -39,6 +39,7 @@ class OpenFormatTest {
                     WatchLap(Instant.parse("2026-06-10T06:00:00Z"), 900.0, 2500.0, avgHr = 140, intensity = LapIntensity.WARMUP),
                     WatchLap(Instant.parse("2026-06-10T06:15:00Z"), 900.5, 2500.25, avgHr = 160, avgPower = 280, ascentM = 31, intensity = LapIntensity.ACTIVE),
                 ),
+                stats = ActivityStats(elapsedS = 1900.0, movingS = 1750.5, maxSpeedMps = 5.25, descentM = 28, avgTempC = 4, minTempC = -2, maxTempC = 9),
                 track = listOf(
                     TrackPoint(Instant.parse("2026-06-10T06:00:00Z"), 52.1, 5.1, 10.5, 120, 80, 200, 0.0),
                     TrackPoint(Instant.parse("2026-06-10T06:00:01Z"), 52.1001, 5.1001, 10.6, 121, 81, 201, 3.2),

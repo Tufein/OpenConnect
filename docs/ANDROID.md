@@ -160,6 +160,10 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   `Activity.laps` (`WatchLaps.fromFit`; one lap is the whole activity and is kept as none), schema 14 keeps them as JSON
   in a `laps` column of `activities` and `trash` (read only for one activity), and `WatchLapsCard` shows them under the
   splits, with the kind of step for a workout.
+- An activity shows the watch's stats (since v1.69.0): `Fit.kt` reads the session's elapsed time, moving time, top speed,
+  descent and temperature into `Activity.stats` (`ActivityStats.fromFit`), schema 15 keeps them as JSON in a `stats`
+  column of `activities` and `trash` (read only for one activity), and `WatchStatsCard` shows them under the Training
+  Effect.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

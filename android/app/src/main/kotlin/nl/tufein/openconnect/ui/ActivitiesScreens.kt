@@ -344,6 +344,8 @@ fun ActivityDetailScreen(
         state.zones?.let { zones -> item { ActivityZonesCard(zones, state.zonesMaxHr) } }
         // v1.65.0 (B2): what the watch worked out and what was answered on it
         if (hasTrainingEffect(activity)) item { TrainingEffectCard(activity) }
+        // v1.69.0: more of what the watch wrote: elapsed and moving time, top speed, descent, temperature
+        if (hasWatchStats(activity)) item { WatchStatsCard(activity) }
         if (activity.sets.isNotEmpty()) item { StrengthSetsCard(activity.sets) }
         if (activity.lengths.isNotEmpty()) item { SwimLengthsCard(activity.lengths, activity.poolLengthM) }
         state.paceZones?.let { times -> state.paceThreshold?.let { pace -> item { ActivityPaceZonesCard(times, pace) } } }

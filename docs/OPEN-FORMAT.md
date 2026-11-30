@@ -60,6 +60,7 @@ One object per activity, with its track.
 | `poolLengthM` | number, optional | The length of the pool in metres, `10` to `150`, as set on the watch for a pool swim (since v1.67.0). A pool of 25 yards is `22.86`. |
 | `lengths` | array, optional | The lengths of a pool swim, rests at the wall included, in order (since v1.67.0); see below. |
 | `laps` | array, optional | The laps the watch recorded (lap button, auto lap or the steps of a workout), in order (since v1.68.0); left out when the watch wrote only one; see below. |
+| `stats` | object, optional | More numbers the watch wrote for the activity: elapsed and moving time, top speed, descent and temperature (since v1.69.0); see below. |
 | `track` | array | The samples, see below; empty when there is no track. |
 
 A **track point** is an array, in this order: `[time, lat, lon, ele, hr, cadence, power, distance]`. `time` is an ISO 8601
@@ -99,6 +100,16 @@ A **lap** (since v1.68.0) is an object; every key is left out when the watch did
 | `avgPower` | integer | Average power, `0` to `3000` watts. |
 | `ascentM` | integer | Metres climbed, `0` to `10000`. |
 | `intensity` | string | What the lap was, by its name in Garmin's FIT profile (`intensity`): `active`, `rest`, `warmup`, `cooldown`, `recovery`, `interval` or `other`. A workout sets it per step. |
+
+The **stats** object (since v1.69.0) leaves out every key the watch did not write:
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `elapsedS` | number | Seconds from start to finish, pauses included, `0` to `604800`; left out when it equals the timer time (`durationS`). |
+| `movingS` | number | Seconds in motion, `0` to `604800`. |
+| `maxSpeedMps` | number | Top speed in metres per second, above `0` and up to `60`. |
+| `descentM` | integer | Metres descended, `0` to `20000`. |
+| `avgTempC`, `minTempC`, `maxTempC` | integer | Temperature at the watch in degrees Celsius, `-60` to `70`. Worn on the wrist it reads warmer than the air. |
 
 ### `daily`
 

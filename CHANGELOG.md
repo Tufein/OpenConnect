@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.69.0: statistieken van het horloge
+
+Garmin Connect toont bij een activiteit meer cijfers dan de tegels bovenaan: de verstreken tijd met de pauzes erbij, de tijd in beweging, het snelste tempo of de topsnelheid, de daling en de temperatuur. Het horloge schrijft die in de samenvatting van het activiteitsbestand. Cercis las die samenvatting al, maar nam deze cijfers niet mee. Nu leest het ze, bewaart het ze en toont het ze op een …
+
+[Release notes](docs/releases/v1.69.0.md)
+
 ## v1.68.0: ronden van het horloge
 
 Garmin Connect toont bij een activiteit de ronden die je horloge vastlegde: elke keer dat je op de rondeknop drukte, elke automatische ronde (standaard elke kilometer) en elke stap van een training die je op het horloge volgde. Per ronde staan er de afstand, de tijd, het tempo, de hartslag en meer. Het horloge schrijft die ronden in het activiteitsbestand. Cercis las dat bestand al, maar sloeg de …
