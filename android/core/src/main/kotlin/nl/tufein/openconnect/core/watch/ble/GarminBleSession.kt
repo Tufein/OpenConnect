@@ -190,6 +190,24 @@ class GarminBleSession(
     private val transfers = HashMap<Int, ByteArray>()
     private var nextTransfer = 1
 
+    /**
+     * v1.57.0: ask the watch for its real-time steps once it is ready (set it before [start]); [onSteps] hears the steps
+     * counted so far today and the day's goal (null when the watch gave no usable one) each time the watch reports them.
+     * Off by default: then nothing is registered and nothing changes. A listener that fails is logged and costs nothing.
+     */
+    @Volatile
+    var liveSteps: Boolean = false
+
+    @Volatile
+    var onSteps: (steps: Int, goal: Int?) -> Unit = { _, _ -> }
+
+    /** The handle the watch gave its real-time steps service, or null (guarded by [lock]). */
+    private var stepsHandle: Int? = null
+
+    /** A packet of the steps service this app cannot read is logged once per connection, not every few seconds. */
+    @Volatile
+    private var stepsUnreadableLogged = false
+
     private val heartRateReady = CompletableFuture<Unit>()
     private var heartRateHandle: Int? = null
 
@@ -338,10 +356,11 @@ class GarminBleSession(
             return
         }
         val handle = packet[0].toInt() and 0xFF
-        val heart = synchronized(lock) { heartRateHandle }
+        val (heart, steps) = synchronized(lock) { heartRateHandle to stepsHandle }
         when {
             handle == 0 -> onManagement(packet)
             handle == heart -> onHeartRateBytes(packet.copyOfRange(1, packet.size))
+            handle == steps -> onStepsBytes(packet.copyOfRange(1, packet.size))
             handle == gfdi -> onGfdiBytes(packet.copyOfRange(1, packet.size))
             else -> log("packet for unknown handle $handle")
         }
@@ -354,6 +373,23 @@ class GarminBleSession(
         if (bpm !in 1..250) return
         val resting = (payload[2].toInt() and 0xFF).takeIf { it in 1..250 }
         heartRateListener?.invoke(bpm, resting)
+    }
+
+    /** Garmin's real-time steps payload: the day's steps and goal, see [GarminLiveSteps]. */
+    private fun onStepsBytes(payload: ByteArray) {
+        val reading = GarminLiveSteps.parse(payload)
+        if (reading == null) {
+            if (!stepsUnreadableLogged) {
+                stepsUnreadableLogged = true
+                log("real-time steps: a packet of ${payload.size} bytes this app cannot read")
+            }
+            return
+        }
+        try {
+            onSteps(reading.steps, reading.goal)
+        } catch (e: Exception) {
+            log("real-time steps: ${e::class.java.simpleName}")
+        }
     }
 
     /** The phone lost the connection: everything waiting fails. */
@@ -410,6 +446,7 @@ class GarminBleSession(
                     gfdiHandle = null
                     heartRateHandle = null
                     heartRateSubscribed = false
+                    stepsHandle = null
                 }
                 registerGfdi(useMlr)
             }
@@ -429,6 +466,15 @@ class GarminBleSession(
                     log("real-time heart rate on handle ${m.handle}")
                     heartRateReady.complete(Unit)
                     if (heartRateListener != null) subscribeHeartRate(true)
+                    return
+                }
+                if (m.service == MultiLink.SERVICE_REALTIME_STEPS) {
+                    if (m.status != 0) {
+                        log("real-time steps refused (status ${m.status})")
+                        return
+                    }
+                    synchronized(lock) { stepsHandle = m.handle }
+                    log("real-time steps on handle ${m.handle}")
                     return
                 }
                 if (m.service != MultiLink.SERVICE_GFDI) return
@@ -467,6 +513,11 @@ class GarminBleSession(
                         GarminBleException(GarminBleException.Reason.DISCONNECTED, "The watch closed its heart-rate service"),
                     )
                 }
+                val steps = synchronized(lock) { m.service == MultiLink.SERVICE_REALTIME_STEPS && m.handle == stepsHandle }
+                if (steps) {
+                    synchronized(lock) { stepsHandle = null }
+                    log("the watch closed its real-time steps")
+                }
                 val ours = synchronized(lock) { m.service == MultiLink.SERVICE_GFDI && m.handle == gfdiHandle }
                 if (ours) {
                     log("the watch closed GFDI; registering again")
@@ -483,6 +534,12 @@ class GarminBleSession(
 
     private fun registerGfdi(reliable: Boolean) {
         pipe.write(MultiLink.register(MultiLink.SERVICE_GFDI, reliable))
+    }
+
+    private fun registerSteps() {
+        if (!liveSteps) return
+        val already = synchronized(lock) { stepsHandle }
+        if (already == null) pipe.write(MultiLink.register(MultiLink.SERVICE_REALTIME_STEPS, reliable = false))
     }
 
     private fun registerHeartRate() {
@@ -811,6 +868,7 @@ class GarminBleSession(
         readyFuture.complete(device ?: GarminDeviceInfo(0, 0, 0, 0, 0, "", "Garmin", ""))
         // Only now is the watch ready for another service; registering earlier is ignored by a fenix 8.
         registerHeartRate()
+        registerSteps()
         startMusic()
     }
 

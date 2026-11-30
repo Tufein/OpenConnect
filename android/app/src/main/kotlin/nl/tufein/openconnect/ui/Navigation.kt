@@ -642,6 +642,7 @@ fun OpenConnectRoot(
                     onGarminCalendar = vm::setGarminCalendar,
                     onGarminMusic = vm::setGarminMusic,
                     onGarminWeather = vm::setGarminWeather,
+                    onGarminLiveSteps = vm::setGarminLiveSteps,
                     onSearchWeatherPlace = vm::searchWeatherPlace,
                     onChooseWeatherPlace = vm::chooseWeatherPlace,
                     onForgetWeatherPlace = vm::forgetWeatherPlace,

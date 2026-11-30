@@ -95,6 +95,13 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   `GarminBleSession.weatherPlace` is read at every question and used only when the watch names no valid place, in the FIT
   path and in the web path; the place itself is never logged. Nothing is chosen by default, and without a choice the
   behaviour is that of v1.55.0.
+- *Live steps* (since v1.57.0, off by default) asks no permission and sends nothing anywhere. When it is on and the
+  connection to the watch is open, `GarminBleSession` asks the watch for Garmin's real-time steps service (multi-link
+  service 7, registered once the handshake is done, like the heart-rate service) and the watch sends the steps counted
+  today and the day's goal by itself each time they change (`core/watch/ble/GarminLiveSteps.kt` reads the packet). The last
+  count is a plain field of `SettingsStore.garminBle`, so it lives in memory only and never reaches the settings file or the
+  database; the Watch card shows it with the time it was heard. Like music and weather, the switch takes effect at the next
+  connection, and switching it off forgets the count at once.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

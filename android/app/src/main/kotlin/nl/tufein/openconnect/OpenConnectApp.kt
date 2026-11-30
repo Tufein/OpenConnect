@@ -97,6 +97,8 @@ class AppContainer(
     val batteryChanges: MutableStateFlow<Int> = MutableStateFlow(0),
     /** Bumped by the Bluetooth link when the watch was given weather, so the watch card can show it. */
     val weatherChanges: MutableStateFlow<Int> = MutableStateFlow(0),
+    /** Bumped by the Bluetooth link when the watch reported its steps (v1.57.0), so the watch card can show them. */
+    val stepsChanges: MutableStateFlow<Int> = MutableStateFlow(0),
     /** The network to the place search for the weather place (v1.56.0, B14). Tests pass a fake. */
     weatherHttp: nl.tufein.openconnect.core.weather.WeatherHttp = nl.tufein.openconnect.core.weather.UrlConnectionWeatherHttp(),
     /** Starts and stops the experimental background Bluetooth job. Tests pass a fake; the app passes WorkManager. */
@@ -370,6 +372,7 @@ class OpenConnectApp : Application() {
             val trail = nl.tufein.openconnect.notify.ForwardTrail()
             val batteryChanges = MutableStateFlow(0)
             val weatherChanges = MutableStateFlow(0)
+            val stepsChanges = MutableStateFlow(0)
             // one service for every connection, so a watch that asks several ways and often costs one request per ten minutes
             val weatherService = nl.tufein.openconnect.core.weather.WeatherService(
                 nl.tufein.openconnect.core.weather.OpenMeteo(nl.tufein.openconnect.core.weather.UrlConnectionWeatherHttp()),
@@ -408,6 +411,14 @@ class OpenConnectApp : Application() {
                 },
                 weatherWords = { nl.tufein.openconnect.core.weather.WeatherWords.forLanguage(AppLocale.resolve(settingsStore.appLanguage)) },
                 weatherPlace = { settingsStore.garminBle.weatherPlace },
+                liveSteps = { settingsStore.garminBle.liveSteps },
+                onSteps = { steps, goal ->
+                    // memory only: the settings never hear how many steps the person took
+                    if (settingsStore.garminBle.liveSteps) {
+                        settingsStore.garminBle.lastSteps = nl.tufein.openconnect.watch.LiveSteps(steps, goal, System.currentTimeMillis())
+                        stepsChanges.value++
+                    }
+                },
                 onWeather = { given ->
                     settingsStore.garminBle.lastWeather = nl.tufein.openconnect.watch.LastWeather(
                         Math.round(given.now.tempC).toInt(), given.now.sky?.key, System.currentTimeMillis(),
@@ -429,6 +440,7 @@ class OpenConnectApp : Application() {
             findPhone = findPhone,
             batteryChanges = batteryChanges,
             weatherChanges = weatherChanges,
+            stepsChanges = stepsChanges,
             bleBackgroundSync = WorkManagerBleBackgroundSync(this),
             nudgeNotifier = AndroidNudgeNotifier(this),
             nudgeSync = WorkManagerNudgeSync(this),

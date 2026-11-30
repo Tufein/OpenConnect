@@ -35,6 +35,9 @@ object MultiLink {
     /** Garmin's real-time heart-rate service: subscribe by writing 0x01 to the handle it gets. */
     const val SERVICE_REALTIME_HR = 6
 
+    /** v1.57.0: Garmin's real-time steps service: once it has a handle the watch sends the day's steps and goal by itself. */
+    const val SERVICE_REALTIME_STEPS = 7
+
     // request and response types on handle 0
     const val REGISTER_REQ = 0
     const val REGISTER_RESP = 1

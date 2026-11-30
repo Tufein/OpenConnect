@@ -548,6 +548,14 @@ class SettingsStore(
                 }
                 edit.apply()
             }
+        override var liveSteps: Boolean
+            get() = prefs.getBoolean(KEY_BLE_LIVE_STEPS, false)
+            set(value) = prefs.edit().putBoolean(KEY_BLE_LIVE_STEPS, value).apply()
+
+        // health data: a field of this object, so it lives in memory only and never reaches the settings file
+        @Volatile
+        override var lastSteps: nl.tufein.openconnect.watch.LiveSteps? = null
+
         override var weatherPlace: nl.tufein.openconnect.core.weather.WeatherPlace?
             get() {
                 // the place is kept as whole hundredths of a degree, which is exactly the rounding to about a kilometre
@@ -741,6 +749,7 @@ class SettingsStore(
         private const val KEY_BLE_CALENDAR = "ble_calendar"
         private const val KEY_BLE_MUSIC = "ble_music"
         private const val KEY_BLE_WEATHER = "ble_weather"
+        private const val KEY_BLE_LIVE_STEPS = "ble_live_steps"
         private const val KEY_BLE_WEATHER_AT = "ble_weather_at"
         private const val KEY_BLE_WEATHER_TEMP = "ble_weather_temp"
         private const val KEY_BLE_WEATHER_SKY = "ble_weather_sky"

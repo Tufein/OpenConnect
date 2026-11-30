@@ -75,6 +75,10 @@ data class GarminBleUi(
     val weather: Boolean = false,
     /** The last weather the watch was given, or null when none yet. */
     val lastWeather: LastWeather? = null,
+    /** Switch (v1.57.0): the steps the watch counts today, live, while the connection is open. */
+    val liveSteps: Boolean = false,
+    /** The last steps the watch reported (memory only), or null when none yet. */
+    val lastSteps: LiveSteps? = null,
     /** v1.56.0 (B14): the place the person chose for when the watch names none, or null. */
     val weatherPlace: WeatherPlace? = null,
     /** v1.56.0 (B14): where a search for such a place stands. */
@@ -215,6 +219,8 @@ class WatchController(
                 music = garminOptions.music,
                 weather = garminOptions.weather,
                 lastWeather = garminOptions.lastWeather,
+                liveSteps = garminOptions.liveSteps,
+                lastSteps = garminOptions.lastSteps,
                 weatherPlace = garminOptions.weatherPlace,
             ),
             autoLive = liveOptions.autoStart,
@@ -364,6 +370,21 @@ class WatchController(
     fun setGarminWeather(on: Boolean) {
         garminOptions.weather = on
         _state.update { it.copy(garmin = it.garmin.copy(weather = on)) }
+    }
+
+    /**
+     * v1.57.0: takes effect at the next connection, like music and weather. Switching it off forgets the last count at once,
+     * and a count that arrives on the old connection afterwards is not kept (the link checks the switch).
+     */
+    fun setGarminLiveSteps(on: Boolean) {
+        garminOptions.liveSteps = on
+        if (!on) garminOptions.lastSteps = null
+        _state.update { it.copy(garmin = it.garmin.copy(liveSteps = on, lastSteps = garminOptions.lastSteps)) }
+    }
+
+    /** The watch reported its steps: show how many and when. */
+    fun refreshSteps() {
+        _state.update { it.copy(garmin = it.garmin.copy(lastSteps = garminOptions.lastSteps)) }
     }
 
     /** The link gave the watch weather: show when and what. */
