@@ -1283,7 +1283,7 @@
     <string name="privacy_host_claude">Claude (api.anthropic.com): a short summary of your numbers and activity names, never your route, and what you type to the coach, when you add a Claude key.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): the same, when you add a Gemini key.</string>
     <string name="privacy_host_github">GitHub (api.github.com, github.com): the updater asks for the newest release and downloads it. It sends nothing about you, but GitHub sees your network address, like any website does.</string>
-    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com): only when the watch asks for weather and the switch is on. It gets the place the watch names, rounded to about a kilometre, and nothing else: no account, no key. Open-Meteo sees your network address, like any website does.</string>
+    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, and geocoding-api.open-meteo.com for the search for a place): only when the watch asks for weather and the switch is on, and only when you search for a place. The weather lookup gets the place the watch names, or the one you chose, rounded to about a kilometre, and nothing else. The search gets the name you typed and the app language. No account, no key. Open-Meteo sees your network address, like any website does.</string>
     <string name="about_privacy_statement">Read the full privacy statement</string>
 
     <!-- Notifications on the watch (v1.0.0-rc.3) -->
@@ -1883,6 +1883,16 @@
     <string name="watch_weather">Weather on the watch</string>
     <string name="watch_weather_note">The watch\'s weather widget gets the weather for the place the watch itself names (about a kilometre exact), looked up on this phone at Open-Meteo, which needs no account. Nothing else about you goes along. Takes effect at the next connection. Not tried on a real watch yet.</string>
     <string name="watch_weather_none">No weather sent to the watch yet. After connecting, open the weather widget on the watch.</string>
+    <string name="watch_weather_place_title">Place for the weather</string>
+    <string name="watch_weather_place_none">No place chosen. When the watch names no place (for example without a position fix), it gets no weather.</string>
+    <string name="watch_weather_place_saved">Chosen place: %1$s. Used only when the watch names no place.</string>
+    <string name="watch_weather_place_label">Search a place</string>
+    <string name="watch_weather_place_search">Search</string>
+    <string name="watch_weather_place_searching">Searching…</string>
+    <string name="watch_weather_place_failed">The search did not work. Check your connection and try again.</string>
+    <string name="watch_weather_place_empty">No place found by that name.</string>
+    <string name="watch_weather_place_pick">Pick a place. Only the name you typed was sent to Open-Meteo.</string>
+    <string name="watch_weather_place_forget">Forget the chosen place</string>
     <string name="watch_find_my_watch">Find my watch</string>
     <string name="watch_find_my_watch_stop">Stop looking</string>
     <string name="watch_find_my_watch_asking">Asking the watch to ring…</string>

@@ -548,6 +548,31 @@ class SettingsStore(
                 }
                 edit.apply()
             }
+        override var weatherPlace: nl.tufein.openconnect.core.weather.WeatherPlace?
+            get() {
+                // the place is kept as whole hundredths of a degree, which is exactly the rounding to about a kilometre
+                if (!prefs.contains(KEY_WEATHER_PLACE_LAT) || !prefs.contains(KEY_WEATHER_PLACE_LON)) return null
+                val name = prefs.getString(KEY_WEATHER_PLACE_NAME, null)?.takeIf { it.isNotBlank() } ?: return null
+                val place = nl.tufein.openconnect.core.weather.WeatherPlace(
+                    name,
+                    prefs.getString(KEY_WEATHER_PLACE_DETAIL, null).orEmpty(),
+                    prefs.getInt(KEY_WEATHER_PLACE_LAT, 0) / 100.0,
+                    prefs.getInt(KEY_WEATHER_PLACE_LON, 0) / 100.0,
+                )
+                return place.takeIf { nl.tufein.openconnect.core.weather.WeatherService.valid(it.latitude, it.longitude) }
+            }
+            set(value) {
+                val edit = prefs.edit()
+                if (value == null || !nl.tufein.openconnect.core.weather.WeatherService.valid(value.latitude, value.longitude)) {
+                    edit.remove(KEY_WEATHER_PLACE_NAME).remove(KEY_WEATHER_PLACE_DETAIL)
+                        .remove(KEY_WEATHER_PLACE_LAT).remove(KEY_WEATHER_PLACE_LON)
+                } else {
+                    edit.putString(KEY_WEATHER_PLACE_NAME, value.name).putString(KEY_WEATHER_PLACE_DETAIL, value.detail)
+                        .putInt(KEY_WEATHER_PLACE_LAT, Math.round(value.latitude * 100.0).toInt())
+                        .putInt(KEY_WEATHER_PLACE_LON, Math.round(value.longitude * 100.0).toInt())
+                }
+                edit.apply()
+            }
     }
 
     /** The sensor that last streamed a live heart rate, and whether the app starts it by itself. */
@@ -719,6 +744,10 @@ class SettingsStore(
         private const val KEY_BLE_WEATHER_AT = "ble_weather_at"
         private const val KEY_BLE_WEATHER_TEMP = "ble_weather_temp"
         private const val KEY_BLE_WEATHER_SKY = "ble_weather_sky"
+        private const val KEY_WEATHER_PLACE_NAME = "weather_place_name"
+        private const val KEY_WEATHER_PLACE_DETAIL = "weather_place_detail"
+        private const val KEY_WEATHER_PLACE_LAT = "weather_place_lat100"
+        private const val KEY_WEATHER_PLACE_LON = "weather_place_lon100"
         private const val KEY_BLE_BACKGROUND = "ble_background"
         private const val KEY_LIVE_ADDRESS = "live_sensor_address"
         private const val KEY_LIVE_NAME = "live_sensor_name"

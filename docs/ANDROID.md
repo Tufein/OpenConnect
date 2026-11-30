@@ -87,6 +87,14 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   the place rounded to two decimals, at most one request per place per ten minutes) and answers the watch in the way
   it asked, as FIT records (`core/watch/ble/GarminWeather.kt`) or as the JSON of Garmin's weather server
   (`core/watch/ble/GarminWeatherHttp.kt`). The last weather sent (temperature, sky, time) is the only thing stored.
+- *Place for the weather* (since v1.56.0) sits under that switch. A watch without a position fix asks for weather without
+  naming a place; with a place chosen here the phone answers anyway. The person types a name, `core/weather/PlaceSearch.kt`
+  asks Open-Meteo's search for it (only the name, at most 80 characters, and the app language go out; at most five answers
+  come back and each is cut, checked and rounded to two decimals), and the answer they pick is stored by `SettingsStore`
+  as a name, a region and a position in hundredths of a degree (`weather_place_*`) until they forget it.
+  `GarminBleSession.weatherPlace` is read at every question and used only when the watch names no valid place, in the FIT
+  path and in the web path; the place itself is never logged. Nothing is chosen by default, and without a choice the
+  behaviour is that of v1.55.0.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

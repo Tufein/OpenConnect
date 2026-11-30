@@ -79,6 +79,9 @@ fun WatchScreen(
     onGarminCalendar: (Boolean) -> Unit = {},
     onGarminMusic: (Boolean) -> Unit = {},
     onGarminWeather: (Boolean) -> Unit = {},
+    onSearchWeatherPlace: (String) -> Unit = {},
+    onChooseWeatherPlace: (nl.tufein.openconnect.core.weather.WeatherPlace) -> Unit = {},
+    onForgetWeatherPlace: () -> Unit = {},
     onFindMyWatch: () -> Unit = {},
     onStopFindMyWatch: () -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
@@ -167,6 +170,9 @@ fun WatchScreen(
                     calendarDenied = calendarDenied,
                     onMusic = onGarminMusic,
                     onWeather = onGarminWeather,
+                    onSearchWeatherPlace = onSearchWeatherPlace,
+                    onChooseWeatherPlace = onChooseWeatherPlace,
+                    onForgetWeatherPlace = onForgetWeatherPlace,
                     onFindMyWatch = { withBluetooth(onFindMyWatch) },
                     onStopFindMyWatch = onStopFindMyWatch,
                     onBackground = onGarminBackground,
@@ -543,6 +549,9 @@ private fun GarminBleControls(
     calendarDenied: Boolean = false,
     onMusic: (Boolean) -> Unit = {},
     onWeather: (Boolean) -> Unit = {},
+    onSearchWeatherPlace: (String) -> Unit = {},
+    onChooseWeatherPlace: (nl.tufein.openconnect.core.weather.WeatherPlace) -> Unit = {},
+    onForgetWeatherPlace: () -> Unit = {},
     onFindMyWatch: () -> Unit = {},
     onStopFindMyWatch: () -> Unit = {},
 ) {
@@ -668,6 +677,7 @@ private fun GarminBleControls(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("watch-weather-last"),
         )
+        WeatherPlaceBody(g, onSearchWeatherPlace, onChooseWeatherPlace, onForgetWeatherPlace)
     }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }

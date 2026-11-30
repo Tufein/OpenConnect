@@ -20,7 +20,7 @@ object Licences {
         ),
         Licence(
             "Open-Meteo (weather data)", "CC BY 4.0",
-            "Weather data by Open-Meteo.com, for the weather on the watch. No account and no key; the place is rounded to about a kilometre.",
+            "Weather data by Open-Meteo.com, for the weather on the watch. No account and no key; the place is rounded to about a kilometre. The search for a place by name uses Open-Meteo's geocoding, which is built on GeoNames place names (CC BY 4.0).",
             "https://open-meteo.com",
         ),
         Licence("Jersey 10 (typeface)", "SIL Open Font License 1.1", "Copyright 2023 The Soft Type Project Authors.", "https://github.com/scfried/soft-type-jersey"),

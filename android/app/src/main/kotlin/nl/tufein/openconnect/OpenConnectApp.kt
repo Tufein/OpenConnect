@@ -97,6 +97,8 @@ class AppContainer(
     val batteryChanges: MutableStateFlow<Int> = MutableStateFlow(0),
     /** Bumped by the Bluetooth link when the watch was given weather, so the watch card can show it. */
     val weatherChanges: MutableStateFlow<Int> = MutableStateFlow(0),
+    /** The network to the place search for the weather place (v1.56.0, B14). Tests pass a fake. */
+    weatherHttp: nl.tufein.openconnect.core.weather.WeatherHttp = nl.tufein.openconnect.core.weather.UrlConnectionWeatherHttp(),
     /** Starts and stops the experimental background Bluetooth job. Tests pass a fake; the app passes WorkManager. */
     bleBackgroundSync: BackgroundSync = BackgroundSync { },
     bleOptions: nl.tufein.openconnect.watch.GarminBleOptions = settings.garminBle,
@@ -269,6 +271,10 @@ class AppContainer(
             batteryChanges.value++
             forwarding.reconnect()
         },
+        // v1.56.0 (B14): the places that fit a typed name, in the app's language; only that name leaves the phone
+        searchPlaces = { query ->
+            nl.tufein.openconnect.core.weather.PlaceSearch(weatherHttp).search(query, AppLocale.resolve(settings.appLanguage))
+        },
     )
 
     /** Sends phone notifications to the watch (the card on the Watch screen). */
@@ -401,6 +407,7 @@ class OpenConnectApp : Application() {
                     if (settingsStore.garminBle.weather) nl.tufein.openconnect.core.watch.ble.PhoneWeather { lat, lon -> weatherService.get(lat, lon) } else null
                 },
                 weatherWords = { nl.tufein.openconnect.core.weather.WeatherWords.forLanguage(AppLocale.resolve(settingsStore.appLanguage)) },
+                weatherPlace = { settingsStore.garminBle.weatherPlace },
                 onWeather = { given ->
                     settingsStore.garminBle.lastWeather = nl.tufein.openconnect.watch.LastWeather(
                         Math.round(given.now.tempC).toInt(), given.now.sky?.key, System.currentTimeMillis(),

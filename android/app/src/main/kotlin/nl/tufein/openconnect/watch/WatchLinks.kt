@@ -173,6 +173,12 @@ interface GarminBleOptions {
 
     /** v1.51.0: the last weather the watch was given (temperature, sky and when), for the line on the watch card. No place. */
     var lastWeather: LastWeather?
+
+    /**
+     * v1.56.0 (B14): the place the person chose for the weather when the watch names none, or null (the default: then the
+     * phone sends nothing, as before). It is the person's own choice, a name and a place rounded to about a kilometre.
+     */
+    var weatherPlace: nl.tufein.openconnect.core.weather.WeatherPlace?
 }
 
 /** What the watch card shows about the last weather sent: whole degrees, the sky's key (see `Sky.key`) and the time in milliseconds. */
@@ -186,6 +192,7 @@ class InMemoryGarminBleOptions(
     override var music: Boolean = false,
     override var weather: Boolean = false,
     override var lastWeather: LastWeather? = null,
+    override var weatherPlace: nl.tufein.openconnect.core.weather.WeatherPlace? = null,
 ) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */

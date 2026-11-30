@@ -55,8 +55,8 @@ enum class PrivacyPlace(val key: String, val hosts: List<String> = emptyList()) 
     ANTHROPIC("anthropic", listOf("api.anthropic.com")),
     GOOGLE("google", listOf("generativelanguage.googleapis.com")),
     GITHUB("github", listOf("api.github.com", "github.com")),
-    /** v1.51.0: the weather service the phone asks for the watch's weather widget. */
-    OPEN_METEO("open-meteo", listOf("api.open-meteo.com")),
+    /** v1.51.0: the weather service the phone asks for the watch's weather widget; v1.56.0 (B14) also its search for a place by name. */
+    OPEN_METEO("open-meteo", listOf("api.open-meteo.com", "geocoding-api.open-meteo.com")),
     YOUR_WATCH("your-watch"),
     HEALTH_CONNECT("health-connect"),
     THIS_PHONE("this-phone"),
@@ -231,6 +231,8 @@ object PrivacyFields {
     val MUSIC_PLAYBACK = PrivacyField("MUSIC_PLAYBACK", "ble.gfdi.music_control_entity_update.player.name,playback_info,volume")
     val WEATHER_PLACE = PrivacyField("WEATHER_PLACE", "query.latitude,query.longitude")
     val WEATHER_FORECAST = PrivacyField("WEATHER_FORECAST", "response.json (current, hourly, daily)")
+    val WEATHER_PLACE_NAME = PrivacyField("WEATHER_PLACE_NAME", "query.name,query.language")
+    val WEATHER_PLACE_ANSWERS = PrivacyField("WEATHER_PLACE_ANSWERS", "response.json (results[].name,admin1,country,latitude,longitude)")
     val WEATHER_FOR_WATCH = PrivacyField(
         "WEATHER_FOR_WATCH",
         "ble.gfdi.fit_data.weather_conditions / ble.protobuf.connect_iq_http_service.raw_resource_response.resource_data (json)",
@@ -247,7 +249,7 @@ object PrivacyFields {
         SLEEP_DATA, READINESS_DATA, ACTIVITY_DATA, SPO2_DATA, WORKOUT_DATA, RING_BATTERY, AI_TEXT, RELEASE_JSON,
         APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN, AUTOMATION_SUMMARY, PHONE_TOKEN, PUSH_DATA, PUSH_COUNTS,
         CALENDAR_TITLE, CALENDAR_LOCATION, CALENDAR_TIMES, MUSIC_TRACK, MUSIC_PLAYBACK, WEATHER_PLACE, WEATHER_FORECAST,
-        WEATHER_FOR_WATCH,
+        WEATHER_FOR_WATCH, WEATHER_PLACE_NAME, WEATHER_PLACE_ANSWERS,
     )
 }
 
@@ -621,7 +623,11 @@ object PrivacyRegister {
      * server), the phone looks the weather up at Open-Meteo for the place the watch names and sends it back to the watch.
      * Off until switched on. The place that leaves the phone is rounded to about a kilometre; no account, no key, no
      * identifier. The log says "with a place" or "without a place", never the place. The last weather sent (temperature,
-     * sky and the time) is kept in the settings to show on the watch card; the place is not.
+     * sky and the time) is kept in the settings to show on the watch card; the place the watch names is not.
+     *
+     * v1.56.0 (B14): when the watch names no place the phone uses one the person chose. The person types a name, the phone
+     * asks Open-Meteo's search for it (only that name and the app language go out) and the answer they pick (a name, a
+     * region and a place rounded to about a kilometre) is kept in the settings until they forget it.
      */
     private fun weather() = PrivacySubjectSpec(
         subject = PrivacySubject.WEATHER,
@@ -634,6 +640,17 @@ object PrivacyRegister {
                 destination = PrivacyPlace.OPEN_METEO,
                 sends = listOf(PrivacyFields.WEATHER_PLACE),
                 receives = listOf(PrivacyFields.WEATHER_FORECAST),
+                never = listOf(
+                    PrivacyNever.GPS_POINTS, PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OWN_WORKOUT_TEXT,
+                    PrivacyNever.OTHER_KEYS, PrivacyNever.CONTACTS, PrivacyNever.CALENDAR, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER,
+                ),
+            ),
+            PrivacyOperation(
+                id = "PLACE_SEARCH",
+                trigger = PrivacyTrigger.USER_ACTION,
+                destination = PrivacyPlace.OPEN_METEO,
+                sends = listOf(PrivacyFields.WEATHER_PLACE_NAME),
+                receives = listOf(PrivacyFields.WEATHER_PLACE_ANSWERS),
                 never = listOf(
                     PrivacyNever.GPS_POINTS, PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OWN_WORKOUT_TEXT,
                     PrivacyNever.OTHER_KEYS, PrivacyNever.CONTACTS, PrivacyNever.CALENDAR, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER,

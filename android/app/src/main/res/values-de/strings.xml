@@ -1277,7 +1277,7 @@
     <string name="privacy_host_claude">Claude (api.anthropic.com): eine kurze Zusammenfassung deiner Werte und Aktivitätsnamen, nie deine Route, und was du dem Coach schreibst, wenn du einen Claude-Schlüssel hinzufügst.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): dasselbe, wenn du einen Gemini-Schlüssel hinzufügst.</string>
     <string name="privacy_host_github">GitHub (api.github.com, github.com): der Updater fragt die neueste Version ab und lädt sie herunter. Er sendet nichts über dich, aber GitHub sieht deine Netzwerkadresse, wie jede Website.</string>
-    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com): nur wenn die Uhr nach Wetter fragt und der Schalter an ist. Es bekommt den Ort, den die Uhr nennt, auf etwa einen Kilometer gerundet, und sonst nichts: kein Konto, kein Schlüssel. Open-Meteo sieht deine Netzwerkadresse, wie jede Website.</string>
+    <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, und geocoding-api.open-meteo.com für die Suche nach einem Ort): nur wenn die Uhr nach Wetter fragt und der Schalter an ist, und nur wenn du einen Ort suchst. Die Wetterabfrage bekommt den Ort, den die Uhr nennt oder den du gewählt hast, auf etwa einen Kilometer gerundet, und sonst nichts. Die Suche bekommt den getippten Namen und die Sprache der App. Kein Konto, kein Schlüssel. Open-Meteo sieht deine Netzwerkadresse, wie jede Website.</string>
     <string name="about_privacy_statement">Die vollständige Datenschutzerklärung lesen</string>
 
     <!-- Notifications on the watch (v1.0.0-rc.3) -->
@@ -1871,6 +1871,16 @@
     <string name="watch_weather">Wetter auf der Uhr</string>
     <string name="watch_weather_note">Das Wetter-Widget der Uhr bekommt das Wetter für den Ort, den die Uhr selbst nennt (auf etwa einen Kilometer genau), abgefragt von diesem Telefon bei Open-Meteo, wofür du kein Konto brauchst. Sonst geht nichts über dich mit. Gilt ab der nächsten Verbindung. Noch nicht auf einer echten Uhr ausprobiert.</string>
     <string name="watch_weather_none">Es wurde noch kein Wetter an die Uhr gesendet. Öffne nach dem Verbinden das Wetter-Widget auf der Uhr.</string>
+    <string name="watch_weather_place_title">Ort für das Wetter</string>
+    <string name="watch_weather_place_none">Kein Ort gewählt. Nennt die Uhr selbst keinen Ort (zum Beispiel ohne Positionsbestimmung), bekommt sie kein Wetter.</string>
+    <string name="watch_weather_place_saved">Gewählter Ort: %1$s. Wird nur benutzt, wenn die Uhr selbst keinen Ort nennt.</string>
+    <string name="watch_weather_place_label">Ort suchen</string>
+    <string name="watch_weather_place_search">Suchen</string>
+    <string name="watch_weather_place_searching">Suche läuft …</string>
+    <string name="watch_weather_place_failed">Die Suche hat nicht geklappt. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="watch_weather_place_empty">Kein Ort mit diesem Namen gefunden.</string>
+    <string name="watch_weather_place_pick">Wähle einen Ort. Nur der getippte Name wurde an Open-Meteo gesendet.</string>
+    <string name="watch_weather_place_forget">Gewählten Ort vergessen</string>
     <string name="watch_find_my_watch">Meine Uhr suchen</string>
     <string name="watch_find_my_watch_stop">Suche beenden</string>
     <string name="watch_find_my_watch_asking">Die Uhr wird gebeten zu klingeln…</string>

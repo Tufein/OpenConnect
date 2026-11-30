@@ -83,6 +83,8 @@ class AndroidGarminBleLink(
     private val weatherWords: () -> nl.tufein.openconnect.core.weather.WeatherWords = { nl.tufein.openconnect.core.weather.WeatherWords.ENGLISH },
     /** The watch was given weather; the app keeps what and when. Called off the Bluetooth thread. */
     private val onWeather: (nl.tufein.openconnect.core.weather.Weather) -> Unit = {},
+    /** v1.56.0 (B14): the place the person chose for a weather question that names none; asked at every question. */
+    private val weatherPlace: () -> nl.tufein.openconnect.core.weather.WeatherPlace? = { null },
 ) : GarminBleLink {
     companion object {
         private val CLIENT_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -423,6 +425,7 @@ class AndroidGarminBleLink(
         session.music = runCatching { music() }.getOrNull()
         session.weather = runCatching { weather() }.getOrNull()
         session.weatherWords = runCatching { weatherWords() }.getOrDefault(nl.tufein.openconnect.core.weather.WeatherWords.ENGLISH)
+        session.weatherPlace = weatherPlace
         session.onWeatherSent = { given -> CompletableFuture.runAsync { onWeather(given) } }
         connection.onNotification = session::onNotification
         connection.onLost = { session.onDisconnected() }
