@@ -125,6 +125,6 @@ class GarminTimeTest {
         assertNull(WatchFeatureCheck.classify("time: the phone's time zone changed"), "what the phone noticed is not the watch's part")
         assertNull(WatchFeatureCheck.classify("sync: real-time steps: 1234"), "a real-time line is not about the time")
         assertEquals("time", WatchFeature.TIME.key)
-        assertEquals(WatchFeature.TIME, WatchFeature.entries.last(), "added at the end, so the copied check keeps its order")
+        assertTrue(WatchFeature.TIME.ordinal > WatchFeature.AUTO_SYNC.ordinal, "added after the older ones, so the copied check keeps its order")
     }
 }

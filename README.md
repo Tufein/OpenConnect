@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.62.0.** **New in v1.62.0:** the watch keeps the phone's time and time zone: when the phone's clock or
+> **Status: v1.63.0.** **New in v1.63.0:** the phone's settings reach the watch: after each connection the watch
+> hears whether it may upload new files by itself (on while *Sync when the watch asks* is on), whether the phone gives
+> weather and that no weather alerts come, as Garmin Connect and Gadgetbridge tell it (DEVICE_SETTINGS); switching
+> *Sync when the watch asks* tells an open connection at once, and the watch check has a line for it; nothing leaves the
+> phone; not yet seen on a real fenix 8 ([release notes](docs/releases/v1.63.0.md)). **Since v1.62.0:** the watch keeps the phone's time and time zone: when the phone's clock or
 > time zone changes (travel, or set by hand) and each time the notification connection comes up, the watch is told and
 > asks for the time, as with Garmin Connect; no switch, nothing leaves the phone, and the log names only the offset from
 > UTC. Also fixed: *Undo* after merging appears only once the merge is written; not yet seen on a real fenix 8

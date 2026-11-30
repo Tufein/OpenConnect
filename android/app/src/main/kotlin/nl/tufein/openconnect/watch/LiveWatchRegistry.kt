@@ -39,6 +39,11 @@ class LiveWatchRegistry {
          * the connection cannot tell it.
          */
         val tellTime: () -> Boolean = { false },
+        /**
+         * v1.63.0 (B23): tells the watch whether it may upload new files by itself (it then asks the phone to sync); false
+         * when the connection cannot tell it.
+         */
+        val changeAutoUpload: (Boolean) -> Boolean = { false },
     )
 
     @Volatile private var live: Live? = null

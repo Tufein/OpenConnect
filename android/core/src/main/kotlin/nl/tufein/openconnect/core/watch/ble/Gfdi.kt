@@ -91,6 +91,22 @@ object GfdiStatus {
     }
 }
 
+/**
+ * v1.63.0 (B23): the settings the phone can give the watch with [GfdiType.DEVICE_SETTINGS], in the order of Gadgetbridge's
+ * `SetDeviceSettingsMessage.GarminDeviceSetting`: the index is the byte the watch reads.
+ */
+enum class DeviceSetting {
+    DEVICE_NAME,
+    CURRENT_TIME,
+    DAYLIGHT_SAVINGS_TIME_OFFSET,
+    TIME_ZONE_OFFSET,
+    NEXT_DAYLIGHT_SAVINGS_START,
+    NEXT_DAYLIGHT_SAVINGS_END,
+    AUTO_UPLOAD_ENABLED,
+    WEATHER_CONDITIONS_ENABLED,
+    WEATHER_ALERTS_ENABLED,
+}
+
 /** Events the phone announces to the watch with [GfdiType.SYSTEM_EVENT]. */
 enum class SystemEvent {
     SYNC_COMPLETE, SYNC_FAIL, FACTORY_RESET, PAIR_START, PAIR_COMPLETE, PAIR_FAIL,
@@ -329,6 +345,25 @@ object GfdiOut {
     }
 
     fun supportedFileTypesRequest(): GfdiMessage = GfdiMessage.build(GfdiType.SUPPORTED_FILE_TYPES_REQUEST)
+
+    /**
+     * v1.63.0 (B23): DEVICE_SETTINGS (5026) as Gadgetbridge sends it after every handshake: whether the watch may upload
+     * new files by itself (it then asks the phone to sync, see [GarminSyncRequest]), whether the phone gives weather, and
+     * no weather alerts. Per setting: its index, a length of 1 and the value.
+     */
+    fun deviceSettings(autoUpload: Boolean, weather: Boolean): GfdiMessage = GfdiMessage.build(GfdiType.DEVICE_SETTINGS) {
+        val settings = listOf(
+            DeviceSetting.AUTO_UPLOAD_ENABLED to autoUpload,
+            DeviceSetting.WEATHER_CONDITIONS_ENABLED to weather,
+            DeviceSetting.WEATHER_ALERTS_ENABLED to false,
+        )
+        byte(settings.size)
+        for ((setting, on) in settings) {
+            byte(setting.ordinal)
+            byte(1)
+            byte(if (on) 1 else 0)
+        }
+    }
 
     /** Asks for file [index] (0 is the directory) from the start. */
     fun downloadRequest(index: Int): GfdiMessage = GfdiMessage.build(GfdiType.DOWNLOAD_REQUEST) {

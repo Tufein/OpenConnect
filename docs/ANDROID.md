@@ -137,6 +137,10 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   `watch/WatchClock.kt` tells the watch over the open notification connection (`LiveWatchRegistry.current()`) two seconds
   after a change, and each time that connection comes up (`LiveWatchRegistry.onPublished`). The session sends
   TIME_UPDATED; the watch asks for the time and gets the zone the phone has at that moment.
+- The watch hears the phone's settings (since v1.63.0): each Bluetooth session gets `autoUpload` from the switch
+  `ble_auto_sync` and sends DEVICE_SETTINGS at the end of the handshake; switching it calls
+  `WatchController.onAutoSyncChanged`, and the container tells the open notification connection
+  (`LiveWatchRegistry.Live.changeAutoUpload`), or writes a line to the forwarding trail when it could not.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

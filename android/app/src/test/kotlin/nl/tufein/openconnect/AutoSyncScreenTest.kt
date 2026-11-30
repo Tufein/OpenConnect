@@ -116,8 +116,23 @@ class AutoSyncScreenTest {
         container.liveRegistry.onSyncWanted(fenix.address, GarminSyncRequest(GarminSyncRequest.Type.AUTOMATIC, 1L shl GarminSyncRequest.ACTIVITIES))
         assertEquals(AutoSyncOutcome.WAITING, container.watch.state.value.garmin.autoSyncSeen?.outcome, "the controller heard the watch ask")
 
+        // v1.63.0 (B23): the open connection tells the watch whether it may upload by itself when the switch changes
+        val told = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
+        val files = object : nl.tufein.openconnect.core.watch.ble.GarminFileAccess {
+            override fun listDirectory() = emptyList<nl.tufein.openconnect.core.watch.ble.GarminDirectoryEntry>()
+
+            override fun download(index: Int) = ByteArray(0)
+        }
+        container.liveRegistry.publish(
+            nl.tufein.openconnect.watch.LiveWatchRegistry.Live(
+                fenix.address, fenix.name, files, usable = { true }, finishSync = {},
+                changeAutoUpload = { on -> told += on; true },
+            ),
+        )
+
         // switching it off is kept in the settings and stops the sync that was waiting (no Bluetooth in this test)
         container.watch.setWatchAutoSync(false)
+        assertEquals(listOf(false), told.toList(), "the watch hears it over the open connection")
         assertEquals(false, settings.garminBle.autoSync)
         assertEquals(null, container.watch.state.value.garmin.autoSyncSeen)
         assertEquals(false, SettingsStore(app, secure = { app.getSharedPreferences("secure-test", Context.MODE_PRIVATE) }).garminBle.autoSync, "still off after a restart")

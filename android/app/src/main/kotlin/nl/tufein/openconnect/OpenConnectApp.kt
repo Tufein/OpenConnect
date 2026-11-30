@@ -282,6 +282,11 @@ class AppContainer(
         },
         // v1.61.0 (B21): the automatic sync writes its lines where the Bluetooth side writes, so the watch check sees them
         log = forwardTrail::add,
+        // v1.63.0 (B23): the open connection tells the watch whether it may upload by itself
+        onAutoSyncChanged = { on ->
+            val link = liveRegistry.current()
+            if (link != null && !link.changeAutoUpload(on)) forwardTrail.add("settings: the connection to the watch could not tell it")
+        },
         // v1.56.0 (B14): the places that fit a typed name, in the app's language; only that name leaves the phone
         searchPlaces = { query ->
             nl.tufein.openconnect.core.weather.PlaceSearch(weatherHttp).search(query, AppLocale.resolve(settings.appLanguage))
@@ -445,6 +450,7 @@ class OpenConnectApp : Application() {
                     }
                 },
                 liveStats = { settingsStore.garminBle.liveStats },
+                autoUpload = { settingsStore.garminBle.autoSync },
                 onStat = { reading ->
                     // memory only, like the steps; the switch is checked again so a reading from an old connection is dropped
                     val options = settingsStore.garminBle

@@ -50,6 +50,9 @@ class AutoSyncTest {
         OpenedWatch(source()) { }
     }
 
+    /** v1.63.0: what the controller passed on for the watch when the switch changed. */
+    private val switched = CopyOnWriteArrayList<Boolean>()
+
     private fun controller(
         link: GarminBleLink = ble,
         timings: AutoSyncTimings = AutoSyncTimings(settleMs = 20, cooldownMs = 1_000, maxCooldownMs = 8_000, retryMs = 100),
@@ -59,6 +62,7 @@ class AutoSyncTest {
         scope = CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined, zone = { ZoneId.of("Europe/Amsterdam") },
         now = { clock }, garminBle = link, garminMemory = InMemoryGarminWatchMemory(fenix, listOf(forerunner)),
         garminOptions = options, findTimings = find, autoSyncTimings = timings, log = { log += it },
+        onAutoSyncChanged = { switched += it },
     )
 
     private fun waitUntil(what: String, condition: () -> Boolean) {
@@ -184,6 +188,8 @@ class AutoSyncTest {
         assertNull(c.state.value.garmin.autoSyncSeen)
         Thread.sleep(1_300)
         assertEquals(1, opens.get(), "the waiting sync did not run")
+        c.setWatchAutoSync(true)
+        assertEquals(listOf(false, true), switched.toList(), "v1.63.0: each change is passed on for the watch")
     }
 
     @Test
