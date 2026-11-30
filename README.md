@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.61.0.** **New in v1.61.0:** sync when the watch asks: after an activity, after the night or when you
+> **Status: v1.62.0.** **New in v1.62.0:** the watch keeps the phone's time and time zone: when the phone's clock or
+> time zone changes (travel, or set by hand) and each time the notification connection comes up, the watch is told and
+> asks for the time, as with Garmin Connect; no switch, nothing leaves the phone, and the log names only the offset from
+> UTC. Also fixed: *Undo* after merging appears only once the merge is written; not yet seen on a real fenix 8
+> ([release notes](docs/releases/v1.62.0.md)). **Since v1.61.0:** sync when the watch asks: after an activity, after the night or when you
 > choose *Sync* on the watch, the watch tells the phone it has something new and Cercis now syncs it, as Garmin Connect
 > does; it works while notifications keep the connection to the watch open, is on by default (*Sync when the watch asks*
 > on the Watch card), keeps at least two minutes between automatic syncs (longer while they find nothing new) and shows

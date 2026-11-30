@@ -34,6 +34,11 @@ class LiveWatchRegistry {
          * (null when it could not be read); false when the connection cannot ask.
          */
         val askApps: (onListing: (nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing?) -> Unit) -> Boolean = { false },
+        /**
+         * v1.62.0 (B22): tells the watch the phone's time changed, so it asks for the time and the zone again; false when
+         * the connection cannot tell it.
+         */
+        val tellTime: () -> Boolean = { false },
     )
 
     @Volatile private var live: Live? = null
@@ -42,8 +47,19 @@ class LiveWatchRegistry {
     /** Makes [connection] available to syncs; closing the result takes it away again (if it is still the current one). */
     fun publish(connection: Live): AutoCloseable {
         live = connection
+        // v1.62.0 (B22): a listener that fails must not cost the connection anything
+        runCatching { onPublished(connection) }
         return AutoCloseable { if (live === connection) live = null }
     }
+
+    /**
+     * v1.62.0 (B22): hears each open connection as it comes up. The app sets this once, to its watch clock; called on a
+     * Bluetooth thread, so the listener only starts work and returns.
+     */
+    @Volatile var onPublished: (Live) -> Unit = {}
+
+    /** v1.62.0 (B22): the open connection, whichever watch it is to, when there is one that still works. */
+    fun current(): Live? = live?.takeIf { it.usable() }
 
     /** The open connection to the watch at [address], when there is one that still works. */
     fun sharedFor(address: String): Live? = live?.takeIf { it.address.equals(address, ignoreCase = true) && it.usable() }

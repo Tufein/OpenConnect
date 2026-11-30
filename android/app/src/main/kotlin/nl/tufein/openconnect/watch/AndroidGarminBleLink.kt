@@ -383,6 +383,7 @@ class AndroidGarminBleLink(
                     link.session.onInstalledApps = onListing
                     link.session.askInstalledApps()
                 },
+                tellTime = { link.session.tellTimeChanged() },
             ),
         )
         // v1.61.0 (B21): only this long-lived connection listens; a request that came during the handshake is handed over now,

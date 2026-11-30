@@ -29,6 +29,9 @@ enum class WatchFeature(val key: String) {
 
     /** v1.61.0: the watch asks for a sync when it has something new, and the phone syncs. */
     AUTO_SYNC("sync_on_request"),
+
+    /** v1.62.0: the watch keeps the phone's time and time zone. */
+    TIME("time"),
 }
 
 /** How far a feature got with this watch, weakest first. */
@@ -81,7 +84,7 @@ object WatchFeatureCheck {
             }
             if (feature != null) return feature to FeatureState.PROBLEM
         }
-        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line) ?: connectIq(line) ?: autoSync(line)
+        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line) ?: connectIq(line) ?: autoSync(line) ?: time(line)
     }
 
     /** The watch's own introduction line (`fenix 8 …, software …, protocol …`), or null. It names a model, not a person. */
@@ -176,6 +179,16 @@ object WatchFeatureCheck {
         "auto sync: done" in line -> WatchFeature.AUTO_SYNC to FeatureState.WORKS
         "auto sync: failed" in line || "the watch asked for a sync in a way this app cannot read" in line ->
             WatchFeature.AUTO_SYNC to FeatureState.PROBLEM
+        else -> null
+    }
+
+    /**
+     * v1.62.0: the phone told the watch its time changed (asked), and the watch asked for the time and got it (works). The
+     * watch also asks by itself when it connects, which counts as working too: the answer is the part that matters.
+     */
+    private fun time(line: String): Pair<WatchFeature, FeatureState>? = when {
+        "time: the watch asked for the time; answered" in line -> WatchFeature.TIME to FeatureState.WORKS
+        "time: told the watch the phone's time changed" in line -> WatchFeature.TIME to FeatureState.ASKED
         else -> null
     }
 

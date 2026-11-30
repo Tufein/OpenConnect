@@ -60,7 +60,7 @@ All protocol code is plain Kotlin in `android/core/.../core/watch/ble/`, tested 
 | `Framing.kt` | Garmin's CRC-16 and COBS framing (every message is wrapped so a zero byte marks its end). |
 | `MultiLink.kt` | The "multi-link" service `6a4e2800-…`: handle registration on handle 0, and **MLR**, a small TCP-like layer with sequence numbers, acknowledgements and resends. |
 | `Gfdi.kt` | GFDI messages (`[length][type][payload][crc]`): device information, configuration, system events, the file directory and file transfer. |
-| `GarminBleSession.kt` | The conversation: close old handles, register GFDI, answer the watch's hello and configuration, then list, download and finish. |
+| `GarminBleSession.kt` | The conversation: close old handles, register GFDI, answer the watch's hello and configuration, then list, download and finish. Since v1.62.0 `tellTimeChanged` sends the system event TIME_UPDATED (as Gadgetbridge's `onSetTime`), after which the watch asks for the time again; each answer is logged with its offset from UTC. |
 | `GarminBleWatchSource.kt` | Makes the watch look like a folder of FIT files to the existing sync. |
 | `GarminWeather.kt` | Weather for the watch's weather widget as FIT records (`weather_conditions`, message 128): one definition, then the records in pieces that fit the watch's packet (v1.51.0). |
 | `GarminWeatherHttp.kt` | The same weather as the JSON of Garmin's weather server, for newer watches that ask with a web address inside a protobuf question; also Garmin's binary JSON and the data-transfer service (v1.51.0). |

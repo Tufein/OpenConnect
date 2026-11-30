@@ -132,6 +132,11 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   nothing new, up to an hour; *Sync* chosen on the watch does not wait), runs the same sync as the button over the open
   connection, tries once more after a minute when the connection is busy, and writes `auto sync: ...` lines to the
   forwarding trail, where the watch check reads them. The card keeps only when the watch last asked and what came of it.
+- The watch keeps the phone's time and time zone (since v1.62.0): `OpenConnectApp` registers a receiver for
+  `ACTION_TIME_CHANGED` and `ACTION_TIMEZONE_CHANGED` (not exported) that acts only once the container exists, and
+  `watch/WatchClock.kt` tells the watch over the open notification connection (`LiveWatchRegistry.current()`) two seconds
+  after a change, and each time that connection comes up (`LiveWatchRegistry.onPublished`). The session sends
+  TIME_UPDATED; the watch asks for the time and gets the zone the phone has at that moment.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

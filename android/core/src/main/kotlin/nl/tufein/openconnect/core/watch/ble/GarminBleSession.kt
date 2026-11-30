@@ -726,7 +726,7 @@ class GarminBleSession(
                 send(GfdiOut.configuration())
                 completeInitialization()
             }
-            GfdiType.CURRENT_TIME_REQUEST -> send(GfdiOut.currentTime(message.reader().int(), now(), zone()))
+            GfdiType.CURRENT_TIME_REQUEST -> answerTime(message)
             GfdiType.AUTH_NEGOTIATION -> {
                 val r = message.reader()
                 val unknown = r.byte()
@@ -1158,6 +1158,9 @@ class GarminBleSession(
     companion object {
         const val ASK_GRACE_MS = 10_000L
         const val HEARTBEAT_MS = 60_000L
+
+        /** v1.62.0: `UTC`, `UTC+01:00`, `UTC-03:30`: the offset the watch was given, for the log. */
+        fun utcOffset(seconds: Int): String = if (seconds == 0) "UTC" else "UTC" + java.time.ZoneOffset.ofTotalSeconds(seconds).id
     }
 
     // ------------------------------------------------------------------------------------ weather
@@ -1676,4 +1679,24 @@ class GarminBleSession(
 
     /** Tells the watch this sync is over (its sync icon stops). */
     fun finishSync() = send(GfdiOut.systemEvent(SystemEvent.SYNC_COMPLETE))
+
+    /**
+     * v1.62.0 (B22): tells the watch that the phone's time changed: the system event TIME_UPDATED, as Gadgetbridge's
+     * `onSetTime` sends it. The watch then asks for the time again ([answerTime]) and gets the phone's time zone and its next
+     * two clock changes with it. False when the session is not ready yet or already over.
+     */
+    fun tellTimeChanged(): Boolean {
+        if (!ready || closed) return false
+        send(GfdiOut.systemEvent(SystemEvent.TIME_UPDATED))
+        log("time: told the watch the phone's time changed")
+        return true
+    }
+
+    /** The watch asks for the time when it connects and after [tellTimeChanged]. The log names only the offset from UTC. */
+    private fun answerTime(message: GfdiMessage) {
+        val at = now()
+        val zone = zone()
+        send(GfdiOut.currentTime(message.reader().int(), at, zone))
+        log("time: the watch asked for the time; answered with ${utcOffset(zone.rules.getOffset(at).totalSeconds)}")
+    }
 }

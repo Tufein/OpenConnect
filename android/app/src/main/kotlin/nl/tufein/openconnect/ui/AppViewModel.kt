@@ -862,12 +862,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         var book = GearBook.decode(gearBefore)
         for (gone in merged.removed) book = Gear.moveChoice(book, gone, merged.activity.id)
         val notesBefore = synchronized(notesLock) { container.settings.activityNotes }
-        _historyUndo.value = HistoryUndo(HistoryEdit.MERGED, full, gearBefore, merged.activity.id, notesBefore)
-        repo.upsertActivity(merged.activity)
-        merged.removed.forEach(repo::deleteActivity)
-        if (book != GearBook.decode(gearBefore)) container.settings.gear = book.encode()
-        changeNotes { notes -> merged.removed.fold(notes) { acc, gone -> acc.move(gone, merged.activity.id) } }
-        if (currentActivityId in merged.removed) currentActivityId = merged.activity.id
+        try {
+            repo.upsertActivity(merged.activity)
+            merged.removed.forEach(repo::deleteActivity)
+            if (book != GearBook.decode(gearBefore)) container.settings.gear = book.encode()
+            changeNotes { notes -> merged.removed.fold(notes) { acc, gone -> acc.move(gone, merged.activity.id) } }
+            if (currentActivityId in merged.removed) currentActivityId = merged.activity.id
+        } finally {
+            // v1.62.0: offered once the merge is written (or stopped half way), never before: a *Delete all data* tapped
+            // after the undo appeared could otherwise be overtaken by the merge's own writes and get an activity back
+            _historyUndo.value = HistoryUndo(HistoryEdit.MERGED, full, gearBefore, merged.activity.id, notesBefore)
+        }
         refreshAll()
     }
 
@@ -884,8 +889,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val tail = ForgottenStop.find(activity) ?: return@io
         val trimmed = ForgottenStop.trim(activity, tail.cutAt)
         if (trimmed == activity) return@io
-        _historyUndo.value = HistoryUndo(HistoryEdit.TRIMMED, listOf(activity), container.settings.gear, id)
-        repo.upsertActivity(trimmed)
+        val gearBefore = container.settings.gear
+        try {
+            repo.upsertActivity(trimmed)
+        } finally {
+            // v1.62.0: offered once the cut is written, as with a merge
+            _historyUndo.value = HistoryUndo(HistoryEdit.TRIMMED, listOf(activity), gearBefore, id)
+        }
         refreshAll()
     }
 
