@@ -52,6 +52,10 @@ One object per activity, with its track.
 | `avgHr`, `maxHr` | integer, optional | Beats per minute. |
 | `calories` | integer, optional | Kilocalories. |
 | `deviceName` | string, optional | For example `fenix 8`. |
+| `aerobicEffect`, `anaerobicEffect` | number, optional | The watch's Training Effect, `0.0` to `5.0` (since v1.65.0). |
+| `trainingLoad` | number, optional | The watch's exercise load for the activity (its EPOC estimate), `0` to `5000` (since v1.65.0). |
+| `perceivedEffort` | integer, optional | How hard it felt, `1` to `10`, as answered on the watch (since v1.65.0). |
+| `feel` | integer, optional | How you felt, `0` (very weak) to `100` (very strong), as answered on the watch (since v1.65.0). |
 | `track` | array | The samples, see below; empty when there is no track. |
 
 A **track point** is an array, in this order: `[time, lat, lon, ele, hr, cadence, power, distance]`. `time` is an ISO 8601

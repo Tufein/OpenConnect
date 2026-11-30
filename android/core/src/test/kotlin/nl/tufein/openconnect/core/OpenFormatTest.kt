@@ -31,6 +31,7 @@ class OpenFormatTest {
                 id = "a1", source = "garmin", externalId = "99", name = "Morning \"run\" ünïcode, with; odd\\chars", sport = Sport.RUNNING,
                 startTime = Instant.parse("2026-06-10T06:00:00Z"), durationS = 1800.5, distanceM = 5000.25, elevationGainM = 31.0,
                 avgHr = 150, maxHr = 175, calories = 420, deviceName = "fenix 8",
+                aerobicEffect = 3.2, anaerobicEffect = 1.1, perceivedEffort = 7, feel = 75, trainingLoad = 144.0,
                 track = listOf(
                     TrackPoint(Instant.parse("2026-06-10T06:00:00Z"), 52.1, 5.1, 10.5, 120, 80, 200, 0.0),
                     TrackPoint(Instant.parse("2026-06-10T06:00:01Z"), 52.1001, 5.1001, 10.6, 121, 81, 201, 3.2),
@@ -197,7 +198,8 @@ class OpenFormatTest {
         val root = Json.parseToJsonElement(Backup.writeJson(filled(), now, userData)).jsonObject
         val keys = LinkedHashSet<String>()
         keys += root.keys
-        for (section in listOf("activities", "daily", "sleep", "body", "water", "bloodPressure")) keys += (root.getValue(section) as JsonArray).first().jsonObject.keys
+        // every record, not only the first: optional keys are left out where a record has no value
+        for (section in listOf("activities", "daily", "sleep", "body", "water", "bloodPressure")) keys += (root.getValue(section) as JsonArray).flatMap { it.jsonObject.keys }
         keys += root.getValue("userData").jsonObject.keys
         val missing = keys.filter { !doc.contains("`$it`") }
         assertTrue(missing.isEmpty(), "not described in docs/OPEN-FORMAT.md: $missing")

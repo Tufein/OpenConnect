@@ -274,6 +274,12 @@ object Backup {
         putOptional(this, "maxHr", a.maxHr)
         putOptional(this, "calories", a.calories)
         putOptional(this, "deviceName", a.deviceName)
+        // v1.65.0 (B2): only when there is one, so an older backup and a newer one without them look the same
+        putOptional(this, "aerobicEffect", a.aerobicEffect)
+        putOptional(this, "anaerobicEffect", a.anaerobicEffect)
+        putOptional(this, "perceivedEffort", a.perceivedEffort)
+        putOptional(this, "feel", a.feel)
+        putOptional(this, "trainingLoad", a.trainingLoad)
         // a track point is [time, lat, lon, ele, hr, cadence, power, distance] with null for what is missing
         put("track", buildJsonArray {
             a.track.forEach { p ->
@@ -424,6 +430,11 @@ object Backup {
         maxHr = o.int("maxHr"),
         calories = o.int("calories"),
         deviceName = o.str("deviceName"),
+        aerobicEffect = TrainingEffects.effect(o.dbl("aerobicEffect")),
+        anaerobicEffect = TrainingEffects.effect(o.dbl("anaerobicEffect")),
+        perceivedEffort = TrainingEffects.effort(o.int("perceivedEffort")),
+        feel = TrainingEffects.feel(o.int("feel")),
+        trainingLoad = TrainingEffects.load(o.dbl("trainingLoad")),
         track = o.list("track").map { pt ->
             val a = pt.jsonArray
             TrackPoint(

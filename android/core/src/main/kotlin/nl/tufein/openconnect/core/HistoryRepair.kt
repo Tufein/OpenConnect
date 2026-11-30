@@ -102,6 +102,12 @@ object ActivityMerge {
             calories = keep.calories ?: other.calories,
             deviceName = keep.deviceName ?: other.deviceName,
             track = track,
+            // v1.65.0 (B2): only a watch knows these, and a merge keeps what either side had
+            aerobicEffect = keep.aerobicEffect ?: other.aerobicEffect,
+            anaerobicEffect = keep.anaerobicEffect ?: other.anaerobicEffect,
+            perceivedEffort = keep.perceivedEffort ?: other.perceivedEffort,
+            feel = keep.feel ?: other.feel,
+            trainingLoad = keep.trainingLoad ?: other.trainingLoad,
         )
     }
 

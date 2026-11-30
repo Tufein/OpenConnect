@@ -145,6 +145,10 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   of each activity file it reads (`WatchHeartProfiles.read`: `zones_target`, `user_profile`, the session's
   `time_in_zone`), `WatchController.onHeartProfile` hands the newest to the container, `SettingsStore.keepWatchHeartProfile`
   keeps it only when it is newer, and *Use … bpm* (`ZonesAction.UseWatch`) is the only way it becomes `maxHr`.
+- An activity shows the watch's Training Effect (since v1.65.0): `Fit.kt` reads session fields 24, 137, 168, 192 and
+  193 into `Activity.aerobicEffect`, `anaerobicEffect`, `trainingLoad`, `feel` and `perceivedEffort` (`TrainingEffects`
+  checks each range), and schema 11 keeps them in five columns of `activities` and `trash` (`te_aerobic`,
+  `te_anaerobic`, `te_load`, `effort`, `feel`); the upgrade adds only the columns that are missing. `TrainingEffectCard` shows them in Garmin's words.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each
