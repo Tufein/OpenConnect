@@ -98,6 +98,8 @@ fun WatchScreen(
     onForwardScreenOff: (Boolean) -> Unit = {},
     /** Asked whenever the screen is shown again, so a permission given in Android's settings is noticed. */
     onForwardRefresh: () -> Unit = {},
+    /** v1.60.0 (B20): asks the current watch for its Connect IQ apps. */
+    onListWatchApps: () -> Unit = {},
     /** v1.59.0: which watch features the watch has taken part in, and a way to start the check over. */
     watchCheck: nl.tufein.openconnect.watch.WatchCheck.Report = nl.tufein.openconnect.watch.WatchCheck.Report(),
     onClearWatchCheck: () -> Unit = {},
@@ -199,6 +201,17 @@ fun WatchScreen(
                     onScreenOff = onForwardScreenOff,
                     onAllowBluetooth = { withBluetooth(onForwardRefresh) },
                     onRefresh = onForwardRefresh,
+                )
+            }
+        }
+        item {
+            // v1.60.0 (B20): folded until opened; the watch is only asked when the person presses the button
+            FoldableCard("watch-apps", stringResource(R.string.watch_apps_title), initiallyOpen = false) {
+                WatchAppsBody(
+                    ui.garmin.apps,
+                    ui.garmin.remembered?.name,
+                    busy = ui.sync is SyncStatus.Running,
+                    onList = { withBluetooth(onListWatchApps) },
                 )
             }
         }

@@ -130,6 +130,19 @@ class GarminBleSession(
     private var findRequestId: Int? = null
 
     /**
+     * v1.60.0 (B20): the watch's list of Connect IQ apps, once it answers [askInstalledApps]; null when the answer came in
+     * pieces that do not fit together or could not be read. A listener that fails is logged and costs nothing.
+     */
+    @Volatile
+    var onInstalledApps: (GarminInstalledApps.Listing?) -> Unit = {}
+
+    /** The request id of our last question for the apps, until the whole answer is in (guarded by [lock]). */
+    private var appsRequestId: Int? = null
+
+    /** The pieces of that answer so far (guarded by [lock]): a long list comes in several. */
+    private val appsJoiner = ChunkJoiner()
+
+    /**
      * v1.42.0 (B4): the phone's appointments between two moments, for the watch's calendar question. The default has
      * none, so the watch hears "OK, no events" as before; the app hands in a reader only while the switch is on. Called
      * on the thread that delivers the watch's packets; a reader that fails is logged and the watch hears "no events".
@@ -766,6 +779,7 @@ class GarminBleSession(
             }
         }
         if (message.type == GfdiType.PROTOBUF_RESPONSE && onFindWatchAnswer(message, chunk)) return
+        if (message.type == GfdiType.PROTOBUF_RESPONSE && onInstalledAppsAnswer(message, chunk)) return
         val whole = message.type == GfdiType.PROTOBUF_REQUEST && chunk.offset == 0 && chunk.last
         if (whole && onWeatherQuestion(chunk)) return
         if (whole && onDataTransfer(chunk)) return
@@ -910,6 +924,50 @@ class GarminBleSession(
             GarminFindWatch.Event.STOPPED -> tellRinging(false, "find my watch: the watch stopped ringing")
             GarminFindWatch.Event.REFUSED -> tellRinging(false, "find my watch: the watch said no")
             else -> log("find my watch: an answer this app does not use")
+        }
+        return true
+    }
+
+    /**
+     * v1.60.0 (B20): asks the watch which Connect IQ apps it has. False when the link is closed or the handshake is not done.
+     * The answer arrives through [onInstalledApps]; the log says that the phone asked and how many apps came back, never
+     * which.
+     */
+    fun askInstalledApps(): Boolean {
+        val id = synchronized(lock) {
+            if (closed || !initialized) return false
+            val next = (nextRequestId + 1) and 0xFFFF
+            nextRequestId = next
+            appsRequestId = next
+            next
+        }
+        log("connect iq: asked the watch for its apps")
+        send(GarminProtobuf.request(id, GarminInstalledApps.question()))
+        return true
+    }
+
+    /** A piece of the answer to [askInstalledApps], confirmed as kept; true when [chunk] belongs to that answer. */
+    private fun onInstalledAppsAnswer(message: GfdiMessage, chunk: GarminProtobuf.Chunk): Boolean {
+        val step = synchronized(lock) {
+            val asked = appsRequestId ?: return false
+            if (chunk.requestId != asked) return false
+            appsJoiner.add(chunk).also { if (it !is ChunkJoiner.Step.More) appsRequestId = null }
+        }
+        send(GarminProtobuf.accepted(message.type, chunk))
+        val listing = when (step) {
+            ChunkJoiner.Step.More -> return true
+            is ChunkJoiner.Step.Broken -> {
+                log("connect iq: the answer came in pieces that do not fit together (${step.why})")
+                null
+            }
+            is ChunkJoiner.Step.Whole -> GarminInstalledApps.read(step.data).also {
+                if (it == null) log("connect iq: an answer this app cannot read") else log("connect iq: the watch listed ${it.apps.size} apps")
+            }
+        }
+        try {
+            onInstalledApps(listing)
+        } catch (e: Exception) {
+            log("connect iq: ${e::class.java.simpleName}")
         }
         return true
     }

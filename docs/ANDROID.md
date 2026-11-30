@@ -116,6 +116,14 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   already worked. `GarminBleSession` logs `real-time <name>: the first reading arrived` once per live service and
   connection, without the value, so a live service can count as working. Only the states, their times and the watch's
   introduction line are kept, in memory; *Copy the check* puts them on the clipboard as English text with fixed keys.
+- The *Connect IQ apps on the watch* card (since v1.60.0, folded until opened) asks the current watch which Connect IQ
+  apps it holds, the way Garmin Connect lists them under the device: `core/watch/ble/GarminInstalledApps.kt` sends
+  `get_installed_apps_request { app_type: ALL }` in the Smart protobuf (service field 3) and reads the answer, which may come
+  in several chunks (`ChunkJoiner`). It goes over the notification connection when there is one, or over a short connection
+  of its own (log prefix `apps: `), and waits 20 seconds. `WatchController.listWatchApps` asks one question at a time under
+  the same lock as sending files and *Find my watch*, keeps the list in memory with the time it came, and drops an answer
+  for a watch that is no longer the current one. Apps without a file name are the watch's own (built-in) apps; they are
+  counted and shown on request. Only reading: nothing is deleted, started, switched off or installed.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

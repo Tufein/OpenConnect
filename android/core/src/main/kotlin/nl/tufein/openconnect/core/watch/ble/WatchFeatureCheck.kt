@@ -23,6 +23,9 @@ enum class WatchFeature(val key: String) {
     BODY_BATTERY("live_body_battery"),
     BREATHING("live_breathing"),
     UPLOAD("files_to_watch"),
+
+    /** v1.60.0: the list of Connect IQ apps on the watch. */
+    CONNECT_IQ("connect_iq_apps"),
 }
 
 /** How far a feature got with this watch, weakest first. */
@@ -42,7 +45,7 @@ enum class FeatureState {
 
 object WatchFeatureCheck {
     private val calendarSent = Regex("""answered: (\d+) calendar events""")
-    private val exceptionAfter = Regex("""\b(weather|calendar|watch music|find my watch|find my phone could not \w+|real-time [a-z ]+): [A-Z]\w*(Exception|Error)\b""")
+    private val exceptionAfter = Regex("""\b(weather|calendar|watch music|find my watch|connect iq|find my phone could not \w+|real-time [a-z ]+): [A-Z]\w*(Exception|Error)\b""")
     private val watchInfo = Regex("""\bwatch: (.+, software .+, protocol .+)$""")
 
     /** The live services as their log lines name them (see [GarminLiveStats.name]), with the feature each one is. */
@@ -68,12 +71,13 @@ object WatchFeatureCheck {
                 m.groupValues[1] == "calendar" -> WatchFeature.CALENDAR
                 m.groupValues[1] == "watch music" -> WatchFeature.MUSIC
                 m.groupValues[1] == "find my watch" -> WatchFeature.FIND_WATCH
+                m.groupValues[1] == "connect iq" -> WatchFeature.CONNECT_IQ
                 m.groupValues[1].startsWith("find my phone") -> WatchFeature.FIND_PHONE
                 else -> live.firstOrNull { (name, _) -> m.groupValues[1] == "real-time $name" }?.second
             }
             if (feature != null) return feature to FeatureState.PROBLEM
         }
-        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line)
+        return weather(line) ?: calendar(line) ?: music(line) ?: notifications(line) ?: findPhone(line) ?: findWatch(line) ?: upload(line) ?: connectIq(line)
     }
 
     /** The watch's own introduction line (`fenix 8 …, software …, protocol …`), or null. It names a model, not a person. */
@@ -156,6 +160,14 @@ object WatchFeatureCheck {
         // an answer the app could not read, a watch that wants another start or stopped half way
         "upload: " in line && ("could not be read" in line || "not from the start" in line ||
             "the watch stopped the upload" in line || "but the piece ended at" in line) -> WatchFeature.UPLOAD to FeatureState.PROBLEM
+        else -> null
+    }
+
+    private fun connectIq(line: String): Pair<WatchFeature, FeatureState>? = when {
+        "connect iq: the watch listed " in line -> WatchFeature.CONNECT_IQ to FeatureState.WORKS
+        "connect iq: asked the watch for its apps" in line -> WatchFeature.CONNECT_IQ to FeatureState.ASKED
+        "connect iq: the answer came in pieces" in line || "connect iq: an answer this app cannot read" in line ||
+            "connect iq: the watch did not answer" in line -> WatchFeature.CONNECT_IQ to FeatureState.PROBLEM
         else -> null
     }
 

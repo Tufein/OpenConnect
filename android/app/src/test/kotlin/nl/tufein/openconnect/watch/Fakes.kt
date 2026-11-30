@@ -50,11 +50,14 @@ class FakeGarminBle(
     var findWatch: (suspend (GarminBleWatch, (Boolean) -> Unit) -> WatchRinger)? = null,
     /** v1.54.0: what sending files does, given the watch, the files and the progress listener; null means "cannot". */
     var upload: (suspend (GarminBleWatch, List<WatchUpload>, (Int) -> Unit) -> UploadReport)? = null,
+    /** v1.60.0: what asking the watch for its apps does; null means "cannot". */
+    var apps: (suspend (GarminBleWatch) -> nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing)? = null,
     // last, so a test can still pass it as the trailing lambda
     var open: suspend (GarminBleWatch, (GarminStep) -> Unit) -> OpenedWatch = { _, _ -> error("not opened") },
 ) : GarminBleLink {
     val findOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
     val uploadOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
+    val appsOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
 
     val notifyOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
     val heartRateOpened = java.util.concurrent.CopyOnWriteArrayList<GarminBleWatch>()
@@ -94,6 +97,16 @@ class FakeGarminBle(
         val make = upload ?: throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "not available")
         onStep(GarminStep.CONNECTING)
         return make(watch, files, onProgress)
+    }
+
+    override suspend fun installedApps(
+        watch: GarminBleWatch,
+        onStep: (GarminStep) -> Unit,
+    ): nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing {
+        appsOpened += watch
+        val make = apps ?: throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "not available")
+        onStep(GarminStep.CONNECTING)
+        return make(watch)
     }
 
     override suspend fun openNotifications(

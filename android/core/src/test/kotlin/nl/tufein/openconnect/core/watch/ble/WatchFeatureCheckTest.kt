@@ -128,6 +128,18 @@ class WatchFeatureCheckTest {
     }
 
     @Test
+    fun `the list of Connect IQ apps works when the watch listed them`() {
+        // the link marks these lines once more with "apps: "
+        assertState(WatchFeature.CONNECT_IQ, FeatureState.ASKED, "apps: connect iq: asked the watch for its apps")
+        assertState(WatchFeature.CONNECT_IQ, FeatureState.WORKS, "apps: connect iq: the watch listed 12 apps")
+        assertState(WatchFeature.CONNECT_IQ, FeatureState.WORKS, "connect iq: the watch listed 0 apps")
+        assertState(WatchFeature.CONNECT_IQ, FeatureState.PROBLEM, "connect iq: the answer came in pieces that do not fit together (a piece is missing)")
+        assertState(WatchFeature.CONNECT_IQ, FeatureState.PROBLEM, "connect iq: an answer this app cannot read")
+        assertState(WatchFeature.CONNECT_IQ, FeatureState.PROBLEM, "apps: connect iq: the watch did not answer within 20 s")
+        assertState(WatchFeature.CONNECT_IQ, FeatureState.PROBLEM, "connect iq: IllegalStateException")
+    }
+
+    @Test
     fun `lines about nothing in particular say nothing`() {
         for (line in listOf(
             "Bluetooth: connection up (status 0)",

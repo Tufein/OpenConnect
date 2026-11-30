@@ -23,6 +23,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Trainingen (workouts) naar het horloge | FIT-workout (bestandssoort 128/5), dezelfde bestandsweg als routes | ✅ v0.26.0 (USB), ✅ v1.55.0 (Bluetooth) | nog te bevestigen |
 | Routes naar het horloge | FIT-course; via USB, als bestand en sinds v1.54.0 via Bluetooth (`CREATE_FILE` 5005, `UPLOAD_REQUEST` 5003, `FILE_TRANSFER_DATA` 5004) | ✅ v1.39.0 (USB), ✅ v1.54.0 (Bluetooth) | nog te bevestigen |
 | **Zoek mijn horloge** (vanaf de telefoon) | protobuf `find_my_watch_service` | ✅ v1.53.0 | nog te bevestigen |
+| **Connect IQ-apps op het horloge** (de lijst, alleen lezen) | protobuf `connect_iq_installed_apps_service`, `get_installed_apps_request` | ✅ v1.60.0 | nog te bevestigen |
 | **Live stappen** (de teller die meeloopt) | multi-link-dienst *realtime steps* (7): het horloge stuurt de stappen van vandaag en het dagdoel zelf zodra de dienst een handvat heeft | ✅ v1.57.0, standaard uit | nog te bevestigen |
 | **Meer live waarden** (calorieën, verdiepingen, Body Battery, ademhaling) | multi-link-diensten *realtime calories* (8), *floors* (9), *body battery* (20) en *respiration* (21): het horloge stuurt elk getal zelf zodra de dienst een handvat heeft | ✅ v1.58.0, standaard uit | nog te bevestigen |
 | Live hartslag, meer dan één horloge | GFDI-berichten, per-horloge instellingen | ✅ v0.40.0 (live hartslag), v1.47.0 (meer horloges) | deels |
@@ -37,7 +38,8 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Weerwaarschuwingen | WEATHER_ALERT 5015 | Open-Meteo geeft ze niet in het gratis antwoord | Nee |
 | Plek van de telefoon naar het horloge (gps van de telefoon) | protobuf locatiedienst (`onSetGpsLocation`) | Vraagt locatietoestemming en stuurt een plek over Bluetooth; nu antwoordt de app *geen plek* | Open: eerst privacykeuze van Stefan |
 | Wekkers naar het horloge | FIT-instellingen (`FitAlarmSettings`) | Schrijft in de instellingen van het horloge: een fout kan ze onbruikbaar maken | Later, met een echt horloge erbij |
-| Connect IQ-apps tonen, starten, verwijderen en instellen | `GdiInstalledApps`, `onInstallApp` | Groot en ongetest; het horloge werkt zonder | Later |
+| **Connect IQ-apps tonen** | protobuf `connect_iq_installed_apps_service`, `get_installed_apps_request` (`GdiInstalledApps`) | Was er niet; sinds v1.60.0 toont een kaart op het horlogescherm de lijst met versie, grootte en vrije ruimte | Gedaan (v1.60.0), op de fenix 8 te bevestigen |
+| Connect IQ-apps starten, verwijderen, uitzetten en instellen | `delete_app_request`, `launch_app_request`, `update_installed_app_request`, `onInstallApp` | Schrijft op het horloge: een fout daar is erger dan een lijst die niet komt | Later, als het lezen op een echt horloge werkt |
 | Telefoongesprekken op het horloge | `CallSpec` (melding met opnemen en weigeren) | Android geeft dit alleen met telefoontoestemming; gesprekken zijn het scherm van de beller zelf (`NotificationRules`) | Nee, bewust |
 | Snelle antwoorden (*canned messages*) | `CannedMessagesSpec` | Vraagt sms-toestemming | Nee, bewust |
 | Navigatie-informatie en klantenkaarten | `onSetNavigationInfo`, `onSetLoyaltyCards` | Weinig gevraagd | Nee |
@@ -54,6 +56,8 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 - Meer live waarden (v1.58.0) zijn vier diensten van diezelfde verbinding: calorieën, verdiepingen, Body Battery en
   ademhaling. Ze hebben een eigen schakelaar, omdat elke dienst iets is wat het horloge moet beantwoorden; wat het horloge
   niet geeft, krijgt geen regel.
+- Connect IQ-apps tonen (v1.60.0) is alleen lezen: dezelfde vraag die Gadgetbridge stelt, en de lijst blijft in het
+  geheugen. De horlogecontrole heeft er een regel voor (`connect_iq_apps`).
 - Sinds v1.59.0 is de kolom *Echt horloge* in één keer te vullen: klap op het horlogescherm de *Horlogecontrole* open nadat
   je de functies gebruikte, druk op *Controle kopiëren* en stuur de tekst. Per functie staat er *works*, *asked*,
   *refused*, *problem* of *not seen*, met het tijdstip.

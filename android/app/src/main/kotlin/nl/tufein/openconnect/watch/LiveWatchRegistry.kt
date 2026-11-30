@@ -29,6 +29,11 @@ class LiveWatchRegistry {
          * what the watch answers; false when the connection cannot ask. Passing null takes the listener away again.
          */
         val ring: (start: Boolean, onRinging: ((Boolean) -> Unit)?) -> Boolean = { _, _ -> false },
+        /**
+         * v1.60.0 (B20): asks the watch for its Connect IQ apps over this open connection, telling [onListing] the answer
+         * (null when it could not be read); false when the connection cannot ask.
+         */
+        val askApps: (onListing: (nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing?) -> Unit) -> Boolean = { false },
     )
 
     @Volatile private var live: Live? = null

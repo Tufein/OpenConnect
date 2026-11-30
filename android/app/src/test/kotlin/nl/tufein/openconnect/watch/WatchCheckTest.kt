@@ -92,6 +92,7 @@ class WatchCheckTest {
             live_body_battery: not seen
             live_breathing: not seen
             files_to_watch: not seen
+            connect_iq_apps: not seen
             """.trimIndent(),
             WatchCheck.text(check.report.value, "1.59.0", amsterdam),
         )

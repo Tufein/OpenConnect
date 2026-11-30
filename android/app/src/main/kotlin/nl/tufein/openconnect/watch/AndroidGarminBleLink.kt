@@ -100,6 +100,9 @@ class AndroidGarminBleLink(
         private const val CONNECT_TIMEOUT_S = 30L
         private const val HANDSHAKE_TIMEOUT_MS = 30_000L
 
+        /** v1.60.0: how long the list of apps may take; a full watch answers in a few pieces, well within this. */
+        private const val APPS_WAIT_SEC = 20L
+
         /** A second question after this pause, because a Garmin can settle on a percent higher just after connecting. */
         private const val SECOND_BATTERY_ASK_MS = 2_000L
 
@@ -237,6 +240,48 @@ class AndroidGarminBleLink(
         }
     }
 
+    override suspend fun installedApps(
+        watch: GarminBleWatch,
+        onStep: (GarminStep) -> Unit,
+    ): nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing = withContext(Dispatchers.IO) {
+        val answer = java.util.concurrent.CompletableFuture<nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing?>()
+        // Notifications already keep a connection open: ask over it, the watch has room for one phone only.
+        registry.sharedFor(watch.address)?.let { live ->
+            if (live.askApps { answer.complete(it) }) return@withContext awaitApps(answer) { diagnostics(it) }
+        }
+        val sync = registry.beginSync()
+        val link = try {
+            establish(watch, onStep, notifications = null, log = { diagnostics("apps: $it") })
+        } catch (e: Throwable) {
+            sync.close()
+            throw e
+        }
+        try {
+            link.session.onInstalledApps = { answer.complete(it) }
+            if (!link.session.askInstalledApps()) {
+                throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The watch did not finish its handshake")
+            }
+            awaitApps(answer) { diagnostics("apps: $it") }
+        } finally {
+            link.shutdown()
+            sync.close()
+        }
+    }
+
+    /** Waits [APPS_WAIT_SEC] for the list; [log] gets the line when nothing came. */
+    private fun awaitApps(
+        answer: java.util.concurrent.CompletableFuture<nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing?>,
+        log: (String) -> Unit,
+    ): nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing {
+        val listing = try {
+            answer.get(APPS_WAIT_SEC, java.util.concurrent.TimeUnit.SECONDS)
+        } catch (e: java.util.concurrent.TimeoutException) {
+            log("connect iq: the watch did not answer within $APPS_WAIT_SEC s")
+            throw WatchAppsException(unreadable = false, "The watch did not answer")
+        }
+        return listing ?: throw WatchAppsException(unreadable = true, "The watch's answer could not be read")
+    }
+
     override suspend fun upload(
         watch: GarminBleWatch,
         files: List<WatchUpload>,
@@ -333,6 +378,10 @@ class AndroidGarminBleLink(
                 ring = { start, onRinging ->
                     link.session.onWatchRinging = onRinging ?: {}
                     onRinging == null || link.session.findWatch(start)
+                },
+                askApps = { onListing ->
+                    link.session.onInstalledApps = onListing
+                    link.session.askInstalledApps()
                 },
             ),
         )

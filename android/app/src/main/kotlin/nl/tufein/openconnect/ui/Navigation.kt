@@ -650,6 +650,7 @@ fun OpenConnectRoot(
                     onForgetWeatherPlace = vm::forgetWeatherPlace,
                     onFindMyWatch = vm::findMyWatch,
                     onStopFindMyWatch = vm::stopFindMyWatch,
+                    onListWatchApps = vm::listWatchApps,
                     onGarminBackground = vm::setGarminBackground,
                     forward = forward,
                     forwardLog = forwardLog,
