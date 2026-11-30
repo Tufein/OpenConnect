@@ -1,6 +1,7 @@
 package nl.tufein.openconnect.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import nl.tufein.openconnect.R
@@ -26,6 +28,9 @@ import nl.tufein.openconnect.core.ZoneOverview
 import nl.tufein.openconnect.core.ZoneRange
 import nl.tufein.openconnect.core.ZoneTimes
 import nl.tufein.openconnect.core.ZoneVerdict
+import nl.tufein.openconnect.core.watch.HrZoneCalc
+import nl.tufein.openconnect.core.watch.WatchHeartProfile
+import java.time.ZoneId
 import kotlin.math.roundToInt
 
 /** A change to the maximum heart rate the zones are worked out from. */
@@ -35,6 +40,9 @@ sealed interface ZonesAction {
 
     /** Stop using a typed-in maximum and take the highest one measured. */
     data object UseMeasured : ZonesAction
+
+    /** v1.64.0 (B10): take over the maximum the watch uses; it becomes the typed-in one. */
+    data class UseWatch(val bpm: Int) : ZonesAction
 }
 
 /** One colour per zone, from a calm blue to red. */
@@ -64,7 +72,7 @@ fun ZonesContent(state: ZonesState, onAction: (ZonesAction) -> Unit, contentPadd
     ) {
         if (!state.loaded) return@LazyColumn
         val overview = state.overview
-        item { MaxHrCard(overview, onAction) }
+        item { MaxHrCard(overview, state.watch, onAction) }
         if (overview.ranges.isNotEmpty()) {
             item { ZoneTableCard(overview.ranges) }
             item { WeekCard(overview) }
@@ -87,7 +95,7 @@ fun ZonesContent(state: ZonesState, onAction: (ZonesAction) -> Unit, contentPadd
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MaxHrCard(overview: ZoneOverview, onAction: (ZonesAction) -> Unit) {
+private fun MaxHrCard(overview: ZoneOverview, watch: WatchHeartProfile?, onAction: (ZonesAction) -> Unit) {
     FoldableCard("zones-max", stringResource(R.string.zones_max_title)) {
         val max = overview.maxHr
         if (max.bpm > 0) Text(stringResource(R.string.zones_max_value, max.bpm), style = MaterialTheme.typography.headlineSmall)
@@ -104,6 +112,34 @@ private fun MaxHrCard(overview: ZoneOverview, onAction: (ZonesAction) -> Unit) {
                 SecondaryButton(onClick = { onAction(ZonesAction.UseMeasured) }) { Text(stringResource(R.string.zones_use_measured)) }
             }
         }
+        if (watch != null) WatchMax(watch, max.bpm, onAction)
+    }
+}
+
+/**
+ * v1.64.0 (B10): what the watch wrote into its newest activity file: its maximum, offered with one button and never taken
+ * over without it, and the threshold and resting heart rate it uses.
+ */
+@Composable
+private fun WatchMax(watch: WatchHeartProfile, current: Int, onAction: (ZonesAction) -> Unit) {
+    val name = watch.device ?: stringResource(R.string.zones_watch_unnamed)
+    val day = Fmt.shortDate(watch.from.atZone(ZoneId.systemDefault()).toLocalDate())
+    Column(Modifier.testTag("zones-watch"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.zones_watch_max, name, watch.maxHr, day), style = MaterialTheme.typography.bodyMedium)
+        if (watch.maxHr == current) {
+            Text(stringResource(R.string.zones_watch_same), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            SecondaryButton(onClick = { onAction(ZonesAction.UseWatch(watch.maxHr)) }) { Text(stringResource(R.string.zones_watch_use, watch.maxHr)) }
+        }
+        watch.thresholdHr?.let { Text(stringResource(R.string.zones_watch_threshold, it), style = MaterialTheme.typography.bodySmall) }
+        watch.restingHr?.let { Text(stringResource(R.string.zones_watch_resting, it), style = MaterialTheme.typography.bodySmall) }
+        val calc = when (watch.calc) {
+            HrZoneCalc.PERCENT_HRR -> R.string.zones_watch_calc_hrr
+            HrZoneCalc.PERCENT_LTHR -> R.string.zones_watch_calc_lthr
+            HrZoneCalc.CUSTOM -> R.string.zones_watch_calc_custom
+            HrZoneCalc.PERCENT_MAX_HR, null -> null
+        }
+        if (calc != null) Text(stringResource(calc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

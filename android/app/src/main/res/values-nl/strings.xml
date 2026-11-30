@@ -844,6 +844,15 @@
     <string name="zones_minus">−5 slagen</string>
     <string name="zones_plus">+5 slagen</string>
     <string name="zones_use_measured">Hoogste gemeten gebruiken</string>
+    <string name="zones_watch_max">%1$s gebruikt een maximum van %2$d slagen/min (activiteit van %3$s).</string>
+    <string name="zones_watch_unnamed">Je horloge</string>
+    <string name="zones_watch_use">%1$d slagen/min overnemen</string>
+    <string name="zones_watch_same">Cercis gebruikt hetzelfde maximum als je horloge.</string>
+    <string name="zones_watch_threshold">Drempelhartslag op het horloge: %1$d slagen/min</string>
+    <string name="zones_watch_resting">Rusthartslag op het horloge: %1$d slagen/min</string>
+    <string name="zones_watch_calc_hrr">Je horloge rekent zijn zones uit je hartslagreserve (maximum min rusthartslag), dus zijn grenzen verschillen van deze, ook met hetzelfde maximum.</string>
+    <string name="zones_watch_calc_lthr">Je horloge rekent zijn zones uit je drempelhartslag, dus zijn grenzen verschillen van deze, ook met hetzelfde maximum.</string>
+    <string name="zones_watch_calc_custom">Je horloge gebruikt zonegrenzen die met de hand zijn ingesteld, dus ze kunnen van deze verschillen, ook met hetzelfde maximum.</string>
     <string name="zones_table_title">Zonegrenzen</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d tot %4$d slagen/min</string>
     <string name="zones_range_top">Zone %1$d, %2$s: vanaf %3$d slagen/min</string>

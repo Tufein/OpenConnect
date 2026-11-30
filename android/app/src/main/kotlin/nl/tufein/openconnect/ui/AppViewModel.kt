@@ -1066,10 +1066,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             paceRanges = thresholdPace?.let { PaceZones.ranges(it) }.orEmpty(),
             paces = vo2?.let { DanielsPaces.paces(it.current) }.orEmpty(),
             paceWeeks = thresholdPace?.let { PaceZones.weeks(recent, it, today) }.orEmpty(),
+            watch = container.settings.watchHeartProfile,
         )
     }
 
-    /** A change to the maximum heart rate: move it by some beats, or go back to the highest measured. */
+    /** A change to the maximum heart rate: move it by some beats, go back to the highest measured, or take the watch's. */
     fun zonesAction(action: ZonesAction) {
         val current = _zones.value.overview.maxHr
         when (action) {
@@ -1078,6 +1079,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 container.settings.maxHr = (base + action.bpm).coerceIn(HeartZones.MIN_MAX_HR, HeartZones.MAX_MAX_HR)
             }
             ZonesAction.UseMeasured -> container.settings.maxHr = 0
+            // v1.64.0 (B10): the person takes over the maximum the watch uses; it becomes their own setting
+            is ZonesAction.UseWatch -> container.settings.maxHr = action.bpm.coerceIn(HeartZones.MIN_MAX_HR, HeartZones.MAX_MAX_HR)
         }
         loadZones()
         currentActivityId?.let { openActivity(it) }

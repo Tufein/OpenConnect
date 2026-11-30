@@ -317,6 +317,8 @@ data class ZonesState(
     val paceRanges: List<PaceZoneRange> = emptyList(),
     val paces: List<DanielsPace> = emptyList(),
     val paceWeeks: List<WeekPaceZones> = emptyList(),
+    /** v1.64.0 (B10): the heart-rate settings in the newest activity file from the watch; null before a sync found them. */
+    val watch: nl.tufein.openconnect.core.watch.WatchHeartProfile? = null,
 )
 
 /** The training plan on the Plan tab: nothing chosen yet ([plan] is null) or the plan and how far it has got. */

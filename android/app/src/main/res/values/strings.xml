@@ -844,6 +844,15 @@
     <string name="zones_minus">−5 bpm</string>
     <string name="zones_plus">+5 bpm</string>
     <string name="zones_use_measured">Use the highest measured</string>
+    <string name="zones_watch_max">%1$s uses a maximum of %2$d bpm (activity of %3$s).</string>
+    <string name="zones_watch_unnamed">Your watch</string>
+    <string name="zones_watch_use">Use %1$d bpm</string>
+    <string name="zones_watch_same">Cercis uses the same maximum as your watch.</string>
+    <string name="zones_watch_threshold">Threshold heart rate on the watch: %1$d bpm</string>
+    <string name="zones_watch_resting">Resting heart rate on the watch: %1$d bpm</string>
+    <string name="zones_watch_calc_hrr">Your watch works its zones out from your heart-rate reserve (maximum minus resting), so its limits differ from these even with the same maximum.</string>
+    <string name="zones_watch_calc_lthr">Your watch works its zones out from your threshold heart rate, so its limits differ from these even with the same maximum.</string>
+    <string name="zones_watch_calc_custom">Your watch uses zone limits set by hand, so they can differ from these even with the same maximum.</string>
     <string name="zones_table_title">Zone limits</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d to %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s: %3$d bpm and up</string>

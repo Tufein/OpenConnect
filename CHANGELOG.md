@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.64.0: maximale hartslag van het horloge
+
+Garmin Connect kent de maximale hartslag die je horloge voor zijn zones gebruikt, omdat het horloge die in elk activiteitsbestand meeschrijft. Cercis rekende zijn zones uit een maximum dat je zelf instelde, of uit de hoogste hartslag in je activiteiten. Nu leest de synchronisatie ook wat het horloge in het bestand van een activiteit zet. Het tabblad *Zones* biedt dat maximum aan met één knop …
+
+[Release notes](docs/releases/v1.64.0.md)
+
 ## v1.63.0: instellingen van de telefoon naar het horloge
 
 Na de handdruk vertellen Garmin Connect en Gadgetbridge het horloge drie dingen:

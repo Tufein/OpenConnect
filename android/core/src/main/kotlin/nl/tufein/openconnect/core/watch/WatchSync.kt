@@ -86,6 +86,8 @@ data class WatchSyncReport(
     val cancelled: Boolean = false,
     /** Files marked as synced on the watch (only when archiving is on). */
     val archived: Int = 0,
+    /** v1.64.0 (B10): the heart-rate settings in the newest activity file read in this sync; null when none had them. */
+    val heartProfile: WatchHeartProfile? = null,
 )
 
 /**
@@ -117,6 +119,7 @@ class WatchSyncService(private val zone: ZoneId = ZoneId.systemDefault()) {
         val errors = ArrayList<String>()
         val touchedDays = LinkedHashSet<LocalDate>()
         val stored = ArrayList<WatchFileInfo>()
+        var heart: WatchHeartProfile? = null
 
         for ((index, file) in files.withIndex()) {
             if (isCancelled()) {
@@ -135,6 +138,14 @@ class WatchSyncService(private val zone: ZoneId = ZoneId.systemDefault()) {
                     val activity = Formats.import(bytes, file.name)
                         // the file knows which Garmin wrote it (file_id); the transport only knows what the cable or the folder is called
                         .let { it.copy(source = "watch", deviceName = it.deviceName ?: source.deviceName) }
+                    // v1.64.0 (B10): the maximum heart rate and the rest the watch wrote into the file; the newest activity's win.
+                    // A file whose settings cannot be read still counts as an activity.
+                    val profile = try {
+                        WatchHeartProfiles.read(bytes, activity.startTime, activity.deviceName)
+                    } catch (e: FormatError) {
+                        null
+                    }
+                    heart = WatchHeartProfiles.newer(heart, profile)
                     // the same run may already be here under another id, for instance from the Garmin account route
                     // the same run may be in the trash too (v1.35.0): then it stays there until it is put back
                     if (repo.getActivity(activity.id) == null && !repo.hasActivityNear(activity.startTime, 120)) {
@@ -191,6 +202,7 @@ class WatchSyncService(private val zone: ZoneId = ZoneId.systemDefault()) {
             errors = errors,
             cancelled = cancelled,
             archived = archived,
+            heartProfile = heart,
         )
     }
 }

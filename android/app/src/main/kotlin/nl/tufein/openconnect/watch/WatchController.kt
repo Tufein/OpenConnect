@@ -21,6 +21,7 @@ import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.watch.HeartRateMeasurement
 import nl.tufein.openconnect.core.watch.LiveHeartRate
 import nl.tufein.openconnect.core.watch.WatchSyncProgress
+import nl.tufein.openconnect.core.watch.WatchHeartProfile
 import nl.tufein.openconnect.core.watch.WatchSyncReport
 import nl.tufein.openconnect.core.watch.WatchSyncService
 import nl.tufein.openconnect.core.watch.ble.GarminSyncRequest
@@ -266,6 +267,11 @@ class WatchController(
      * it may upload new files by itself. Every new connection tells it anyway.
      */
     private val onAutoSyncChanged: (Boolean) -> Unit = {},
+    /**
+     * v1.64.0 (B10): the heart-rate settings in the newest activity file a sync read; the app keeps them for the Zones
+     * tab, which offers the watch's maximum. Nothing is taken over without the person.
+     */
+    private val onHeartProfile: (WatchHeartProfile) -> Unit = {},
     /**
      * v1.56.0 (B14): the places that fit a typed name (at most five), looked up in the weather service; called on [io],
      * and it throws when the network fails. Tests give a fake, the app gives [PlaceSearch].
@@ -923,6 +929,8 @@ class WatchController(
                         _state.update { it.copy(sync = SyncStatus.Running(name, p.done, p.total, p.current)) }
                     },
                 )
+                // a listener that fails costs the sync nothing
+                report.heartProfile?.let { profile -> runCatching { onHeartProfile(profile) } }
                 when {
                     report.filesFound == 0 -> SyncStatus.Failed(whenEmpty)
                     // Everything that was tried failed to read: the cable came out or the folder went away, nothing was read.
