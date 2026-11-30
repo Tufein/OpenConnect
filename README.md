@@ -7,7 +7,12 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.60.0.** **New in v1.60.0:** the Connect IQ apps on your watch: a folded *Connect IQ apps on the watch* card on
+> **Status: v1.61.0.** **New in v1.61.0:** sync when the watch asks: after an activity, after the night or when you
+> choose *Sync* on the watch, the watch tells the phone it has something new and Cercis now syncs it, as Garmin Connect
+> does; it works while notifications keep the connection to the watch open, is on by default (*Sync when the watch asks*
+> on the Watch card), keeps at least two minutes between automatic syncs (longer while they find nothing new) and shows
+> when the watch last asked and what came of it; not yet seen on a real fenix 8
+> ([release notes](docs/releases/v1.61.0.md)). **Since v1.60.0:** the Connect IQ apps on your watch: a folded *Connect IQ apps on the watch* card on
 > the Watch screen asks the watch over Bluetooth which watch faces, apps, activities, widgets, data fields and music providers
 > it holds, with their version and size and the free space, grouped as Garmin Connect shows them; the watch's own built-in apps
 > are counted and shown on request; only reading (nothing is deleted, started or installed), the list stays in memory and the

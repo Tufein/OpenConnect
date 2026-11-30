@@ -1942,6 +1942,7 @@
     <string name="watch_check_f_breathing">Live breathing</string>
     <string name="watch_check_f_upload">Routes and workouts over Bluetooth</string>
     <string name="watch_check_f_connect_iq">Connect IQ apps on the watch</string>
+    <string name="watch_check_f_auto_sync">Sync when the watch asks</string>
     <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
     <string name="watch_apps_title">Connect IQ apps on the watch</string>
     <string name="watch_apps_note">Which Connect IQ apps, watch faces, widgets, data fields and music providers are on %1$s, as Garmin Connect lists them. The phone only asks: nothing on the watch changes, and the list is kept in memory only.</string>
@@ -1977,6 +1978,15 @@
         <item quantity="one">Plus %1$d of the watch\'s own apps and activities.</item>
         <item quantity="other">Plus %1$d of the watch\'s own apps and activities.</item>
     </plurals>
+    <!-- v1.61.0 (B21): sync when the watch asks -->
+    <string name="watch_auto_sync">Sync when the watch asks</string>
+    <string name="watch_auto_sync_note">After an activity, after the night or when you choose Sync on the watch, the watch asks the phone to sync, as with Garmin Connect. This works while notifications keep the connection to the watch open.</string>
+    <string name="watch_auto_sync_never">The watch has not asked since the app started.</string>
+    <string name="watch_auto_sync_waiting">The watch asked at %1$s; syncing in a moment.</string>
+    <string name="watch_auto_sync_syncing">The watch asked at %1$s; syncing now.</string>
+    <string name="watch_auto_sync_synced">The watch asked at %1$s; synced.</string>
+    <string name="watch_auto_sync_failed">The watch asked at %1$s; the sync did not work (see above).</string>
+    <string name="watch_auto_sync_busy">The watch asked at %1$s; skipped, the connection was busy. The next request tries again.</string>
     <string name="privacy_subject_weather">Weather on the watch</string>
     <!-- v1.46.0 D3 sleep regularity -->
     <string name="sleep_regularity_line">Regularity %1$d of 100: %2$s. Usually asleep around %3$s and up around %4$s (%5$d pairs of days).</string>

@@ -209,7 +209,10 @@ class GarminLiveStepsTest {
         watch.sendHeartRate(66, 50)
         watch.drain()
         assertEquals(listOf(500 to 10_000), heard.toList(), "the steps handle is told apart from the heart-rate handle")
-        assertEquals(66, beats.last())
+        // the watch also sends a reading of its own when the phone subscribes, on its own thread: that one may land before
+        // or after this one (v1.62.0, seen once on CI as "expected 66 but was 80")
+        assertTrue(66 in beats, "the heart-rate handle still carries heart rate: $beats")
+        assertTrue(beats.all { it == 66 || it == watch.heartRateLevel }, "nothing from the steps handle reached heart rate: $beats")
         stream.close()
         session.close()
     }

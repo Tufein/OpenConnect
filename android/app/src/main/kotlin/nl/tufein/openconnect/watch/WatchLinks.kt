@@ -216,6 +216,12 @@ interface GarminBleOptions {
      * only, never written to the settings or the database, and gone when the app stops.
      */
     var lastStats: LiveStats
+
+    /**
+     * v1.61.0 (B21): the phone syncs when the watch asks for it (a new activity, a night, *Sync* chosen on the watch), as
+     * Garmin Connect does. On by default; it only happens while notifications keep the connection open.
+     */
+    var autoSync: Boolean
 }
 
 /** The steps the watch had counted today, the day's goal when the watch said one, and when the phone heard it (milliseconds). */
@@ -237,6 +243,7 @@ class InMemoryGarminBleOptions(
     override var lastSteps: LiveSteps? = null,
     override var liveStats: Boolean = false,
     override var lastStats: LiveStats = LiveStats(),
+    override var autoSync: Boolean = true,
 ) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */

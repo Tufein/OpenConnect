@@ -652,6 +652,7 @@ fun OpenConnectRoot(
                     onStopFindMyWatch = vm::stopFindMyWatch,
                     onListWatchApps = vm::listWatchApps,
                     onGarminBackground = vm::setGarminBackground,
+                    onWatchAutoSync = vm::setWatchAutoSync,
                     forward = forward,
                     forwardLog = forwardLog,
                     watchCheck = watchCheck,

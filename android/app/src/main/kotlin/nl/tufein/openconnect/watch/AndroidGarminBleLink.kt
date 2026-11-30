@@ -385,6 +385,9 @@ class AndroidGarminBleLink(
                 },
             ),
         )
+        // v1.61.0 (B21): only this long-lived connection listens; a request that came during the handshake is handed over now,
+        // when a sync can already read through this connection instead of opening a second one
+        link.session.onSyncWanted = { request -> registry.onSyncWanted(watch.address, request) }
         link.session.onEnded = { error ->
             ended.set(true)
             batteryHandler.removeCallbacks(periodicBattery)

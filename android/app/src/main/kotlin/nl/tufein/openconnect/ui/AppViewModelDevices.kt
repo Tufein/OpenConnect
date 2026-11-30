@@ -111,6 +111,9 @@ fun AppViewModel.forgetWeatherPlace() = container.watch.forgetWeatherPlace()
 
 fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
 
+/** v1.61.0 (B21): sync when the watch asks for it. */
+fun AppViewModel.setWatchAutoSync(on: Boolean) = container.watch.setWatchAutoSync(on)
+
 /** Where forwarding stands, the person's choices and what was sent; lives in [AppContainer.forwarding]. */
 val AppViewModel.forward: StateFlow<nl.tufein.openconnect.notify.ForwardUi> get() = container.forwarding.state
 

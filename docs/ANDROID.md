@@ -124,6 +124,14 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   the same lock as sending files and *Find my watch*, keeps the list in memory with the time it came, and drops an answer
   for a watch that is no longer the current one. Apps without a file name are the watch's own (built-in) apps; they are
   counted and shown on request. Only reading: nothing is deleted, started, switched off or installed.
+- *Sync when the watch asks* (since v1.61.0, on by default) syncs the current watch when it says it has something new,
+  the way Garmin Connect fetches an activity as soon as it is saved. Only the notification connection is open long enough
+  to hear it: `AndroidGarminBleLink` sets `GarminBleSession.onSyncWanted` once that connection is in `LiveWatchRegistry`,
+  and the registry hands the request to `WatchController.watchAsksSync`. The controller waits 2 seconds so that requests
+  close together make one sync, keeps at least 2 minutes between automatic syncs (doubled after each sync that found
+  nothing new, up to an hour; *Sync* chosen on the watch does not wait), runs the same sync as the button over the open
+  connection, tries once more after a minute when the connection is busy, and writes `auto sync: ...` lines to the
+  forwarding trail, where the watch check reads them. The card keeps only when the watch last asked and what came of it.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each
