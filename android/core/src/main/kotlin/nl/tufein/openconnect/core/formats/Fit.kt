@@ -3,6 +3,7 @@ package nl.tufein.openconnect.core.formats
 import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.TrackPoint
+import nl.tufein.openconnect.core.TrainingEffects
 import nl.tufein.openconnect.core.FitStep
 import nl.tufein.openconnect.core.clampInt
 import nl.tufein.openconnect.core.finalizeActivity
@@ -73,6 +74,8 @@ internal object Fit {
         FieldDef(8, UINT32), FieldDef(9, UINT32), FieldDef(5, ENUM), FieldDef(6, ENUM),
         FieldDef(11, UINT16), FieldDef(16, UINT8), FieldDef(17, UINT8), FieldDef(22, UINT16),
         FieldDef(25, UINT16), FieldDef(26, UINT16), FieldDef(0, ENUM), FieldDef(1, ENUM),
+        // v1.65.0 (B2): Training Effect (tenths), feel (0 to 100) and effort (times ten); "invalid" when there is none
+        FieldDef(24, UINT8), FieldDef(137, UINT8), FieldDef(192, UINT8), FieldDef(193, UINT8), FieldDef(168, SINT32),
     )
     private val ACTIVITY = listOf(
         FieldDef(253, UINT32), FieldDef(0, UINT32), FieldDef(1, UINT16), FieldDef(2, ENUM),
@@ -176,6 +179,11 @@ internal object Fit {
                 clamp(activity.maxHr, 0, 254),
                 clamp(activity.elevationGainM, 0, 0xFFFE),
                 0, 1, 8, 1,
+                TrainingEffects.effect(activity.aerobicEffect)?.let { Math.rint(it * 10).toLong() },
+                TrainingEffects.effect(activity.anaerobicEffect)?.let { Math.rint(it * 10).toLong() },
+                TrainingEffects.feel(activity.feel)?.toLong(),
+                TrainingEffects.effort(activity.perceivedEffort)?.let { it * 10L },
+                TrainingEffects.loadToFit(activity.trainingLoad),
             ),
         )
 
@@ -291,7 +299,7 @@ internal object Fit {
     /** file_id: manufacturer and product, which name the device that wrote the file. */
     private val FILE_ID_FIELDS = setOf(1, 2)
     private val RECORD_FIELDS = setOf(253, 0, 1, 2, 78, 3, 4, 5, 7)
-    private val SESSION_FIELDS = setOf(2, 7, 8, 9, 5, 6, 11, 16, 17, 22)
+    private val SESSION_FIELDS = setOf(2, 7, 8, 9, 5, 6, 11, 16, 17, 22, 24, 137, 168, 192, 193)
 
     fun parse(data: ByteArray): Activity {
         val track = ArrayList<TrackPoint>()
@@ -366,6 +374,12 @@ internal object Fit {
                 avgHr = s[16]?.toInt(),
                 maxHr = s[17]?.toInt(),
                 calories = s[11]?.toInt(),
+                // v1.65.0 (B2): what the watch worked out and what the person answered on it afterwards
+                aerobicEffect = TrainingEffects.fromFit(s[24]),
+                anaerobicEffect = TrainingEffects.fromFit(s[137]),
+                perceivedEffort = TrainingEffects.effortFromFit(s[193]),
+                feel = TrainingEffects.feelFromFit(s[192]),
+                trainingLoad = TrainingEffects.loadFromFit(s[168]),
             )
         }
         activity = finalizeActivity(activity)

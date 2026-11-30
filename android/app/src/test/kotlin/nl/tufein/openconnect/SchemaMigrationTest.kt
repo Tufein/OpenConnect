@@ -43,6 +43,14 @@ class SchemaMigrationTest {
         distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
         calories INTEGER, device TEXT, track BLOB NOT NULL)"""
     private val activitiesIndex = "CREATE INDEX idx_activities_start ON activities(start_ms)"
+
+    /** v1.65.0 (B2): the watch's Training Effect, effort, feel and load, five nullable columns at the end. */
+    private val activitiesV11 = """CREATE TABLE activities (
+        id TEXT PRIMARY KEY, source TEXT NOT NULL, external_id TEXT, name TEXT NOT NULL,
+        sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
+        distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
+        calories INTEGER, device TEXT, track BLOB NOT NULL,
+        te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL)"""
     private val dailyV1 = """CREATE TABLE daily (
         date TEXT PRIMARY KEY, steps INTEGER NOT NULL, steps_goal INTEGER, distance_m REAL NOT NULL,
         active_kcal INTEGER NOT NULL, floors INTEGER NOT NULL, moderate_min INTEGER NOT NULL,
@@ -89,6 +97,14 @@ class SchemaMigrationTest {
         distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
         calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL)"""
     private val trashIndex = "CREATE INDEX idx_trash_start ON trash(start_ms)"
+
+    /** v1.65.0 (B2): the same four columns, after `deleted_ms`. */
+    private val trashV11 = """CREATE TABLE trash (
+        id TEXT PRIMARY KEY, source TEXT NOT NULL, external_id TEXT, name TEXT NOT NULL,
+        sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
+        distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
+        calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL,
+        te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL)"""
     private val bloodPressure = """CREATE TABLE blood_pressure (
                 time_ms INTEGER PRIMARY KEY, systolic INTEGER NOT NULL, diastolic INTEGER NOT NULL,
                 pulse INTEGER, source TEXT NOT NULL)"""
@@ -98,14 +114,14 @@ class SchemaMigrationTest {
         "1f8b08000000000000ff63646060606260609cfb483e9ec15e9ef78a033397d101470da070054300c3090638607ea12e2f2bd6c02c59cae06801e4573af0402400fcef0f4c43000000"
         ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
-    /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water). */
-    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+    /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water), 8 = v1.35.0 (trash), 9 = v1.41.0 (blood pressure), 10 = v1.46.0 (night times), 11 = v1.65.0 (Training Effect). */
+    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
 
     /** The database as that release created it, with a little of everything in it. */
     private fun build(version: Int) {
         context.deleteDatabase(name)
         SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null).use { db ->
-            db.execSQL(activities)
+            db.execSQL(if (version >= 11) activitiesV11 else activities)
             db.execSQL(activitiesIndex)
             db.execSQL(if (version == 1) dailyV1 else dailyV2)
             db.execSQL(if (version >= 10) sleepV10 else sleep)
@@ -121,7 +137,7 @@ class SchemaMigrationTest {
             if (version >= 6) db.execSQL(bodyWeight)
             if (version >= 7) db.execSQL(water)
             if (version >= 8) {
-                db.execSQL(trash)
+                db.execSQL(if (version >= 11) trashV11 else trash)
                 db.execSQL(trashIndex)
             }
             if (version >= 9) db.execSQL(bloodPressure)
@@ -132,10 +148,17 @@ class SchemaMigrationTest {
             } else {
                 db.execSQL("INSERT INTO sleep VALUES ('2026-05-01', 27000, 5000, 14000, 6000, 2000, 84)")
             }
-            db.execSQL(
-                "INSERT INTO activities VALUES ('garmin-1', 'garmin', '99', 'Morning run', 'running', 1777615200000, 1800.5, 5000.25, 31.0, 150, 175, 420, 'fenix 8', ?)",
-                arrayOf<Any?>(frozenTrack),
-            )
+            if (version >= 11) {
+                db.execSQL(
+                    "INSERT INTO activities VALUES ('garmin-1', 'garmin', '99', 'Morning run', 'running', 1777615200000, 1800.5, 5000.25, 31.0, 150, 175, 420, 'fenix 8', ?, 3.2, 1.1, 7, 75, 144.0)",
+                    arrayOf<Any?>(frozenTrack),
+                )
+            } else {
+                db.execSQL(
+                    "INSERT INTO activities VALUES ('garmin-1', 'garmin', '99', 'Morning run', 'running', 1777615200000, 1800.5, 5000.25, 31.0, 150, 175, 420, 'fenix 8', ?)",
+                    arrayOf<Any?>(frozenTrack),
+                )
+            }
             if (version < 3) {
                 // Until v0.17.0 ring workouts were stored among the activities; the migration to 3 removes exactly these.
                 db.execSQL("INSERT INTO activities VALUES ('oura-1', 'oura', 'w1', 'Ring workout', 'running', 1777701600000, 900.0, 2000.0, 0.0, NULL, NULL, 200, NULL, ?)", arrayOf<Any?>(frozenTrack))
@@ -152,7 +175,12 @@ class SchemaMigrationTest {
             if (version >= 5) db.execSQL("""INSERT INTO hume_days VALUES ('2026-05-01', '{"day":"2026-05-01","steps":4000}')""")
             if (version >= 6) db.execSQL("INSERT INTO body_weight VALUES ('2026-05-03', 81500, 17.0)")
             if (version >= 7) db.execSQL("INSERT INTO water_log VALUES ('2026-05-03', 1250)")
-            if (version >= 8) {
+            if (version >= 11) {
+                db.execSQL(
+                    "INSERT INTO trash VALUES ('watch-2', 'watch', NULL, 'Deleted ride', 'cycling', 1777788000000, 3600.0, 30000.0, 120.0, 140, 165, 800, 'fenix 8', ?, 1777800000000, 2.5, 0.4, 5, 50, 61.5)",
+                    arrayOf<Any?>(frozenTrack),
+                )
+            } else if (version >= 8) {
                 db.execSQL(
                     "INSERT INTO trash VALUES ('watch-2', 'watch', NULL, 'Deleted ride', 'cycling', 1777788000000, 3600.0, 30000.0, 120.0, 140, 165, 800, 'fenix 8', ?, 1777800000000)",
                     arrayOf<Any?>(frozenTrack),
@@ -210,6 +238,10 @@ class SchemaMigrationTest {
                 if (version >= 9) assertEquals("128", db.scalar("SELECT systolic FROM blood_pressure WHERE time_ms=1777791600000"), "v$version: blood pressure")
                 // v1.46.0: a night from before schema 10 has no times; one from schema 10 keeps them
                 assertEquals(if (version >= 10) "1777584600000" else null, db.scalar("SELECT start_ms FROM sleep WHERE date='2026-05-01'"), "v$version: sleep start")
+                // v1.65.0: an activity from before schema 11 has no Training Effect; one from schema 11 keeps it, in the trash too
+                assertEquals(if (version >= 11) "3.2" else null, db.scalar("SELECT te_aerobic FROM activities WHERE id='garmin-1'"), "v$version: Training Effect")
+                if (version >= 8) assertEquals(if (version >= 11) "5" else null, db.scalar("SELECT effort FROM trash WHERE id='watch-2'"), "v$version: effort in the trash")
+                if (version >= 8) assertEquals(if (version >= 11) "61.5" else null, db.scalar("SELECT te_load FROM trash WHERE id='watch-2'"), "v$version: load in the trash")
             } finally {
                 repo.close()
             }
@@ -230,6 +262,10 @@ class SchemaMigrationTest {
                 repo.upsertSleep(night.copy(start = java.time.Instant.parse("2026-04-30T22:00:00Z"), end = java.time.Instant.parse("2026-05-01T06:00:00Z")))
                 assertEquals(java.time.Instant.parse("2026-04-30T22:00:00Z"), repo.listSleep(day, day).single().start, "v$version: times are written")
                 assertEquals("Morning run", repo.getActivity("garmin-1")!!.name, "v$version")
+                // v1.65.0: the Training Effect reads back, and an activity written now keeps it through the trash and back
+                assertEquals(if (version >= 11) 3.2 else null, repo.getActivity("garmin-1")!!.aerobicEffect, "v$version")
+                assertEquals(if (version >= 11) 144.0 else null, repo.getActivity("garmin-1")!!.trainingLoad, "v$version: load")
+                repo.upsertActivity(repo.getActivity("garmin-1")!!.copy(aerobicEffect = 3.4, anaerobicEffect = 0.8, perceivedEffort = 6, feel = 50, trainingLoad = 98.25))
                 assertEquals(2, repo.getActivity("garmin-1")!!.track.size, "v$version")
                 // and it still takes new data, in the tables the old schema did not have
                 repo.upsertDaily(daily.copy(steps = 8001, hrvMs = 60))
@@ -239,6 +275,12 @@ class SchemaMigrationTest {
                 assertTrue(repo.listTrash().any { it.activity.id == "garmin-1" }, "v$version")
                 assertTrue(repo.restoreActivity("garmin-1"), "v$version")
                 assertEquals(2, repo.getActivity("garmin-1")!!.track.size, "v$version: the track came back")
+                val back = repo.getActivity("garmin-1")!!
+                assertEquals(
+                    listOf<Any?>(3.4, 0.8, 6, 50, 98.25),
+                    listOf(back.aerobicEffect, back.anaerobicEffect, back.perceivedEffort, back.feel, back.trainingLoad),
+                    "v$version: and its Training Effect",
+                )
             } finally {
                 repo.close()
             }

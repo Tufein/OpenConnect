@@ -41,6 +41,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Weerwaarschuwingen | WEATHER_ALERT 5015 | Open-Meteo geeft ze niet in het gratis antwoord | Nee |
 | Plek van de telefoon naar het horloge (gps van de telefoon) | protobuf locatiedienst (`onSetGpsLocation`) | Vraagt locatietoestemming en stuurt een plek over Bluetooth; nu antwoordt de app *geen plek* | Open: eerst privacykeuze van Stefan |
 | **Maximale hartslag en zones van het horloge** | het horloge schrijft `zones_target`, `user_profile` en `time_in_zone` in elk activiteitsbestand; Connect toont ze in je gebruikersinstellingen | Was er niet; sinds v1.64.0 leest de synchronisatie ze en biedt het tabblad Zones het maximum aan met één knop. De eigen zonegrenzen van het horloge niet: Cercis rekent zones in procenten van het maximum | Gedaan (v1.64.0), met een activiteit van de fenix 8 te bevestigen |
+| **Training Effect, belasting, hoe zwaar het voelde, hoe je je voelde** | het horloge schrijft ze in het sessiebericht van elk activiteitsbestand (velden 24, 137, 168, 192 en 193); Connect toont ze bij de activiteit | Was er niet; sinds v1.65.0 leest Cercis ze en toont een kaart bij de activiteit, in Garmins woorden. Hersteltijd en Performance Condition niet: die staan niet in de beschreven velden van het FIT-profiel | Gedaan (v1.65.0), met een activiteit van de fenix 8 te bevestigen |
 | Wekkers naar het horloge | FIT-instellingen (`FitAlarmSettings`) | Schrijft in de instellingen van het horloge: een fout kan ze onbruikbaar maken | Later, met een echt horloge erbij |
 | **Connect IQ-apps tonen** | protobuf `connect_iq_installed_apps_service`, `get_installed_apps_request` (`GdiInstalledApps`) | Was er niet; sinds v1.60.0 toont een kaart op het horlogescherm de lijst met versie, grootte en vrije ruimte | Gedaan (v1.60.0), op de fenix 8 te bevestigen |
 | Connect IQ-apps starten, verwijderen, uitzetten en instellen | `delete_app_request`, `launch_app_request`, `update_installed_app_request`, `onInstallApp` | Schrijft op het horloge: een fout daar is erger dan een lijst die niet komt | Later, als het lezen op een echt horloge werkt |
@@ -77,6 +78,8 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 - Maximale hartslag van het horloge (v1.64.0): geen bericht over Bluetooth maar wat het horloge in zijn eigen
   activiteitsbestanden schrijft, dus het werkt over de kabel, een map en Bluetooth. Er gaat niets naar het horloge terug:
   instellingen op het horloge veranderen blijft werk voor later, met een echt horloge erbij.
+- Training Effect (v1.65.0): ook dit staat in het activiteitsbestand zelf, dus het komt over elke weg mee. Activiteiten
+  die Cercis al had, krijgen het niet achteraf; de volgende activiteit van het horloge heeft het.
 - Sinds v1.59.0 is de kolom *Echt horloge* in één keer te vullen: klap op het horlogescherm de *Horlogecontrole* open nadat
   je de functies gebruikte, druk op *Controle kopiëren* en stuur de tekst. Per functie staat er *works*, *asked*,
   *refused*, *problem* of *not seen*, met het tijdstip.

@@ -61,6 +61,17 @@ data class Activity(
     val calories: Int? = null,
     val deviceName: String? = null,
     val track: List<TrackPoint> = emptyList(),
+    /**
+     * v1.65.0 (B2): the Training Effect the watch worked out for this activity, aerobic and anaerobic, from 0.0 to 5.0
+     * (see [TrainingEffects]); null when the source gave none.
+     */
+    val aerobicEffect: Double? = null,
+    val anaerobicEffect: Double? = null,
+    /** v1.65.0: how hard it felt (1 to 10) and how the person felt (0 very weak to 100 very strong), as answered on the watch. */
+    val perceivedEffort: Int? = null,
+    val feel: Int? = null,
+    /** v1.65.0: the watch's exercise load for this activity (its EPOC estimate, Garmin's "Training Load"); null when none. */
+    val trainingLoad: Double? = null,
 ) {
     val avgSpeedMps: Double?
         get() = if (durationS <= 0 || distanceM <= 0) null else distanceM / durationS

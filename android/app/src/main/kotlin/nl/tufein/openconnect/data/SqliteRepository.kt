@@ -14,6 +14,7 @@ import nl.tufein.openconnect.core.SleepSummary
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.StoredReport
 import nl.tufein.openconnect.core.TrackCodec
+import nl.tufein.openconnect.core.TrainingEffects
 import nl.tufein.openconnect.core.TrashedActivity
 import nl.tufein.openconnect.core.WaterEntry
 import nl.tufein.openconnect.core.watch.Metric
@@ -32,7 +33,8 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                 id TEXT PRIMARY KEY, source TEXT NOT NULL, external_id TEXT, name TEXT NOT NULL,
                 sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
                 distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
-                calories INTEGER, device TEXT, track BLOB NOT NULL)""",
+                calories INTEGER, device TEXT, track BLOB NOT NULL,
+                te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL)""",
         )
         db.execSQL("CREATE INDEX idx_activities_start ON activities(start_ms)")
         db.execSQL(
@@ -84,7 +86,8 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                 id TEXT PRIMARY KEY, source TEXT NOT NULL, external_id TEXT, name TEXT NOT NULL,
                 sport TEXT NOT NULL, start_ms INTEGER NOT NULL, duration_s REAL NOT NULL,
                 distance_m REAL NOT NULL, elevation_m REAL NOT NULL, avg_hr INTEGER, max_hr INTEGER,
-                calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL)""",
+                calories INTEGER, device TEXT, track BLOB NOT NULL, deleted_ms INTEGER NOT NULL,
+                te_aerobic REAL, te_anaerobic REAL, effort INTEGER, feel INTEGER, te_load REAL)""",
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_trash_start ON trash(start_ms)")
     }
@@ -166,6 +169,18 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
             if ("start_ms" !in have) db.execSQL("ALTER TABLE sleep ADD COLUMN start_ms INTEGER")
             if ("end_ms" !in have) db.execSQL("ALTER TABLE sleep ADD COLUMN end_ms INTEGER")
         }
+        if (oldVersion < 11) {
+            // v1.65.0 (B2): the watch's Training Effect and load, and the effort and feel answered on it. Existing activities keep
+            // null; a trash made by the step to 8 above already has the columns, so only what is missing is added.
+            for (table in listOf("activities", "trash")) {
+                val have = db.rawQuery("PRAGMA table_info($table)", null).use { c ->
+                    buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) }
+                }
+                for ((column, type) in EFFECT_COLUMNS) {
+                    if (column !in have) db.execSQL("ALTER TABLE $table ADD COLUMN $column $type")
+                }
+            }
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -190,6 +205,11 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
             put("calories", activity.calories)
             put("device", activity.deviceName)
             put("track", TrackCodec.encode(activity.track))
+            put("te_aerobic", TrainingEffects.effect(activity.aerobicEffect))
+            put("te_anaerobic", TrainingEffects.effect(activity.anaerobicEffect))
+            put("effort", TrainingEffects.effort(activity.perceivedEffort))
+            put("feel", TrainingEffects.feel(activity.feel))
+            put("te_load", TrainingEffects.load(activity.trainingLoad))
         }
         val db = writableDatabase
         db.beginTransaction()
@@ -218,6 +238,11 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         calories = intOrNull("calories"),
         deviceName = stringOrNull("device"),
         track = if (withTrack) TrackCodec.decode(getBlob(getColumnIndexOrThrow("track"))) else emptyList(),
+        aerobicEffect = TrainingEffects.effect(doubleOrNull("te_aerobic")),
+        anaerobicEffect = TrainingEffects.effect(doubleOrNull("te_anaerobic")),
+        perceivedEffort = TrainingEffects.effort(intOrNull("effort")),
+        feel = TrainingEffects.feel(intOrNull("feel")),
+        trainingLoad = TrainingEffects.load(doubleOrNull("te_load")),
     )
 
     override fun getActivity(id: String): Activity? =
@@ -243,7 +268,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         // The track blob is deliberately not selected: listings only need the summary.
         val columns = arrayOf(
             "id", "source", "external_id", "name", "sport", "start_ms", "duration_s", "distance_m",
-            "elevation_m", "avg_hr", "max_hr", "calories", "device",
+            "elevation_m", "avg_hr", "max_hr", "calories", "device", "te_aerobic", "te_anaerobic", "effort", "feel", "te_load",
         )
         readableDatabase.query(
             "activities", columns, where.joinToString(" AND ").ifEmpty { null }, args.toTypedArray().ifEmpty { null },
@@ -680,12 +705,18 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
     companion object {
         /** The schema version. Raise it with a migration in [onUpgrade] and a fixture in SchemaMigrationTest. */
-        const val VERSION = 10
+        const val VERSION = 11
 
-        /** The columns `activities` and `trash` share, in table order. */
+        /** The columns `activities` and `trash` share (the trash adds `deleted_ms`); copied by name, so their order does not matter. */
         private val ACTIVITY_COLUMNS = listOf(
             "id", "source", "external_id", "name", "sport", "start_ms", "duration_s", "distance_m",
             "elevation_m", "avg_hr", "max_hr", "calories", "device", "track",
+            "te_aerobic", "te_anaerobic", "effort", "feel", "te_load",
+        )
+
+        /** v1.65.0 (B2): the columns schema 11 added to `activities` and `trash`, with their types. */
+        private val EFFECT_COLUMNS = listOf(
+            "te_aerobic" to "REAL", "te_anaerobic" to "REAL", "effort" to "INTEGER", "feel" to "INTEGER", "te_load" to "REAL",
         )
     }
 }
