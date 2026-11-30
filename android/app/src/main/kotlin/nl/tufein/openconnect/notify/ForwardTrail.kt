@@ -19,6 +19,11 @@ import java.time.format.DateTimeFormatter
  */
 class ForwardTrail(
     private val capacity: Int = 150,
+    /**
+     * v1.59.0: hears every line as it comes (cut to the trail's line length), also a repeat the trail itself only counts;
+     * the watch check reads the trail this way. Before [now], so `ForwardTrail(150) { clock }` still sets the clock.
+     */
+    private val onLine: (String) -> Unit = {},
     private val now: () -> Instant = { Instant.now() },
 ) {
     /**
@@ -53,6 +58,8 @@ class ForwardTrail(
             while (lines.size > capacity) lines.removeFirst()
             _lines.value = lines.toList()
         }
+        // outside the lock, and a listener that throws must not cost the trail its line
+        runCatching { onLine(line.text) }
     }
 
     fun clear() {

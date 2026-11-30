@@ -54,6 +54,9 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 - Meer live waarden (v1.58.0) zijn vier diensten van diezelfde verbinding: calorieën, verdiepingen, Body Battery en
   ademhaling. Ze hebben een eigen schakelaar, omdat elke dienst iets is wat het horloge moet beantwoorden; wat het horloge
   niet geeft, krijgt geen regel.
+- Sinds v1.59.0 is de kolom *Echt horloge* in één keer te vullen: klap op het horlogescherm de *Horlogecontrole* open nadat
+  je de functies gebruikte, druk op *Controle kopiëren* en stuur de tekst. Per functie staat er *works*, *asked*,
+  *refused*, *problem* of *not seen*, met het tijdstip.
 - De rest wacht op een gegeven van Stefan: wat de fenix 8 bij een weervraag doet (het logboek met regels die met
   `weather:` beginnen; staat er *the watch named no place*, dan helpt de gekozen plek), of de telefoonplek naar het horloge
   mag, en of wekkers naar het horloge de moeite zijn.
