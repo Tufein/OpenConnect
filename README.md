@@ -7,7 +7,10 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.65.0.** **New in v1.65.0:** the Training Effect your watch works out for an activity (aerobic and anaerobic,
+> **Status: v1.66.0.** **New in v1.66.0:** a strength workout from your watch lists its sets like Garmin Connect: the
+> exercise, the repetitions and weight or the time, the rest after each set, and the totals; read from the activity
+> file, kept in the database, the backup and a FIT export; not yet seen with a fenix 8 file
+> ([release notes](docs/releases/v1.66.0.md)). **Since v1.65.0:** the Training Effect your watch works out for an activity (aerobic and anaerobic,
 > 0 to 5, in Garmin's words), its exercise load, and how hard it felt and how you felt, when you answered that on the
 > watch, on a card with the activity; read from the activity file's session, kept in the database, the backup and a FIT export; nothing
 > leaves the phone; not yet seen with a fenix 8 file ([release notes](docs/releases/v1.65.0.md)).

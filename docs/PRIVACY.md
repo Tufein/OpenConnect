@@ -15,7 +15,8 @@ install-packages permission and no FileProvider.
 
 - **SQLite** (`openconnect.db`): activities and their GPS tracks, daily numbers, sleep, body weight, water, blood pressure, reports,
   samples and imported watch files, plus older Oura, WHOOP and Hume rows. Since v1.65.0 an activity from a watch also keeps
-  the watch's Training Effect and exercise load and, when you answered them on the watch, how hard it felt and how you felt. This database is in the app's private storage;
+  the watch's Training Effect and exercise load and, when you answered them on the watch, how hard it felt and how you felt. Since v1.66.0 a strength workout from a watch
+  keeps its sets: the exercise, repetitions, weight and time of each. This database is in the app's private storage;
   no other app can read it.
 - **Plain settings**: the journal, shoes, training plan, race goal, weekly goals, maximum heart rate, work-outs, the sync
   log, the Health Connect bookkeeping, the list of apps allowed to forward notifications, the watch address and name, the last weather sent to the watch
@@ -140,7 +141,8 @@ heeft geen updater, geen installatietoestemming en geen FileProvider.
 
 - **SQLite** (`openconnect.db`): activiteiten met hun gps-route, dagcijfers, slaap, gewicht, water, bloeddruk, verslagen, samples en
   geïmporteerde horlogebestanden, plus oudere Oura-, WHOOP- en Hume-rijen. Sinds v1.65.0 houdt een activiteit van een horloge ook
-  het Training Effect en de belasting van het horloge en, als je ze op het horloge beantwoordde, hoe zwaar het voelde en hoe je je voelde. De database staat in de privéopslag van de app;
+  het Training Effect en de belasting van het horloge en, als je ze op het horloge beantwoordde, hoe zwaar het voelde en hoe je je voelde. Sinds v1.66.0 houdt een krachttraining van een
+  horloge zijn sets: de oefening, herhalingen, het gewicht en de tijd van elke set. De database staat in de privéopslag van de app;
   geen andere app kan hem lezen.
 - **Gewone instellingen**: het dagboek, schoenen, trainingsplan, wedstrijddoel, weekdoelen, maximale hartslag, work-outs,
   het synchronisatielogboek, de Health Connect-administratie, de lijst met apps die meldingen mogen doorsturen, het adres

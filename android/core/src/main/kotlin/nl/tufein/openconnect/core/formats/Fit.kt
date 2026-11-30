@@ -3,6 +3,8 @@ package nl.tufein.openconnect.core.formats
 import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.TrackPoint
+import nl.tufein.openconnect.core.StrengthSet
+import nl.tufein.openconnect.core.StrengthSets
 import nl.tufein.openconnect.core.TrainingEffects
 import nl.tufein.openconnect.core.FitStep
 import nl.tufein.openconnect.core.clampInt
@@ -76,6 +78,11 @@ internal object Fit {
         FieldDef(25, UINT16), FieldDef(26, UINT16), FieldDef(0, ENUM), FieldDef(1, ENUM),
         // v1.65.0 (B2): Training Effect (tenths), feel (0 to 100) and effort (times ten); "invalid" when there is none
         FieldDef(24, UINT8), FieldDef(137, UINT8), FieldDef(192, UINT8), FieldDef(193, UINT8), FieldDef(168, SINT32),
+    )
+    /** v1.66.0 (C8): a strength set; 254 is this message's timestamp (the end of the set), 10 its index. */
+    private val SET = listOf(
+        FieldDef(254, UINT32), FieldDef(0, UINT32), FieldDef(3, UINT16), FieldDef(4, UINT16), FieldDef(5, UINT8),
+        FieldDef(6, UINT32), FieldDef(7, UINT16), FieldDef(10, UINT16),
     )
     private val ACTIVITY = listOf(
         FieldDef(253, UINT32), FieldDef(0, UINT32), FieldDef(1, UINT16), FieldDef(2, ENUM),
@@ -162,6 +169,29 @@ internal object Fit {
                     clamp(p.power, 0, 0xFFFE),
                 ),
             )
+        }
+
+        val sets = activity.sets.take(StrengthSets.MAX_SETS)
+        if (sets.isNotEmpty()) {
+            w.define(5, 225, SET)
+            sets.forEachIndexed { i, s ->
+                val setStart = s.start?.let { fitTs(it) }
+                val seconds = StrengthSets.duration(s.durationS)
+                w.data(
+                    5,
+                    SET,
+                    listOf(
+                        setStart?.let { it + Math.rint(seconds ?: 0.0).toLong() },
+                        seconds?.let { Math.rint(it * 1000).toLong() },
+                        StrengthSets.reps(s.reps)?.toLong(),
+                        StrengthSets.weight(s.weightKg)?.let { Math.rint(it * 16).toLong() },
+                        if (s.rest) 0L else 1L,
+                        setStart,
+                        s.exercise?.fit?.toLong(),
+                        i.toLong(),
+                    ),
+                )
+            }
         }
 
         w.define(2, 19, LAP)
@@ -296,15 +326,20 @@ internal object Fit {
     private const val FILE_ID_MSG = 0
     private const val RECORD_MSG = 20
     private const val SESSION_MSG = 18
+    private const val SET_MSG = 225
     /** file_id: manufacturer and product, which name the device that wrote the file. */
     private val FILE_ID_FIELDS = setOf(1, 2)
     private val RECORD_FIELDS = setOf(253, 0, 1, 2, 78, 3, 4, 5, 7)
     private val SESSION_FIELDS = setOf(2, 7, 8, 9, 5, 6, 11, 16, 17, 22, 24, 137, 168, 192, 193)
 
+    /** v1.66.0 (C8): `set` 254 timestamp, 0 duration, 3 repetitions, 4 weight, 5 set_type, 6 start_time, 7 category. */
+    private val SET_FIELDS = setOf(254, 0, 3, 4, 5, 6, 7)
+
     fun parse(data: ByteArray): Activity {
         val track = ArrayList<TrackPoint>()
         var session: Map<Int, Long>? = null
         var device: String? = null
+        val sets = ArrayList<StrengthSet>()
 
         FitReader.read(
             data,
@@ -313,6 +348,7 @@ internal object Fit {
                     FILE_ID_MSG -> FILE_ID_FIELDS
                     RECORD_MSG -> RECORD_FIELDS
                     SESSION_MSG -> SESSION_FIELDS
+                    SET_MSG -> SET_FIELDS
                     else -> null
                 }
             },
@@ -346,6 +382,14 @@ internal object Fit {
                         )
                     }
                 }
+                SET_MSG -> if (sets.size < StrengthSets.MAX_SETS) {
+                    // the start, else the set's own timestamp (its end) less its duration
+                    val start = v[6] ?: v[254]?.let { end -> end - (v[0] ?: 0L) / 1000 }
+                    StrengthSets.fromFit(
+                        start = start?.let { Instant.ofEpochSecond(it + FIT_EPOCH_OFFSET) },
+                        durationMs = v[0], reps = v[3], weight16 = v[4], setType = v[5], category = v[7],
+                    )?.let { sets += it }
+                }
                 SESSION_MSG -> if (session == null) {
                     // the session's own timestamp (when it ended) comes along, for a session that lacks its start time
                     session = (SESSION_FIELDS + FitReader.FIELD_TIMESTAMP).mapNotNull { num -> v[num]?.let { num to it } }.toMap()
@@ -363,7 +407,7 @@ internal object Fit {
             ?: track.firstOrNull()?.time
             ?: s?.get(FitReader.FIELD_TIMESTAMP)?.let { end -> Instant.ofEpochSecond(end + FIT_EPOCH_OFFSET - (s[7] ?: 0L) / 1000) }
             ?: throw NoActivityData("FIT session has no start time and no track points")
-        var activity = Activity(id = "pending", source = "import", startTime = start, track = track, deviceName = device)
+        var activity = Activity(id = "pending", source = "import", startTime = start, track = track, deviceName = device, sets = sets)
         if (s != null) {
             val timer = s[8]?.takeIf { it != 0L } ?: s[7] ?: 0L
             activity = activity.copy(

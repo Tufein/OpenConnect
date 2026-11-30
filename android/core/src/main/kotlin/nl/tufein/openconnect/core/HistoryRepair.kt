@@ -108,6 +108,8 @@ object ActivityMerge {
             perceivedEffort = keep.perceivedEffort ?: other.perceivedEffort,
             feel = keep.feel ?: other.feel,
             trainingLoad = keep.trainingLoad ?: other.trainingLoad,
+            // v1.66.0 (C8): the sets of whichever recording has them
+            sets = keep.sets.ifEmpty { other.sets },
         )
     }
 

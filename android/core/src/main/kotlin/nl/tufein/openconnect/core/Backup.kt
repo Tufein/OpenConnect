@@ -280,6 +280,8 @@ object Backup {
         putOptional(this, "perceivedEffort", a.perceivedEffort)
         putOptional(this, "feel", a.feel)
         putOptional(this, "trainingLoad", a.trainingLoad)
+        // v1.66.0 (C8): only for a workout with sets
+        if (a.sets.isNotEmpty()) put("sets", StrengthSets.toJson(a.sets))
         // a track point is [time, lat, lon, ele, hr, cadence, power, distance] with null for what is missing
         put("track", buildJsonArray {
             a.track.forEach { p ->
@@ -435,6 +437,7 @@ object Backup {
         perceivedEffort = TrainingEffects.effort(o.int("perceivedEffort")),
         feel = TrainingEffects.feel(o.int("feel")),
         trainingLoad = TrainingEffects.load(o.dbl("trainingLoad")),
+        sets = (o["sets"] as? JsonArray)?.let(StrengthSets::fromJson).orEmpty(),
         track = o.list("track").map { pt ->
             val a = pt.jsonArray
             TrackPoint(

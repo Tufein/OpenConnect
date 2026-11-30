@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.66.0: sets van een krachttraining
+
+Garmin Connect toont bij een krachttraining elke set die je horloge telde: de oefening, de herhalingen, het gewicht, de tijd en de rust ertussen. Het horloge schrijft die sets in het activiteitsbestand, in een eigen bericht. Cercis las dat bestand al, maar sloeg dat bericht over. Nu leest het de sets, bewaart het ze en toont het ze op een kaart bij de activiteit (C8).
+
+[Release notes](docs/releases/v1.66.0.md)
+
 ## v1.65.0: Training Effect, belasting en hoe zwaar het voelde
 
 Garmin Connect toont bij elke activiteit wat je horloge uitrekende: het Training Effect, aeroob en anaeroob, van 0,0 tot 5,0, met een woord als *Verbeterend*, en de belasting van die activiteit. Beantwoordde je na afloop op het horloge hoe zwaar het was en hoe je je voelde, dan staat dat er ook bij. Het horloge schrijft dat allemaal in het sessiebericht van het activiteitsbestand. Cercis las dat …
