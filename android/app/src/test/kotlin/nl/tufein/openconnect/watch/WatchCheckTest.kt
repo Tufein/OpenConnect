@@ -94,6 +94,7 @@ class WatchCheckTest {
             files_to_watch: not seen
             connect_iq_apps: not seen
             sync_on_request: not seen
+            time: not seen
             """.trimIndent(),
             WatchCheck.text(check.report.value, "1.59.0", amsterdam),
         )

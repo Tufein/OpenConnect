@@ -291,6 +291,17 @@ class AppContainer(
         liveRegistry.onSyncWanted = { address, request -> controller.watchAsksSync(address, request) }
     }
 
+    /**
+     * v1.62.0 (B22): tells the watch when the phone's clock or time zone changes, and each time the notification connection
+     * comes up (it listens to the registry itself). The app hands it Android's broadcasts; its lines go to the same log as
+     * the Bluetooth side's.
+     */
+    val watchClock = nl.tufein.openconnect.watch.WatchClock(
+        registry = liveRegistry,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        log = forwardTrail::add,
+    )
+
     /** Sends phone notifications to the watch (the card on the Watch screen). */
     val forwarding = NotificationForwarder(
         store = forwardStore,
@@ -377,7 +388,7 @@ class OpenConnectApp : Application() {
     /** Tests put a fake fingerprint check here; the real one needs a phone with a screen lock. */
     var unlockerOverride: ((androidx.activity.ComponentActivity) -> nl.tufein.openconnect.lock.Unlocker)? = null
 
-    val container: AppContainer by lazy {
+    private val containerLazy = lazy {
         containerOverride ?: SettingsStore(this).let { settingsStore ->
             val registry = LiveWatchRegistry()
             val apps = AndroidInstalledApps(this)
@@ -492,6 +503,8 @@ class OpenConnectApp : Application() {
         ) }
     }
 
+    val container: AppContainer by containerLazy
+
     /**
      * Android 13 and newer keep a language for this app alone (Settings > Apps > OpenConnect > Language). That choice
      * is the one to keep: it is stored and applied, so the widget, notifications and the next start agree with it.
@@ -502,6 +515,29 @@ class OpenConnectApp : Application() {
     override fun onCreate() {
         super.onCreate()
         reconcileAppLanguage()
+        listenForClockChanges()
+    }
+
+    /**
+     * v1.62.0 (B22): Android says when the phone's clock is set or its time zone changes; the watch hears it through the
+     * open notification connection. Without a container there is no such connection, so nothing is built for it.
+     */
+    private fun listenForClockChanges() {
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.content.Intent.ACTION_TIME_CHANGED)
+            addAction(android.content.Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+                if (!containerLazy.isInitialized()) return
+                container.watchClock.phoneClockChanged(zone = intent.action == android.content.Intent.ACTION_TIMEZONE_CHANGED)
+            }
+        }
+        try {
+            androidx.core.content.ContextCompat.registerReceiver(this, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        } catch (_: RuntimeException) {
+            // a phone that will not register it keeps the old behaviour: the watch asks for the time when it connects
+        }
     }
 
     private var languageReconciled = false

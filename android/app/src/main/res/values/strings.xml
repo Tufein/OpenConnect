@@ -1943,6 +1943,7 @@
     <string name="watch_check_f_upload">Routes and workouts over Bluetooth</string>
     <string name="watch_check_f_connect_iq">Connect IQ apps on the watch</string>
     <string name="watch_check_f_auto_sync">Sync when the watch asks</string>
+    <string name="watch_check_f_time">Time and time zone</string>
     <!-- v1.60.0 (B20): the Connect IQ apps on the watch -->
     <string name="watch_apps_title">Connect IQ apps on the watch</string>
     <string name="watch_apps_note">Which Connect IQ apps, watch faces, widgets, data fields and music providers are on %1$s, as Garmin Connect lists them. The phone only asks: nothing on the watch changes, and the list is kept in memory only.</string>
