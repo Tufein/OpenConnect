@@ -1904,6 +1904,15 @@
     <string name="watch_live_steps_none">Aucun pas reçu pour l’instant. Ils apparaissent une fois la montre connectée et un pas compté.</string>
     <string name="watch_live_steps_last">Pas aujourd’hui : %1$s sur %2$s, à %3$s</string>
     <string name="watch_live_steps_last_plain">Pas aujourd’hui : %1$s, à %2$s</string>
+    <string name="watch_live_stats">Plus de valeurs en direct</string>
+    <string name="watch_live_stats_note">Tant que la montre est connectée, les lignes sous ce bouton montrent les calories brûlées aujourd’hui, les étages montés, la charge Body Battery et la fréquence respiratoire que la montre transmet, comme l’application Garmin Connect. Les valeurs sont seulement lues depuis la montre et gardées en mémoire : elles ne sont pas enregistrées et ne vont nulle part. S’applique à la prochaine connexion. Une valeur n’apparaît que si votre montre la fournit. Pas encore essayé sur une vraie montre.</string>
+    <string name="watch_live_stats_none">Rien reçu pour l’instant. Les valeurs apparaissent une fois la montre connectée et quand elle a quelque chose à signaler.</string>
+    <string name="watch_live_stats_calories">Calories aujourd’hui : %1$s kcal, dont %2$s actives, à %3$s</string>
+    <string name="watch_live_stats_calories_plain">Calories aujourd’hui : %1$s kcal, à %2$s</string>
+    <string name="watch_live_stats_floors">Étages aujourd’hui : %1$s montés, %2$s descendus, objectif %3$s montés, à %4$s</string>
+    <string name="watch_live_stats_floors_plain">Étages aujourd’hui : %1$s montés, %2$s descendus, à %3$s</string>
+    <string name="watch_live_stats_battery">Body Battery : %1$s%%, à %2$s</string>
+    <string name="watch_live_stats_breathing">Respiration : %1$s par minute, à %2$s</string>
     <string name="privacy_subject_weather">Météo sur la montre</string>
     <string name="sleep_regularity_line">Régularité %1$d sur 100 : %2$s. Endormi en général vers %3$s et levé vers %4$s (%5$d paires de jours).</string>
     <string name="sleep_regularity_regular">régulière</string>

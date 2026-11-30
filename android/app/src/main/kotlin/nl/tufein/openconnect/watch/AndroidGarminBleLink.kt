@@ -89,6 +89,10 @@ class AndroidGarminBleLink(
     private val liveSteps: () -> Boolean = { false },
     /** v1.57.0: the watch reported the steps counted today and the day's goal (null when it gave none). Called on a Bluetooth thread. */
     private val onSteps: (steps: Int, goal: Int?) -> Unit = { _, _ -> },
+    /** v1.58.0: whether to ask the watch for its calories, floors, Body Battery and breathing; asked once per connection. */
+    private val liveStats: () -> Boolean = { false },
+    /** v1.58.0: the watch reported one of those values. Called on a Bluetooth thread. */
+    private val onStat: (nl.tufein.openconnect.core.watch.ble.GarminLiveStats.Reading) -> Unit = {},
 ) : GarminBleLink {
     companion object {
         private val CLIENT_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -433,6 +437,8 @@ class AndroidGarminBleLink(
         session.onWeatherSent = { given -> CompletableFuture.runAsync { onWeather(given) } }
         session.liveSteps = runCatching { liveSteps() }.getOrDefault(false)
         session.onSteps = onSteps
+        session.liveStats = runCatching { liveStats() }.getOrDefault(false)
+        session.onStat = onStat
         connection.onNotification = session::onNotification
         connection.onLost = { session.onDisconnected() }
         try {

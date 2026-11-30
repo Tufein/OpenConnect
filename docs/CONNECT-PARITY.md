@@ -24,6 +24,7 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 | Routes naar het horloge | FIT-course; via USB, als bestand en sinds v1.54.0 via Bluetooth (`CREATE_FILE` 5005, `UPLOAD_REQUEST` 5003, `FILE_TRANSFER_DATA` 5004) | ✅ v1.39.0 (USB), ✅ v1.54.0 (Bluetooth) | nog te bevestigen |
 | **Zoek mijn horloge** (vanaf de telefoon) | protobuf `find_my_watch_service` | ✅ v1.53.0 | nog te bevestigen |
 | **Live stappen** (de teller die meeloopt) | multi-link-dienst *realtime steps* (7): het horloge stuurt de stappen van vandaag en het dagdoel zelf zodra de dienst een handvat heeft | ✅ v1.57.0, standaard uit | nog te bevestigen |
+| **Meer live waarden** (calorieën, verdiepingen, Body Battery, ademhaling) | multi-link-diensten *realtime calories* (8), *floors* (9), *body battery* (20) en *respiration* (21): het horloge stuurt elk getal zelf zodra de dienst een handvat heeft | ✅ v1.58.0, standaard uit | nog te bevestigen |
 | Live hartslag, meer dan één horloge | GFDI-berichten, per-horloge instellingen | ✅ v0.40.0 (live hartslag), v1.47.0 (meer horloges) | deels |
 
 ## Wat Connect doet en Cercis (nog) niet
@@ -50,6 +51,9 @@ gezien**; de rij *Echt horloge* zegt wat Stefan nog kan bevestigen.
 - Weer waar het horloge geen plek noemt is sinds v1.56.0 te vullen met een plek die je zelf kiest.
 - Live stappen (v1.57.0) volgen de weg van live hartslag: een tweede dienst op dezelfde Bluetooth-verbinding. Het getal
   blijft in het geheugen en wordt nergens opgeslagen.
+- Meer live waarden (v1.58.0) zijn vier diensten van diezelfde verbinding: calorieën, verdiepingen, Body Battery en
+  ademhaling. Ze hebben een eigen schakelaar, omdat elke dienst iets is wat het horloge moet beantwoorden; wat het horloge
+  niet geeft, krijgt geen regel.
 - De rest wacht op een gegeven van Stefan: wat de fenix 8 bij een weervraag doet (het logboek met regels die met
   `weather:` beginnen; staat er *the watch named no place*, dan helpt de gekozen plek), of de telefoonplek naar het horloge
   mag, en of wekkers naar het horloge de moeite zijn.

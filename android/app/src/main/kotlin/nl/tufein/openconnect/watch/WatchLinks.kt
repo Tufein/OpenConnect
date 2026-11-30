@@ -3,6 +3,7 @@ package nl.tufein.openconnect.watch
 import nl.tufein.openconnect.core.watch.BleSync
 import nl.tufein.openconnect.core.watch.HeartRateMeasurement
 import nl.tufein.openconnect.core.watch.WatchSource
+import nl.tufein.openconnect.core.watch.ble.LiveStats
 
 /** A watch the phone can see on its USB port. [id] is whatever [WatchLink.open] needs to find it again. */
 data class WatchInfo(val id: String, val name: String)
@@ -188,6 +189,18 @@ interface GarminBleOptions {
      * never written to the settings or the database, and it is gone when the app stops.
      */
     var lastSteps: LiveSteps?
+
+    /**
+     * v1.58.0: the calories, floors, Body Battery and breathing the watch reports are shown live on the watch card while the
+     * connection is open. Off until switched on, and apart from [liveSteps].
+     */
+    var liveStats: Boolean
+
+    /**
+     * v1.58.0: the newest of each of those values the watch reported on the open connection. Health data: kept in memory
+     * only, never written to the settings or the database, and gone when the app stops.
+     */
+    var lastStats: LiveStats
 }
 
 /** The steps the watch had counted today, the day's goal when the watch said one, and when the phone heard it (milliseconds). */
@@ -207,6 +220,8 @@ class InMemoryGarminBleOptions(
     override var weatherPlace: nl.tufein.openconnect.core.weather.WeatherPlace? = null,
     override var liveSteps: Boolean = false,
     override var lastSteps: LiveSteps? = null,
+    override var liveStats: Boolean = false,
+    override var lastStats: LiveStats = LiveStats(),
 ) : GarminBleOptions
 
 /** Remembers the last watch that synced over Bluetooth, for a one-tap sync next time. */

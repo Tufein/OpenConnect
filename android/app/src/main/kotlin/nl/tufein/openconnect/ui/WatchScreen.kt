@@ -80,6 +80,7 @@ fun WatchScreen(
     onGarminMusic: (Boolean) -> Unit = {},
     onGarminWeather: (Boolean) -> Unit = {},
     onGarminLiveSteps: (Boolean) -> Unit = {},
+    onGarminLiveStats: (Boolean) -> Unit = {},
     onSearchWeatherPlace: (String) -> Unit = {},
     onChooseWeatherPlace: (nl.tufein.openconnect.core.weather.WeatherPlace) -> Unit = {},
     onForgetWeatherPlace: () -> Unit = {},
@@ -172,6 +173,7 @@ fun WatchScreen(
                     onMusic = onGarminMusic,
                     onWeather = onGarminWeather,
                     onLiveSteps = onGarminLiveSteps,
+                    onLiveStats = onGarminLiveStats,
                     onSearchWeatherPlace = onSearchWeatherPlace,
                     onChooseWeatherPlace = onChooseWeatherPlace,
                     onForgetWeatherPlace = onForgetWeatherPlace,
@@ -552,6 +554,7 @@ private fun GarminBleControls(
     onMusic: (Boolean) -> Unit = {},
     onWeather: (Boolean) -> Unit = {},
     onLiveSteps: (Boolean) -> Unit = {},
+    onLiveStats: (Boolean) -> Unit = {},
     onSearchWeatherPlace: (String) -> Unit = {},
     onChooseWeatherPlace: (nl.tufein.openconnect.core.weather.WeatherPlace) -> Unit = {},
     onForgetWeatherPlace: () -> Unit = {},
@@ -706,8 +709,71 @@ private fun GarminBleControls(
             modifier = Modifier.testTag("watch-live-steps-last"),
         )
     }
+    // v1.58.0: calories, floors, Body Battery and breathing, live; each line only once the watch has reported that value
+    SwitchRow(checked = g.liveStats, onCheckedChange = onLiveStats, modifier = Modifier.testTag("watch-live-stats")) {
+        Text(stringResource(R.string.watch_live_stats), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.watch_live_stats_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (g.liveStats) {
+        LiveStatsLines(g.lastStats)
+    }
     if (g.remembered != null && !running) {
         QuietButton(onClick = onForget) { Text(stringResource(R.string.watch_ble_forget)) }
+    }
+}
+
+/**
+ * v1.58.0: what the watch reported of the calories, floors, Body Battery and breathing, one line each with its own time,
+ * or one line saying that nothing has come yet. Memory only: this is health data.
+ */
+@Composable
+private fun LiveStatsLines(stats: nl.tufein.openconnect.core.watch.ble.LiveStats) {
+    val context = LocalContext.current
+    val time = { atMillis: Long -> android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(atMillis)) }
+    val number = java.text.NumberFormat.getIntegerInstance()
+    val style = MaterialTheme.typography.bodySmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    if (stats.isEmpty) {
+        Text(stringResource(R.string.watch_live_stats_none), style = style, color = color, modifier = Modifier.testTag("watch-live-stats-none"))
+        return
+    }
+    stats.calories?.let { seen ->
+        // local copies: a property of a class from the core module cannot be smart-cast
+        val total = seen.value.total
+        val active = seen.value.active
+        Text(
+            if (active == null) {
+                stringResource(R.string.watch_live_stats_calories_plain, number.format(total), time(seen.atMillis))
+            } else {
+                stringResource(R.string.watch_live_stats_calories, number.format(total), number.format(active), time(seen.atMillis))
+            },
+            style = style, color = color, modifier = Modifier.testTag("watch-live-stats-calories"),
+        )
+    }
+    stats.floors?.let { seen ->
+        val climbed = seen.value.climbed
+        val descended = seen.value.descended
+        val goal = seen.value.goal
+        Text(
+            if (goal == null) {
+                stringResource(R.string.watch_live_stats_floors_plain, number.format(climbed), number.format(descended), time(seen.atMillis))
+            } else {
+                stringResource(R.string.watch_live_stats_floors, number.format(climbed), number.format(descended), number.format(goal), time(seen.atMillis))
+            },
+            style = style, color = color, modifier = Modifier.testTag("watch-live-stats-floors"),
+        )
+    }
+    stats.bodyBattery?.let { seen ->
+        Text(
+            stringResource(R.string.watch_live_stats_battery, number.format(seen.value), time(seen.atMillis)),
+            style = style, color = color, modifier = Modifier.testTag("watch-live-stats-battery"),
+        )
+    }
+    stats.breathing?.let { seen ->
+        Text(
+            stringResource(R.string.watch_live_stats_breathing, number.format(seen.value), time(seen.atMillis)),
+            style = style, color = color, modifier = Modifier.testTag("watch-live-stats-breathing"),
+        )
     }
 }
 

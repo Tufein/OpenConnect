@@ -38,6 +38,12 @@ object MultiLink {
     /** v1.57.0: Garmin's real-time steps service: once it has a handle the watch sends the day's steps and goal by itself. */
     const val SERVICE_REALTIME_STEPS = 7
 
+    /** v1.58.0: the real-time calories (total and active), floors, Body Battery and breathing services; see [GarminLiveStats]. */
+    const val SERVICE_REALTIME_CALORIES = 8
+    const val SERVICE_REALTIME_FLOORS = 9
+    const val SERVICE_REALTIME_BODY_BATTERY = 20
+    const val SERVICE_REALTIME_RESPIRATION = 21
+
     // request and response types on handle 0
     const val REGISTER_REQ = 0
     const val REGISTER_RESP = 1

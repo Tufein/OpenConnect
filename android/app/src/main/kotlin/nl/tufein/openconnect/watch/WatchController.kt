@@ -22,6 +22,7 @@ import nl.tufein.openconnect.core.watch.LiveHeartRate
 import nl.tufein.openconnect.core.watch.WatchSyncProgress
 import nl.tufein.openconnect.core.watch.WatchSyncReport
 import nl.tufein.openconnect.core.watch.WatchSyncService
+import nl.tufein.openconnect.core.watch.ble.LiveStats
 import nl.tufein.openconnect.core.weather.PlaceSearch
 import nl.tufein.openconnect.core.weather.WeatherPlace
 import nl.tufein.openconnect.core.weather.WeatherService
@@ -79,6 +80,10 @@ data class GarminBleUi(
     val liveSteps: Boolean = false,
     /** The last steps the watch reported (memory only), or null when none yet. */
     val lastSteps: LiveSteps? = null,
+    /** Switch (v1.58.0): calories, floors, Body Battery and breathing, live, while the connection is open. */
+    val liveStats: Boolean = false,
+    /** The newest of each of those the watch reported (memory only); empty when none yet. */
+    val lastStats: LiveStats = LiveStats(),
     /** v1.56.0 (B14): the place the person chose for when the watch names none, or null. */
     val weatherPlace: WeatherPlace? = null,
     /** v1.56.0 (B14): where a search for such a place stands. */
@@ -221,6 +226,8 @@ class WatchController(
                 lastWeather = garminOptions.lastWeather,
                 liveSteps = garminOptions.liveSteps,
                 lastSteps = garminOptions.lastSteps,
+                liveStats = garminOptions.liveStats,
+                lastStats = garminOptions.lastStats,
                 weatherPlace = garminOptions.weatherPlace,
             ),
             autoLive = liveOptions.autoStart,
@@ -385,6 +392,22 @@ class WatchController(
     /** The watch reported its steps: show how many and when. */
     fun refreshSteps() {
         _state.update { it.copy(garmin = it.garmin.copy(lastSteps = garminOptions.lastSteps)) }
+    }
+
+    /**
+     * v1.58.0: calories, floors, Body Battery and breathing, live: takes effect at the next connection. Switching it off
+     * forgets what was shown at once, and a reading that arrives on the old connection afterwards is not kept (the link
+     * checks the switch).
+     */
+    fun setGarminLiveStats(on: Boolean) {
+        garminOptions.liveStats = on
+        if (!on) garminOptions.lastStats = LiveStats()
+        _state.update { it.copy(garmin = it.garmin.copy(liveStats = on, lastStats = garminOptions.lastStats)) }
+    }
+
+    /** The watch reported one of those values: show it and when. */
+    fun refreshStats() {
+        _state.update { it.copy(garmin = it.garmin.copy(lastStats = garminOptions.lastStats)) }
     }
 
     /** The link gave the watch weather: show when and what. */

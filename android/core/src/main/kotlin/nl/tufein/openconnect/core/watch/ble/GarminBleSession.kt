@@ -208,6 +208,23 @@ class GarminBleSession(
     @Volatile
     private var stepsUnreadableLogged = false
 
+    /**
+     * v1.58.0: ask the watch for the calories, floors, Body Battery and breathing services as well (see [GarminLiveStats]),
+     * set before [start]; [onStat] hears every reading. Off by default, and apart from [liveSteps] because each service is
+     * one more thing a watch has to answer. A listener that fails is logged and costs nothing.
+     */
+    @Volatile
+    var liveStats: Boolean = false
+
+    @Volatile
+    var onStat: (GarminLiveStats.Reading) -> Unit = {}
+
+    /** The services of [GarminLiveStats] the watch gave a handle: handle to service (guarded by [lock]). */
+    private val statHandles = HashMap<Int, Int>()
+
+    /** The services whose unreadable packet was logged already on this connection (guarded by [lock]). */
+    private val statUnreadableLogged = HashSet<Int>()
+
     private val heartRateReady = CompletableFuture<Unit>()
     private var heartRateHandle: Int? = null
 
@@ -357,10 +374,12 @@ class GarminBleSession(
         }
         val handle = packet[0].toInt() and 0xFF
         val (heart, steps) = synchronized(lock) { heartRateHandle to stepsHandle }
+        val statService = synchronized(lock) { statHandles[handle] }
         when {
             handle == 0 -> onManagement(packet)
             handle == heart -> onHeartRateBytes(packet.copyOfRange(1, packet.size))
             handle == steps -> onStepsBytes(packet.copyOfRange(1, packet.size))
+            statService != null -> onStatBytes(statService, packet.copyOfRange(1, packet.size))
             handle == gfdi -> onGfdiBytes(packet.copyOfRange(1, packet.size))
             else -> log("packet for unknown handle $handle")
         }
@@ -389,6 +408,25 @@ class GarminBleSession(
             onSteps(reading.steps, reading.goal)
         } catch (e: Exception) {
             log("real-time steps: ${e::class.java.simpleName}")
+        }
+    }
+
+    /**
+     * One packet of the calories, floors, Body Battery or breathing service. The log says which service had a packet it could
+     * not read, once per connection, and never what a reading said.
+     */
+    private fun onStatBytes(service: Int, payload: ByteArray) {
+        val reading = GarminLiveStats.parse(service, payload)
+        if (reading == null) {
+            val first = synchronized(lock) { statUnreadableLogged.add(service) }
+            if (first) log("real-time ${GarminLiveStats.name(service)}: a packet of ${payload.size} bytes this app cannot read")
+            return
+        }
+        if (reading == GarminLiveStats.NotKnown) return
+        try {
+            onStat(reading)
+        } catch (e: Exception) {
+            log("real-time ${GarminLiveStats.name(service)}: ${e::class.java.simpleName}")
         }
     }
 
@@ -447,6 +485,7 @@ class GarminBleSession(
                     heartRateHandle = null
                     heartRateSubscribed = false
                     stepsHandle = null
+                    statHandles.clear()
                 }
                 registerGfdi(useMlr)
             }
@@ -475,6 +514,16 @@ class GarminBleSession(
                     }
                     synchronized(lock) { stepsHandle = m.handle }
                     log("real-time steps on handle ${m.handle}")
+                    return
+                }
+                if (m.service in GarminLiveStats.SERVICES) {
+                    val name = GarminLiveStats.name(m.service)
+                    if (m.status != 0) {
+                        log("real-time $name refused (status ${m.status})")
+                        return
+                    }
+                    synchronized(lock) { statHandles[m.handle] = m.service }
+                    log("real-time $name on handle ${m.handle}")
                     return
                 }
                 if (m.service != MultiLink.SERVICE_GFDI) return
@@ -518,6 +567,10 @@ class GarminBleSession(
                     synchronized(lock) { stepsHandle = null }
                     log("the watch closed its real-time steps")
                 }
+                if (m.service in GarminLiveStats.SERVICES) {
+                    val removed = synchronized(lock) { statHandles[m.handle] == m.service && statHandles.remove(m.handle) != null }
+                    if (removed) log("the watch closed its real-time ${GarminLiveStats.name(m.service)}")
+                }
                 val ours = synchronized(lock) { m.service == MultiLink.SERVICE_GFDI && m.handle == gfdiHandle }
                 if (ours) {
                     log("the watch closed GFDI; registering again")
@@ -540,6 +593,15 @@ class GarminBleSession(
         if (!liveSteps) return
         val already = synchronized(lock) { stepsHandle }
         if (already == null) pipe.write(MultiLink.register(MultiLink.SERVICE_REALTIME_STEPS, reliable = false))
+    }
+
+    /** Asks for a handle for each of the calories, floors, Body Battery and breathing services, but only when the app wants them. */
+    private fun registerStats() {
+        if (!liveStats) return
+        for (service in GarminLiveStats.SERVICES) {
+            val already = synchronized(lock) { statHandles.containsValue(service) }
+            if (!already) pipe.write(MultiLink.register(service, reliable = false))
+        }
     }
 
     private fun registerHeartRate() {
@@ -869,6 +931,7 @@ class GarminBleSession(
         // Only now is the watch ready for another service; registering earlier is ignored by a fenix 8.
         registerHeartRate()
         registerSteps()
+        registerStats()
         startMusic()
     }
 

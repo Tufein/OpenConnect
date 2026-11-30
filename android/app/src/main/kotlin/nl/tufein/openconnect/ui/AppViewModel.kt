@@ -546,6 +546,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { container.weatherChanges.collect { container.watch.refreshWeather() } }
         // The watch reported its steps (v1.57.0): the Watch card shows how many.
         viewModelScope.launch { container.stepsChanges.collect { container.watch.refreshSteps() } }
+        // The watch reported calories, floors, Body Battery or breathing (v1.58.0).
+        viewModelScope.launch { container.statsChanges.collect { container.watch.refreshStats() } }
         autoStartLive()
         container.garmin.autoSyncIfDue()
     }
