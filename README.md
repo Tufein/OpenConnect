@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.63.0.** **New in v1.63.0:** the phone's settings reach the watch: after each connection the watch
+> **Status: v1.64.0.** **New in v1.64.0:** the watch's maximum heart rate on the Zones tab: each sync reads the heart-rate
+> settings your watch writes into every activity file (its maximum, threshold and resting heart rate, and how it works out
+> its zones), and the Zones tab offers the newest maximum with one button and says when the watch counts its zones
+> differently; nothing changes without that button and nothing leaves the phone; not yet seen with a fenix 8 file
+> ([release notes](docs/releases/v1.64.0.md)). **Since v1.63.0:** the phone's settings reach the watch: after each connection the watch
 > hears whether it may upload new files by itself (on while *Sync when the watch asks* is on), whether the phone gives
 > weather and that no weather alerts come, as Garmin Connect and Gadgetbridge tell it (DEVICE_SETTINGS); switching
 > *Sync when the watch asks* tells an open connection at once, and the watch check has a line for it; nothing leaves the

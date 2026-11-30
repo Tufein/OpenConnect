@@ -19,7 +19,9 @@ install-packages permission and no FileProvider.
 - **Plain settings**: the journal, shoes, training plan, race goal, weekly goals, maximum heart rate, work-outs, the sync
   log, the Health Connect bookkeeping, the list of apps allowed to forward notifications, the watch address and name, the last weather sent to the watch
   (temperature, sky and the time; never the place the watch named), and since v1.56.0 the place you chose for the weather yourself (a name and a place rounded to
-  about a kilometre, until you forget it).
+  about a kilometre, until you forget it), and since v1.64.0 the heart-rate settings the watch wrote into its newest activity file (its maximum, threshold
+  and resting heart rate, how it works out its zones, the start of that activity and the watch's name; read from the file on the phone, never sent anywhere,
+  removed by *Delete all data* and not in the backup).
 - **Encrypted settings** (`EncryptedSharedPreferences`, backed by the Android Keystore): AI keys, your Garmin key and Oura
   client id/secret/tokens. If secure storage is unavailable, a key is not stored at all.
 - **Memory only**: the coach conversation and a short notification-forwarding trail (at most 150 lines, holding app names
@@ -140,7 +142,7 @@ heeft geen updater, geen installatietoestemming en geen FileProvider.
   geen andere app kan hem lezen.
 - **Gewone instellingen**: het dagboek, schoenen, trainingsplan, wedstrijddoel, weekdoelen, maximale hartslag, work-outs,
   het synchronisatielogboek, de Health Connect-administratie, de lijst met apps die meldingen mogen doorsturen, het adres
-  en de naam van het horloge, het laatste weer dat naar het horloge is gestuurd (temperatuur, hemel en tijd; nooit de plek die het horloge noemde), en sinds v1.56.0 de plek die je zelf voor het weer koos (een naam en een plek afgerond op ongeveer een kilometer, tot je hem vergeet).
+  en de naam van het horloge, het laatste weer dat naar het horloge is gestuurd (temperatuur, hemel en tijd; nooit de plek die het horloge noemde), en sinds v1.56.0 de plek die je zelf voor het weer koos (een naam en een plek afgerond op ongeveer een kilometer, tot je hem vergeet), en sinds v1.64.0 de hartslaginstellingen die het horloge in zijn nieuwste activiteitsbestand schreef (zijn maximum, drempel en rusthartslag, hoe het zijn zones uitrekent, de begintijd van die activiteit en de naam van het horloge; gelezen uit het bestand op de telefoon, nergens heen gestuurd, weg met *Alle gegevens wissen* en niet in de back-up).
 - **Versleutelde instellingen** (`EncryptedSharedPreferences`, met de Android Keystore): AI-sleutels, je Garmin-sleutel en
   Oura client-id/geheim/tokens. Is veilige opslag niet beschikbaar, dan wordt een sleutel niet bewaard.
 - **Alleen in geheugen**: het coachgesprek en een korte sporenlijst van doorgestuurde meldingen (maximaal 150 regels, met

@@ -141,6 +141,10 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   `ble_auto_sync` and sends DEVICE_SETTINGS at the end of the handshake; switching it calls
   `WatchController.onAutoSyncChanged`, and the container tells the open notification connection
   (`LiveWatchRegistry.Live.changeAutoUpload`), or writes a line to the forwarding trail when it could not.
+- The Zones tab offers the watch's maximum heart rate (since v1.64.0): `WatchSyncService` reads the heart-rate settings
+  of each activity file it reads (`WatchHeartProfiles.read`: `zones_target`, `user_profile`, the session's
+  `time_in_zone`), `WatchController.onHeartProfile` hands the newest to the container, `SettingsStore.keepWatchHeartProfile`
+  keeps it only when it is newer, and *Use … bpm* (`ZonesAction.UseWatch`) is the only way it becomes `maxHr`.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

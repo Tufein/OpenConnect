@@ -5,10 +5,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import nl.tufein.openconnect.core.HeartZones
+import nl.tufein.openconnect.core.watch.HrZoneCalc
+import nl.tufein.openconnect.core.watch.WatchHeartProfile
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -18,8 +21,8 @@ import kotlin.test.assertTrue
 class ZonesScreenTest : AppTestBase() {
     private fun settings() = ApplicationProvider.getApplicationContext<OpenConnectApp>().container.settings
 
-    private fun loadDemoAndOpenZones() {
-        launchFresh()
+    private fun loadDemoAndOpenZones(prepare: (OpenConnectApp) -> Unit = {}) {
+        launchFresh(prepare = prepare)
         waitForText("Load demo data")
         rule.onNodeWithText("Load demo data").performClick()
         rule.waitUntil(45_000) { !hasText("Load demo data", substring = false) }
@@ -64,6 +67,28 @@ class ZonesScreenTest : AppTestBase() {
         clickText("Use the highest measured")
         rule.waitUntil(45_000) { settings().maxHr == 0 }
         waitForText("The highest heart rate in your activities", substring = true)
+    }
+
+    @Test
+    fun theWatchsMaximumIsOfferedAndOnlyTakenOverWithItsButton() {
+        // v1.64.0 (B10): what a sync found in the newest activity file of the watch
+        val watch = WatchHeartProfile(
+            maxHr = 186, thresholdHr = 171, restingHr = 47, calc = HrZoneCalc.PERCENT_HRR,
+            from = Instant.parse("2026-11-29T07:30:00Z"), device = "fenix 8",
+        )
+        loadDemoAndOpenZones(prepare = { it.container.settings.keepWatchHeartProfile(watch) })
+        waitForText("fenix 8 uses a maximum of 186 bpm", substring = true)
+        assertEquals(0, settings().maxHr, "nothing is taken over by itself")
+        assertTrue(hasText("Threshold heart rate on the watch: 171 bpm", substring = false))
+        assertTrue(hasText("Resting heart rate on the watch: 47 bpm", substring = false))
+        assertTrue(hasText("heart-rate reserve", substring = true), "the watch counts its zones differently, and says so")
+        shot("54b-zones-watch")
+
+        clickText("Use 186 bpm")
+        rule.waitUntil(45_000) { settings().maxHr == 186 }
+        waitForText("Cercis uses the same maximum as your watch.")
+        waitForText("Set by you", substring = true)
+        assertTrue(hasText("186 bpm", substring = false))
     }
 
     @Test

@@ -198,6 +198,22 @@ class SettingsStore(
         get() = prefs.getInt(KEY_MAX_HR, 0)
         set(value) = prefs.edit().putInt(KEY_MAX_HR, value).apply()
 
+    /**
+     * v1.64.0 (B10): the heart-rate settings the watch wrote into the newest activity file a sync read (its maximum,
+     * threshold and resting heart rate, how it works out its zones, when and which watch). Only shown and offered on the
+     * Zones tab; [maxHr] changes only when the person takes it over.
+     */
+    val watchHeartProfile: nl.tufein.openconnect.core.watch.WatchHeartProfile?
+        get() = nl.tufein.openconnect.core.watch.WatchHeartProfiles.decode(prefs.getString(KEY_WATCH_HEART, null))
+
+    /** Keeps [profile] unless the one already kept came from a newer activity; true when it was kept. */
+    fun keepWatchHeartProfile(profile: nl.tufein.openconnect.core.watch.WatchHeartProfile): Boolean {
+        val newest = nl.tufein.openconnect.core.watch.WatchHeartProfiles.newer(watchHeartProfile, profile)
+        if (newest != profile) return false
+        prefs.edit().putString(KEY_WATCH_HEART, nl.tufein.openconnect.core.watch.WatchHeartProfiles.encode(profile)).apply()
+        return true
+    }
+
     /** The days marked in the journal, as [nl.tufein.openconnect.core.JournalBook] writes them. */
     var journal: String
         get() = prefs.getString(KEY_JOURNAL, "") ?: ""
@@ -309,7 +325,7 @@ class SettingsStore(
 
     /**
      * Removes everything the person wrote or chose, so that *Delete all data* is true for the settings side too:
-     * the journal, shoes, activity notes, training plan, race, maximum heart rate, weekly goals, work-outs, hi-score initials, the duplicate groups kept apart, the sync log, the Health
+     * the journal, shoes, activity notes, training plan, race, maximum heart rate (and the watch's, since v1.64.0), weekly goals, work-outs, hi-score initials, the duplicate groups kept apart, the sync log, the Health
      * Connect ledger and the record of nudges already sent.
      *
      * Keys, tokens, onboarding, theme, language, app lock and the device switches stay: the key vault is cleared by
@@ -324,6 +340,7 @@ class SettingsStore(
             .remove(KEY_PLAN)
             .remove(KEY_RACE)
             .remove(KEY_MAX_HR)
+            .remove(KEY_WATCH_HEART)
             .remove(KEY_GOAL_INTENSITY)
             .remove(KEY_GOAL_DISTANCE)
             .remove(KEY_GOAL_ACTIVITIES)
@@ -734,6 +751,7 @@ class SettingsStore(
         private const val KEY_PLAN = "training_plan"
         private const val KEY_RACE = "race_goal"
         private const val KEY_MAX_HR = "max_hr"
+        private const val KEY_WATCH_HEART = "watch_heart_profile"
         private const val KEY_GEAR = "gear"
         private const val KEY_ACTIVITY_NOTES = "activity_notes"
         private const val KEY_WORKOUTS = "workouts"

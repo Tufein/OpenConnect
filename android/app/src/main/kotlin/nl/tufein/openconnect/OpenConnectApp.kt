@@ -287,6 +287,8 @@ class AppContainer(
             val link = liveRegistry.current()
             if (link != null && !link.changeAutoUpload(on)) forwardTrail.add("settings: the connection to the watch could not tell it")
         },
+        // v1.64.0 (B10): the watch's maximum heart rate and the rest, for the Zones tab; kept only when newer
+        onHeartProfile = { profile -> settings.keepWatchHeartProfile(profile) },
         // v1.56.0 (B14): the places that fit a typed name, in the app's language; only that name leaves the phone
         searchPlaces = { query ->
             nl.tufein.openconnect.core.weather.PlaceSearch(weatherHttp).search(query, AppLocale.resolve(settings.appLanguage))

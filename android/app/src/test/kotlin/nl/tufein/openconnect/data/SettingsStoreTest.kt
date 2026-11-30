@@ -171,6 +171,30 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `the watch's heart-rate settings are kept across a restart and only a newer activity's replace them`() {
+        val s = store()
+        assertNull(s.watchHeartProfile)
+        val day = java.time.Instant.parse("2026-11-29T07:30:00Z")
+        val first = nl.tufein.openconnect.core.watch.WatchHeartProfile(
+            maxHr = 186, thresholdHr = 171, restingHr = 47, calc = nl.tufein.openconnect.core.watch.HrZoneCalc.PERCENT_HRR, from = day, device = "fenix 8",
+        )
+        assertTrue(s.keepWatchHeartProfile(first))
+        assertEquals(first, store().watchHeartProfile, "on disk")
+
+        val older = nl.tufein.openconnect.core.watch.WatchHeartProfile(maxHr = 190, from = day.minusSeconds(86_400))
+        assertFalse(s.keepWatchHeartProfile(older), "a sync that read an older run (a file left on the watch) keeps the newer settings")
+        assertEquals(first, store().watchHeartProfile)
+
+        val newer = nl.tufein.openconnect.core.watch.WatchHeartProfile(maxHr = 184, from = day.plusSeconds(3_600))
+        assertTrue(s.keepWatchHeartProfile(newer))
+        assertEquals(newer, store().watchHeartProfile)
+        assertEquals(0, store().maxHr, "the maximum the zones use only changes when the person takes the watch's over")
+
+        context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putString("watch_heart_profile", "1|40||||x|").commit()
+        assertNull(store().watchHeartProfile, "a damaged value reads as nothing")
+    }
+
+    @Test
     fun `clearing user data removes journal gear plan race goals workouts sync log and ledger but keeps keys and preferences`() {
         val s = store()
         s.journal = "2026-05-01:good"
@@ -178,6 +202,7 @@ class SettingsStoreTest {
         s.trainingPlan = "plan"
         s.raceGoal = "race"
         s.maxHr = 191
+        s.keepWatchHeartProfile(nl.tufein.openconnect.core.watch.WatchHeartProfile(maxHr = 186, from = java.time.Instant.parse("2026-11-29T07:30:00Z")))
         s.weeklyGoals = WeeklyGoals(200, 50, 5)
         s.workouts = "workouts"
         s.syncLogText = "2026-05-01 garmin ok"
@@ -200,6 +225,7 @@ class SettingsStoreTest {
         assertEquals("", after.trainingPlan)
         assertEquals("", after.raceGoal)
         assertEquals(0, after.maxHr)
+        assertNull(after.watchHeartProfile, "v1.64.0: the watch's heart-rate settings are data too")
         assertEquals(WeeklyGoals(), after.weeklyGoals)
         assertEquals("", after.workouts)
         assertEquals("", after.syncLogText)
