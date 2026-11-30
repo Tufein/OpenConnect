@@ -353,6 +353,7 @@ fun OpenConnectRoot(
     LaunchedEffect(watch, oura.lastSync) { vm.refreshBattery() }
     val forward by vm.forward.collectAsState()
     val forwardLog by vm.forwardLog.collectAsState()
+    val watchCheck by vm.watchCheck.collectAsState()
     val forwardApps by vm.forwardApps.collectAsState()
     var insightsTab by rememberSaveable { mutableStateOf(InsightsTab.Week) }
     // The heatmap reads many tracks: it is only worked out while the Map tab is open (and again after the data changed).
@@ -652,6 +653,8 @@ fun OpenConnectRoot(
                     onGarminBackground = vm::setGarminBackground,
                     forward = forward,
                     forwardLog = forwardLog,
+                    watchCheck = watchCheck,
+                    onClearWatchCheck = vm::clearWatchCheck,
                     onForwardEnabled = vm::setForward,
                     onForwardApps = { nav.navigate(WATCH_APPS_ROUTE) { launchSingleTop = true } },
                     onForwardTest = vm::testForward,

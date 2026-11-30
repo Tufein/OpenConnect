@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.59.0: horlogecontrole
+
+De horlogefuncties van de laatste releases (meldingen, agenda, muziek, weer, zoek mijn telefoon en zoek mijn horloge, de live waarden, routes en trainingen via Bluetooth) zijn gebouwd en getest tegen een nagemaakt horloge. Of ze op een echte fenix 8 werken, stond tot nu toe alleen verspreid in het logboek, tussen honderden andere regels. Op het horlogescherm staat nu een kaart *Horlogecontrole* …
+
+[Release notes](docs/releases/v1.59.0.md)
+
 ## v1.58.0: meer live waarden
 
 Garmin Connect laat naast de stappen ook de calorieën, de verdiepingen, de Body Battery en de ademhaling meelopen; Cercis kreeg die tot nu toe alleen mee met de synchronisatie, uren later. Op de horlogekaart staat nu onder *Live stappen* een tweede schakelaar, *Meer live waarden*. Staat hij aan en is het horloge verbonden, dan laat de app per waarde één regel zien, met het tijdstip waarop de …

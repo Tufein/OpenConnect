@@ -109,6 +109,13 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
   drops what no body can have; `GarminBleSession` registers each service once the handshake is done and only when the app
   asks, and a refusal of one service costs nothing for the others. The newest of each value (`LiveStats`, each with its own
   time) is a plain field of `SettingsStore.garminBle`: memory only, forgotten at once when the switch goes off.
+- The *Watch check* card (since v1.59.0, folded until opened) says per watch feature whether the connected watch really
+  took part: `core/watch/ble/WatchFeatureCheck.kt` reads each line the Bluetooth side writes to the forwarding trail (the
+  trail hands every line to `watch/WatchCheck.kt` through `ForwardTrail.onLine`) and maps the few that matter to a feature
+  and a state (asked, works, refused, went wrong); everything else is ignored. A new question does not hide a feature that
+  already worked. `GarminBleSession` logs `real-time <name>: the first reading arrived` once per live service and
+  connection, without the value, so a live service can count as working. Only the states, their times and the watch's
+  introduction line are kept, in memory; *Copy the check* puts them on the clipboard as English text with fixed keys.
 - Health Connect is reached through the system service, never over the network: reading needs `health.READ_STEPS` and
   `health.READ_SLEEP`, weight is the optional `health.READ_WEIGHT` and blood pressure the optional `health.READ_BLOOD_PRESSURE` (since v1.41.0; refuse them and everything else still works), and
   sending activities needs the three write permissions; the optional `health.WRITE_HEART_RATE` (since v1.43.0) adds each

@@ -225,6 +225,18 @@ class GarminBleSession(
     /** The services whose unreadable packet was logged already on this connection (guarded by [lock]). */
     private val statUnreadableLogged = HashSet<Int>()
 
+    /**
+     * v1.59.0: the live services whose first reading has been logged on this connection (guarded by [lock]), by service
+     * number. The line says only that a reading came, never what it said; the watch check reads it as "this works".
+     */
+    private val firstHeard = HashSet<Int>()
+
+    /** Logs "the first reading arrived" for [service] once per connection. */
+    private fun firstReading(service: Int, name: String) {
+        val first = synchronized(lock) { firstHeard.add(service) }
+        if (first) log("real-time $name: the first reading arrived")
+    }
+
     private val heartRateReady = CompletableFuture<Unit>()
     private var heartRateHandle: Int? = null
 
@@ -391,6 +403,7 @@ class GarminBleSession(
         val bpm = payload[1].toInt() and 0xFF
         if (bpm !in 1..250) return
         val resting = (payload[2].toInt() and 0xFF).takeIf { it in 1..250 }
+        firstReading(MultiLink.SERVICE_REALTIME_HR, "heart rate")
         heartRateListener?.invoke(bpm, resting)
     }
 
@@ -404,6 +417,7 @@ class GarminBleSession(
             }
             return
         }
+        firstReading(MultiLink.SERVICE_REALTIME_STEPS, "steps")
         try {
             onSteps(reading.steps, reading.goal)
         } catch (e: Exception) {
@@ -423,6 +437,7 @@ class GarminBleSession(
             return
         }
         if (reading == GarminLiveStats.NotKnown) return
+        firstReading(service, GarminLiveStats.name(service))
         try {
             onStat(reading)
         } catch (e: Exception) {

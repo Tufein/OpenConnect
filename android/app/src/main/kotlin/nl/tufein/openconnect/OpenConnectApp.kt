@@ -149,8 +149,13 @@ class AppContainer(
     val liveRegistry: LiveWatchRegistry = LiveWatchRegistry(),
     /** The name of this app's package, whose notifications are never sent on. */
     forwardOwnPackage: String = "nl.tufein.openconnect",
-    /** What forwarding did, line by line (the "What is happening?" part of the card). The app shares it with the Bluetooth link. */
-    val forwardTrail: nl.tufein.openconnect.notify.ForwardTrail = nl.tufein.openconnect.notify.ForwardTrail(),
+    /** v1.59.0: which watch features the watch has taken part in, read from every line of [forwardTrail]. */
+    val watchCheck: nl.tufein.openconnect.watch.WatchCheck = nl.tufein.openconnect.watch.WatchCheck(),
+    /**
+     * What forwarding did, line by line (the "What is happening?" part of the card). The app shares it with the Bluetooth
+     * link; a trail passed in should hand its lines to [watchCheck] as this default does.
+     */
+    val forwardTrail: nl.tufein.openconnect.notify.ForwardTrail = nl.tufein.openconnect.notify.ForwardTrail(onLine = watchCheck::note),
     /** Asks Android to start the notification listener again. Tests pass a fake. */
     forwardRebind: () -> Unit = {},
     /** Whether Android lets the app show notifications. Tests pass a fake; the app asks Android. */
@@ -371,7 +376,8 @@ class OpenConnectApp : Application() {
         containerOverride ?: SettingsStore(this).let { settingsStore ->
             val registry = LiveWatchRegistry()
             val apps = AndroidInstalledApps(this)
-            val trail = nl.tufein.openconnect.notify.ForwardTrail()
+            val watchCheck = nl.tufein.openconnect.watch.WatchCheck()
+            val trail = nl.tufein.openconnect.notify.ForwardTrail(onLine = watchCheck::note)
             val batteryChanges = MutableStateFlow(0)
             val weatherChanges = MutableStateFlow(0)
             val stepsChanges = MutableStateFlow(0)
@@ -473,6 +479,7 @@ class OpenConnectApp : Application() {
             liveRegistry = registry,
             forwardOwnPackage = packageName,
             forwardTrail = trail,
+            watchCheck = watchCheck,
             forwardRebind = { PhoneNotificationListener.rebind(this) },
             forwardNotificationsAllowed = { ForwardAccess.notificationsAllowed(this) },
             updateDir = File(cacheDir, "updates"),

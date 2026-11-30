@@ -114,6 +114,11 @@ val AppViewModel.forward: StateFlow<nl.tufein.openconnect.notify.ForwardUi> get(
 /** What forwarding did, line by line, for the "What is happening?" part of the card. */
 val AppViewModel.forwardLog: StateFlow<List<nl.tufein.openconnect.notify.ForwardTrail.Line>> get() = container.forwardTrail.flow
 
+/** v1.59.0: the watch check (which watch features the watch took part in), and starting it over. */
+val AppViewModel.watchCheck: StateFlow<nl.tufein.openconnect.watch.WatchCheck.Report> get() = container.watchCheck.report
+
+fun AppViewModel.clearWatchCheck() = container.watchCheck.clear()
+
 /** Looks at what is still needed (access, a watch, Bluetooth) and connects when it is all there. */
 fun AppViewModel.refreshForward() = container.forwarding.refresh()
 

@@ -98,6 +98,9 @@ fun WatchScreen(
     onForwardScreenOff: (Boolean) -> Unit = {},
     /** Asked whenever the screen is shown again, so a permission given in Android's settings is noticed. */
     onForwardRefresh: () -> Unit = {},
+    /** v1.59.0: which watch features the watch has taken part in, and a way to start the check over. */
+    watchCheck: nl.tufein.openconnect.watch.WatchCheck.Report = nl.tufein.openconnect.watch.WatchCheck.Report(),
+    onClearWatchCheck: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val context = LocalContext.current
@@ -197,6 +200,12 @@ fun WatchScreen(
                     onAllowBluetooth = { withBluetooth(onForwardRefresh) },
                     onRefresh = onForwardRefresh,
                 )
+            }
+        }
+        item {
+            // v1.59.0: folded until opened, so the screen stays as it was for anyone not trying features out
+            FoldableCard("watch-check", stringResource(R.string.watch_check_title), initiallyOpen = false) {
+                WatchCheckBody(watchCheck, onClearWatchCheck)
             }
         }
         item {
