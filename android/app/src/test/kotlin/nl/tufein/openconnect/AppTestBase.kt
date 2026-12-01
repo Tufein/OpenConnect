@@ -210,6 +210,34 @@ abstract class AppTestBase {
         false
     }
 
+    /**
+     * Scroll the main list until a tagged tile/card is composed. A tag is unique, unlike a label that can also appear
+     * in a folded section further down, which is how a scroll-to-text can skip the tile it was meant to reveal.
+     */
+    protected fun scrollToTag(tag: String) {
+        if (rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) return
+        var lastError: Throwable? = null
+        try {
+            rule.waitUntil(45_000) {
+                if (rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) {
+                    true
+                } else {
+                    try {
+                        mainScrollable().performScrollToNode(hasTestTag(tag))
+                        rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                    } catch (e: Throwable) {
+                        lastError = e
+                        runCatching { mainScrollable().performScrollToIndex(0) }
+                        false
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            println("--- screen when scrolling to tag \"$tag\" ---\n" + rule.onRoot().printToString(maxDepth = 100))
+            throw AssertionError("tag \"$tag\" did not appear within 45 s", lastError ?: e)
+        }
+    }
+
     /** Click a tagged tile/card through the nearest click action, even when the tag is hidden in the merged tree. */
     protected fun clickTag(tag: String) {
         var node: androidx.compose.ui.semantics.SemanticsNode? =

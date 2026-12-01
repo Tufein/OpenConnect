@@ -196,9 +196,9 @@ class OuraAndTouchScreenTest : AppTestBase() {
         rule.onNodeWithText("Load demo data").performClick()
         rule.waitUntil(45_000) { !hasText("Load demo data", substring = false) }
         rule.waitUntil(45_000) { !hasText("Demo data loaded", substring = true) }
-        // Scroll to the adjacent Body Battery tile: "Resting heart rate" also appears in the metric chooser, which is
-        // not the tile. The two tiles share a row, so this composes the tagged tile.
-        scrollToText("Body Battery")
+        // A tag is unique; "Resting heart rate" and "Body Battery" also appear in the chooser and the trends section,
+        // so scrolling by text can skip the tile row altogether.
+        scrollToTag("metric-resting-hr")
         clickTag("metric-resting-hr")
         scrollToText("Latest:", substring = true) // the card now sits further down, so scroll to it
         waitForText("Latest:", substring = true) // the resting heart rate chart on the Health screen
