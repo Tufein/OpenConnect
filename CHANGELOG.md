@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.70.0: een eigen sleutelkluis
+
+De app bewaart je AI-, Garmin- en Oura-sleutels nu in een eigen kluis op de Android Keystore in plaats van in `EncryptedSharedPreferences`, dat Google heeft afgeschreven. De kluis is één versleuteld JSON-bestand in de gewone app-opslag; de sleutel om het te openen staat in de Android Keystore. Bij de eerste start na de update worden je bestaande sleutels één keer overgezet. Merk je daar niets …
+
+[Release notes](docs/releases/v1.70.0.md)
+
 ## v1.69.0: statistieken van het horloge
 
 Garmin Connect toont bij een activiteit meer cijfers dan de tegels bovenaan: de verstreken tijd met de pauzes erbij, de tijd in beweging, het snelste tempo of de topsnelheid, de daling en de temperatuur. Het horloge schrijft die in de samenvatting van het activiteitsbestand. Cercis las die samenvatting al, maar nam deze cijfers niet mee. Nu leest het ze, bewaart het ze en toont het ze op een …

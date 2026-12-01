@@ -2,8 +2,6 @@ package nl.tufein.openconnect.data
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import nl.tufein.openconnect.ai.AiSettings
 import nl.tufein.openconnect.core.WeeklyGoals
 import nl.tufein.openconnect.core.reports.AiVendor
@@ -33,7 +31,7 @@ internal fun defaultPaletteKey(): String = "olive"
  */
 class SettingsStore(
     private val context: Context,
-    secure: () -> SharedPreferences? = { encryptedPreferences(context) },
+    secure: () -> SharedPreferences? = { secretPreferences(context) },
 ) : AiSettings {
     private val prefs: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -807,17 +805,14 @@ class SettingsStore(
         private const val KEY_BLE_NAME = "garmin_ble_name"
         private const val KEY_BLE_OTHERS = "garmin_ble_others"
 
-        private fun encryptedPreferences(context: Context): SharedPreferences? = try {
-            val key = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-            EncryptedSharedPreferences.create(
-                context,
-                "secure_settings",
-                key,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-            )
-        } catch (_: Exception) {
-            null
+        private fun secretPreferences(context: Context): SharedPreferences? {
+            val legacy = LegacySecretVault.open(context)
+            val vault = try {
+                SecretVault.open(context, KeystoreSecretCipher()).also { it.migrateFrom(legacy) }
+            } catch (_: Exception) {
+                null
+            }
+            return vault ?: legacy
         }
     }
 }
