@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.0.0-rc.1: de code staat stil
+
+Dit is de eerste release candidate voor 2.0: er komt geen nieuwe functie meer bij. De code staat stil; alleen bewijs, reparaties en de zeven poorten tellen nog. 2.0 is de som van alles vanaf v0.1.0 tot en met v1.71.0, met dezelfde app en dezelfde gegevens.
+
+[Release notes](docs/releases/v2.0.0-rc.1.md)
+
 ## v1.71.0: nul waarschuwingen
 
 De app en de core bouwen nu met `allWarningsAsErrors`: een nieuwe compilerwaarschuwing laat de build falen. Daarmee is de laatste voorwaarde van het fundament voor 2.0 weg die nog in onze eigen code zat. Je merkt er niets van: er is geen nieuwe functie en er verandert niets aan je gegevens.
