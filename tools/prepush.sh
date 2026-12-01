@@ -28,8 +28,11 @@ PY
 
 step "one version everywhere"
 python3 - <<'PY' || fail=1
-import re, sys
+import importlib.util, re, sys
 from pathlib import Path
+spec = importlib.util.spec_from_file_location("version_check", "tools/version_check.py")
+check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check)
 found = {
     "pyproject.toml": re.search(r'^version = "([^"]+)"', Path("pyproject.toml").read_text(), re.M),
     "src/openconnect/__init__.py": re.search(r'__version__ = "([^"]+)"', Path("src/openconnect/__init__.py").read_text()),
@@ -37,9 +40,12 @@ found = {
     "android/app/build.gradle.kts": re.search(r'versionName = "([^"]+)"', Path("android/app/build.gradle.kts").read_text()),
 }
 versions = {name: m.group(1) if m else None for name, m in found.items()}
-if len(set(versions.values())) != 1 or None in versions.values():
+if None in versions.values():
     sys.exit("versions differ: " + ", ".join(f"{k}={v}" for k, v in versions.items()))
-version = versions["pyproject.toml"]
+canonical = {name: check.canonical(value) for name, value in versions.items()}
+if len(set(canonical.values())) != 1:
+    sys.exit("versions differ: " + ", ".join(f"{k}={v}" for k, v in versions.items()))
+version = check.display(versions["android/app/build.gradle.kts"])
 if not Path(f"docs/releases/v{version}.md").exists():
     sys.exit(f"docs/releases/v{version}.md is missing")
 print(f"ok: {version}")
