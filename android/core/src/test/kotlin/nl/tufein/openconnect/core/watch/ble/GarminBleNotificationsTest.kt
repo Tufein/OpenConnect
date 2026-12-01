@@ -1,3 +1,4 @@
+@file:Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
 // OpenConnect, SPDX-License-Identifier: AGPL-3.0-or-later
 package nl.tufein.openconnect.core.watch.ble
 

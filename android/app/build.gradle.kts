@@ -15,8 +15,8 @@ android {
         applicationId = "nl.tufein.openconnect"
         minSdk = 28
         targetSdk = 36
-        versionCode = 163
-        versionName = "1.70.0"
+        versionCode = 164
+        versionName = "1.71.0"
     }
 
     // Two channels from one code base. The GitHub build keeps the in-app updater (the install permission and the
@@ -96,7 +96,7 @@ android {
     }
 
     // The watch test files (and the activity fixtures) live with the core tests; the app tests read the same ones.
-    sourceSets.getByName("test").resources.srcDir("../core/src/test/resources")
+    sourceSets.getByName("test").resources.directories.add("../core/src/test/resources")
 
     lint {
         abortOnError = true
@@ -105,7 +105,11 @@ android {
 }
 
 kotlin {
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // v1.71.0 (A6): a new warning in our own code fails the build, just like an error.
+        allWarningsAsErrors.set(true)
+    }
 }
 
 dependencies {

@@ -55,7 +55,7 @@ class FmtTest {
         assertEquals("Tue 17 Nov", Fmt.dayLabel(day, Locale.US))
         assertEquals("Tuesday 17 November 2026", Fmt.longDate(day, Locale.US))
         // In Dutch the weekday starts with a small letter; the title makes it a capital.
-        assertEquals("Dinsdag 17 november 2026", Fmt.longDate(day, Locale("nl", "NL")))
+        assertEquals("Dinsdag 17 november 2026", Fmt.longDate(day, Locale.forLanguageTag("nl-NL")))
     }
 
     @Test

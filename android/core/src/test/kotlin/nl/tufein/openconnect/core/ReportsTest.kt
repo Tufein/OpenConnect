@@ -1,3 +1,4 @@
+@file:Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
 package nl.tufein.openconnect.core
 
 import kotlinx.serialization.json.Json

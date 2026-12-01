@@ -7,7 +7,7 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.70.0.** **New in v1.70.0:** your AI, Garmin and Oura keys now live in the app's own Android Keystore
+> **Status: v1.71.0.** **New in v1.71.0:** the app and core now build with all warnings as errors, so a new compiler warning fails the build; no screen, setting, backup or export changes ([release notes](docs/releases/v1.71.0.md)). **Since v1.70.0:** your AI, Garmin and Oura keys now live in the app's own Android Keystore
 > vault instead of the deprecated `EncryptedSharedPreferences`; existing keys move once, with the old store as a
 > fallback until a real-phone test; no setting, backup or export changes
 > ([release notes](docs/releases/v1.70.0.md)). **Since v1.69.0:** more of what your watch writes for an activity, on a *Stats* card like Garmin Connect's: the elapsed time when you paused, the time in motion with its pace or speed, the best pace or top

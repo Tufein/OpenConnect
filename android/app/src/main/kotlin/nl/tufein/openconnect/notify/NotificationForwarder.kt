@@ -486,9 +486,10 @@ class NotificationForwarder(
             buzzAgain -> send.copy(id = synchronized(known) { freshId(notification.key) })
             else -> send.copy(id = onWatch)
         }
-        if (buzzAgain && onWatch != null) {
-            synchronized(known) { known.remove(onWatch) }
-            open.remove(onWatch)
+        if (buzzAgain) {
+            val id = requireNotNull(onWatch)
+            synchronized(known) { known.remove(id) }
+            open.remove(id)
         }
         when (val result = open.post(outgoing)) {
             PostResult.SENT, PostResult.WAITING -> {
