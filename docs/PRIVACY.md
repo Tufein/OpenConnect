@@ -18,7 +18,8 @@ install-packages permission and no FileProvider.
   the watch's Training Effect and exercise load and, when you answered them on the watch, how hard it felt and how you felt. Since v1.66.0 a strength workout from a watch
   keeps its sets: the exercise, repetitions, weight and time of each. Since v1.67.0 a pool swim from a watch keeps its
   lengths (the time, strokes and stroke of each, and the rests) and the pool's length. Since v1.68.0 an activity from a watch keeps
-  the laps it recorded: the time, distance, heart rate, power, climb and kind of step of each. This database is in the app's private storage;
+  the laps it recorded: the time, distance, heart rate, power, climb and kind of step of each. Since v1.69.0 it also keeps the watch's
+  elapsed and moving time, top speed, descent and temperature. This database is in the app's private storage;
   no other app can read it.
 - **Plain settings**: the journal, shoes, training plan, race goal, weekly goals, maximum heart rate, work-outs, the sync
   log, the Health Connect bookkeeping, the list of apps allowed to forward notifications, the watch address and name, the last weather sent to the watch
@@ -146,7 +147,8 @@ heeft geen updater, geen installatietoestemming en geen FileProvider.
   het Training Effect en de belasting van het horloge en, als je ze op het horloge beantwoordde, hoe zwaar het voelde en hoe je je voelde. Sinds v1.66.0 houdt een krachttraining van een
   horloge zijn sets: de oefening, herhalingen, het gewicht en de tijd van elke set. Sinds v1.67.0 houdt een zwembadtraining van een
   horloge zijn banen (de tijd, slagen en slag van elke baan, en de pauzes) en de lengte van het bad. Sinds v1.68.0 houdt een activiteit van een
-  horloge de ronden die het vastlegde: de tijd, afstand, hartslag, het vermogen, de klim en de soort stap van elke ronde. De database staat in de privéopslag van de app;
+  horloge de ronden die het vastlegde: de tijd, afstand, hartslag, het vermogen, de klim en de soort stap van elke ronde. Sinds v1.69.0 houdt het ook de
+  verstreken tijd, de tijd in beweging, de topsnelheid, de daling en de temperatuur van het horloge. De database staat in de privéopslag van de app;
   geen andere app kan hem lezen.
 - **Gewone instellingen**: het dagboek, schoenen, trainingsplan, wedstrijddoel, weekdoelen, maximale hartslag, work-outs,
   het synchronisatielogboek, de Health Connect-administratie, de lijst met apps die meldingen mogen doorsturen, het adres

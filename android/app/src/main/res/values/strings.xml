@@ -981,6 +981,17 @@
     <string name="lap_interval">Interval</string>
     <string name="lap_other">Other</string>
     <string name="laps_note">A lap ends where you pressed the lap button, where auto lap ended it, or at the next step of a workout. The time is the timer’s: a pause does not count.</string>
+    <string name="stats_title">Stats</string>
+    <string name="stats_elapsed">Elapsed time</string>
+    <string name="stats_moving">Moving time</string>
+    <string name="stats_moving_pace">Moving pace</string>
+    <string name="stats_moving_speed">Moving speed</string>
+    <string name="stats_best_pace">Best pace</string>
+    <string name="stats_max_speed">Top speed</string>
+    <string name="stats_descent">Descent</string>
+    <string name="stats_temp_avg">Average temperature</string>
+    <string name="stats_temp_range">Lowest and highest temperature</string>
+    <string name="stats_note">As your watch recorded them. The elapsed time includes the pauses, the moving time leaves out standing still. The watch measures the temperature at your wrist, so it reads warmer than the air while you wear it.</string>
     <string name="zones_table_title">Zone limits</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d to %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s: %3$d bpm and up</string>

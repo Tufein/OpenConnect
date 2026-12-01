@@ -7,7 +7,11 @@ activities and daily health data on your own device, with charts, insights, a co
 an AI with your own key. It reads a Garmin watch directly, your Garmin account with a key you make yourself, an Oura
 Ring, and FIT, GPX and TCX files. Built test-first, AGPL-3.0.
 
-> **Status: v1.68.0.** **New in v1.68.0:** the laps your watch recorded (the lap button, auto lap or the steps of a
+> **Status: v1.69.0.** **New in v1.69.0:** more of what your watch writes for an activity, on a *Stats* card like
+> Garmin Connect's: the elapsed time when you paused, the time in motion with its pace or speed, the best pace or top
+> speed, the descent and the temperature at the wrist; read from the activity file, kept in the database, the backup
+> and a FIT export; not yet seen with a fenix 8 file
+> ([release notes](docs/releases/v1.69.0.md)). **Since v1.68.0:** the laps your watch recorded (the lap button, auto lap or the steps of a
 > workout) on a card with the activity, like Garmin Connect: per lap the distance and time, then the pace or speed,
 > heart rate, power and climb, and for a workout what each step was; read from the activity file, kept in the database,
 > the backup and a FIT export; not yet seen with a fenix 8 file

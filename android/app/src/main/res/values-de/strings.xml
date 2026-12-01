@@ -978,6 +978,17 @@
     <string name="lap_interval">Intervall</string>
     <string name="lap_other">Sonstiges</string>
     <string name="laps_note">Eine Runde endet, wo du die Rundentaste gedrückt hast, wo Auto Lap sie beendet hat, oder mit dem nächsten Schritt eines Trainings. Die Zeit ist die des Timers: Eine Pause zählt nicht.</string>
+    <string name="stats_title">Statistiken</string>
+    <string name="stats_elapsed">Gesamtzeit</string>
+    <string name="stats_moving">Bewegungszeit</string>
+    <string name="stats_moving_pace">Pace in Bewegung</string>
+    <string name="stats_moving_speed">Geschwindigkeit in Bewegung</string>
+    <string name="stats_best_pace">Beste Pace</string>
+    <string name="stats_max_speed">Höchstgeschwindigkeit</string>
+    <string name="stats_descent">Abstieg</string>
+    <string name="stats_temp_avg">Durchschnittstemperatur</string>
+    <string name="stats_temp_range">Tiefste und höchste Temperatur</string>
+    <string name="stats_note">So, wie deine Uhr sie aufgezeichnet hat. Die Gesamtzeit zählt die Pausen mit, die Bewegungszeit lässt Stillstand weg. Die Uhr misst die Temperatur am Handgelenk, daher ist sie wärmer als die Luft, solange du sie trägst.</string>
     <string name="zones_table_title">Zonengrenzen</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d bis %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s: ab %3$d bpm</string>

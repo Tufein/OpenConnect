@@ -115,6 +115,8 @@ object ActivityMerge {
             lengths = keep.lengths.ifEmpty { other.lengths },
             // v1.68.0: the watch's laps of whichever recording has them
             laps = keep.laps.ifEmpty { other.laps },
+            // v1.69.0: the watch's stats of whichever recording has them
+            stats = keep.stats ?: other.stats,
         )
     }
 

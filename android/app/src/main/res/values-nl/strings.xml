@@ -981,6 +981,17 @@
     <string name="lap_interval">Interval</string>
     <string name="lap_other">Overig</string>
     <string name="laps_note">Een ronde eindigt waar je op de rondeknop drukte, waar automatische ronden hem afsloten, of bij de volgende stap van een training. De tijd is die van de timer: een pauze telt niet mee.</string>
+    <string name="stats_title">Statistieken</string>
+    <string name="stats_elapsed">Verstreken tijd</string>
+    <string name="stats_moving">Tijd in beweging</string>
+    <string name="stats_moving_pace">Tempo in beweging</string>
+    <string name="stats_moving_speed">Snelheid in beweging</string>
+    <string name="stats_best_pace">Snelste tempo</string>
+    <string name="stats_max_speed">Topsnelheid</string>
+    <string name="stats_descent">Daling</string>
+    <string name="stats_temp_avg">Gemiddelde temperatuur</string>
+    <string name="stats_temp_range">Laagste en hoogste temperatuur</string>
+    <string name="stats_note">Zoals je horloge ze vastlegde. De verstreken tijd telt de pauzes mee, de tijd in beweging laat stilstaan weg. De temperatuur meet het horloge aan je pols, dus die is warmer dan de lucht zolang je het draagt.</string>
     <string name="zones_table_title">Zonegrenzen</string>
     <string name="zones_range">Zone %1$d, %2$s: %3$d tot %4$d slagen/min</string>
     <string name="zones_range_top">Zone %1$d, %2$s: vanaf %3$d slagen/min</string>

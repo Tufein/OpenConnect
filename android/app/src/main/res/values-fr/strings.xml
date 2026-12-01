@@ -984,6 +984,17 @@
     <string name="lap_interval">Intervalle</string>
     <string name="lap_other">Autre</string>
     <string name="laps_note">Un tour se termine quand vous appuyez sur le bouton de tour, quand le tour automatique le clôt, ou à l’étape suivante d’un entraînement. Le temps est celui du chronomètre : une pause ne compte pas.</string>
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_elapsed">Temps écoulé</string>
+    <string name="stats_moving">Temps en mouvement</string>
+    <string name="stats_moving_pace">Allure en mouvement</string>
+    <string name="stats_moving_speed">Vitesse en mouvement</string>
+    <string name="stats_best_pace">Meilleure allure</string>
+    <string name="stats_max_speed">Vitesse maximale</string>
+    <string name="stats_descent">Dénivelé négatif</string>
+    <string name="stats_temp_avg">Température moyenne</string>
+    <string name="stats_temp_range">Température la plus basse et la plus haute</string>
+    <string name="stats_note">Tels que votre montre les a enregistrés. Le temps écoulé compte les pauses, le temps en mouvement exclut les arrêts. La montre mesure la température au poignet : elle est donc plus élevée que celle de l’air tant que vous la portez.</string>
     <string name="zones_table_title">Limites des zones</string>
     <string name="zones_range">Zone %1$d, %2$s : de %3$d à %4$d bpm</string>
     <string name="zones_range_top">Zone %1$d, %2$s : %3$d bpm et plus</string>

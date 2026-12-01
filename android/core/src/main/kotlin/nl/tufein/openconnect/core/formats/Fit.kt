@@ -1,6 +1,7 @@
 package nl.tufein.openconnect.core.formats
 
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.ActivityStats
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.TrackPoint
 import nl.tufein.openconnect.core.StrengthSet
@@ -55,6 +56,7 @@ internal object Fit {
 
     private val ENUM = BaseType(0x00, 1, 0xFF)
     private val UINT8 = BaseType(0x02, 1, 0xFF)
+    private val SINT8 = BaseType(0x01, 1, 0x7F)
     private val UINT16 = BaseType(0x84, 2, 0xFFFF)
     private val SINT32 = BaseType(0x85, 4, 0x7FFFFFFF)
     private val UINT32 = BaseType(0x86, 4, 0xFFFFFFFFL)
@@ -86,6 +88,8 @@ internal object Fit {
         FieldDef(24, UINT8), FieldDef(137, UINT8), FieldDef(192, UINT8), FieldDef(193, UINT8), FieldDef(168, SINT32),
         // v1.67.0 (C7): the pool's length (metres times 100) and its unit (0 metric), for a pool swim
         FieldDef(44, UINT16), FieldDef(46, ENUM),
+        // v1.69.0: moving time, top speed (mm/s), descent and the temperature (average, highest, lowest)
+        FieldDef(59, UINT32), FieldDef(15, UINT16), FieldDef(23, UINT16), FieldDef(57, SINT8), FieldDef(58, SINT8), FieldDef(150, SINT8),
     )
     /** v1.66.0 (C8): a strength set; 254 is this message's timestamp (the end of the set), 10 its index. */
     private val SET = listOf(
@@ -264,11 +268,13 @@ internal object Fit {
         }
 
         w.define(3, 18, SESSION)
+        val stats = activity.stats
         w.data(
             3,
             SESSION,
             listOf(
-                0, endTs, startTs, elapsedMs, elapsedMs, distanceCm,
+                // v1.69.0: the elapsed time with the pauses when the watch gave one, else the timer time as before
+                0, endTs, startTs, ActivityStats.time(stats?.elapsedS)?.let { Math.rint(it * 1000).toLong() } ?: elapsedMs, elapsedMs, distanceCm,
                 sport.toLong(), subSport.toLong(),
                 clamp(activity.calories, 0, 0xFFFE),
                 clamp(activity.avgHr, 0, 254),
@@ -282,6 +288,12 @@ internal object Fit {
                 TrainingEffects.loadToFit(activity.trainingLoad),
                 Swimming.pool(activity.poolLengthM)?.let { Math.rint(it * 100).toLong() },
                 Swimming.pool(activity.poolLengthM)?.let { 0L },
+                ActivityStats.time(stats?.movingS)?.let { Math.rint(it * 1000).toLong() },
+                ActivityStats.speed(stats?.maxSpeedMps)?.let { Math.rint(it * 1000).toLong() },
+                ActivityStats.descent(stats?.descentM)?.toLong(),
+                ActivityStats.temperature(stats?.avgTempC)?.toLong(),
+                ActivityStats.temperature(stats?.maxTempC)?.toLong(),
+                ActivityStats.temperature(stats?.minTempC)?.toLong(),
             ),
         )
 
@@ -400,7 +412,7 @@ internal object Fit {
     /** file_id: manufacturer and product, which name the device that wrote the file. */
     private val FILE_ID_FIELDS = setOf(1, 2)
     private val RECORD_FIELDS = setOf(253, 0, 1, 2, 78, 3, 4, 5, 7)
-    private val SESSION_FIELDS = setOf(2, 7, 8, 9, 5, 6, 11, 16, 17, 22, 24, 137, 168, 192, 193, 44)
+    private val SESSION_FIELDS = setOf(2, 7, 8, 9, 5, 6, 11, 16, 17, 22, 24, 137, 168, 192, 193, 44, 59, 125, 15, 23, 57, 58, 150)
 
     /** v1.66.0 (C8): `set` 254 timestamp, 0 duration, 3 repetitions, 4 weight, 5 set_type, 6 start_time, 7 category. */
     private val SET_FIELDS = setOf(254, 0, 3, 4, 5, 6, 7)
@@ -526,6 +538,11 @@ internal object Fit {
                 trainingLoad = TrainingEffects.loadFromFit(s[168]),
                 // v1.67.0 (C7): set on the watch before a pool swim
                 poolLengthM = Swimming.poolFromFit(s[44]),
+                // v1.69.0: the enhanced top speed when there is one, else the 16-bit one
+                stats = ActivityStats.fromFit(
+                    elapsedMs = s[7], timerMs = s[8], movingMs = s[59], maxSpeed = s[125] ?: s[15], descent = s[23],
+                    avgTemp = s[57], minTemp = s[150], maxTemp = s[58],
+                ),
             )
         }
         activity = finalizeActivity(activity)

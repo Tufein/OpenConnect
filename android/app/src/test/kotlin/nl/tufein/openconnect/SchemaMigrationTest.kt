@@ -61,6 +61,12 @@ class SchemaMigrationTest {
     /** v1.68.0: the watch's laps as JSON, one nullable column at the end. */
     private val activitiesV14 = activitiesV13.removeSuffix(")") + ", laps TEXT)"
 
+    /** v1.69.0: the watch's stats as JSON, one nullable column at the end. */
+    private val activitiesV15 = activitiesV14.removeSuffix(")") + ", stats TEXT)"
+
+    /** Stats with a pause, a top speed, a descent and a frosty start, as `ActivityStats.encode` writes them. */
+    private val statsJson = """{"elapsedS":1900.0,"movingS":1750.5,"maxSpeedMps":5.25,"descentM":28,"avgTempC":4,"minTempC":-2,"maxTempC":9}"""
+
     /** A warm-up lap and an interval, as `WatchLaps.encode` writes them. */
     private val lapsJson =
         """[{"start":"2026-05-01T07:00:00Z","durationS":600.0,"distanceM":1800.0,"avgHr":128,"intensity":"warmup"},{"start":"2026-05-01T07:10:00Z","durationS":240.0,"distanceM":1000.0,"avgHr":171,"avgPower":310,"ascentM":4,"intensity":"interval"}]"""
@@ -135,6 +141,9 @@ class SchemaMigrationTest {
 
     /** v1.68.0: the same column, at the end. */
     private val trashV14 = trashV13.removeSuffix(")") + ", laps TEXT)"
+
+    /** v1.69.0: the same column, at the end. */
+    private val trashV15 = trashV14.removeSuffix(")") + ", stats TEXT)"
     private val bloodPressure = """CREATE TABLE blood_pressure (
                 time_ms INTEGER PRIMARY KEY, systolic INTEGER NOT NULL, diastolic INTEGER NOT NULL,
                 pulse INTEGER, source TEXT NOT NULL)"""
@@ -144,14 +153,14 @@ class SchemaMigrationTest {
         "1f8b08000000000000ff63646060606260609cfb483e9ec15e9ef78a033397d101470da070054300c3090638607ea12e2f2bd6c02c59cae06801e4573af0402400fcef0f4c43000000"
         ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
-    /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water), 8 = v1.35.0 (trash), 9 = v1.41.0 (blood pressure), 10 = v1.46.0 (night times), 11 = v1.65.0 (Training Effect), 12 = v1.66.0 (strength sets), 13 = v1.67.0 (pool lengths), 14 = v1.68.0 (watch laps). */
-    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
+    /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water), 8 = v1.35.0 (trash), 9 = v1.41.0 (blood pressure), 10 = v1.46.0 (night times), 11 = v1.65.0 (Training Effect), 12 = v1.66.0 (strength sets), 13 = v1.67.0 (pool lengths), 14 = v1.68.0 (watch laps), 15 = v1.69.0 (watch stats). */
+    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
 
     /** The database as that release created it, with a little of everything in it. */
     private fun build(version: Int) {
         context.deleteDatabase(name)
         SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null).use { db ->
-            db.execSQL(if (version >= 14) activitiesV14 else if (version >= 13) activitiesV13 else if (version >= 12) activitiesV12 else if (version >= 11) activitiesV11 else activities)
+            db.execSQL(if (version >= 15) activitiesV15 else if (version >= 14) activitiesV14 else if (version >= 13) activitiesV13 else if (version >= 12) activitiesV12 else if (version >= 11) activitiesV11 else activities)
             db.execSQL(activitiesIndex)
             db.execSQL(if (version == 1) dailyV1 else dailyV2)
             db.execSQL(if (version >= 10) sleepV10 else sleep)
@@ -167,7 +176,7 @@ class SchemaMigrationTest {
             if (version >= 6) db.execSQL(bodyWeight)
             if (version >= 7) db.execSQL(water)
             if (version >= 8) {
-                db.execSQL(if (version >= 14) trashV14 else if (version >= 13) trashV13 else if (version >= 12) trashV12 else if (version >= 11) trashV11 else trash)
+                db.execSQL(if (version >= 15) trashV15 else if (version >= 14) trashV14 else if (version >= 13) trashV13 else if (version >= 12) trashV12 else if (version >= 11) trashV11 else trash)
                 db.execSQL(trashIndex)
             }
             if (version >= 9) db.execSQL(bloodPressure)
@@ -178,7 +187,12 @@ class SchemaMigrationTest {
             } else {
                 db.execSQL("INSERT INTO sleep VALUES ('2026-05-01', 27000, 5000, 14000, 6000, 2000, 84)")
             }
-            if (version >= 14) {
+            if (version >= 15) {
+                db.execSQL(
+                    "INSERT INTO activities VALUES ('garmin-1', 'garmin', '99', 'Morning run', 'running', 1777615200000, 1800.5, 5000.25, 31.0, 150, 175, 420, 'fenix 8', ?, 3.2, 1.1, 7, 75, 144.0, ?, 25.0, ?, ?, ?)",
+                    arrayOf<Any?>(frozenTrack, setsJson, lengthsJson, lapsJson, statsJson),
+                )
+            } else if (version >= 14) {
                 db.execSQL(
                     "INSERT INTO activities VALUES ('garmin-1', 'garmin', '99', 'Morning run', 'running', 1777615200000, 1800.5, 5000.25, 31.0, 150, 175, 420, 'fenix 8', ?, 3.2, 1.1, 7, 75, 144.0, ?, 25.0, ?, ?)",
                     arrayOf<Any?>(frozenTrack, setsJson, lengthsJson, lapsJson),
@@ -220,7 +234,12 @@ class SchemaMigrationTest {
             if (version >= 5) db.execSQL("""INSERT INTO hume_days VALUES ('2026-05-01', '{"day":"2026-05-01","steps":4000}')""")
             if (version >= 6) db.execSQL("INSERT INTO body_weight VALUES ('2026-05-03', 81500, 17.0)")
             if (version >= 7) db.execSQL("INSERT INTO water_log VALUES ('2026-05-03', 1250)")
-            if (version >= 14) {
+            if (version >= 15) {
+                db.execSQL(
+                    "INSERT INTO trash VALUES ('watch-2', 'watch', NULL, 'Deleted ride', 'cycling', 1777788000000, 3600.0, 30000.0, 120.0, 140, 165, 800, 'fenix 8', ?, 1777800000000, 2.5, 0.4, 5, 50, 61.5, ?, 50.0, ?, ?, ?)",
+                    arrayOf<Any?>(frozenTrack, setsJson, lengthsJson, lapsJson, statsJson),
+                )
+            } else if (version >= 14) {
                 db.execSQL(
                     "INSERT INTO trash VALUES ('watch-2', 'watch', NULL, 'Deleted ride', 'cycling', 1777788000000, 3600.0, 30000.0, 120.0, 140, 165, 800, 'fenix 8', ?, 1777800000000, 2.5, 0.4, 5, 50, 61.5, ?, 50.0, ?, ?)",
                     arrayOf<Any?>(frozenTrack, setsJson, lengthsJson, lapsJson),
@@ -314,6 +333,9 @@ class SchemaMigrationTest {
                 // v1.68.0: the watch's laps from schema 14 stay, in the trash too; older rows have none
                 assertEquals(if (version >= 14) lapsJson else null, db.scalar("SELECT laps FROM activities WHERE id='garmin-1'"), "v$version: laps")
                 if (version >= 8) assertEquals(if (version >= 14) lapsJson else null, db.scalar("SELECT laps FROM trash WHERE id='watch-2'"), "v$version: laps in the trash")
+                // v1.69.0: the watch's stats from schema 15 stay, in the trash too; older rows have none
+                assertEquals(if (version >= 15) statsJson else null, db.scalar("SELECT stats FROM activities WHERE id='garmin-1'"), "v$version: stats")
+                if (version >= 8) assertEquals(if (version >= 15) statsJson else null, db.scalar("SELECT stats FROM trash WHERE id='watch-2'"), "v$version: stats in the trash")
             } finally {
                 repo.close()
             }
@@ -364,12 +386,18 @@ class SchemaMigrationTest {
                 )
                 assertEquals(if (version >= 14) listOf(warmUp, hard) else emptyList(), repo.getActivity("garmin-1")!!.laps, "v$version: laps")
                 assertEquals(emptyList(), listed.laps, "v$version: a listing leaves the laps out, like the track")
+                val frosty = nl.tufein.openconnect.core.ActivityStats(
+                    elapsedS = 1900.0, movingS = 1750.5, maxSpeedMps = 5.25, descentM = 28, avgTempC = 4, minTempC = -2, maxTempC = 9,
+                )
+                assertEquals(if (version >= 15) frosty else null, repo.getActivity("garmin-1")!!.stats, "v$version: stats")
+                assertEquals(null, listed.stats, "v$version: a listing leaves the stats out")
                 val squat = bench.copy(reps = 5, weightKg = 100.0, exercise = nl.tufein.openconnect.core.ExerciseCategory.SQUAT)
                 val back25 = crawl.copy(durationS = 38.0, strokes = 21, stroke = nl.tufein.openconnect.core.SwimStroke.BACKSTROKE)
                 repo.upsertActivity(
                     repo.getActivity("garmin-1")!!.copy(
                         aerobicEffect = 3.4, anaerobicEffect = 0.8, perceivedEffort = 6, feel = 50, trainingLoad = 98.25, sets = listOf(squat, rest),
                         poolLengthM = 33.33, lengths = listOf(back25, wall), laps = listOf(hard, warmUp),
+                        stats = frosty.copy(minTempC = null, maxSpeedMps = 4.5),
                     ),
                 )
                 assertEquals(2, repo.getActivity("garmin-1")!!.track.size, "v$version")
@@ -391,6 +419,7 @@ class SchemaMigrationTest {
                 assertEquals(33.33, back.poolLengthM, "v$version: and its pool")
                 assertEquals(listOf(back25, wall), back.lengths, "v$version: and its lengths")
                 assertEquals(listOf(hard, warmUp), back.laps, "v$version: and its laps")
+                assertEquals(frosty.copy(minTempC = null, maxSpeedMps = 4.5), back.stats, "v$version: and its stats")
             } finally {
                 repo.close()
             }
