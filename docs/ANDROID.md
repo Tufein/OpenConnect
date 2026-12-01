@@ -47,7 +47,8 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
 - By default reports are written **offline by rules**; nothing leaves the phone, and the coach is not available.
 - With your own **Claude** or **Gemini** key (Settings), reports and the coach are written by that AI. The request
   carries a short JSON summary of the numbers and the activity names, **never the GPS track**. Keys are kept in
-  `EncryptedSharedPreferences` (Android Keystore), only ever entered in the app, sent only to their own provider and
+  the app's own AES-256-GCM vault on the Android Keystore (since v1.70.0; the old `EncryptedSharedPreferences` is only
+  a migration fallback), only ever entered in the app, sent only to their own provider and
   never in a web address. If secure storage is unavailable a key is not stored at all. Details: **[AI.md](AI.md)**.
 - Permissions: `INTERNET` is used for Garmin and for the AI calls. The Bluetooth permissions (Android 12 and newer: scan,
   flagged as not used for location, and connect) are only used for the live heart rate sensor, and USB access is asked by
