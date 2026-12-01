@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.0.0-rc.2: een beschadigde back-up wordt netjes geweigerd
+
+Deze release candidate repareert één fout die de nachtelijke fuzztest vond. Een back-up waarvan de kop geen tekst of getal maar een lijst bevat, gaf bij het terugzetten een interne fout in plaats van een duidelijke weigering. Dat is nu verholpen. Er komt geen nieuwe functie bij; de code blijft bevroren voor 2.0.
+
+[Release notes](docs/releases/v2.0.0-rc.2.md)
+
 ## v2.0.0-rc.1: de code staat stil
 
 Dit is de eerste release candidate voor 2.0: er komt geen nieuwe functie meer bij. De code staat stil; alleen bewijs, reparaties en de zeven poorten tellen nog. 2.0 is de som van alles vanaf v0.1.0 tot en met v1.71.0, met dezelfde app en dezelfde gegevens.

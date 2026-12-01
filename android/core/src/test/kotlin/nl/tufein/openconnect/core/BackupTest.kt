@@ -158,6 +158,24 @@ class BackupTest {
     }
 
     @Test
+    fun `a backup with a non-primitive header is refused cleanly`() {
+        val target = InMemoryRepository()
+        assertFailsWith<BackupException> {
+            Backup.restore(
+                gzip("""{"format":"openconnect-backup","version":[1],"createdAt":"2026-01-01T00:00:00Z"}"""),
+                target,
+            )
+        }
+        assertFailsWith<BackupException> {
+            Backup.restore(
+                gzip("""{"format":[1],"version":1,"createdAt":"2026-01-01T00:00:00Z"}"""),
+                target,
+            )
+        }
+        assertTrue(target.listActivities().isEmpty())
+    }
+
+    @Test
     fun `a damaged entry stops the restore before anything is written`() {
         val bad = gzip(
             """{"format":"openconnect-backup","version":1,"createdAt":"2026-01-01T00:00:00Z",""" +

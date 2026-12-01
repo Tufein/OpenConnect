@@ -211,8 +211,11 @@ object Backup {
         } catch (e: Exception) {
             throw BackupException("This is not a Cercis backup.")
         }
-        if (root.str("format") != FORMAT) throw BackupException("This is not a Cercis backup.")
-        val version = root["version"]?.jsonPrimitive?.intOrNull ?: throw BackupException("This backup has no version.")
+        // A damaged header can hold an array or object where a string or number belongs. Read those two fields as a
+        // primitive only, so such a file gets the same clear refusal instead of an internal cast error.
+        if ((root["format"] as? JsonPrimitive)?.contentOrNull != FORMAT) throw BackupException("This is not a Cercis backup.")
+        val version = (root["version"] as? JsonPrimitive)?.intOrNull
+            ?: throw BackupException("This backup has no version.")
         if (version > VERSION) throw BackupException("This backup comes from a newer version of Cercis. Update the app first.")
         return root
     }
