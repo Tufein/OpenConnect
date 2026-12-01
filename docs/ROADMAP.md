@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v2.0.0-rc.1, 2026-12-01)
+## 1. Waar we staan (v2.0.0-rc.2, 2026-12-01)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v2.0.0-rc.2: een beschadigde back-up wordt netjes geweigerd.** Een back-upkop met een lijst of object op de
+  plaats van `format` of `version` gaf een interne fout; de app zegt nu dat de back-up niet klopt en laat je gegevens
+  staan. Geen nieuwe functie en geen schemawijziging.
 - **Sinds v2.0.0-rc.1: de code staat stil.** De eerste release candidate voor 2.0 brengt geen nieuwe functie; alleen
   bewijs, reparaties en de zeven poorten tellen nog. 2.0 is de som van alles vanaf v0.1.0 tot en met v1.71.0. De poorten
   staan in paragraaf 3; P6 mist nog drie CI-runs op rij.
@@ -559,6 +562,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.71.0** ✅ | Nul waarschuwingen | De app en de core bouwen met `allWarningsAsErrors`; de vijf wachtwoordvelden delen één functie en de twee oude Bluetooth-aanroepen hebben een gerichte onderdrukking (A6) | S/M |
 | **later** | Echte data ❓ | Hersteltijd en Performance Condition (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v2.0.0-rc.2** ✅ | Reparatie | Een beschadigde back-upkop met een lijst of object in plaats van tekst of getal wordt netjes geweigerd; geen nieuwe functie | S |
 | **v2.0.0-rc.1** ✅ | Bevriezen | De eerste release candidate voor 2.0: geen nieuwe functie, alleen versienummer en documentatie; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
 
@@ -735,6 +739,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v2.0.0-rc.2 | Reparatie: `Backup.parse` leest `format` en `version` met een veilige cast naar `JsonPrimitive`; een lijst of object geeft `BackupException` in plaats van `IllegalArgumentException`; `BackupTest` dekt beide koppen; geen schemawijziging |
 | v2.0.0-rc.1 | Bevriezen voor 2.0: alleen versienummers en documentatie, geen nieuwe functie en geen schemawijziging; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen. P6 mist nog drie CI-runs op rij. |
 | v1.71.0 | Nul compilerwaarschuwingen: `allWarningsAsErrors` in `android/app/build.gradle.kts` en `android/core/build.gradle.kts` voor main en test; `ui/SecurePassword.kt` met `securePasswordTransformation()` voor de vijf wachtwoordvelden; gerichte `@Suppress("DEPRECATION")` bij de twee `connectGatt`-aanroepen (minSdk 28); mechanische waarschuwingen in TrainingPlan, Release, GarminMusic, NotificationForwarder, AppViewModel en AndroidPhoneMusic weg; testbestanden met `@file:Suppress("UNNECESSARY_NOT_NULL_ASSERTION")`; `pitest` via `configurations.create`; geen schemawijziging |
 | v1.70.0 | Eigen sleutelkluis: `SecretCipher` (encrypt/decrypt), `KeystoreSecretCipher` (AES-256-GCM via Android Keystore, alias `openconnect_secret_vault`, 12-byte IV, 128-bit tag), `SecretVault` (`SharedPreferences` boven `secret_vault`, één versleuteld JSON-blob, migratie met merkteken), `LegacySecretVault` (oude `EncryptedSharedPreferences` alleen als terugval), `SettingsStore` (nieuwe opslag met terugval), `SecretVaultTest` (6 tests); geen schemawijziging |
