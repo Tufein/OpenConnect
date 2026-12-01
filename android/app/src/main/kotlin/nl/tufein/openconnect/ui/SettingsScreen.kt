@@ -52,7 +52,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import nl.tufein.openconnect.BuildConfig
 import nl.tufein.openconnect.R
@@ -585,7 +584,7 @@ private fun VendorCard(
                 onValueChange = { keyField = it },
                 label = { Text(stringResource(if (ui.hasKey) R.string.vendor_key_saved else R.string.vendor_key, name)) },
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = securePasswordTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )

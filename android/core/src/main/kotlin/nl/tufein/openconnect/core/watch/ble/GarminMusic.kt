@@ -100,7 +100,7 @@ object GarminMusic {
             fields += Triple(TRACK, TRACK_DURATION, (now.durationSec ?: 0).toString())
         }
         if (now.player != before?.player) fields += Triple(PLAYER, PLAYER_NAME, now.player.orEmpty())
-        if (trackChanged || before == null || now.playing != before.playing || jumped(now, before)) {
+        if (trackChanged || now.playing != before.playing || jumped(now, before)) {
             fields += Triple(PLAYER, PLAYER_PLAYBACK_INFO, playbackInfo(now))
         }
         if (now.volumePercent != null && now.volumePercent != before?.volumePercent) {

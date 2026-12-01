@@ -118,7 +118,7 @@ class AndroidPhoneMusic(private val context: Context) : PhoneMusic {
             main.post {
                 refreshers -= refresh
                 context.contentResolver.unregisterContentObserver(volumeObserver)
-                if (canSeeSessions) runCatching { sessions?.removeOnActiveSessionsChangedListener(listener) }
+                if (canSeeSessions) runCatching { sessions.removeOnActiveSessionsChangedListener(listener) }
                 current?.unregisterCallback(callback)
                 current = null
             }

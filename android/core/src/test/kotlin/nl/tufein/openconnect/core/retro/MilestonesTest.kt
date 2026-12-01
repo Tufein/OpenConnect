@@ -1,3 +1,4 @@
+@file:Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
 // OpenConnect, SPDX-License-Identifier: AGPL-3.0-or-later
 package nl.tufein.openconnect.core.retro
 
@@ -232,6 +233,6 @@ class MilestonesTest {
 
     private inline fun <reified T : LevelUp> assertIs(value: LevelUp?): T {
         assertTrue(value is T, "expected ${T::class.simpleName}, got $value")
-        return value as T
+        return value
     }
 }

@@ -121,7 +121,7 @@ object TrainingPlans {
     fun baselineKm(repo: Repository, today: LocalDate): Double {
         val from = today.minusDays(28).atStartOfDay().toInstant(ZoneOffset.UTC)
         val to = today.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC)
-        val metres = repo.listActivities(sport = Sport.RUNNING, start = from, end = to, limit = 500).sumOf { it.distanceM ?: 0.0 }
+        val metres = repo.listActivities(sport = Sport.RUNNING, start = from, end = to, limit = 500).sumOf { it.distanceM }
         return metres / 1000.0 / 4.0
     }
 
@@ -178,7 +178,7 @@ object TrainingPlans {
 
     /** How far the plan has got, given the runs recorded (any list; only those inside the plan count). */
     fun progress(plan: TrainingPlan, runs: List<Activity>, today: LocalDate): PlanProgress {
-        val mine = runs.filter { it.sport == Sport.RUNNING }.map { it.startTime.day() to (it.distanceM ?: 0.0) }
+        val mine = runs.filter { it.sport == Sport.RUNNING }.map { it.startTime.day() to it.distanceM }
         val weeks = plan.weeks.map { w ->
             val inWeek = mine.filter { it.first >= w.start && it.first <= w.end }
             val km = inWeek.sumOf { it.second } / 1000.0

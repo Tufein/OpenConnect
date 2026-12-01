@@ -11,7 +11,11 @@ java {
 }
 
 kotlin {
-    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        // v1.71.0 (A6): a new warning in our own code fails the build, just like an error.
+        allWarningsAsErrors.set(true)
+    }
 }
 
 dependencies {
@@ -39,7 +43,7 @@ tasks.test {
 // no test notices is a "survivor", a line the tests run without checking. Run it with `./gradlew :core:mutationTest`;
 // the report lands in core/build/reports/pitest/ and the task fails below the threshold. It is not part of `check`, but
 // android.yml runs it on every pull request: on these classes it takes well under a minute.
-val pitest: Configuration by configurations.creating
+val pitest: Configuration = configurations.create("pitest")
 
 dependencies {
     pitest("org.pitest:pitest-command-line:1.30.2")

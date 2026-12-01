@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v1.71.0: nul waarschuwingen
+
+De app en de core bouwen nu met `allWarningsAsErrors`: een nieuwe compilerwaarschuwing laat de build falen. Daarmee is de laatste voorwaarde van het fundament voor 2.0 weg die nog in onze eigen code zat. Je merkt er niets van: er is geen nieuwe functie en er verandert niets aan je gegevens.
+
+[Release notes](docs/releases/v1.71.0.md)
+
 ## v1.70.0: een eigen sleutelkluis
 
 De app bewaart je AI-, Garmin- en Oura-sleutels nu in een eigen kluis op de Android Keystore in plaats van in `EncryptedSharedPreferences`, dat Google heeft afgeschreven. De kluis is één versleuteld JSON-bestand in de gewone app-opslag; de sleutel om het te openen staat in de Android Keystore. Bij de eerste start na de update worden je bestaande sleutels één keer overgezet. Merk je daar niets …

@@ -86,7 +86,7 @@ fun parseRelease(json: String): ReleaseInfo? {
         version = tag,
         apkUrl = url,
         checksumUrl = checksum?.text("browser_download_url"),
-        sizeBytes = apk?.get("size")?.runCatching { jsonPrimitive.content.toLongOrNull() }?.getOrNull(),
+        sizeBytes = apk.get("size")?.runCatching { jsonPrimitive.content.toLongOrNull() }?.getOrNull(),
         notes = root.text("body").orEmpty(),
     )
 }

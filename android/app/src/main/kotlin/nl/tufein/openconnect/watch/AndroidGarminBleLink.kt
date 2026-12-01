@@ -708,6 +708,8 @@ class AndroidGarminBleLink(
         }
 
         /** Connects and returns the MTU once notifications are on. */
+        // minSdk 28: the newer connectGatt overload only exists on Android 13 and newer.
+        @Suppress("DEPRECATION")
         fun connect(): Int {
             gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
             return try {

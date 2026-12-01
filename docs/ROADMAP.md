@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v1.70.0, 2026-12-01)
+## 1. Waar we staan (v1.71.0, 2026-12-01)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,9 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v1.71.0: nul compilerwaarschuwingen.** De app en de core bouwen met `allWarningsAsErrors`; een nieuwe
+  waarschuwing laat de build falen. De vijf wachtwoordvelden delen één kleine functie en de twee oude
+  Bluetooth-aanroepen hebben een gerichte onderdrukking voor Android 9 (A6).
 - **Sinds v1.70.0: een eigen sleutelkluis.** AI-, Garmin- en Oura-sleutels staan in een eigen AES-256-GCM-kluis op de
   Android Keystore in plaats van in het afgeschreven `EncryptedSharedPreferences`; de oude waarden worden één keer
   overgezet en de oude opslag blijft als terugval staan (H3).
@@ -299,8 +302,8 @@ De richting, nog zonder belofte:
 | **P6 Fundament** | 🔜 | Nul compilerwaarschuwingen in eigen code als CI-poort, geen afgeschreven beveiligings-API's, fuzz-tests over elke lezer, drie CI-runs op rij groen zonder opnieuw starten, APK binnen budget | A, H |
 | **P7 Sleutel** | ❓ | De ondertekeningssleutel in GitHub-secrets met een offline kopie, de conceptrelease weg, privé melden van kwetsbaarheden aan | H |
 
-**Wat er al groen is binnen P6:** de fuzz-tests (v1.13.13), het APK-budget (v1.14.0) en de eigen sleutelkluis
-(v1.70.0). Wat er nog mist: de compilerwaarschuwingen naar nul (A6) en drie CI-runs op rij groen zonder opnieuw starten.
+**Wat er al groen is binnen P6:** de fuzz-tests (v1.13.13), het APK-budget (v1.14.0), de eigen sleutelkluis
+(v1.70.0) en nul compilerwaarschuwingen (v1.71.0). Wat er nog mist: drie CI-runs op rij groen zonder opnieuw starten.
 
 ## 4. De sporen
 
@@ -316,7 +319,7 @@ versie waarin het uitkwam.
 | A3 | ✅ v1.14.0 Pre-push-controle: ruff, CHANGELOG, versie op vier plekken, release note bestaat | `tests/unit/test_prepush.py` | S | — |
 | A4 | ✅ v1.14.0 Eén scroll-helper voor schermtests (`scrollToText`, ook in `clickText`) | De Home-tests die wisselend faalden gebruiken hem | S | — |
 | A5 | AppViewModel per scherm: eigen ViewModels voor Home, Gezondheid, Inzichten, Activiteiten, Horloge en Instellingen, gedeelde toestand in de repository. Stap 1 (toestanden en doorgeefluiken naar eigen bestanden) is ✅ v1.14.0 | Elke schermtest blijft groen zonder aanpassing van de verwachting | M | — |
-| A6 | Nul compilerwaarschuwingen in `app` en `core`, daarna `allWarningsAsErrors` als CI-poort | De build faalt op een nieuwe waarschuwing | S/M | H3 |
+| A6 | ✅ v1.71.0 Nul compilerwaarschuwingen in `app` en `core`, met `allWarningsAsErrors` als CI-poort | De build faalt op een nieuwe waarschuwing | S/M | — |
 | A7 | ✅ v1.48.0 Nachtelijke fuzz-run met nieuwe seeds (geplande workflow); een gevonden fout komt als test met die seed terug | De workflow draait elke nacht en bewaart de seed | S | — |
 | A8 | ✅ v1.49.0 (score 91, drempel 88) Mutatietests (PIT) op de inzichtberekeningen in `core`, met een minimumscore | Rapport als CI-artefact; een daling faalt | M | — |
 | A9 | Opstartprofiel (baseline profile) en een opstartbudget in de prestatietest | Koude start gemeten op de emulator, budget in `PERFORMANCE.md` | M | — |
@@ -495,7 +498,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.17.0** ✅ | Retro, deel 3: eregalerij | Je vijf snelste runs per afstand met je eigen initialen (G9); de back-up bewaart eindelijk ook je zelfgemaakte workouts | S |
 | **v1.18.0** ✅ | Retro, deel 4 | Pixeltrofeeën (G1) en Op deze dag (E7) | M |
 | **v1.19.0** ✅ | Looptechniek | Grade-adjusted pace (C1), cadans en paslengte (C6), intervallen (C2), splits op dezelfde route (C10) | M |
-| **later** ❓ | Zonder waarschuwingen | Nul waarschuwingen als poort (A6), StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon | M |
+| **later** ❓ | Zonder waarschuwingen | StrictMode (A13), configuratiecache (A10): wacht op een proef van Stefan op een echte telefoon | M |
 | **v1.20.0** ✅ | Drempel | Drempelschatting (C3), tempozones en trainingstempo's (C4), trainingsstatus (C5) | M |
 | **v1.21.0** ✅ | Gezondheid door de jaren | Jaar op jaar (D1), HRV-band (D2), ademhaling en SpO2 (D6) | M |
 | **v1.22.0** ✅ | Eerlijke coach, deel 1 | Coach zonder AI (F1), zien wat er weggaat (F2) | M |
@@ -548,6 +551,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.68.0** ✅ | Ronden | Een activiteit van je horloge toont de ronden die het vastlegde: afstand, tijd, tempo of snelheid, hartslag, vermogen en klim, en bij een training de stap, zoals Garmin Connect; schema 14, in de back-up en de FIT-export (C2) | M |
 | **v1.69.0** ✅ | Statistieken | Een activiteit van je horloge toont verstreken tijd, tijd en tempo in beweging, snelste tempo of topsnelheid, daling en temperatuur, zoals Garmin Connect; schema 15, in de back-up en de FIT-export (C11) | S |
 | **v1.70.0** ✅ | Sleutelkluis | AI-, Garmin- en Oura-sleutels staan in een eigen AES-256-GCM-kluis op de Android Keystore; de oude waarden worden één keer overgezet en de oude opslag blijft als terugval staan (H3) | M |
+| **v1.71.0** ✅ | Nul waarschuwingen | De app en de core bouwen met `allWarningsAsErrors`; de vijf wachtwoordvelden delen één functie en de twee oude Bluetooth-aanroepen hebben een gerichte onderdrukking (A6) | S/M |
 | **later** | Echte data ❓ | Hersteltijd en Performance Condition (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
 | **v2.0.0-rc.1** | Bevriezen | Geen nieuwe functie meer; alleen bewijs en reparaties | M |
@@ -726,6 +730,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v1.71.0 | Nul compilerwaarschuwingen: `allWarningsAsErrors` in `android/app/build.gradle.kts` en `android/core/build.gradle.kts` voor main en test; `ui/SecurePassword.kt` met `securePasswordTransformation()` voor de vijf wachtwoordvelden; gerichte `@Suppress("DEPRECATION")` bij de twee `connectGatt`-aanroepen (minSdk 28); mechanische waarschuwingen in TrainingPlan, Release, GarminMusic, NotificationForwarder, AppViewModel en AndroidPhoneMusic weg; testbestanden met `@file:Suppress("UNNECESSARY_NOT_NULL_ASSERTION")`; `pitest` via `configurations.create`; geen schemawijziging |
 | v1.70.0 | Eigen sleutelkluis: `SecretCipher` (encrypt/decrypt), `KeystoreSecretCipher` (AES-256-GCM via Android Keystore, alias `openconnect_secret_vault`, 12-byte IV, 128-bit tag), `SecretVault` (`SharedPreferences` boven `secret_vault`, één versleuteld JSON-blob, migratie met merkteken), `LegacySecretVault` (oude `EncryptedSharedPreferences` alleen als terugval), `SettingsStore` (nieuwe opslag met terugval), `SecretVaultTest` (6 tests); geen schemawijziging |
 | v1.69.0 | Statistieken van het horloge: `core/ActivityStats.kt` (`ActivityStats` met verstreken tijd, tijd in beweging, topsnelheid, daling en gemiddelde, laagste en hoogste temperatuur; in de companion `fromFit` met grenzen per waarde en zonder een verstreken tijd die minder dan een seconde van de timertijd afwijkt, `toJson`/`fromJson` en `encode`/`decode`); `Activity.stats`; `Fit.kt` leest en schrijft sessievelden 7, 59, 125 (anders 15), 23, 57, 58 en 150, met het nieuwe schrijftype `sint8`; `ActivityMerge.fill` en de back-up (`stats`) houden ze; app: schema 15 met een kolom `stats` in `activities` en `trash` (alleen gelezen voor één activiteit), `WatchStatsCard` onder het Training Effect, 11 regels tekst in vier talen |
 | v1.68.0 | Ronden van het horloge: `core/WatchLaps.kt` (`LapIntensity` met de zeven soorten uit Garmins `intensity`, nummer en naam; `WatchLap` met begin, timertijd, afstand, hartslag, vermogen, klim en soort, en `paceSPerKm`/`speedMps` vanaf tien meter; `WatchLaps.fromFit` met grenzen per waarde, `kept` (één ronde is de hele activiteit, hoogstens 1000), `isWorkout`, `toJson`/`fromJson` en `encode`/`decode`); `Activity.laps`; `Fit.kt` leest `lap` (19: 253 tijdstempel, 2 begin, 7 verstreken en 8 timertijd, 9 afstand, 15 hartslag, 19 vermogen, 21 klim, 23 soort) en schrijft de ronden terug in plaats van één ronde voor de hele activiteit; `ActivityMerge.fill` en de back-up (`laps`) houden ze; app: schema 14 met een kolom `laps` in `activities` en `trash` (alleen gelezen voor één activiteit), `WatchLapsCard` onder de splits (niet bij een zwembadtraining), 10 regels tekst in vier talen (één met meervoud) |

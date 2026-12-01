@@ -76,6 +76,8 @@ class BleHeartRateLink(private val context: Context) : HeartRateLink {
         return AutoCloseable { runCatching { scanner.stopScan(callback) } }
     }
 
+    // minSdk 28: the newer connectGatt overload only exists on Android 13 and newer.
+    @Suppress("DEPRECATION")
     override fun connect(sensor: BleSensor, listener: HeartRateListener): AutoCloseable {
         val device: BluetoothDevice? = try {
             adapter?.getRemoteDevice(sensor.address)

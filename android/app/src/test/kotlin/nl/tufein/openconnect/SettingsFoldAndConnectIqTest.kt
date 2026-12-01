@@ -154,8 +154,9 @@ class SettingsFoldAndConnectIqTest : AppTestBase() {
             }
             opened != null
         }
-        assertEquals(Intent.ACTION_VIEW, opened!!.action)
-        assertEquals("market://details?id=com.garmin.connectiq", opened!!.dataString)
+        val openedIntent = requireNotNull(opened)
+        assertEquals(Intent.ACTION_VIEW, openedIntent.action)
+        assertEquals("market://details?id=com.garmin.connectiq", openedIntent.dataString)
         assertFalse(hasText("could not be opened", substring = true))
     }
 
