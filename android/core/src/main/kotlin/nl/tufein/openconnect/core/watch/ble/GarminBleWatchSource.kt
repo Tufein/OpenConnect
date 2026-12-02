@@ -33,6 +33,28 @@ fun GarminBleSession.asFileAccess(): GarminFileAccess = object : GarminFileAcces
 }
 
 /**
+ * v2.0.0-rc.3: file access for a sync that reads through the open notification connection. A fenix 8 can get stuck
+ * with the connection still standing: the directory stops arriving, and every next sync fails the same way because
+ * the notification side only notices a stall when its own announcements go unanswered. When the directory stalls,
+ * [onStalled] ends the connection so its owner makes it again and the next sync reads through a fresh one; the error
+ * itself still goes to the sync, which reports it honestly. A refused answer is not a stall: the watch answered.
+ * A single file that stops arriving does not end the link either: the sync service carries on with the next file.
+ */
+fun GarminFileAccess.restartOnStall(onStalled: () -> Unit): GarminFileAccess = object : GarminFileAccess {
+    override fun listDirectory(): List<GarminDirectoryEntry> = try {
+        this@restartOnStall.listDirectory()
+    } catch (e: GarminBleException) {
+        if (e.reason == GarminBleException.Reason.TIMEOUT || e.reason == GarminBleException.Reason.DISCONNECTED) onStalled()
+        throw e
+    }
+
+    override fun download(index: Int) = this@restartOnStall.download(index)
+    override fun archive(index: Int) = this@restartOnStall.archive(index)
+    override fun upload(type: GarminFileType, data: ByteArray, onProgress: (sent: Int, total: Int) -> Unit) =
+        this@restartOnStall.upload(type, data, onProgress = onProgress)
+}
+
+/**
  * A watch on Bluetooth seen as a [WatchSource], so the same [nl.tufein.openconnect.core.watch.WatchSyncService] that
  * reads a USB cable or a folder reads it too: the directory becomes the file list, and a file is only downloaded when
  * the sync service wants it (it skips files it read in full before, so a second sync downloads only what is new).

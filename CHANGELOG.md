@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.0.0-rc.3: sync herstelt een vastgelopen horlogeverbinding
+
+Soms loopt de berichtenuitwisseling met een Garmin-horloge vast terwijl de bluetoothverbinding zelf blijft leven; de fenix 8 staat daar om bekend. De sync las steeds door die vastgelopen verbinding en bleef daardoor foutmeldingen geven. Deze release verbreekt de gedeelde verbinding zodra het uitlezen van de bestandslijst vastloopt, waarna de meldingendienst hem automatisch opnieuw opbouwt.
+
+[Release notes](docs/releases/v2.0.0-rc.3.md)
+
 ## v2.0.0-rc.2: een beschadigde back-up wordt netjes geweigerd
 
 Deze release candidate repareert één fout die de nachtelijke fuzztest vond. Een back-up waarvan de kop geen tekst of getal maar een lijst bevat, gaf bij het terugzetten een interne fout in plaats van een duidelijke weigering. Dat is nu verholpen. Er komt geen nieuwe functie bij; de code blijft bevroren voor 2.0.

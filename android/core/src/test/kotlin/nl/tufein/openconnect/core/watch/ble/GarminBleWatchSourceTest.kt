@@ -11,6 +11,7 @@ import java.time.ZoneId
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class GarminBleWatchSourceTest {
@@ -89,6 +90,60 @@ class GarminBleWatchSourceTest {
         val report = WatchSyncService(amsterdam).sync(connect(ArrayList()), InMemoryRepository())
         assertEquals(0, report.archived)
         assertTrue(watches.last().archived.isEmpty())
+    }
+
+    /** v2.0.0-rc.3: a sync through the open notification connection hands a stuck watch over, so the link is made again. */
+    @Test
+    fun `a stalled directory ends the shared connection, a refused one does not`() {
+        var stalls = 0
+        fun access(reason: GarminBleException.Reason?) = object : GarminFileAccess {
+            override fun listDirectory(): List<GarminDirectoryEntry> {
+                reason?.let { throw GarminBleException(it, "File 0 stopped arriving") }
+                return emptyList()
+            }
+            override fun download(index: Int) = ByteArray(0)
+        }
+        val stuck = access(GarminBleException.Reason.TIMEOUT).restartOnStall { stalls++ }
+        val e = assertFailsWith<GarminBleException> { stuck.listDirectory() }
+        assertEquals(GarminBleException.Reason.TIMEOUT, e.reason) // the sync still hears the honest error
+        assertEquals(1, stalls)
+        // a link that already ended is handed over too; ending it twice is a no-op on the session
+        val lost = access(GarminBleException.Reason.DISCONNECTED).restartOnStall { stalls++ }
+        assertFailsWith<GarminBleException> { lost.listDirectory() }
+        assertEquals(2, stalls)
+        // the watch answered with a refusal: it is not stuck, the connection stays
+        val refused = access(GarminBleException.Reason.REFUSED).restartOnStall { stalls++ }
+        assertFailsWith<GarminBleException> { refused.listDirectory() }
+        assertEquals(2, stalls)
+        // a healthy directory passes through untouched
+        assertEquals(emptyList(), access(null).restartOnStall { stalls++ }.listDirectory())
+        assertEquals(2, stalls)
+    }
+
+    @Test
+    fun `a stalled file download does not end the shared connection`() {
+        var stalls = 0
+        val files = object : GarminFileAccess {
+            override fun listDirectory() = emptyList<GarminDirectoryEntry>()
+            override fun download(index: Int): ByteArray =
+                throw GarminBleException(GarminBleException.Reason.TIMEOUT, "File $index stopped arriving")
+        }.restartOnStall { stalls++ }
+        assertFailsWith<GarminBleException> { files.download(3) }
+        assertEquals(0, stalls) // the sync service carries on with the next file; only a stalled directory ends the link
+    }
+
+    @Test
+    fun `the wrapper leaves reads and marks to the connection`() {
+        val seen = ArrayList<String>()
+        val files = object : GarminFileAccess {
+            override fun listDirectory() = emptyList<GarminDirectoryEntry>().also { seen += "list" }
+            override fun download(index: Int) = ByteArray(index).also { seen += "download$index" }
+            override fun archive(index: Int) { seen += "archive$index" }
+        }.restartOnStall { seen += "stall" }
+        files.listDirectory()
+        assertEquals(2, files.download(2).size)
+        files.archive(3)
+        assertEquals(listOf("list", "download2", "archive3"), seen)
     }
 
     @Test

@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v2.0.0-rc.2, 2026-12-01)
+## 1. Waar we staan (v2.0.0-rc.3, 2026-12-02)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v2.0.0-rc.3: sync herstelt een vastgelopen horlogeverbinding.** Liep de berichtenlaag van het horloge vast
+  terwijl de bluetoothverbinding bleef leven (bekend fenix 8-gedrag), dan verbreekt de sync nu de gedeelde verbinding
+  en bouwt de meldingendienst hem automatisch opnieuw op; de volgende sync leest over een verse verbinding. Geen
+  nieuwe functie en geen schemawijziging.
 - **Sinds v2.0.0-rc.2: een beschadigde back-up wordt netjes geweigerd.** Een back-upkop met een lijst of object op de
   plaats van `format` of `version` gaf een interne fout; de app zegt nu dat de back-up niet klopt en laat je gegevens
   staan. Geen nieuwe functie en geen schemawijziging.
@@ -305,13 +309,16 @@ De richting, nog zonder belofte:
 | **P3 Talen** | 🧪 | Nederlands, Engels, Duits en Frans volledig; de taaltest faalt op een ontbrekende regel; Duits en Frans native nagekeken | I |
 | **P4 Uitleg** | 🧪 | Elke tegel noemt zijn bron en berekening; *Wat verlaat je telefoon* klopt met de code en met een netwerktest | F, H |
 | **P5 Bereik** | 🧪 | De app werkt zonder server, netwerk en updater; een winkelversie en de GitHub-versie botsen niet; minstens één winkelinstallatie of een reproduceerbare F-Droid-build | I |
-| **P6 Fundament** | 🔜 | Nul compilerwaarschuwingen in eigen code als CI-poort, geen afgeschreven beveiligings-API's, fuzz-tests over elke lezer, drie CI-runs op rij groen zonder opnieuw starten, APK binnen budget | A, H |
+| **P6 Fundament** | ✅ v2.0.0-rc.3 | Nul compilerwaarschuwingen in eigen code als CI-poort, geen afgeschreven beveiligings-API's, fuzz-tests over elke lezer, drie CI-runs op rij groen zonder opnieuw starten, APK binnen budget | A, H |
 | **P7 Sleutel** | ❓ | De ondertekeningssleutel in GitHub-secrets met een offline kopie, de conceptrelease weg, privé melden van kwetsbaarheden aan | H |
 
 **Wat er al groen is binnen P6:** de fuzz-tests (v1.13.13), het APK-budget (v1.14.0), de eigen sleutelkluis
-(v1.70.0) en nul compilerwaarschuwingen (v1.71.0). Wat er nog mist: drie CI-runs op rij groen zonder opnieuw starten.
-Stand 2026-12-01: 4 van de 6 workflows zijn drie keer groen; `Android` heeft nog één groene run nodig, `Nightly` twee,
-en `Release` had één herkansing.
+(v1.70.0), nul compilerwaarschuwingen (v1.71.0) en sinds v2.0.0-rc.3 drie CI-runs op rij groen zonder opnieuw starten.
+Stand 2026-12-02: alle 6 workflows zijn drie keer groen op main. `Nightly` #3/#4/#5 (46935257681, 46935261666,
+46936049649) zijn verse groene runs op d60e227, alle drie attempt 1. De `branch=main`-index van de runs-API loopt
+achter op workflow_dispatch: `tools/ci_health.py` ziet deze runs pas nadat GitHub de index bijwerkt (na de volgende
+push naar main); de per-workflow lijst toont ze nu al. `Release` #175/#176/#177 zijn alle drie attempt 1; de oude
+herkansing #163 staat gesloten in docs/FLAKES.md.
 
 ## 4. De sporen
 
@@ -562,6 +569,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.71.0** ✅ | Nul waarschuwingen | De app en de core bouwen met `allWarningsAsErrors`; de vijf wachtwoordvelden delen één functie en de twee oude Bluetooth-aanroepen hebben een gerichte onderdrukking (A6) | S/M |
 | **later** | Echte data ❓ | Hersteltijd en Performance Condition (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v2.0.0-rc.3** ✅ | Reparatie | Een vastgelopen horlogeverbinding wordt door de sync verbroken en automatisch opnieuw opgebouwd; geen nieuwe functie | S |
 | **v2.0.0-rc.2** ✅ | Reparatie | Een beschadigde back-upkop met een lijst of object in plaats van tekst of getal wordt netjes geweigerd; geen nieuwe functie | S |
 | **v2.0.0-rc.1** ✅ | Bevriezen | De eerste release candidate voor 2.0: geen nieuwe functie, alleen versienummer en documentatie; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen | M |
 | **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
@@ -739,6 +747,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v2.0.0-rc.3 | Reparatie: `GarminBleWatchSource.restartOnStall` verbreekt de gedeelde horlogeverbinding wanneer het uitlezen van de bestandslijst vastloopt (time-out of disconnect); `LiveWatchRegistry.Live.restart` en `AndroidGarminBleLink` koppelen de haak aan `onDisconnected`, waarna de bestaande herkansingslus van de meldingendienst de verbinding opnieuw opbouwt; drie nieuwe core-tests; geen schemawijziging |
 | v2.0.0-rc.2 | Reparatie: `Backup.parse` leest `format` en `version` met een veilige cast naar `JsonPrimitive`; een lijst of object geeft `BackupException` in plaats van `IllegalArgumentException`; `BackupTest` dekt beide koppen; geen schemawijziging |
 | v2.0.0-rc.1 | Bevriezen voor 2.0: alleen versienummers en documentatie, geen nieuwe functie en geen schemawijziging; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen. P6 mist nog drie CI-runs op rij. |
 | v1.71.0 | Nul compilerwaarschuwingen: `allWarningsAsErrors` in `android/app/build.gradle.kts` en `android/core/build.gradle.kts` voor main en test; `ui/SecurePassword.kt` met `securePasswordTransformation()` voor de vijf wachtwoordvelden; gerichte `@Suppress("DEPRECATION")` bij de twee `connectGatt`-aanroepen (minSdk 28); mechanische waarschuwingen in TrainingPlan, Release, GarminMusic, NotificationForwarder, AppViewModel en AndroidPhoneMusic weg; testbestanden met `@file:Suppress("UNNECESSARY_NOT_NULL_ASSERTION")`; `pitest` via `configurations.create`; geen schemawijziging |
