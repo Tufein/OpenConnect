@@ -309,13 +309,16 @@ De richting, nog zonder belofte:
 | **P3 Talen** | 🧪 | Nederlands, Engels, Duits en Frans volledig; de taaltest faalt op een ontbrekende regel; Duits en Frans native nagekeken | I |
 | **P4 Uitleg** | 🧪 | Elke tegel noemt zijn bron en berekening; *Wat verlaat je telefoon* klopt met de code en met een netwerktest | F, H |
 | **P5 Bereik** | 🧪 | De app werkt zonder server, netwerk en updater; een winkelversie en de GitHub-versie botsen niet; minstens één winkelinstallatie of een reproduceerbare F-Droid-build | I |
-| **P6 Fundament** | 🔜 | Nul compilerwaarschuwingen in eigen code als CI-poort, geen afgeschreven beveiligings-API's, fuzz-tests over elke lezer, drie CI-runs op rij groen zonder opnieuw starten, APK binnen budget | A, H |
+| **P6 Fundament** | ✅ v2.0.0-rc.3 | Nul compilerwaarschuwingen in eigen code als CI-poort, geen afgeschreven beveiligings-API's, fuzz-tests over elke lezer, drie CI-runs op rij groen zonder opnieuw starten, APK binnen budget | A, H |
 | **P7 Sleutel** | ❓ | De ondertekeningssleutel in GitHub-secrets met een offline kopie, de conceptrelease weg, privé melden van kwetsbaarheden aan | H |
 
 **Wat er al groen is binnen P6:** de fuzz-tests (v1.13.13), het APK-budget (v1.14.0), de eigen sleutelkluis
-(v1.70.0) en nul compilerwaarschuwingen (v1.71.0). Wat er nog mist: drie CI-runs op rij groen zonder opnieuw starten.
-Stand 2026-12-01: 4 van de 6 workflows zijn drie keer groen; `Android` heeft nog één groene run nodig, `Nightly` twee,
-en `Release` had één herkansing.
+(v1.70.0), nul compilerwaarschuwingen (v1.71.0) en sinds v2.0.0-rc.3 drie CI-runs op rij groen zonder opnieuw starten.
+Stand 2026-12-02: alle 6 workflows zijn drie keer groen op main. `Nightly` #3/#4/#5 (46935257681, 46935261666,
+46936049649) zijn verse groene runs op d60e227, alle drie attempt 1. De `branch=main`-index van de runs-API loopt
+achter op workflow_dispatch: `tools/ci_health.py` ziet deze runs pas nadat GitHub de index bijwerkt (na de volgende
+push naar main); de per-workflow lijst toont ze nu al. `Release` #175/#176/#177 zijn alle drie attempt 1; de oude
+herkansing #163 staat gesloten in docs/FLAKES.md.
 
 ## 4. De sporen
 
