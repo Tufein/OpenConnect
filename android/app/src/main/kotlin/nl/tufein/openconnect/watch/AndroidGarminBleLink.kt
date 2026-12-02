@@ -35,6 +35,7 @@ import nl.tufein.openconnect.core.watch.ble.PhoneIdentity
 import nl.tufein.openconnect.core.watch.ble.PostResult
 import nl.tufein.openconnect.core.watch.ble.WatchNotification
 import nl.tufein.openconnect.core.watch.ble.asFileAccess
+import nl.tufein.openconnect.core.watch.ble.restartOnStall
 import nl.tufein.openconnect.notify.NotifyListener
 import nl.tufein.openconnect.notify.WatchNotifyConnection
 import java.util.ArrayDeque
@@ -170,7 +171,10 @@ class AndroidGarminBleLink(
             // The connection is already up for notifications, so establish() did not ask the watch again. Ask now: the
             // card otherwise keeps the charge from the day the notification connection opened.
             live.refreshBattery()
-            return@withContext OpenedWatch(GarminBleWatchSource(live.files, live.name, archiveAfterRead())) {
+            // v2.0.0-rc.3: a stuck watch (the directory never arrives) ends this connection, so the next sync reads
+            // through a fresh one instead of failing the same way again.
+            val files = live.files.restartOnStall { live.restart() }
+            return@withContext OpenedWatch(GarminBleWatchSource(files, live.name, archiveAfterRead())) {
                 runCatching { live.finishSync() } // "sync complete", but the link stays: notifications still need it
             }
         }
@@ -387,6 +391,7 @@ class AndroidGarminBleLink(
                 },
                 tellTime = { link.session.tellTimeChanged() },
                 changeAutoUpload = { on -> link.session.changeAutoUpload(on) },
+                restart = { link.session.onDisconnected("A sync found the watch stuck; connecting again") },
             ),
         )
         // v1.61.0 (B21): only this long-lived connection listens; a request that came during the handshake is handed over now,

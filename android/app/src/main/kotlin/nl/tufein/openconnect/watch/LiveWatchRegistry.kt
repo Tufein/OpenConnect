@@ -44,6 +44,11 @@ class LiveWatchRegistry {
          * when the connection cannot tell it.
          */
         val changeAutoUpload: (Boolean) -> Boolean = { false },
+        /**
+         * v2.0.0-rc.3: ends this connection so its owner makes it again. A sync through it calls this when the watch
+         * stopped answering (the directory never arrived): the link stands but is stuck, and only a fresh one reads.
+         */
+        val restart: () -> Unit = {},
     )
 
     @Volatile private var live: Live? = null
