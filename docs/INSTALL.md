@@ -5,7 +5,7 @@ Play or F-Droid listing yet. This page takes you from nothing to a running app, 
 to update.
 
 **You need:** a phone with **Android 9 or newer**, about 30 MB free (the app itself is about 10 MB), and nothing else: no
-account, no server. The app targets Android 16 (API 36). (A phone with Android 8 stays on v0.51.0.)
+account, no server. The app targets Android 16 (API 36). Older Android versions are not supported.
 
 ## 1. Download
 

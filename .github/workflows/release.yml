@@ -201,18 +201,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="docs/releases/${TAG}.md"
+          # Every release carries its own changelog entry. Refuse to publish without it instead of falling back to
+          # GitHub's generated notes, which hide the honest test and install text from the project.
+          if [ ! -f "$notes" ]; then
+            echo "::error::docs/releases/${TAG}.md is missing; every release needs its changelog entry"
+            exit 1
+          fi
           # A release candidate (1.0.0-rc.1) is published as a GitHub pre-release: it is not "latest", so the in-app updater,
           # which asks for the latest full release, never offers it.
           flags=""
           case "${TAG}" in *-*) flags="--prerelease" ;; esac
-          if [ -f "$notes" ]; then
-            # A fixed front matter (install, check, what is tested) above the notes, so a stranger needs no README.
-            sed "s/@TAG@/${TAG}/g" .github/release-header.md > "${RUNNER_TEMP}/notes.md"
-            cat "$notes" >> "${RUNNER_TEMP}/notes.md"
-            gh release create "$TAG" dist/* apk/* --target "$GITHUB_SHA" --title "Cercis ${TAG}" $flags --notes-file "${RUNNER_TEMP}/notes.md"
-          else
-            gh release create "$TAG" dist/* apk/* --target "$GITHUB_SHA" --title "Cercis ${TAG}" $flags --generate-notes
-          fi
+          # A fixed front matter (install, check, what is tested) above the notes, so a stranger needs no README,
+          # and a link to the full changelog below it.
+          {
+            sed "s/@TAG@/${TAG}/g" .github/release-header.md
+            cat "$notes"
+            printf '\n---\n\n**Volledige changelog:** [CHANGELOG.md](https://github.com/%s/blob/main/CHANGELOG.md). **Alle releases:** [Releases](https://github.com/%s/releases).\n' "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY"
+          } > "${RUNNER_TEMP}/notes.md"
+          gh release create "$TAG" dist/* apk/* --target "$GITHUB_SHA" --title "Cercis ${TAG}" $flags --notes-file "${RUNNER_TEMP}/notes.md"
       - name: Build the server images for amd64 and arm64
         # v1.38.0 (J5): the Docker images (a Raspberry Pi too) are built after the release is out and attached to it a few
         # minutes later. A failure here never takes the APK back; the workflow can be run by hand with the tag.
