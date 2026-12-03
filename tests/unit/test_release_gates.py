@@ -94,3 +94,15 @@ def test_pull_requests_walk_the_app_on_the_same_renderer_as_a_release():
     assert steps, "emulator.yml walks the app"
     for step in steps:
         assert _gpu(step["with"].get("emulator-options", "")) == RENDERER
+
+
+def test_every_release_needs_its_changelog_entry():
+    # A release without docs/releases/<tag>.md is a release with no changelog. GitHub's generated notes
+    # are not a substitute: they miss the install, check and honest test sections.
+    step = next(s for s in JOBS["release"]["steps"] if s.get("name") == "Publish the GitHub release")
+    script = step["run"]
+    assert 'notes="docs/releases/${TAG}.md"' in script
+    assert 'if [ ! -f "$notes" ]' in script
+    assert "exit 1" in script
+    assert "--generate-notes" not in script
+    assert "CHANGELOG.md" in script
