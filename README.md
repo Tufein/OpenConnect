@@ -93,17 +93,20 @@ In the v2.0.0-rc.3 acceptance round the maker used a real Fenix 8, an Oura ring
 and an Android phone. Installation and upgrade, BLE pairing and repeated sync,
 a workout/route to the watch, Oura, the key vault, password backup and restore,
 app lock/updater and Health Connect passed. Weather, find phone and find watch
-passed; agenda and music did not. Both are fixed in v2.0.0-rc.4 and are being
-retested there. The automated tests still run in CI, not on that hardware.
+passed; agenda and music did not. The rc.4 Watch log later showed a sync opening
+a second Bluetooth connection while live heart rate was still using the first;
+the watch then closed its handles and the sync handshake timed out. A shared
+single-connection fix is in v2.0.0-rc.5 and still needs a real-watch retest.
+The automated tests run in CI, not on that hardware.
 
 | Area | What has been tried |
 | --- | --- |
 | Garmin account | One real account, once. Not every account, region or Garmin service tier. |
 | Garmin watch over USB | File import from a watch. Not every model or firmware. |
-| Garmin watch over Bluetooth | A real fenix 8 acceptance round passed at v2.0.0-rc.3: pairing, first and repeated sync, including recovery after a stall. Not every model or firmware. |
+| Garmin watch over Bluetooth | Pairing and repeated sync passed in the rc.3 Fenix 8 round. An rc.4 log later showed sync and live heart rate opening competing GATT links; the shared-link fix is in rc.5 and awaits real-device retest. |
 | Watch notifications, weather, find phone/watch | Weather, find phone and find watch passed on a real fenix 8 in the rc.3 round; notifications were not reported separately. |
-| Calendar on the watch | Failed on a real fenix 8 in the rc.3 round; fixed in v2.0.0-rc.4, retest pending. |
-| Music control | Failed on a real fenix 8 in the rc.3 round; fixed in v2.0.0-rc.4, retest pending. |
+| Calendar on the watch | Failed in the rc.3 round; the NULL-attendee filter fix is in rc.4, real-watch retest pending. |
+| Music control | Failed in the rc.3 round; immediate switch support is in rc.4, real-watch retest pending. |
 | Live heart rate | Tested with a fake watch in the test suite; not separately reported on a real watch. |
 | Workouts and routes to the watch | Sent to a real fenix 8 and arrived in the rc.3 round. |
 | Health Connect | Passed on a real Android phone in the rc.3 round; also covered by a fake provider in the test suite. |
