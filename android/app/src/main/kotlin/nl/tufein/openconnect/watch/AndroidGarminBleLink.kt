@@ -391,6 +391,7 @@ class AndroidGarminBleLink(
                 },
                 tellTime = { link.session.tellTimeChanged() },
                 changeAutoUpload = { on -> link.session.changeAutoUpload(on) },
+                changeMusic = { player -> link.session.switchMusic(player) },
                 restart = { link.session.onDisconnected("A sync found the watch stuck; connecting again") },
             ),
         )
@@ -425,6 +426,15 @@ class AndroidGarminBleLink(
                 link.shutdown()
             }
         }
+    }
+
+    /**
+     * v2.0.0-rc.4: a Watch-screen switch changed. The open notification connection takes the new player now instead of
+     * waiting for the next connection; without one, the next connection reads the switch as before.
+     */
+    override fun refreshMusic() {
+        val live = registry.current() ?: return
+        live.changeMusic(runCatching { music() }.getOrNull())
     }
 
     /** One connection that is ready: paired, connected, handshake done. [shutdown] ends it and can be called twice. */
@@ -490,7 +500,12 @@ class AndroidGarminBleLink(
         // to the request we sent during the handshake. Keep the Bluetooth callback thread free of preference writes.
         session.onBatteryReported = { level -> CompletableFuture.runAsync { onBattery(level) } }
         session.onFindPhone = { start -> Handler(Looper.getMainLooper()).post { onFindPhone(start) } }
-        session.calendar = calendar
+        session.calendar = { from, to ->
+            val items = calendar(from, to)
+            // v2.0.0-rc.4: leave a trace for the Watch log, so an empty answer can be told apart from a missed request
+            log("calendar: ${items.size} appointment(s) for the watch")
+            items
+        }
         session.music = runCatching { music() }.getOrNull()
         session.weather = runCatching { weather() }.getOrNull()
         session.weatherWords = runCatching { weatherWords() }.getOrDefault(nl.tufein.openconnect.core.weather.WeatherWords.ENGLISH)

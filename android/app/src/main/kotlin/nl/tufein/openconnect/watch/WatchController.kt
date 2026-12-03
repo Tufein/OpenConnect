@@ -558,10 +558,11 @@ class WatchController(
         _state.update { it.copy(garmin = it.garmin.copy(calendar = on)) }
     }
 
-    /** v1.45.0 (B6): takes effect at the next connection, because the watch asks what the phone can do when it connects. */
+    /** v1.45.0 (B6): takes effect on the open connection at once since v2.0.0-rc.4; a new connection asks the watch anyway. */
     fun setGarminMusic(on: Boolean) {
         garminOptions.music = on
         _state.update { it.copy(garmin = it.garmin.copy(music = on)) }
+        garminBle.refreshMusic()
     }
 
     /** v1.51.0: takes effect at the next connection, like music; the watch asks for weather when it wants some. */

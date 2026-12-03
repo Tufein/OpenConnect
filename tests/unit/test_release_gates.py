@@ -96,6 +96,18 @@ def test_pull_requests_walk_the_app_on_the_same_renderer_as_a_release():
         assert _gpu(step["with"].get("emulator-options", "")) == RENDERER
 
 
+def test_2x_release_candidates_stay_draft():
+    # Only 1.x is public until 2.0 is final: a 2.x candidate gets
+    # --draft as well as --prerelease, so it never appears on the public
+    # releases page.
+    step = next(
+        s for s in JOBS["release"]["steps"] if s.get("name") == "Publish the GitHub release"
+    )
+    script = step["run"]
+    assert 'case "${TAG}" in 2.*-*) flags="$flags --draft" ;; esac' in script
+    assert 'case "${TAG}" in *-*) flags="--prerelease" ;; esac' in script
+
+
 def test_every_release_needs_its_changelog_entry():
     # A release without docs/releases/<tag>.md has no changelog. GitHub's
     # generated notes are not a substitute: they miss the install, check and
