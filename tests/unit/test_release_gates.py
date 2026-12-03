@@ -6,6 +6,8 @@ cannot stop a release is not a test. The gate is back, with one honest allowance
 itself is lost, the walk is tried once more on a fresh emulator. A crash of the app fails twice.
 """
 
+import os
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -104,8 +106,34 @@ def test_2x_release_candidates_stay_draft():
         s for s in JOBS["release"]["steps"] if s.get("name") == "Publish the GitHub release"
     )
     script = step["run"]
-    assert 'case "${TAG}" in 2.*-*) flags="$flags --draft" ;; esac' in script
+    assert 'case "${TAG#v}" in 2.*-*) flags="$flags --draft" ;; esac' in script
     assert 'case "${TAG}" in *-*) flags="--prerelease" ;; esac' in script
+
+
+def test_the_draft_case_actually_matches_a_2x_candidate():
+    # The string assertions above are not enough: the first version used
+    # "2.*-*" while every tag starts with "v", so rc.4 was published instead
+    # of drafted. Run the workflow's own case lines with real tag spellings.
+    step = next(
+        s for s in JOBS["release"]["steps"] if s.get("name") == "Publish the GitHub release"
+    )
+    lines = [
+        line.strip()
+        for line in step["run"].splitlines()
+        if line.strip().startswith("case ") and "flags" in line
+    ]
+    assert len(lines) == 2
+    code = 'flags=""\n' + "\n".join(lines) + '\nprintf %s "$flags"'
+
+    def flags(tag: str) -> str:
+        env = os.environ.copy()
+        env["TAG"] = tag
+        return subprocess.run(
+            ["sh", "-c", code], env=env, capture_output=True, text=True, check=True
+        ).stdout
+
+    assert flags("v2.0.0-rc.4") == "--prerelease --draft"
+    assert flags("v1.71.0") == ""
 
 
 def test_every_release_needs_its_changelog_entry():
