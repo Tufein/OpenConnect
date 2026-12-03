@@ -101,9 +101,7 @@ def test_every_release_needs_its_changelog_entry():
     # generated notes are not a substitute: they miss the install, check and
     # honest test sections.
     step = next(
-        s
-        for s in JOBS["release"]["steps"]
-        if s.get("name") == "Publish the GitHub release"
+        s for s in JOBS["release"]["steps"] if s.get("name") == "Publish the GitHub release"
     )
     script = step["run"]
     assert 'notes="docs/releases/${TAG}.md"' in script
