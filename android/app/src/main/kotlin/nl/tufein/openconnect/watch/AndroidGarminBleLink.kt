@@ -124,6 +124,13 @@ class AndroidGarminBleLink(
 
     private val adapter: BluetoothAdapter? get() = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
 
+    private fun acquire(watch: GarminBleWatch, serializeSync: Boolean = false): LiveWatchRegistry.Acquisition =
+        try {
+            registry.acquire(watch.address, serializeSync)
+        } catch (e: LiveWatchRegistry.ConnectionBusyException) {
+            throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, e.message)
+        }
+
     private fun nameOf(device: BluetoothDevice, fallback: String? = null): String? =
         runCatching { device.name }.getOrNull() ?: fallback
 
@@ -166,16 +173,27 @@ class AndroidGarminBleLink(
     }
 
     override suspend fun open(watch: GarminBleWatch, onStep: (GarminStep) -> Unit): OpenedWatch = withContext(Dispatchers.IO) {
-        // Notifications are being forwarded: the watch is connected to us already, so read through that connection.
-        registry.sharedFor(watch.address)?.let { live ->
+        val acquisition = acquire(watch, serializeSync = true)
+        acquisition.live?.let { live ->
             // The connection is already up for notifications, so establish() did not ask the watch again. Ask now: the
-            // card otherwise keeps the charge from the day the notification connection opened.
-            live.refreshBattery()
-            // v2.0.0-rc.3: a stuck watch (the directory never arrives) ends this connection, so the next sync reads
-            // through a fresh one instead of failing the same way again.
-            val files = live.files.restartOnStall { live.restart() }
-            return@withContext OpenedWatch(GarminBleWatchSource(files, live.name, archiveAfterRead())) {
-                runCatching { live.finishSync() } // "sync complete", but the link stays: notifications still need it
+            // card otherwise keeps the charge from the day the notification or HR connection opened.
+            try {
+                live.refreshBattery()
+                // v2.0.0-rc.3: a stuck watch ends this connection, so the next sync reads through a fresh one.
+                val files = live.files.restartOnStall { live.restart() }
+                val closed = AtomicBoolean(false)
+                return@withContext OpenedWatch(GarminBleWatchSource(files, live.name, archiveAfterRead())) {
+                    if (closed.compareAndSet(false, true)) {
+                        try {
+                            runCatching { live.finishSync() }
+                        } finally {
+                            acquisition.close()
+                        }
+                    }
+                }
+            } catch (e: Throwable) {
+                acquisition.close()
+                throw e
             }
         }
         val sync = registry.beginSync() // the notification side waits for us while we hold the link
@@ -183,22 +201,32 @@ class AndroidGarminBleLink(
             establish(watch, onStep, notifications = null, log = { diagnostics("sync: $it") })
         } catch (e: Throwable) {
             sync.close()
+            acquisition.close()
             throw e
         }
         // Gadgetbridge asks again when a sync starts: Garmin may only settle its gauge at that boundary.
         val batteryBeforeSync = link.session.batteryReportedAt
         askBattery(link.session)
+        val closed = AtomicBoolean(false)
         OpenedWatch(GarminBleWatchSource(link.session.asFileAccess(), link.name, archiveAfterRead())) {
-            runCatching { link.session.finishSync() }
-            // The answer can come just after SYNC_COMPLETE. Do not close the link before it had a chance to arrive;
-            // a fresh answer during the sync means there is nothing to wait for.
-            if (link.session.batteryReportedAt == batteryBeforeSync) {
-                askBattery(link.session)
-                runCatching { link.session.awaitBattery(BATTERY_GRACE_MS) }
+            if (closed.compareAndSet(false, true)) {
+                try {
+                    runCatching { link.session.finishSync() }
+                    // The answer can come just after SYNC_COMPLETE. Do not close before it had a chance to arrive.
+                    if (link.session.batteryReportedAt == batteryBeforeSync) {
+                        askBattery(link.session)
+                        runCatching { link.session.awaitBattery(BATTERY_GRACE_MS) }
+                    }
+                    Thread.sleep(300) // let "sync complete" leave before the link goes
+                } finally {
+                    runCatching { link.shutdown() }
+                    try {
+                        sync.close()
+                    } finally {
+                        acquisition.close()
+                    }
+                }
             }
-            Thread.sleep(300) // let "sync complete" leave before the link goes
-            link.shutdown()
-            sync.close()
         }
     }
 
@@ -207,42 +235,70 @@ class AndroidGarminBleLink(
         onRinging: (Boolean) -> Unit,
         onStep: (GarminStep) -> Unit,
     ): WatchRinger = withContext(Dispatchers.IO) {
-        // Notifications already keep a connection open: ask over it, the watch has room for one phone only.
-        registry.sharedFor(watch.address)?.let { live ->
-            if (live.ring(true, onRinging)) {
+        val acquisition = acquire(watch, serializeSync = true)
+        acquisition.live?.let { live ->
+            val started = try {
+                live.ring(true, onRinging)
+            } catch (e: Throwable) {
+                acquisition.close()
+                throw e
+            }
+            if (started) {
                 return@withContext object : WatchRinger {
                     override fun stop() {
                         live.ring(false, onRinging)
                     }
 
                     override fun close() {
-                        live.ring(false, null)
+                        try {
+                            live.ring(false, null)
+                        } finally {
+                            acquisition.close()
+                        }
                     }
                 }
             }
+            acquisition.close()
+            throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The open watch connection cannot ring")
         }
         val sync = registry.beginSync()
         val link = try {
             establish(watch, onStep, notifications = null, log = { diagnostics("find my watch: $it") })
         } catch (e: Throwable) {
             sync.close()
+            acquisition.close()
             throw e
         }
-        link.session.onWatchRinging = onRinging
-        if (!link.session.findWatch(true)) {
-            link.shutdown()
-            sync.close()
-            throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The watch did not finish its handshake")
-        }
-        object : WatchRinger {
-            override fun stop() {
-                link.session.findWatch(false)
+        try {
+            link.session.onWatchRinging = onRinging
+            if (!link.session.findWatch(true)) {
+                throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The watch did not finish its handshake")
             }
+            val closed = AtomicBoolean(false)
+            object : WatchRinger {
+                override fun stop() {
+                    link.session.findWatch(false)
+                }
 
-            override fun close() {
-                link.shutdown()
-                sync.close()
+                override fun close() {
+                    if (closed.compareAndSet(false, true)) {
+                        runCatching { link.shutdown() }
+                        try {
+                            sync.close()
+                        } finally {
+                            acquisition.close()
+                        }
+                    }
+                }
             }
+        } catch (e: Throwable) {
+            runCatching { link.shutdown() }
+            try {
+                sync.close()
+            } finally {
+                acquisition.close()
+            }
+            throw e
         }
     }
 
@@ -251,15 +307,23 @@ class AndroidGarminBleLink(
         onStep: (GarminStep) -> Unit,
     ): nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing = withContext(Dispatchers.IO) {
         val answer = java.util.concurrent.CompletableFuture<nl.tufein.openconnect.core.watch.ble.GarminInstalledApps.Listing?>()
-        // Notifications already keep a connection open: ask over it, the watch has room for one phone only.
-        registry.sharedFor(watch.address)?.let { live ->
-            if (live.askApps { answer.complete(it) }) return@withContext awaitApps(answer) { diagnostics(it) }
+        val acquisition = acquire(watch, serializeSync = true)
+        acquisition.live?.let { live ->
+            try {
+                if (!live.askApps { answer.complete(it) }) {
+                    throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The open watch connection cannot list apps")
+                }
+                return@withContext awaitApps(answer) { diagnostics(it) }
+            } finally {
+                acquisition.close()
+            }
         }
         val sync = registry.beginSync()
         val link = try {
             establish(watch, onStep, notifications = null, log = { diagnostics("apps: $it") })
         } catch (e: Throwable) {
             sync.close()
+            acquisition.close()
             throw e
         }
         try {
@@ -271,6 +335,7 @@ class AndroidGarminBleLink(
         } finally {
             link.shutdown()
             sync.close()
+            acquisition.close()
         }
     }
 
@@ -294,15 +359,20 @@ class AndroidGarminBleLink(
         onProgress: (percent: Int) -> Unit,
         onStep: (GarminStep) -> Unit,
     ): UploadReport = withContext(Dispatchers.IO) {
-        // Notifications already keep a connection open: send over it, the watch has room for one phone only.
-        registry.sharedFor(watch.address)?.let { live ->
-            return@withContext uploadFiles(live.files, files, onProgress)
+        val acquisition = acquire(watch, serializeSync = true)
+        acquisition.live?.let { live ->
+            try {
+                return@withContext uploadFiles(live.files, files, onProgress)
+            } finally {
+                acquisition.close()
+            }
         }
         val sync = registry.beginSync() // the notification side waits for us while we hold the link
         val link = try {
             establish(watch, onStep, notifications = null, log = { diagnostics("upload: $it") })
         } catch (e: Throwable) {
             sync.close()
+            acquisition.close()
             throw e
         }
         try {
@@ -311,6 +381,7 @@ class AndroidGarminBleLink(
             Thread.sleep(300) // let "sync complete" leave before the link goes
             link.shutdown()
             sync.close()
+            acquisition.close()
         }
     }
 
@@ -320,28 +391,92 @@ class AndroidGarminBleLink(
         onClosed: (String?) -> Unit,
         onStep: (GarminStep) -> Unit,
     ): AutoCloseable = withContext(Dispatchers.IO) {
-        // Notifications already keep a connection open: use it instead of asking the watch for a second phone.
-        registry.sharedFor(watch.address)?.let { live ->
-            return@withContext live.startHeartRate(onBpm, onClosed)
-        }
+        // Close the notification retry race before either borrowing a Live or starting a standalone GATT.
         val sync = registry.beginSync()
+        val acquisition = try {
+            acquire(watch)
+        } catch (e: Throwable) {
+            sync.close()
+            throw e
+        }
+        acquisition.live?.let { live ->
+            try {
+                val stream = live.startHeartRate(onBpm) { reason ->
+                    try {
+                        onClosed(reason)
+                    } finally {
+                        acquisition.close()
+                    }
+                }
+                sync.close() // a notification Live already owns the GATT; no standalone reservation remains
+                val closed = AtomicBoolean(false)
+                return@withContext AutoCloseable {
+                    if (closed.compareAndSet(false, true)) {
+                        try {
+                            stream.close()
+                        } finally {
+                            acquisition.close()
+                        }
+                    }
+                }
+            } catch (e: Throwable) {
+                acquisition.close()
+                sync.close()
+                throw e
+            }
+        }
         val link = try {
             establish(watch, onStep, notifications = null, log = { diagnostics("heart rate: $it") }, heartRate = true)
         } catch (e: Throwable) {
             sync.close()
+            acquisition.close()
             throw e
         }
         try {
             link.session.awaitHeartRate(5_000)
             val stream = link.session.startHeartRate(onBpm, onClosed)
+            val ownerRef = java.util.concurrent.atomic.AtomicReference<AutoCloseable?>()
+            link.session.onEnded = { _ ->
+                ownerRef.get()?.close()
+            }
+            val live = liveForSession(
+                address = watch.address,
+                name = link.name,
+                files = link.session.asFileAccess(),
+                session = link.session,
+                usable = { !link.session.isEnded },
+                refreshBattery = { askBattery(link.session) },
+                restart = { link.session.onDisconnected("A sync found the watch stuck; connecting again") },
+            )
+            val published = acquisition.publish(live) {
+                try {
+                    link.shutdown()
+                } finally {
+                    sync.close()
+                }
+            }
+            ownerRef.set(published)
+            if (link.session.isEnded) {
+                published.close()
+                throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The watch disconnected while starting heart rate")
+            }
+            val closed = AtomicBoolean(false)
             AutoCloseable {
-                stream.close()
-                link.shutdown()
-                sync.close()
+                if (closed.compareAndSet(false, true)) {
+                    try {
+                        stream.close()
+                    } finally {
+                        published.close()
+                    }
+                }
             }
         } catch (e: Throwable) {
-            link.shutdown()
-            sync.close()
+            runCatching { link.shutdown() }
+            try {
+                sync.close()
+            } finally {
+                acquisition.close()
+            }
             throw when (e) {
                 is WatchLinkException -> e
                 else -> WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, e.message ?: "The watch did not start its heart rate")
@@ -354,10 +489,27 @@ class AndroidGarminBleLink(
         listener: NotifyListener,
         onStep: (GarminStep) -> Unit,
     ): WatchNotifyConnection = withContext(Dispatchers.IO) {
-        val link = establish(watch, onStep, notificationOptions(), log = listener::onLog, heartRate = true)
+        val acquisition = acquire(watch)
+        acquisition.live?.let { live ->
+            acquisition.close()
+            val reason = if (live.supportsNotifications) {
+                "A notification connection is already open for this watch"
+            } else {
+                "The watch's live heart-rate connection owns its only Bluetooth link; stop live heart rate before opening notifications"
+            }
+            // Standalone HR holds beginSync() for its lifetime, so NotificationForwarder waits instead of retrying here.
+            throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, reason)
+        }
+        val link = try {
+            establish(watch, onStep, notificationOptions(), log = listener::onLog, heartRate = true)
+        } catch (e: Throwable) {
+            acquisition.close()
+            throw e
+        }
         val notifier = link.session.notifier
         if (notifier == null) {
             link.shutdown()
+            acquisition.close()
             throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Notifications are not available")
         }
         notifier.onDismissedOnWatch = listener::onDismissedOnWatch
@@ -372,29 +524,24 @@ class AndroidGarminBleLink(
                 batteryHandler.postDelayed(this, BATTERY_REFRESH_MS)
             }
         }
-        val published = registry.publish(
-            LiveWatchRegistry.Live(
-                address = watch.address,
-                name = link.name,
-                files = link.session.asFileAccess(),
-                usable = { !ended.get() },
-                finishSync = { link.session.finishSync() },
-                refreshBattery = { askBattery(link.session) },
-                startHeartRate = { onBpm, onEnded -> link.session.startHeartRate(onBpm, onEnded) },
-                ring = { start, onRinging ->
-                    link.session.onWatchRinging = onRinging ?: {}
-                    onRinging == null || link.session.findWatch(start)
-                },
-                askApps = { onListing ->
-                    link.session.onInstalledApps = onListing
-                    link.session.askInstalledApps()
-                },
-                tellTime = { link.session.tellTimeChanged() },
-                changeAutoUpload = { on -> link.session.changeAutoUpload(on) },
-                changeMusic = { player -> link.session.switchMusic(player) },
-                restart = { link.session.onDisconnected("A sync found the watch stuck; connecting again") },
-            ),
-        )
+        val published = try {
+            acquisition.publish(
+                liveForSession(
+                    address = watch.address,
+                    name = link.name,
+                    files = link.session.asFileAccess(),
+                    session = link.session,
+                    usable = { !ended.get() && !link.session.isEnded },
+                    refreshBattery = { askBattery(link.session) },
+                    restart = { link.session.onDisconnected("A sync found the watch stuck; connecting again") },
+                    supportsNotifications = true,
+                ),
+            ) { link.shutdown() }
+        } catch (e: Throwable) {
+            link.shutdown()
+            acquisition.close()
+            throw e
+        }
         // v1.61.0 (B21): only this long-lived connection listens; a request that came during the handshake is handed over now,
         // when a sync can already read through this connection instead of opening a second one
         link.session.onSyncWanted = { request -> registry.onSyncWanted(watch.address, request) }
@@ -409,7 +556,6 @@ class AndroidGarminBleLink(
         if (link.session.isEnded) { // it ended before the callback was in place
             ended.set(true)
             published.close()
-            link.shutdown()
             throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "The watch disconnected")
         }
         object : WatchNotifyConnection {
@@ -423,7 +569,6 @@ class AndroidGarminBleLink(
                 ended.set(true)
                 batteryHandler.removeCallbacks(periodicBattery)
                 published.close()
-                link.shutdown()
             }
         }
     }

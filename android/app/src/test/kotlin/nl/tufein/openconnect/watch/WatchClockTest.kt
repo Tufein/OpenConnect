@@ -62,8 +62,9 @@ class WatchClockTest {
 
     @Test
     fun `each connection that comes up tells the watch the time, without a line in the log`() {
-        registry.publish(live())
+        val firstOwner = registry.publish(live())
         waitUntil("the tell") { tells.get() == 1 }
+        firstOwner.close() // the old GATT owner closes before the next connection comes up
         registry.publish(live()) // the next day, after the watch was out of reach
         waitUntil("the second tell") { tells.get() == 2 }
         assertTrue(log.isEmpty(), log.toString())
@@ -76,9 +77,10 @@ class WatchClockTest {
         assertEquals("time: no open connection to the watch; it gets the time at the next connection", log.last())
         assertEquals(0, tells.get())
 
+        val owner = registry.publish(live()) // the connection comes up, then drops before the tell
         open = false
-        registry.publish(live()) // a connection that is already gone tells nothing either
         Thread.sleep(150)
+        owner.close()
         assertEquals(0, tells.get())
         assertEquals(2, log.size, "a connection that comes up is not a change of the phone's own")
     }
