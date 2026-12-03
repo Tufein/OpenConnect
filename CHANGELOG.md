@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.0.0-rc.5: hartslag en sync delen één horlogeverbinding
+
+Deze reparatiekandidaat voorkomt dat Cercis tegelijk een GATT-verbinding voor live hartslag openhoudt en een tweede verbinding voor synchroniseren start. De Watch-log van een echte Fenix 8 liet zien dat dit de verbinding van het horloge ontregelde.
+
+[Release notes](docs/releases/v2.0.0-rc.5.md)
+
 ## v2.0.0-rc.4: agenda en muziek op het horloge
 
 Deze releasekandidaat repareert de twee onderdelen die in de acceptatieronde op echte apparaten niet werkten: de agenda op het horloge en de muziekbediening. Er komt geen nieuwe functie bij; de code staat nog steeds stil voor 2.0.
