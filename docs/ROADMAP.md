@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v2.0.0-rc.3, 2026-12-02)
+## 1. Waar we staan (v2.0.0-rc.4, 2026-12-03)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v2.0.0-rc.4: agenda en muziek op het horloge.** Agenda-afspraken zonder antwoord op de uitnodiging werden
+  overgeslagen; de query laat een lege `SELF_ATTENDEE_STATUS` nu toe. De muziekschakelaar werkt meteen op een open
+  verbinding in plaats van pas na opnieuw verbinden, en het horloge krijgt de nieuwe capabilities en track direct.
+  Het agenda-antwoord volgt het `include_all_day`-veld van het horloge. Geen nieuwe functie en geen schemawijziging.
 - **Sinds v2.0.0-rc.3: sync herstelt een vastgelopen horlogeverbinding.** Liep de berichtenlaag van het horloge vast
   terwijl de bluetoothverbinding bleef leven (bekend fenix 8-gedrag), dan verbreekt de sync nu de gedeelde verbinding
   en bouwt de meldingendienst hem automatisch opnieuw op; de volgende sync leest over een verse verbinding. Geen
@@ -569,6 +573,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.71.0** ✅ | Nul waarschuwingen | De app en de core bouwen met `allWarningsAsErrors`; de vijf wachtwoordvelden delen één functie en de twee oude Bluetooth-aanroepen hebben een gerichte onderdrukking (A6) | S/M |
 | **later** | Echte data ❓ | Hersteltijd en Performance Condition (B2), dagen uit de export (D8), bevestigde archief-import (E2): zodra Stefans opname en export er zijn | L ❓ |
 | **later** | Winkelklaar ❓ | Naam (I1), Play-account (I2), F-Droid (I3), native talen (I4), echte schermafbeeldingen (I5, G10) | M ❓ |
+| **v2.0.0-rc.4** ✅ | Reparatie | Agenda-afspraken met een lege attendee-status komen mee; de muziekschakelaar werkt op een open verbinding; het agenda-antwoord volgt `include_all_day`; geen nieuwe functie | S |
 | **v2.0.0-rc.3** ✅ | Reparatie | Een vastgelopen horlogeverbinding wordt door de sync verbroken en automatisch opnieuw opgebouwd; geen nieuwe functie | S |
 | **v2.0.0-rc.2** ✅ | Reparatie | Een beschadigde back-upkop met een lijst of object in plaats van tekst of getal wordt netjes geweigerd; geen nieuwe functie | S |
 | **v2.0.0-rc.1** ✅ | Bevriezen | De eerste release candidate voor 2.0: geen nieuwe functie, alleen versienummer en documentatie; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen | M |
@@ -747,6 +752,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v2.0.0-rc.4 | Reparatie: `AndroidCalendarReader` laat een lege `SELF_ATTENDEE_STATUS` toe (`IS NULL` naast `!= DECLINED`), zodat afspraken zonder antwoord niet meer wegvallen; `GarminBleSession.switchMusic` wisselt de speler op een open verbinding, stopt de oude watcher en stuurt capabilities en de huidige track opnieuw; `LiveWatchRegistry.changeMusic`, `AndroidGarminBleLink.refreshMusic` en `WatchController.setGarminMusic` koppelen de schakelaar aan die verbinding; `GarminCalendar` leest `include_all_day` (veld 9) en filtert hele-dag-items; nieuwe tests in `GarminMusicTest` en `GarminCalendarTest`, `CalendarToWatchTest` bijgewerkt; geen schemawijziging |
 | v2.0.0-rc.3 | Reparatie: `GarminBleWatchSource.restartOnStall` verbreekt de gedeelde horlogeverbinding wanneer het uitlezen van de bestandslijst vastloopt (time-out of disconnect); `LiveWatchRegistry.Live.restart` en `AndroidGarminBleLink` koppelen de haak aan `onDisconnected`, waarna de bestaande herkansingslus van de meldingendienst de verbinding opnieuw opbouwt; drie nieuwe core-tests; geen schemawijziging |
 | v2.0.0-rc.2 | Reparatie: `Backup.parse` leest `format` en `version` met een veilige cast naar `JsonPrimitive`; een lijst of object geeft `BackupException` in plaats van `IllegalArgumentException`; `BackupTest` dekt beide koppen; geen schemawijziging |
 | v2.0.0-rc.1 | Bevriezen voor 2.0: alleen versienummers en documentatie, geen nieuwe functie en geen schemawijziging; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen. P6 mist nog drie CI-runs op rij. |

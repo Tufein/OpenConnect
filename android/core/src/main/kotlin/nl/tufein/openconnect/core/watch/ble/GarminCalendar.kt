@@ -46,6 +46,7 @@ object GarminCalendar {
         val end: Long? = null,
         val includeTitle: Boolean = true,
         val includeLocation: Boolean = true,
+        val includeAllDay: Boolean = true,
         val maxTitleLength: Int = 0,
         val maxLocationLength: Int = 0,
         val maxEvents: Int = 100,
@@ -74,6 +75,7 @@ object GarminCalendar {
                         2 -> request.copy(end = value)
                         4 -> request.copy(includeTitle = value != 0L)
                         5 -> request.copy(includeLocation = value != 0L)
+                        9 -> request.copy(includeAllDay = value != 0L)
                         11 -> request.copy(maxTitleLength = value.coerceIn(0, 10_000).toInt())
                         12 -> request.copy(maxLocationLength = value.coerceIn(0, 10_000).toInt())
                         14 -> request.copy(maxEvents = value.coerceIn(0, 10_000).toInt())
@@ -126,7 +128,7 @@ object GarminCalendar {
         val chosen = if (range == null) {
             emptyList()
         } else {
-            items.filter { it.end.isAfter(range.first) && it.start.isBefore(range.second) || it.start == range.first }
+            items.filter { (request.includeAllDay || !it.allDay) && (it.end.isAfter(range.first) && it.start.isBefore(range.second) || it.start == range.first) }
                 .sortedWith(compareBy({ it.start }, { it.title }))
                 .take(request.maxEvents)
         }

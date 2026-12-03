@@ -1074,10 +1074,13 @@ class GarminBleSession(
     // -------------------------------------------------------------------------------------- music
 
     private fun onMusicCapabilities() {
-        if (music == null) {
+        val player = music
+        if (player == null) {
             send(GfdiMessage.response(GfdiType.MUSIC_CONTROL_CAPABILITIES) { byte(0) })
             return
         }
+        // v2.0.0-rc.4: the switch may have been turned on after this connection was ready; follow the player now
+        startMusic()
         send(GarminMusic.capabilities())
         // the watch asks again when its music screen starts over; give it the whole picture again, not only what changed
         synchronized(musicLock) {
@@ -1103,9 +1106,29 @@ class GarminBleSession(
         }
     }
 
+    /**
+     * v2.0.0-rc.4: switches the player while the connection stays open, so the music switch no longer waits for the next
+     * connection. The old watcher is stopped, the watch gets the new capabilities at once, and the current track follows.
+     */
+    fun switchMusic(player: PhoneMusic?) {
+        val previous = synchronized(musicLock) {
+            val old = musicWatch
+            musicWatch = null
+            music = player
+            musicLatest = null
+            musicSent = null
+            old
+        }
+        previous?.let { runCatching { it.close() } }
+        if (player == null || !synchronized(lock) { initialized }) return
+        startMusic()
+        onMusicCapabilities()
+    }
+
     /** From the moment the session is ready, what plays goes to the watch; only the playing state goes in the log. */
     private fun startMusic() {
         val player = music ?: return
+        synchronized(musicLock) { if (closed || musicWatch != null) return }
         val watching = try {
             player.watch { now -> onNowPlaying(now) }
         } catch (e: Exception) {
@@ -1113,7 +1136,7 @@ class GarminBleSession(
             return
         }
         val late = synchronized(musicLock) {
-            if (closed) {
+            if (closed || musicWatch != null || music !== player) {
                 true
             } else {
                 musicWatch = watching

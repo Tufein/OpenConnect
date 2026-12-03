@@ -41,8 +41,11 @@ object AndroidCalendarReader {
             ContentUris.appendId(it, from.minusSeconds(86_400).toEpochMilli())
             ContentUris.appendId(it, to.plusSeconds(86_400).toEpochMilli())
         }.build()
-        val where = "${CalendarContract.Instances.VISIBLE} = 1 AND " +
-            "${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED}"
+        // v2.0.0-rc.4: SELF_ATTENDEE_STATUS is NULL for an event the person did not answer; SQL's NULL != 2 is NULL, so
+        // those events used to fall out. Keep them, and only leave out an explicit "declined".
+        val where = "${CalendarContract.Instances.VISIBLE} = 1 AND (" +
+            "${CalendarContract.Instances.SELF_ATTENDEE_STATUS} IS NULL OR " +
+            "${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED})"
         val out = ArrayList<CalendarItem>()
         try {
             context.contentResolver.query(uri, COLUMNS, where, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->

@@ -118,6 +118,12 @@ interface GarminBleLink {
         throw WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Notifications are not available")
 
     /**
+     * v2.0.0-rc.4: tells an open notification connection that the music switch changed, so it takes the new player
+     * without waiting for the next connection. Does nothing when no such connection is open.
+     */
+    fun refreshMusic() {}
+
+    /**
      * v1.53.0 (B13): asks the watch to ring, over the notification connection when one is open and otherwise over a
      * connection of its own. [onRinging] gets true when the watch says it rings and false when it has stopped (the phone
      * asked it to, the person stopped it on the watch, or the watch refused). The result stops it ([WatchRinger.stop]) and

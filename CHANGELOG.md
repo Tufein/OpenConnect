@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.0.0-rc.4: agenda en muziek op het horloge
+
+Deze releasekandidaat repareert de twee onderdelen die in de acceptatieronde op echte apparaten niet werkten: de agenda op het horloge en de muziekbediening. Er komt geen nieuwe functie bij; de code staat nog steeds stil voor 2.0.
+
+[Release notes](docs/releases/v2.0.0-rc.4.md)
+
 ## v2.0.0-rc.3: sync herstelt een vastgelopen horlogeverbinding
 
 Soms loopt de berichtenuitwisseling met een Garmin-horloge vast terwijl de bluetoothverbinding zelf blijft leven; de fenix 8 staat daar om bekend. De sync las steeds door die vastgelopen verbinding en bleef daardoor foutmeldingen geven. Deze release verbreekt de gedeelde verbinding zodra het uitlezen van de bestandslijst vastloopt, waarna de meldingendienst hem automatisch opnieuw opbouwt.

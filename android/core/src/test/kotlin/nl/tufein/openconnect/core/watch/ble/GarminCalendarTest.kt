@@ -131,6 +131,18 @@ class GarminCalendarTest {
     }
 
     @Test
+    fun `a watch that asks for timed events only leaves the all-day holiday out`() {
+        val range = GarminCalendar.range(GarminCalendar.Request(), now, zone)
+        val items = listOf(
+            CalendarItem("Holiday", Instant.parse("2026-11-28T23:00:00Z"), Instant.parse("2026-11-29T23:00:00Z"), allDay = true),
+            CalendarItem("Run", Instant.parse("2026-11-29T17:00:00Z"), Instant.parse("2026-11-29T18:00:00Z")),
+        )
+        val answer = GarminCalendar.answer(GarminCalendar.Request(includeAllDay = false), items, range, now)
+        assertEquals(listOf("Run"), read(answer.smart).second.map { it[2] })
+        assertEquals(1, answer.sent)
+    }
+
+    @Test
     fun `the watch's limits are kept, and the answer always fits in one chunk`() {
         val range = GarminCalendar.range(GarminCalendar.Request(), now, zone)
         val items = (0 until 30).map { i ->

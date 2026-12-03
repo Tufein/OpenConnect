@@ -116,7 +116,12 @@ class CalendarToWatchTest {
             FakeCalendar.lastProjection,
         )
         val selection = FakeCalendar.lastSelection.orEmpty()
-        assertTrue("visible = 1" in selection && "selfAttendeeStatus != 2" in selection, selection)
+        assertTrue(
+            "visible = 1" in selection &&
+                "selfAttendeeStatus IS NULL" in selection &&
+                "selfAttendeeStatus != 2" in selection,
+            selection,
+        )
         assertTrue(FakeCalendar.lastUri.toString().startsWith(CalendarContract.Instances.CONTENT_URI.toString()))
     }
 }

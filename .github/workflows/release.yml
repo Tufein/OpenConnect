@@ -211,6 +211,8 @@ jobs:
           # which asks for the latest full release, never offers it.
           flags=""
           case "${TAG}" in *-*) flags="--prerelease" ;; esac
+          # v2.0.0-rc.4: a 2.x release candidate stays a draft, so only 1.x releases are public until 2.0 is final.
+          case "${TAG}" in 2.*-*) flags="$flags --draft" ;; esac
           # A fixed front matter (install, check, what is tested) above the notes, so a stranger needs no README,
           # and a link to the full changelog below it.
           {

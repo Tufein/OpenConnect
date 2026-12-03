@@ -245,6 +245,32 @@ class GarminMusicTest {
     }
 
     @Test
+    fun `music switched on while the connection is up works without a new connection`() {
+        val session = connect(null)
+        watch.say(GfdiMessage.build(GfdiType.MUSIC_CONTROL_CAPABILITIES) { byte(0) })
+        settle()
+        assertEquals(
+            listOf(GfdiStatus.ACK, 0),
+            answersTo(GfdiType.MUSIC_CONTROL_CAPABILITIES).last().payload.drop(2).map { it.toInt() },
+        )
+
+        val player = ListPlayer()
+        player.first = NowPlaying("Song", "Band", "Record", 200, playing = true, positionSec = 3.0, volumePercent = 50)
+        session.switchMusic(player)
+        settle()
+        watch.say(GfdiMessage.build(GfdiType.MUSIC_CONTROL_CAPABILITIES) { byte(0) })
+        settle()
+        assertEquals(
+            listOf(GfdiStatus.ACK, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8),
+            answersTo(GfdiType.MUSIC_CONTROL_CAPABILITIES).last().payload.drop(2).map { it.toInt() },
+        )
+        watch.say(GfdiMessage.build(GfdiType.MUSIC_CONTROL) { byte(1) })
+        settle()
+        assertEquals(listOf(MusicCommand.NEXT), player.commands)
+        session.close()
+    }
+
+    @Test
     fun `a player that throws never costs the watch its answer or the link`() {
         val player = object : PhoneMusic {
             override fun perform(command: MusicCommand): Boolean = error("the app had a bad moment")
