@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v2.0.0-rc.5, 2026-12-03)
+## 1. Waar we staan (v2.0.0, 2026-12-04)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,10 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v2.0.0: de eerste stabiele release.** De eigenaar vroeg om 2.0 nu als volle release uit te brengen. De
+  volledige acceptatielijst is met de hand op echte apparaten doorlopen (fenix 8 met software 24.20 en protocol 151,
+  telefoon SM-G938B/DS met Android 17, Oura-ring 4 Ceramic). P6 is groen; P1, P2, P5 en P7 wachten nog op bewijs van
+  Stefan of van buiten het project, P3 op native controle van Duits en Frans en P4 is deels open.
 - **Sinds v2.0.0-rc.5: één GATT-verbinding voor hartslag en sync.** De Watch-log van een echte fenix 8 liet zien dat
   een sync een tweede Bluetooth-verbinding opende terwijl de live-hartslagverbinding actief bleef; het horloge sloot
   daarop zijn handles en de sync-handshake liep vast. Sync leent nu dezelfde geregistreerde verbinding en alle
@@ -583,7 +587,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v2.0.0-rc.3** ✅ | Reparatie | Een vastgelopen horlogeverbinding wordt door de sync verbroken en automatisch opnieuw opgebouwd; geen nieuwe functie | S |
 | **v2.0.0-rc.2** ✅ | Reparatie | Een beschadigde back-upkop met een lijst of object in plaats van tekst of getal wordt netjes geweigerd; geen nieuwe functie | S |
 | **v2.0.0-rc.1** ✅ | Bevriezen | De eerste release candidate voor 2.0: geen nieuwe functie, alleen versienummer en documentatie; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen | M |
-| **v2.0.0** | Twee punt nul | De zeven poorten van paragraaf 3 groen | XL |
+| **v2.0.0** ✅ | Eerste stabiele 2.0 | De som van alle eerdere releases plus de rc-reparaties; P6 groen, de overige poorten deels nog extern bewijs; de eigenaar vroeg om nu als stabiel uit te brengen | XL |
 
 **Waarom deze volgorde:** de eerste drie delen van het retro-pakket kwamen vóór de sleutelkluis omdat ze klein zijn,
 volledig in tests te controleren en niets aan je opgeslagen sleutels raken. De sleutelkluis (H3) verhuist je AI-,
@@ -758,6 +762,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v2.0.0 | Eerste stabiele 2.0: versienummer 2.0.0 (`versionCode` 170), de acceptatienota in `docs/releases/v2.0.0.md` en de bijgewerkte README/ROADMAP; geen codewijziging; stabiel en publiek; volledige acceptatie op fenix 8 (software 24.20, protocol 151), telefoon SM-G938B/DS met Android 17 en Oura-ring 4 Ceramic; P6 groen, de overige poorten deels nog extern bewijs |
 | v2.0.0-rc.5 | Reparatie: `LiveWatchRegistry` reserveert de enkele GATT-plek met identity-owned tokens, deelt dezelfde sessie met HR/sync-borrowers en stelt afsluiten uit tot de borrowers klaar zijn; alle BLE-operaties lopen via acquire/publish; `AndroidGarminBleLink.openHeartRate` publiceert een standalone HR-sessie; de Live-sessie bedient ook bestaande watch-acties; registry lifecycle tests en WatchClock-tests bijgewerkt; geen schemawijziging |
 | v2.0.0-rc.4 | Reparatie: `AndroidCalendarReader` laat een lege `SELF_ATTENDEE_STATUS` toe (`IS NULL` naast `!= DECLINED`), zodat afspraken zonder antwoord niet meer wegvallen; `GarminBleSession.switchMusic` wisselt de speler op een open verbinding, stopt de oude watcher en stuurt capabilities en de huidige track opnieuw; `LiveWatchRegistry.changeMusic`, `AndroidGarminBleLink.refreshMusic` en `WatchController.setGarminMusic` koppelen de schakelaar aan die verbinding; `GarminCalendar` leest `include_all_day` (veld 9) en filtert hele-dag-items; nieuwe tests in `GarminMusicTest` en `GarminCalendarTest`, `CalendarToWatchTest` bijgewerkt; geen schemawijziging |
 | v2.0.0-rc.3 | Reparatie: `GarminBleWatchSource.restartOnStall` verbreekt de gedeelde horlogeverbinding wanneer het uitlezen van de bestandslijst vastloopt (time-out of disconnect); `LiveWatchRegistry.Live.restart` en `AndroidGarminBleLink` koppelen de haak aan `onDisconnected`, waarna de bestaande herkansingslus van de meldingendienst de verbinding opnieuw opbouwt; drie nieuwe core-tests; geen schemawijziging |

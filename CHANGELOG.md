@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.0.0: de eerste stabiele release
+
+Dit is de eerste stabiele release van Cercis 2.0: de som van alles vanaf v0.1.0 tot en met v1.71.0 plus de reparaties uit rc.1 tot en met rc.5. De maker doorliep de volledige acceptatielijst op een echte Fenix 8 (software 24.20, protocol 151), een telefoon SM-G938B/DS met Android 17 en een Oura-ring 4 Ceramic; alles slaagde. De geautomatiseerde tests draaien in CI, niet op die hardware.
+
+[Release notes](docs/releases/v2.0.0.md)
+
 ## v2.0.0-rc.5: hartslag en sync delen één horlogeverbinding, nu op echte apparaten bevestigd
 
 Deze reparatiekandidaat laat live hartslag en sync één GATT-verbinding delen in plaats van twee. De maker doorliep de volledige acceptatielijst met de hand op echte apparaten — Fenix 8, Oura-ring en Android-telefoon — en alles slaagde, inclusief de gedeelde verbinding met live hartslag actief tijdens sync.
