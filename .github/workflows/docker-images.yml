@@ -32,6 +32,7 @@ jobs:
       ARCH: ${{ matrix.arch }}
     steps:
       - name: Check the tag
+        id: check
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -39,10 +40,16 @@ jobs:
             echo "Not a release tag: $TAG"
             exit 1
           fi
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          target="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)"
+          if [[ -z "$target" ]]; then
+            echo "Release $TAG has no target commit"
+            exit 1
+          fi
+          echo "target=$target" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          # Draft releases may not have a tag ref yet; build the commit recorded by the release.
+          ref: ${{ steps.check.outputs.target }}
       - name: Build the image
         run: |
           version="${TAG#v}"

@@ -52,12 +52,14 @@ def test_the_tag_is_checked_before_it_is_used_and_the_tagged_source_is_built():
     assert "${{ inputs" not in _script(job)
     checkouts = [s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/checkout@")]
     checkout = checkouts[0]
-    assert checkout["with"]["ref"] == "${{ env.TAG }}"
+    assert checkout["with"]["ref"] == "${{ steps.check.outputs.target }}"
     script = _script(job)
     first = job["steps"][0]["run"]
     # The tag must look like v1.2.3 before anything else happens.
     assert re.search(r'\[\[ ! "\$TAG" =~ \^v\[0-9\]', first)
     assert 'gh release view "$TAG"' in script, "only attach to a release that exists"
+    assert "--json targetCommitish --jq .targetCommitish" in script
+    assert 'echo "target=$target" >> "$GITHUB_OUTPUT"' in script
 
 
 def test_the_image_is_started_on_its_architecture_and_attached_with_a_checksum():
