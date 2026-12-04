@@ -3,8 +3,13 @@ package nl.tufein.openconnect
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -14,7 +19,11 @@ import nl.tufein.openconnect.core.ChartInsight
 import nl.tufein.openconnect.core.ChartMetric
 import nl.tufein.openconnect.core.InsightSource
 import nl.tufein.openconnect.ui.InsightCaption
+import nl.tufein.openconnect.ui.MetricTile
 import nl.tufein.openconnect.ui.OpenConnectTheme
+import nl.tufein.openconnect.ui.ScoreTile
+import nl.tufein.openconnect.ui.StatTile
+import nl.tufein.openconnect.ui.WhyFold
 import nl.tufein.openconnect.ui.whyTag
 import org.junit.Rule
 import org.junit.Test
@@ -22,6 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 
 /** v1.40.0 (F3): every chart reading can say why: the source, the limits next to your number, the days and the trend. */
@@ -41,12 +51,37 @@ class WhyScreenTest {
 
     private fun hasTag(tag: String) = rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
 
+    /** Any why-button, including one on a card, so a tile without one can be checked as a group. */
+    private val whyButtons = SemanticsMatcher("a why-button") { node ->
+        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("why-") == true
+    }
+
+    /** The same slot the screens pass to a tile: a folded [WhyFold] built from a real dated series. */
+    private fun explanation(metric: ChartMetric, values: List<Double>, cardKey: String? = null): @Composable () -> Unit {
+        val insight = insight(metric, values)
+        val content: @Composable () -> Unit = { WhyFold(insight, metric, InsightSource.GARMIN, cardKey) }
+        return content
+    }
+
+    private fun openTag(tag: String) {
+        rule.waitUntil(10_000) { hasTag(tag) }
+        rule.onNodeWithTag(tag).performClick()
+        rule.waitUntil(10_000) { hasTag(tag + "-open") }
+    }
+
     private fun open(metric: ChartMetric, source: InsightSource, values: List<Double>) {
         rule.setContent { OpenConnectTheme { Column(Modifier.verticalScroll(rememberScrollState())) { InsightCaption(insight(metric, values), metric, source = source) } } }
         rule.waitUntil(10_000) { has("Why does the app say this?") }
-        rule.onNodeWithTag(whyTag(metric)).performClick()
-        rule.waitUntil(10_000) { hasTag(whyTag(metric) + "-open") }
+        openTag(whyTag(metric))
     }
+
+    /** One chartless tile as it is wired on Home or Health: a metric, its card key and the tile that explains it. */
+    private data class ChartlessTile(
+        val metric: ChartMetric,
+        val cardKey: String?,
+        val values: List<Double>,
+        val content: @Composable (Modifier, @Composable () -> Unit) -> Unit,
+    )
 
     @Test
     fun restingHeartRateShowsTheLimitsNextToYourAverageTheDaysAndTheTrend() {
@@ -108,5 +143,73 @@ class WhyScreenTest {
             rule.onNodeWithTag(whyTag(metric)).performClick()
             rule.waitUntil(10_000) { hasTag(whyTag(metric) + "-open") && has("Where it comes from") && has("Worked out from 8 days") }
         }
+    }
+
+    /** v2.0.0 (F3): the chartless Home and Health tiles get the same explanation as the charts, keyed per card so a
+     * score ring and its chart can sit on one screen without sharing a tag. Also checks a tile with no metric stays quiet. */
+    @Test
+    fun chartlessTilesExplainThemselvesFromTheirOwnDatedSeries() {
+        val captionValues = List(8) { 72.0 + it }
+        val cases = listOf(
+            // Home's four health signals.
+            ChartlessTile(ChartMetric.RESTING_HR, "home-resting-hr", List(8) { 50.0 + it }) { m, e ->
+                MetricTile("Resting heart rate", "52", Color(0xFFFF8A4D), m, "bpm", explanation = e)
+            },
+            ChartlessTile(ChartMetric.BODY_BATTERY, "home-battery", List(8) { 60.0 + it }) { m, e ->
+                MetricTile("Body Battery", "67", Color(0xFF4DA8FF), m, explanation = e)
+            },
+            ChartlessTile(ChartMetric.STRESS, "home-stress", List(8) { 30.0 - it }) { m, e ->
+                MetricTile("Stress", "23", Color(0xFF2FC4F0), m, explanation = e)
+            },
+            ChartlessTile(ChartMetric.SLEEP, "home-sleep", List(8) { 7.0 + it / 10.0 }) { m, e ->
+                MetricTile("Sleep", "7h 30", Color(0xFFA58BFF), m, "h", explanation = e)
+            },
+            ChartlessTile(ChartMetric.STEPS, "home-avg-steps", List(8) { 8_000.0 + it * 100 }) { m, e ->
+                StatTile("Average steps", "8,350", m, color = Color(0xFF2FD18B), explanation = e)
+            },
+            // Health's score rings, each with its own dated series.
+            ChartlessTile(ChartMetric.READINESS, "health-score-readiness", List(8) { 70.0 + it }) { m, e ->
+                ScoreTile("Readiness", 77, Color(0xFF2FD18B), m, explanation = e)
+            },
+            ChartlessTile(ChartMetric.SLEEP_SCORE, "health-score-sleep", List(8) { 80.0 + it }) { m, e ->
+                ScoreTile("Sleep score", 87, Color(0xFFA58BFF), m, explanation = e)
+            },
+            ChartlessTile(ChartMetric.BODY_BATTERY, "health-score-battery", List(8) { 60.0 + it }) { m, e ->
+                ScoreTile("Body Battery", 67, Color(0xFF4DA8FF), m, explanation = e)
+            },
+            ChartlessTile(ChartMetric.STRESS, "health-score-stress", List(8) { 30.0 - it }) { m, e ->
+                ScoreTile("Stress", 23, Color(0xFF2FC4F0), m, explanation = e)
+            },
+            // The chart on Health keeps the old tag, next to the score ring for the same metric.
+            ChartlessTile(ChartMetric.READINESS, null, captionValues) { _, _ ->
+                InsightCaption(insight(ChartMetric.READINESS, captionValues), ChartMetric.READINESS)
+            },
+        )
+        rule.setContent {
+            OpenConnectTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    for (case in cases) {
+                        case.content(Modifier, explanation(case.metric, case.values, case.cardKey))
+                    }
+                }
+            }
+        }
+        for (case in cases) {
+            val tag = whyTag(case.metric, case.cardKey)
+            openTag(tag)
+            rule.waitUntil(10_000) { has("Where it comes from") && has("Worked out from 8 days") }
+            // Close it again, so the next card is not pushed further down than it needs to be.
+            rule.onNodeWithTag(tag).performClick()
+            rule.waitUntil(10_000) { !hasTag(tag + "-open") }
+        }
+    }
+
+    @Test
+    fun aNonMetricTileHasNoWhyButton() {
+        rule.setContent {
+            OpenConnectTheme { Column { StatTile("Distance", "12.4 km", unit = "km") } }
+        }
+        rule.waitUntil(10_000) { has("Distance") }
+        assertFalse(rule.onAllNodes(whyButtons).fetchSemanticsNodes().isNotEmpty(), "a distance card has no dated metric series")
     }
 }

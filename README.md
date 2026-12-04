@@ -15,10 +15,10 @@
   <img src="https://img.shields.io/badge/Android-9%2B-green" alt="Android 9 or newer">
 </p>
 
-**Latest public release: v2.0.0 (stable).** Stable 1.x releases and 2.0 are
+**Latest public release: v2.1.0 (stable).** Stable 1.x and 2.x releases are
 public; 2.0 release candidates stay drafts. Cercis is test-first: each 1.x
-release added one feature, and 2.0 is the sum of that work plus the repair
-candidates.
+release added one feature, 2.0 is the sum of that work plus the repair
+candidates, and 2.1 starts the post-2.0 deepening with explanations on cards.
 
 Cercis is the app in this repository; the repository itself keeps the historical
 name OpenConnect. The app has no account and no server of ours. It reads the data
@@ -39,8 +39,10 @@ English are complete, German and French are machine-drafted.
 ## What it does
 
 - **Today and insights** — readiness, sleep, HRV, Body Battery, stress, SpO2 and
-  blood pressure next to your activities. Year-over-year comparisons, look-back,
-  trophies, hi-scores and reports show what actually changed.
+  blood pressure next to your activities. “Why does the app say this?” opens the
+  source, calculation, threshold band, days and trend behind a metric.
+  Year-over-year comparisons, look-back, trophies, hi-scores and reports show
+  what actually changed.
 - **Activities** — maps, splits, heart-rate and power zones, running form,
   training effect, laps, pool swim and strength sets. Race predictions and a
   season plan sit on top of the same data.
@@ -185,7 +187,7 @@ notes from `docs/releases/`.
 
 ## Releases and changelog
 
-Stable 1.x and 2.0 releases are public; 2.0 release candidates stay drafts.
+Stable 1.x and 2.x releases are public; 2.0 release candidates stay drafts.
 Every release page is its own changelog entry, taken from
 `docs/releases/vX.Y.Z.md`; the full history is in [CHANGELOG.md](CHANGELOG.md).
 The release workflow refuses to publish without that note, so a release cannot
@@ -197,11 +199,13 @@ go out with an empty description.
 
 ## Plan
 
-The 1.x line adds one feature per release, test-first. The 2.0 line is frozen:
-no new features until the seven gates in the [roadmap](docs/ROADMAP.md) are
-green; only evidence and repairs go in. The remaining work needs real devices,
-real exports and owner accounts, not more code. After 2.0 the plan includes
-routes, the newer Garmin BLE sync, profiles, zones, weather and encrypted sync.
+The 1.x line added one feature per release, test-first. The 2.0 line froze new
+features until the seven gates in the [roadmap](docs/ROADMAP.md) were green;
+only evidence and repairs went in. The 2.x line now deepens what is already
+there, test-first; v2.1.0 adds explanations to metric cards without a chart.
+Some remaining work still needs real devices, real exports and owner accounts.
+Later ideas include the newer Garmin BLE sync, watch profiles, more weather
+choice and end-to-end encrypted sync between your own devices.
 
 ## License
 

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import nl.tufein.openconnect.R
 import nl.tufein.openconnect.core.ChartInsight
 import nl.tufein.openconnect.core.ChartMetric
+import nl.tufein.openconnect.core.InsightSource
 import java.time.LocalDate
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -51,6 +52,8 @@ fun HealthScreen(
     /** v1.41.0: a blood pressure reading was typed (systolic, diastolic, optional pulse), or one was removed. */
     onSaveBloodPressure: (Int, Int, Int?) -> Unit = { _, _, _ -> },
     onDeleteBloodPressure: (java.time.Instant) -> Unit = {},
+    /** Where the scores came from, for the why-explanations under them. */
+    source: InsightSource = InsightSource.GARMIN,
 ) {
     // One chart at a time: the scores stay on screen and a chip row picks the trend to draw.
     val trend = state.trend
@@ -110,6 +113,16 @@ fun HealthScreen(
         }
         val dates = trend.map { it.date }
         fun insightFor(metric: ChartMetric, values: List<Double?>) = ChartInsight.of(metric, dates.zip(values))
+        // The score rings are chartless, but each one is built with a dated series the app already has. No series, no why-button.
+        fun explanationFor(
+            metric: ChartMetric,
+            series: List<Pair<LocalDate, Double?>>,
+            cardKey: String,
+        ): @Composable (() -> Unit)? {
+            val insight = ChartInsight.of(metric, series) ?: return null
+            val explanation: @Composable () -> Unit = { WhyFold(insight, metric, source, cardKey) }
+            return explanation
+        }
         val labels = dates.map { Fmt.shortDate(it) }
         section("scores") {
             SectionTitle(stringResource(R.string.scores_title))
@@ -120,12 +133,28 @@ fun HealthScreen(
             val stress = trend.mapNotNull { it.avgStress }.lastOrNull()
             Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ScoreTile(stringResource(R.string.readiness_title), readiness, metrics.readiness, Modifier.weight(1f), onClick = { selected = ChartMetric.READINESS }, tag = "score-ring-readiness")
-                    ScoreTile(stringResource(R.string.score_sleep), sleepScore, metrics.sleep, Modifier.weight(1f), onClick = { selected = ChartMetric.SLEEP_SCORE }, tag = "score-ring-sleep")
+                    ScoreTile(
+                        stringResource(R.string.readiness_title), readiness, metrics.readiness, Modifier.weight(1f),
+                        onClick = { selected = ChartMetric.READINESS }, tag = "score-ring-readiness",
+                        explanation = explanationFor(ChartMetric.READINESS, state.readiness.map { it.first to it.second?.toDouble() }, "health-score-readiness"),
+                    )
+                    ScoreTile(
+                        stringResource(R.string.score_sleep), sleepScore, metrics.sleep, Modifier.weight(1f),
+                        onClick = { selected = ChartMetric.SLEEP_SCORE }, tag = "score-ring-sleep",
+                        explanation = explanationFor(ChartMetric.SLEEP_SCORE, state.sleepScores.map { it.first to it.second }, "health-score-sleep"),
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ScoreTile(stringResource(R.string.body_battery), battery, metrics.battery, Modifier.weight(1f), onClick = { selected = ChartMetric.BODY_BATTERY }, tag = "score-ring-battery")
-                    ScoreTile(stringResource(R.string.stress), stress, metrics.stress, Modifier.weight(1f), onClick = { selected = ChartMetric.STRESS }, tag = "score-ring-stress")
+                    ScoreTile(
+                        stringResource(R.string.body_battery), battery, metrics.battery, Modifier.weight(1f),
+                        onClick = { selected = ChartMetric.BODY_BATTERY }, tag = "score-ring-battery",
+                        explanation = explanationFor(ChartMetric.BODY_BATTERY, trend.map { it.date to it.bodyBatteryHigh?.toDouble() }, "health-score-battery"),
+                    )
+                    ScoreTile(
+                        stringResource(R.string.stress), stress, metrics.stress, Modifier.weight(1f),
+                        onClick = { selected = ChartMetric.STRESS }, tag = "score-ring-stress",
+                        explanation = explanationFor(ChartMetric.STRESS, trend.map { it.date to it.avgStress?.toDouble() }, "health-score-stress"),
+                    )
                 }
                 val hrv = nl.tufein.openconnect.core.HrvStatusCalculator.compute(state.dailies, LocalDate.now())
                 if (hrv != null) {

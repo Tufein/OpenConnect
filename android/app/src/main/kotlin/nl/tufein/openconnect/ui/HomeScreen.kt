@@ -1,8 +1,10 @@
 package nl.tufein.openconnect.ui
 
+import nl.tufein.openconnect.core.ChartInsight
 import nl.tufein.openconnect.core.ChartMetric
 import nl.tufein.openconnect.core.DayAge
 import nl.tufein.openconnect.core.DayFreshness
+import nl.tufein.openconnect.core.InsightSource
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,6 +69,7 @@ import nl.tufein.openconnect.watch.LiveUi
 import nl.tufein.openconnect.watch.bluetoothPermissions
 import nl.tufein.openconnect.watch.hasBluetoothPermissions
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -108,6 +111,8 @@ fun HomeScreen(
     onConnectLive: (BleSensor) -> Unit = {},
     onStopLive: () -> Unit = {},
     onSaveLive: () -> Unit = {},
+    /** Where today's numbers came from, for the why-explanations on the health tiles. */
+    source: InsightSource = InsightSource.GARMIN,
 ) {
     val editorial = LocalStyle.current == Style.EDITORIAL
     val badge = syncBadge(garmin).takeIf { useGarmin }
@@ -326,12 +331,52 @@ fun HomeScreen(
             }
 
             val last7 = overview.trend.takeLast(7)
+            // A chartless tile explains itself from the very days its reading was made of. Nothing is invented here: a
+            // metric with no dated series gets no why-button. The key keeps each tile's tag apart from the others.
+            fun why(
+                metric: ChartMetric,
+                series: List<Pair<LocalDate, Double?>>,
+                cardKey: String,
+            ): @Composable (() -> Unit)? {
+                val insight = ChartInsight.of(metric, series) ?: return null
+                val explanation: @Composable () -> Unit = { WhyFold(insight, metric, source, cardKey) }
+                return explanation
+            }
             // The four signals as tiles: today's value and a line of the last seven days.
             val signals = listOf<@Composable (Modifier) -> Unit>(
-                { MetricTile(stringResource(R.string.resting_hr), today?.restingHr?.takeIf { it > 0 }?.toString() ?: "–", metrics.heart, it, "bpm", last7.map { r -> r.restingHr?.toDouble() }, onClick = { onOpenHealth(ChartMetric.RESTING_HR) }, showSeries = false, tag = "metric-resting-hr") },
-                { MetricTile(stringResource(R.string.body_battery), today?.bodyBatteryHigh?.toString() ?: "–", metrics.battery, it, unit = today?.bodyBatteryHigh?.let { stringResource(R.string.unit_highest_of_day) }, series = last7.map { r -> r.bodyBatteryHigh?.toDouble() }, onClick = { onOpenHealth(ChartMetric.BODY_BATTERY) }, showSeries = false) },
-                { MetricTile(stringResource(R.string.stress), today?.avgStress?.toString() ?: "–", metrics.stress, it, series = last7.map { r -> r.avgStress?.toDouble() }, onClick = { onOpenHealth(ChartMetric.STRESS) }, showSeries = false) },
-                { MetricTile(stringResource(R.string.sleep), state.sleep?.takeIf { it.durationS > 0 }?.let { s -> Fmt.hours(s.durationS) } ?: "–", metrics.sleep, it, "h", last7.map { r -> r.sleepHours }, onClick = { onOpenHealth(ChartMetric.SLEEP) }, showSeries = false) },
+                {
+                    MetricTile(
+                        stringResource(R.string.resting_hr), today?.restingHr?.takeIf { it > 0 }?.toString() ?: "–",
+                        metrics.heart, it, "bpm", last7.map { r -> r.restingHr?.toDouble() },
+                        onClick = { onOpenHealth(ChartMetric.RESTING_HR) }, showSeries = false, tag = "metric-resting-hr",
+                        explanation = why(ChartMetric.RESTING_HR, last7.map { r -> r.date to r.restingHr?.toDouble() }, "home-resting-hr"),
+                    )
+                },
+                {
+                    MetricTile(
+                        stringResource(R.string.body_battery), today?.bodyBatteryHigh?.toString() ?: "–",
+                        metrics.battery, it, unit = today?.bodyBatteryHigh?.let { stringResource(R.string.unit_highest_of_day) },
+                        series = last7.map { r -> r.bodyBatteryHigh?.toDouble() },
+                        onClick = { onOpenHealth(ChartMetric.BODY_BATTERY) }, showSeries = false,
+                        explanation = why(ChartMetric.BODY_BATTERY, last7.map { r -> r.date to r.bodyBatteryHigh?.toDouble() }, "home-battery"),
+                    )
+                },
+                {
+                    MetricTile(
+                        stringResource(R.string.stress), today?.avgStress?.toString() ?: "–",
+                        metrics.stress, it, series = last7.map { r -> r.avgStress?.toDouble() },
+                        onClick = { onOpenHealth(ChartMetric.STRESS) }, showSeries = false,
+                        explanation = why(ChartMetric.STRESS, last7.map { r -> r.date to r.avgStress?.toDouble() }, "home-stress"),
+                    )
+                },
+                {
+                    MetricTile(
+                        stringResource(R.string.sleep), state.sleep?.takeIf { it.durationS > 0 }?.let { s -> Fmt.hours(s.durationS) } ?: "–",
+                        metrics.sleep, it, "h", last7.map { r -> r.sleepHours },
+                        onClick = { onOpenHealth(ChartMetric.SLEEP) }, showSeries = false,
+                        explanation = why(ChartMetric.SLEEP, last7.map { r -> r.date to r.sleepHours }, "home-sleep"),
+                    )
+                },
             )
             fun signalGrid() {
                 block("home-signal-0") { TileRow(signals[0], signals[1]) }
@@ -420,7 +465,14 @@ fun HomeScreen(
                 val change = overview.stepsChangePct
                 val week = overview.last7
                 TileRow(
-                    { StatTile(stringResource(R.string.avg_steps), week.avgSteps?.let { Fmt.thousands(Math.rint(it).toInt()) } ?: "–", it, color = metrics.steps, onClick = { onOpenHealth(ChartMetric.STEPS) }) },
+                    {
+                        StatTile(
+                            stringResource(R.string.avg_steps),
+                            week.avgSteps?.let { Fmt.thousands(Math.rint(it).toInt()) } ?: "–",
+                            it, color = metrics.steps, onClick = { onOpenHealth(ChartMetric.STEPS) },
+                            explanation = why(ChartMetric.STEPS, last7.map { r -> r.date to r.steps?.toDouble() }, "home-avg-steps"),
+                        )
+                    },
                     {
                         StatTile(
                             stringResource(R.string.steps_vs_previous),
