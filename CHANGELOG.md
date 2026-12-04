@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.1.0: uitleg op de kaarten zonder grafiek
+
+Sinds v1.40.0 klapt *Waarom zegt de app dit?* open onder elke grafiek. In v2.1.0 komt dezelfde uitleg ook naar de meetkaarten die geen grafiek hebben: op *Vandaag* bij rusthartslag, Body Battery, stress, slaap en gemiddelde stappen, en op *Gezondheid* bij paraatheid, slaapscore, Body Battery en stress. De uitleg geeft de bron, de berekening, de grenzen van het oordeel, de dagen erachter en wat de …
+
+[Release notes](docs/releases/v2.1.0.md)
+
 ## v2.0.0: de eerste stabiele release
 
 Dit is de eerste stabiele release van Cercis 2.0: de som van alles vanaf v0.1.0 tot en met v1.71.0 plus de reparaties uit rc.1 tot en met rc.5. De maker doorliep de volledige acceptatielijst op een echte Fenix 8 (software 24.20, protocol 151), een telefoon SM-G938B/DS met Android 17 en een Oura-ring 4 Ceramic; alles slaagde. De geautomatiseerde tests draaien in CI, niet op die hardware.

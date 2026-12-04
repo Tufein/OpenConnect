@@ -27,23 +27,28 @@ import nl.tufein.openconnect.core.WhyJudge
 import java.util.Locale
 import kotlin.math.roundToInt
 
-fun whyTag(metric: ChartMetric) = "why-${metric.name.lowercase()}"
+/** The tag of the why button. [cardKey] keeps two cards for the same metric from sharing one tag; it is empty by default
+ * so the reading under a chart keeps the tag it has always had. */
+fun whyTag(metric: ChartMetric, cardKey: String? = null): String =
+    "why-${metric.name.lowercase()}" + if (cardKey.isNullOrEmpty()) "" else "-$cardKey"
 
 /**
  * v1.40.0 (F3): "Why does the app say this?" under every chart's reading. Folded by default; open it shows where the
  * number comes from (a device, as it came in, or the app's own estimate), the limits behind the verdict next to your
  * own number, which days it was worked out from, and what the trend compares. Every line comes from the same
- * [ChartInsight] the reading above was made of, so the two cannot disagree.
+ * [ChartInsight] the reading above was made of, so the two cannot disagree. On a card instead of under a chart, pass a
+ * [cardKey] so a second card for the same metric gets its own tag.
  */
 @Composable
-fun WhyFold(insight: ChartInsight, metric: ChartMetric, source: InsightSource) {
-    var open by rememberSaveable(metric, source) { mutableStateOf(false) }
-    QuietButton(onClick = { open = !open }, modifier = Modifier.testTag(whyTag(metric))) {
+fun WhyFold(insight: ChartInsight, metric: ChartMetric, source: InsightSource, cardKey: String? = null) {
+    var open by rememberSaveable(metric, source, cardKey) { mutableStateOf(false) }
+    val tag = whyTag(metric, cardKey)
+    QuietButton(onClick = { open = !open }, testTag = tag) {
         Text(stringResource(if (open) R.string.why_hide else R.string.why_show), style = MaterialTheme.typography.labelLarge)
     }
     if (!open) return
     val locale = currentLocale()
-    Column(Modifier.fillMaxWidth().testTag(whyTag(metric) + "-open"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().testTag(tag + "-open"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (line in whyLines(insight, metric, source, locale)) {
             Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

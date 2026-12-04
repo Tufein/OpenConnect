@@ -165,8 +165,9 @@ abstract class AppTestBase {
         mainScrollable().performScrollToIndex(0)
     }
 
-    /** A chip in a fixed header has no scroll parent; click its semantics instead of trying to scroll to it. */
+    /** Click a chip, scrolling the main list first when it was pushed below the fold. */
     protected fun clickChip(text: String) {
+        if (!hasText(text, substring = false)) scrollToText(text)
         rule.onNodeWithText(text).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
     }
 

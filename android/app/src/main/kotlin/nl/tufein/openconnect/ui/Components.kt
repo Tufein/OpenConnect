@@ -186,7 +186,8 @@ fun FoldSection(
 /**
  * A score as a quiet ring: its name, an arc that fills to the score out of 100, and the number in the middle.
  * A null [value] leaves the ring empty and shows a dash. [tag] marks the ring for tests, while the number and label
- * stay ordinary text that TalkBack can read.
+ * stay ordinary text that TalkBack can read. An optional [explanation] sits at the foot of the card; without one the
+ * card looks exactly as it did before.
  */
 @Composable
 fun ScoreTile(
@@ -197,6 +198,7 @@ fun ScoreTile(
     detail: String? = null,
     onClick: (() -> Unit)? = null,
     tag: String? = null,
+    explanation: @Composable (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Panel(modifier.tappable(onClick), tint = color, padding = 14.dp, spacing = 4.dp) {
@@ -213,6 +215,7 @@ fun ScoreTile(
         if (detail != null) {
             Text(detail, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         }
+        explanation?.invoke()
     }
 }
 
@@ -378,7 +381,15 @@ fun ColorDot(color: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun StatTile(label: String, value: String, modifier: Modifier = Modifier, unit: String? = null, color: Color? = null, onClick: (() -> Unit)? = null) {
+fun StatTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    unit: String? = null,
+    color: Color? = null,
+    onClick: (() -> Unit)? = null,
+    explanation: @Composable (() -> Unit)? = null,
+) {
     val tint = color ?: MaterialTheme.colorScheme.onSurface
     Panel(modifier.tappable(onClick), tint = color, padding = 14.dp, spacing = 2.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -400,11 +411,12 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, unit: 
                 )
             }
         }
+        explanation?.invoke()
     }
 }
 
 /** A signal's tile: its colour, the latest value, and optionally the last days as a small line. On Home only the score
- * is shown; the lines live in the folded trends section. */
+ * is shown; the lines live in the folded trends section. [explanation] is an optional folded why-button at the foot. */
 @Composable
 fun MetricTile(
     label: String,
@@ -416,6 +428,7 @@ fun MetricTile(
     onClick: (() -> Unit)? = null,
     showSeries: Boolean = true,
     tag: String? = null,
+    explanation: @Composable (() -> Unit)? = null,
 ) {
     val tappable = modifier.heightIn(min = 48.dp).tappable(onClick).let { if (tag != null) it.testTag(tag) else it }
     Panel(tappable, tint = color, padding = 14.dp, spacing = 2.dp) {
@@ -437,6 +450,7 @@ fun MetricTile(
             }
         }
         if (showSeries) Sparkline(series, color, Modifier.fillMaxWidth().height(26.dp))
+        explanation?.invoke()
     }
 }
 
