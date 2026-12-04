@@ -86,33 +86,36 @@ The full walkthrough is in [docs/INSTALL.md](docs/INSTALL.md).
 
 More than 1,500 Android core tests and 395 Python tests run on every change,
 together with Android lint, both release builds and an emulator walk of the
-signed APK. That is not the same as every real device. This table says what was
-actually tried:
+signed APK. That is not the same as every real device. The automated tests run
+in CI and on the emulator, not on hardware; this table says what was actually
+tried by hand:
 
-In the v2.0.0-rc.3 acceptance round the maker used a real Fenix 8, an Oura ring
-and an Android phone. Installation and upgrade, BLE pairing and repeated sync,
-a workout/route to the watch, Oura, the key vault, password backup and restore,
-app lock/updater and Health Connect passed. Weather, find phone and find watch
-passed; agenda and music did not. The rc.4 Watch log later showed a sync opening
-a second Bluetooth connection while live heart rate was still using the first;
-the watch then closed its handles and the sync handshake timed out. A shared
-single-connection fix is in v2.0.0-rc.5 and still needs a real-watch retest.
-The automated tests run in CI, not on that hardware.
+In the v2.0.0-rc.5 acceptance round the maker manually checked the full list on
+real devices: a real Fenix 8, an Oura ring and an Android phone. Installation
+over v1.71.0 with data intact, BLE pairing and repeated sync (including the
+rc.3 stall recovery), weather, find phone, find watch, notifications, agenda
+and music, a workout/route to the watch, Oura re-consent with the newest heart
+rate, sleep and readiness plus a restart, keys surviving a restart, password
+backup and restore, app lock/updater, and Health Connect/widgets all passed.
+The rc.4 calendar fix (NULL attendee status) and immediate music switch were
+part of that round, and the rc.5 shared-GATT fix was retested with live heart
+rate active during sync and works well. Exact phone, firmware and Oura model
+were not recorded.
 
 | Area | What has been tried |
 | --- | --- |
 | Garmin account | One real account, once. Not every account, region or Garmin service tier. |
 | Garmin watch over USB | File import from a watch. Not every model or firmware. |
-| Garmin watch over Bluetooth | Pairing and repeated sync passed in the rc.3 Fenix 8 round. An rc.4 log later showed sync and live heart rate opening competing GATT links; the shared-link fix is in rc.5 and awaits real-device retest. |
-| Watch notifications, weather, find phone/watch | Weather, find phone and find watch passed on a real fenix 8 in the rc.3 round; notifications were not reported separately. |
-| Calendar on the watch | Failed in the rc.3 round; the NULL-attendee filter fix is in rc.4, real-watch retest pending. |
-| Music control | Failed in the rc.3 round; immediate switch support is in rc.4, real-watch retest pending. |
-| Live heart rate | Tested with a fake watch in the test suite; not separately reported on a real watch. |
-| Workouts and routes to the watch | Sent to a real fenix 8 and arrived in the rc.3 round. |
-| Health Connect | Passed on a real Android phone in the rc.3 round; also covered by a fake provider in the test suite. |
-| Oura | A real Oura ring in the rc.3 round: login/re-consent, newest heart rate, sleep, readiness and a restart. The fake-service tests remain. |
+| Garmin watch over Bluetooth | Pairing and repeated sync passed in the rc.3 Fenix 8 round. The rc.4 log later showed sync and live heart rate opening competing GATT links; the shared-link fix in rc.5 was retested on the real Fenix 8 with live heart rate active during sync and works well. |
+| Watch notifications, weather, find phone/watch | Weather, find phone, find watch and notifications passed on a real Fenix 8 in the rc.5 round. |
+| Calendar on the watch | Failed in the rc.3 round; the NULL-attendee filter fix in rc.4 passed on the real watch in the rc.5 round. |
+| Music control | Failed in the rc.3 round; the immediate-switch fix in rc.4 passed on the real watch in the rc.5 round. |
+| Live heart rate | Tested with a fake watch in the test suite; in the rc.5 round it stayed active during a real sync over the shared link and worked well. |
+| Workouts and routes to the watch | Sent to a real Fenix 8 and arrived in the rc.3 round; part of the full rc.5 acceptance list. |
+| Health Connect | Passed on a real Android phone in the rc.5 round, together with the widgets; also covered by a fake provider in the test suite. |
+| Oura | A real Oura ring in the rc.5 round: re-consent, newest heart rate, sleep, readiness and a restart. The fake-service tests remain. |
 | AI coach | No live calls to Claude or Gemini in the test suite. |
-| Updater, key vault, app lock | Passed on a real Android phone in the rc.3 round, together with the automated tests. |
+| Updater, key vault, app lock | Passed on a real Android phone in the rc.5 round; keys survived a restart. The automated tests remain separate. |
 | Pool swim and strength sets | Parsed from real files where available; not with a real watch on every firmware. |
 
 The honest details are in the release notes and in

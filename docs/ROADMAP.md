@@ -127,7 +127,8 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v2.0.0-rc.5: één GATT-verbinding voor hartslag en sync.** De Watch-log van een echte fenix 8 liet zien dat
   een sync een tweede Bluetooth-verbinding opende terwijl de live-hartslagverbinding actief bleef; het horloge sloot
   daarop zijn handles en de sync-handshake liep vast. Sync leent nu dezelfde geregistreerde verbinding en alle
-  horloge-openingen reserveren de enkele GATT-plek. De kandidaat is nog niet opnieuw op echt horloge getest.
+  horloge-openingen reserveren de enkele GATT-plek. De maker bevestigde de volledige acceptatielijst op echte
+  apparaten (fenix 8, Oura-ring en Android-telefoon), met live hartslag actief tijdens sync; dit onderdeel werkt goed.
 - **Sinds v2.0.0-rc.4: agenda en muziek op het horloge.** Agenda-afspraken zonder antwoord op de uitnodiging werden
   overgeslagen; de query laat een lege `SELF_ATTENDEE_STATUS` nu toe. De muziekschakelaar werkt meteen op een open
   verbinding in plaats van pas na opnieuw verbinden, en het horloge krijgt de nieuwe capabilities en track direct.
