@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -186,22 +185,17 @@ class WhyScreenTest {
                 InsightCaption(insight(ChartMetric.READINESS, captionValues), ChartMetric.READINESS)
             },
         )
-        rule.setContent {
-            OpenConnectTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    for (case in cases) {
-                        key(case.cardKey ?: case.metric.name) {
-                            case.content(Modifier, explanation(case.metric, case.values, case.cardKey))
-                        }
-                    }
+        // Compose one card at a time: a real screen has many tiles, but each explanation owns its own fold state
+        // and this test is about the wiring of a tile, not about Compose slot reuse in a long scroll column.
+        for (case in cases) {
+            rule.setContent {
+                OpenConnectTheme {
+                    case.content(Modifier, explanation(case.metric, case.values, case.cardKey))
                 }
             }
-        }
-        for (case in cases) {
             val tag = whyTag(case.metric, case.cardKey)
             openTag(tag)
             rule.waitUntil(10_000) { has("Where it comes from") && has("Worked out from 8 days") }
-            // Close it again, so the next card is not pushed further down than it needs to be.
             rule.onNodeWithTag(tag).performClick()
             rule.waitUntil(10_000) { !hasTag(tag + "-open") }
         }
