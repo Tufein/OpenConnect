@@ -15,11 +15,10 @@
   <img src="https://img.shields.io/badge/Android-9%2B-green" alt="Android 9 or newer">
 </p>
 
-**Latest public release: v1.71.0 (stable).** The `main` branch is the 2.0
-candidate. Cercis is in the 1.x line: one feature per release, test-first. The
-2.0 work is in progress; its release candidates stay out of the public release
-list until the seven gates in the [roadmap](docs/ROADMAP.md) are green. Only 1.x
-releases are published.
+**Latest public release: v2.0.0 (stable).** Stable 1.x releases and 2.0 are
+public; 2.0 release candidates stay drafts. Cercis is test-first: each 1.x
+release added one feature, and 2.0 is the sum of that work plus the repair
+candidates.
 
 Cercis is the app in this repository; the repository itself keeps the historical
 name OpenConnect. The app has no account and no server of ours. It reads the data
@@ -90,7 +89,7 @@ signed APK. That is not the same as every real device. The automated tests run
 in CI and on the emulator, not on hardware; this table says what was actually
 tried by hand:
 
-In the v2.0.0-rc.5 acceptance round the maker manually checked the full list on
+In the v2.0.0 acceptance round the maker manually checked the full list on
 real devices: a real Fenix 8, an Oura ring and an Android phone. Installation
 over v1.71.0 with data intact, BLE pairing and repeated sync (including the
 rc.3 stall recovery), weather, find phone, find watch, notifications, agenda
@@ -186,10 +185,11 @@ notes from `docs/releases/`.
 
 ## Releases and changelog
 
-Only 1.x releases are public while 2.0 is in progress. Every release page is its
-own changelog entry, taken from `docs/releases/vX.Y.Z.md`; the full history is in
-[CHANGELOG.md](CHANGELOG.md). The release workflow refuses to publish without
-that note, so a release cannot go out with an empty description.
+Stable 1.x and 2.0 releases are public; 2.0 release candidates stay drafts.
+Every release page is its own changelog entry, taken from
+`docs/releases/vX.Y.Z.md`; the full history is in [CHANGELOG.md](CHANGELOG.md).
+The release workflow refuses to publish without that note, so a release cannot
+go out with an empty description.
 
 - [Latest release](https://github.com/Tufein/OpenConnect/releases/latest)
 - [All releases](https://github.com/Tufein/OpenConnect/releases)
