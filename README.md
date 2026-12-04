@@ -99,8 +99,9 @@ rate, sleep and readiness plus a restart, keys surviving a restart, password
 backup and restore, app lock/updater, and Health Connect/widgets all passed.
 The rc.4 calendar fix (NULL attendee status) and immediate music switch were
 part of that round, and the rc.5 shared-GATT fix was retested with live heart
-rate active during sync and works well. Exact phone, firmware and Oura model
-were not recorded.
+rate active during sync and works well. The recorded devices are a phone
+SM-G938B/DS on Android 17, an Oura ring 4 Ceramic, and the Fenix 8 from the log
+(software 24.20, protocol 151).
 
 | Area | What has been tried |
 | --- | --- |
