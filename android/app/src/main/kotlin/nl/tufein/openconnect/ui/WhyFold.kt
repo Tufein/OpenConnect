@@ -43,7 +43,7 @@ fun whyTag(metric: ChartMetric, cardKey: String? = null): String =
 fun WhyFold(insight: ChartInsight, metric: ChartMetric, source: InsightSource, cardKey: String? = null) {
     var open by rememberSaveable(metric, source, cardKey) { mutableStateOf(false) }
     val tag = whyTag(metric, cardKey)
-    QuietButton(onClick = { open = !open }, modifier = Modifier.testTag(tag)) {
+    QuietButton(onClick = { open = !open }, testTag = tag) {
         Text(stringResource(if (open) R.string.why_hide else R.string.why_show), style = MaterialTheme.typography.labelLarge)
     }
     if (!open) return

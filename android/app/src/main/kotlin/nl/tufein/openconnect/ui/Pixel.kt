@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -156,6 +157,7 @@ private fun ButtonBase(
     fill: Color,
     textColor: Color,
     framed: Boolean,
+    testTag: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val retro = LocalStyle.current == Style.RETRO
@@ -191,6 +193,9 @@ private fun ButtonBase(
                 )
                 .clip(shape)
                 .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+                // The tag belongs on the clickable node, not the layout Box outside it: a test that clicks a tagged
+                // button must reach the same semantics node that carries the click action.
+                .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
                 // 48 dp is the smallest target a thumb reliably hits (the Android accessibility guideline).
                 .heightIn(min = 48.dp)
                 .padding(horizontal = if (framed) 18.dp else 10.dp, vertical = 6.dp),
@@ -206,23 +211,23 @@ private fun ButtonBase(
 
 /** The main action of a screen or card: the signal colour, ink text. */
 @Composable
-fun PrimaryButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+fun PrimaryButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, testTag: String? = null, content: @Composable RowScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
-    ButtonBase(onClick, modifier, enabled, colors.primary, colors.onPrimary, framed = true, content = content)
+    ButtonBase(onClick, modifier, enabled, colors.primary, colors.onPrimary, framed = true, testTag = testTag, content = content)
 }
 
 /** An action next to the main one: the surface colour with the same outline. */
 @Composable
-fun SecondaryButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+fun SecondaryButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, testTag: String? = null, content: @Composable RowScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
-    ButtonBase(onClick, modifier, enabled, colors.surface, colors.onSurface, framed = true, content = content)
+    ButtonBase(onClick, modifier, enabled, colors.surface, colors.onSurface, framed = true, testTag = testTag, content = content)
 }
 
 /** A quiet action with no frame, for things like "Cancel". */
 @Composable
-fun QuietButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+fun QuietButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, testTag: String? = null, content: @Composable RowScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
-    ButtonBase(onClick, modifier, enabled, Color.Transparent, colors.onBackground, framed = false, content = content)
+    ButtonBase(onClick, modifier, enabled, Color.Transparent, colors.onBackground, framed = false, testTag = testTag, content = content)
 }
 
 /** A square button for one icon, such as the back arrow. [content] is usually a [PixelIcon], which takes the content colour. */
