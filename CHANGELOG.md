@@ -2,9 +2,9 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
-## v2.0.0-rc.5: hartslag en sync delen één horlogeverbinding
+## v2.0.0-rc.5: hartslag en sync delen één horlogeverbinding, nu op echte apparaten bevestigd
 
-Deze reparatiekandidaat voorkomt dat Cercis tegelijk een GATT-verbinding voor live hartslag openhoudt en een tweede verbinding voor synchroniseren start. De Watch-log van een echte Fenix 8 liet zien dat dit de verbinding van het horloge ontregelde.
+Deze reparatiekandidaat laat live hartslag en sync één GATT-verbinding delen in plaats van twee. De maker doorliep de volledige acceptatielijst met de hand op echte apparaten — Fenix 8, Oura-ring en Android-telefoon — en alles slaagde, inclusief de gedeelde verbinding met live hartslag actief tijdens sync.
 
 [Release notes](docs/releases/v2.0.0-rc.5.md)
 
