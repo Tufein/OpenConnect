@@ -185,14 +185,20 @@ class WhyScreenTest {
                 InsightCaption(insight(ChartMetric.READINESS, captionValues), ChartMetric.READINESS)
             },
         )
-        // Compose one card at a time: a real screen has many tiles, but each explanation owns its own fold state
-        // and this test is about the wiring of a tile, not about Compose slot reuse in a long scroll column.
-        for (case in cases) {
-            rule.setContent {
-                OpenConnectTheme {
+        // One card in composition at a time, switched through state: this test checks each tile's explanation wiring,
+        // not how ten folded explanations behave together in a long scroll column.
+        val index = mutableStateOf(0)
+        rule.setContent {
+            val case = cases[index.value]
+            OpenConnectTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     case.content(Modifier, explanation(case.metric, case.values, case.cardKey))
                 }
             }
+        }
+        for (i in cases.indices) {
+            index.value = i
+            val case = cases[i]
             val tag = whyTag(case.metric, case.cardKey)
             openTag(tag)
             rule.waitUntil(10_000) { has("Where it comes from") && has("Worked out from 8 days") }
