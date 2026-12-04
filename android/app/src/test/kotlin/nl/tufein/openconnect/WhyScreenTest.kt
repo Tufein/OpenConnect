@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -189,7 +190,9 @@ class WhyScreenTest {
             OpenConnectTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     for (case in cases) {
-                        case.content(Modifier, explanation(case.metric, case.values, case.cardKey))
+                        key(case.cardKey ?: case.metric.name) {
+                            case.content(Modifier, explanation(case.metric, case.values, case.cardKey))
+                        }
                     }
                 }
             }
