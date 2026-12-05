@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "openconnect-android"
 
-include(":core", ":app")
+include(":core", ":app", ":baselineprofile")
