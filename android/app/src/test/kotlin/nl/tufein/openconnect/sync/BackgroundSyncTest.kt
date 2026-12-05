@@ -1,5 +1,6 @@
 package nl.tufein.openconnect.sync
 
+import android.Manifest
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Constraints
@@ -16,18 +17,25 @@ import nl.tufein.openconnect.data.SqliteRepository
 import nl.tufein.openconnect.garmin.FakeGarminHttp
 import nl.tufein.openconnect.garmin.FakeGarminSettings
 import nl.tufein.openconnect.watch.FakeBle
+import nl.tufein.openconnect.watch.FakeGarminBle
 import nl.tufein.openconnect.watch.FakeUsb
+import nl.tufein.openconnect.watch.GarminBleWatch
+import nl.tufein.openconnect.watch.InMemoryGarminBleOptions
 import nl.tufein.openconnect.watch.OpenedWatch
+import nl.tufein.openconnect.watch.SyncStatus
+import nl.tufein.openconnect.watch.WatchLinkException
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The Android side of syncing in the background: the job that is scheduled and the worker it runs. */
@@ -40,10 +48,14 @@ class BackgroundSyncTest {
     private val wanted = ArrayList<Boolean>()
     private lateinit var app: OpenConnectApp
 
+    /** The watch the background job remembers; its address is all the worker needs to connect. */
+    private val remembered = GarminBleWatch("AA:BB:CC:DD:EE:FF", "fenix 8", paired = true)
+
     @Before
     fun install() {
         app = ApplicationProvider.getApplicationContext()
         app.deleteDatabase("openconnect.db")
+        SettingsStore(app).garminWatch.save(null)
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
     }
 
@@ -107,9 +119,114 @@ class BackgroundSyncTest {
         assertEquals(false, wanted.last(), "and the job is cancelled until a new key is saved")
     }
 
+    // ------------------------------------------------------------------ the Bluetooth worker
+
+    private fun grantBluetooth() = shadowOf(app).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+
+    /**
+     * Wires the app for the Bluetooth worker. Only the remembered watch exists, so a scan cannot be how the worker finds it.
+     * The returned switches can be changed after the container was built, because the controller keeps that same object.
+     */
+    private fun bleContainerWith(ble: FakeGarminBle, background: Boolean = true): InMemoryGarminBleOptions {
+        val store = SettingsStore(app)
+        store.garminWatch.save(remembered)
+        val options = InMemoryGarminBleOptions(background = background)
+        app.containerOverride = AppContainer(
+            SqliteRepository(app),
+            store,
+            FakeUsb { error("no USB in this test") },
+            FakeBle(),
+            garminBle = ble,
+            bleOptions = options,
+        )
+        return options
+    }
+
+    private fun runBle(attempt: Int = 0) = runBlocking {
+        TestListenableWorkerBuilder<GarminBleSyncWorker>(app as Context).setRunAttemptCount(attempt).build().startWork().get()
+    }
+
+    private fun watchFiles() = nl.tufein.openconnect.core.watch.InMemoryWatchSource("fenix 8", emptyMap())
+
+    @Test
+    fun `the bluetooth worker syncs the remembered watch and never searches`() {
+        grantBluetooth()
+        var closed = 0
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { closed++ } }
+        bleContainerWith(ble)
+        assertEquals(ListenableWorker.Result.success(), runBle())
+        assertEquals(listOf(remembered), ble.opened, "the remembered address, and nothing else, was opened")
+        assertFalse(ble.searching, "the background job never scans")
+        assertEquals(1, closed)
+        assertFalse(app.container.watch.state.value.sync is SyncStatus.Running, "the card does not stay on Running")
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun `the worker connects to the remembered watch without a scan or location permission`() {
+        // API 28-30 requires location for a scan; opening a bonded address does not, so none is asked or needed here.
+        var closed = 0
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { closed++ } }
+        bleContainerWith(ble)
+        assertEquals(ListenableWorker.Result.success(), runBle())
+        assertEquals(listOf(remembered), ble.opened)
+        assertFalse(ble.searching)
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun `the worker does nothing, successfully, without the switch or a remembered watch`() {
+        grantBluetooth()
+        val ble = FakeGarminBle { _, _ -> error("must not open") }
+        val options = bleContainerWith(ble)
+        SettingsStore(app).garminWatch.save(null)
+        assertEquals(ListenableWorker.Result.success(), runBle(), "no watch remembered")
+        SettingsStore(app).garminWatch.save(remembered)
+        options.background = false
+        assertEquals(ListenableWorker.Result.success(), runBle(), "the switch is off")
+        assertTrue(ble.opened.isEmpty())
+    }
+
+    @Test
+    fun `without the bluetooth permission the worker does nothing`() {
+        shadowOf(app).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val ble = FakeGarminBle { _, _ -> error("must not open") }
+        bleContainerWith(ble)
+        assertEquals(ListenableWorker.Result.success(), runBle())
+        assertTrue(ble.opened.isEmpty())
+    }
+
+    @Test
+    fun `a watch out of range asks to be tried again`() {
+        grantBluetooth()
+        val ble = FakeGarminBle { _, _ -> throw WatchLinkException(WatchLinkException.Reason.NOT_FOUND, "not in range") }
+        bleContainerWith(ble)
+        assertEquals(ListenableWorker.Result.retry(), runBle(attempt = 0))
+    }
+
+    @Test
+    fun `after the backoff an out-of-range watch waits for the next scheduled run`() {
+        grantBluetooth()
+        val ble = FakeGarminBle { _, _ -> throw WatchLinkException(WatchLinkException.Reason.NOT_FOUND, "not in range") }
+        bleContainerWith(ble)
+        assertEquals(ListenableWorker.Result.success(), runBle(attempt = 2))
+    }
+
+    @Test
+    fun `a background run inside the automatic-sync cooldown does not connect again`() {
+        grantBluetooth()
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { } }
+        bleContainerWith(ble)
+        assertEquals(ListenableWorker.Result.success(), runBle())
+        assertEquals(ListenableWorker.Result.success(), runBle(), "the second run waits like the watch's own automatic sync")
+        assertEquals(1, ble.opened.size)
+    }
+
     // ------------------------------------------------------------------------------ the schedule
 
     private fun infos() = WorkManager.getInstance(app).getWorkInfosForUniqueWork(WorkManagerBackgroundSync.NAME).get()
+
+    private fun bleInfos() = WorkManager.getInstance(app).getWorkInfosForUniqueWork(WorkManagerBleBackgroundSync.NAME).get()
 
     @Test
     fun `turning it on schedules one periodic job that needs a connection, turning it off cancels it`() {
@@ -137,5 +254,25 @@ class BackgroundSyncTest {
         containerWith()
         app.container // creating the container starts the controller
         assertEquals(listOf(true), wanted, "there is a key and auto-sync is on")
+    }
+
+    @Test
+    fun `turning the bluetooth background on schedules one periodic job and turning it off cancels it`() {
+        val sync = WorkManagerBleBackgroundSync(app)
+        sync.set(true)
+        val first = bleInfos().single()
+        assertEquals(WorkInfo.State.ENQUEUED, first.state)
+        assertEquals(NetworkType.NOT_REQUIRED, first.constraints.requiredNetworkType, "Bluetooth needs no network")
+        assertTrue(first.constraints.requiresBatteryNotLow())
+        assertEquals(TimeUnit.HOURS.toMillis(WorkManagerBleBackgroundSync.INTERVAL_HOURS), first.periodicityInfo!!.repeatIntervalMillis)
+
+        sync.set(true) // again, for example at the next start of the app
+        assertEquals(listOf(first.id), bleInfos().map { it.id }, "the existing job is kept, not doubled or reset")
+
+        sync.set(false)
+        assertEquals(WorkInfo.State.CANCELLED, bleInfos().single().state)
+
+        sync.set(true)
+        assertTrue(bleInfos().any { it.state == WorkInfo.State.ENQUEUED })
     }
 }

@@ -1,8 +1,13 @@
 // OpenConnect, SPDX-License-Identifier: AGPL-3.0-or-later
 package nl.tufein.openconnect.watch
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import nl.tufein.openconnect.core.InMemoryRepository
 import nl.tufein.openconnect.core.watch.InMemoryWatchSource
 import java.time.ZoneId
@@ -31,11 +36,15 @@ class GarminBleControllerTest {
     private val bleWanted = ArrayList<Boolean>()
     private val options = InMemoryGarminBleOptions()
 
-    private fun controller(ble: GarminBleLink, memory: GarminWatchMemory = InMemoryGarminWatchMemory()) = WatchController(
+    private fun controller(
+        ble: GarminBleLink,
+        memory: GarminWatchMemory = InMemoryGarminWatchMemory(),
+        scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined),
+    ) = WatchController(
         repo = repo,
         usb = FakeUsb { throw AssertionError("no USB here") },
         ble = FakeBle(),
-        scope = CoroutineScope(Dispatchers.Unconfined),
+        scope = scope,
         io = Dispatchers.Unconfined,
         zone = { ZoneId.of("Europe/Amsterdam") },
         onDataChanged = { changed++ },
@@ -188,5 +197,99 @@ class GarminBleControllerTest {
         assertEquals(BleBackgroundOutcome.RETRY, background(controller(away, InMemoryGarminWatchMemory(fenix))))
         val refused = FakeGarminBle { _, _ -> throw WatchLinkException(WatchLinkException.Reason.NO_PERMISSION, "no permission") }
         assertEquals(BleBackgroundOutcome.FAILED, background(controller(refused, InMemoryGarminWatchMemory(fenix))))
+    }
+
+    // ------------------------------------------------------------------- one sync at a time
+
+    @Test
+    fun `a sync that is already running keeps a second one from starting`() {
+        val gate = CompletableDeferred<Unit>()
+        var opened = 0
+        val ble = FakeGarminBle { _, _ ->
+            opened++
+            gate.await()
+            OpenedWatch(watchSource()) { closed++ }
+        }
+        val c = controller(ble)
+        c.syncGarmin(fenix)
+        assertIs<SyncStatus.Running>(c.state.value.sync)
+        c.syncGarmin(fenix.copy(name = "another watch"))
+        assertEquals(1, opened, "the second tap did not reach the link")
+        gate.complete(Unit)
+        assertIs<SyncStatus.Done>(c.state.value.sync)
+    }
+
+    @Test
+    fun `a cancelled sync leaves the card idle and frees the next one`() {
+        val gate = CompletableDeferred<Unit>()
+        var opened = 0
+        val ble = FakeGarminBle { _, _ ->
+            opened++
+            if (opened == 1) gate.await()
+            OpenedWatch(watchSource()) { closed++ }
+        }
+        val memory = InMemoryGarminWatchMemory(fenix)
+        val scope = CoroutineScope(Job() + Dispatchers.Unconfined)
+        val c = controller(ble, memory, scope)
+        c.syncGarmin(fenix)
+        assertIs<SyncStatus.Running>(c.state.value.sync)
+        runBlocking { scope.coroutineContext[Job]!!.cancelAndJoin() }
+        assertEquals(SyncStatus.Idle, c.state.value.sync, "a stopped sync must not leave the card on Running")
+
+        // the claim was released too: a fresh controller can sync over the same link
+        val again = controller(ble, memory)
+        again.syncGarmin(fenix)
+        assertIs<SyncStatus.Done>(again.state.value.sync)
+        assertEquals(2, opened)
+    }
+
+    @Test
+    fun `a background sync does not cut in on a running sync`() {
+        options.background = true
+        val gate = CompletableDeferred<Unit>()
+        val ble = FakeGarminBle { _, _ ->
+            gate.await()
+            OpenedWatch(watchSource()) { closed++ }
+        }
+        val c = controller(ble, InMemoryGarminWatchMemory(fenix.copy(paired = true)))
+        c.syncGarmin(fenix)
+        assertIs<SyncStatus.Running>(c.state.value.sync)
+        assertEquals(BleBackgroundOutcome.SKIPPED, background(c))
+        gate.complete(Unit)
+        assertIs<SyncStatus.Done>(c.state.value.sync)
+    }
+
+    @Test
+    fun `a background sync waits out the automatic-sync cooldown after it just ran`() {
+        options.background = true
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchSource()) { closed++ } }
+        val c = controller(ble, InMemoryGarminWatchMemory(fenix.copy(paired = true)))
+        assertEquals(BleBackgroundOutcome.SYNCED, background(c))
+        assertEquals(BleBackgroundOutcome.SKIPPED, background(c))
+        assertEquals(1, ble.opened.size, "the second run waited instead of connecting again")
+    }
+
+    @Test
+    fun `a cancelled background sync leaves the card idle and frees the claim`() {
+        options.background = true
+        val gate = CompletableDeferred<Unit>()
+        var opened = 0
+        val ble = FakeGarminBle { _, _ ->
+            opened++
+            if (opened == 1) gate.await()
+            OpenedWatch(watchSource()) { closed++ }
+        }
+        val memory = InMemoryGarminWatchMemory(fenix.copy(paired = true))
+        val scope = CoroutineScope(Job() + Dispatchers.Unconfined)
+        val c = controller(ble, memory, scope)
+        val job = scope.launch { c.syncGarminInBackground() }
+        assertIs<SyncStatus.Running>(c.state.value.sync)
+        runBlocking { job.cancelAndJoin() }
+        assertEquals(SyncStatus.Idle, c.state.value.sync)
+        gate.complete(Unit)
+
+        val again = controller(ble, memory)
+        assertEquals(BleBackgroundOutcome.SYNCED, background(again), "the stopped job did not keep the claim")
+        assertEquals(2, opened)
     }
 }

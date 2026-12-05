@@ -351,13 +351,18 @@ class WatchController(
         onResult: (SyncStatus) -> Unit = {},
         open: suspend () -> OpenedWatch,
     ): Boolean {
-        if (_state.value.sync is SyncStatus.Running) return false
-        _state.update { it.copy(sync = SyncStatus.Running(name, 0, 0, ""), syncSource = source) }
+        if (!claimSync(name, source)) return false
         scope.launch(io) {
-            // Not inside update { }: that lambda is run again when another thread changed the state meanwhile.
-            val result = runSync(whenEmpty, open)
-            publish(source, result, refreshAfter)
-            onResult(result)
+            try {
+                // Not inside update { }: that lambda is run again when another thread changed the state meanwhile.
+                val result = runSync(whenEmpty, open)
+                publish(source, result, refreshAfter)
+                onResult(result)
+            } finally {
+                // A cancelled worker skips publish, so clear Running here or every later sync waits for ever.
+                if (_state.value.sync is SyncStatus.Running) _state.update { it.copy(sync = SyncStatus.Idle) }
+                releaseSync()
+            }
         }
         return true
     }
@@ -665,6 +670,9 @@ class WatchController(
     /** True while [sendFiles] holds the link (guarded by [lock]); a sync, a find-my-watch round and a second send wait for it. */
     private var sendingFiles = false
 
+    /** True while a sync holds the one slot (guarded by [lock]); checked and set together, so two starts cannot both win. */
+    private var syncClaimed = false
+
     /** v1.60.0: true while [listWatchApps] waits for the watch (guarded by [lock]). */
     private var askingApps = false
 
@@ -843,16 +851,45 @@ class WatchController(
     suspend fun syncGarminInBackground(): BleBackgroundOutcome {
         val watch = garminMemory.load()
         if (!garminOptions.background || watch == null) return BleBackgroundOutcome.SKIPPED
-        if (_state.value.sync is SyncStatus.Running || synchronized(lock) { sendingFiles || askingApps }) return BleBackgroundOutcome.SKIPPED
-        _state.update { it.copy(sync = SyncStatus.Running(watch.name, 0, 0, ""), syncSource = SyncSource.GARMIN_BLE) }
-        val result = withContext(io) { runSync(SyncFailure.NO_FILES) { garminBle.open(watch.copy(paired = true)) } }
-        publish(SyncSource.GARMIN_BLE, result, refreshAfter = false)
-        return when {
-            result is SyncStatus.Done -> BleBackgroundOutcome.SYNCED
-            result is SyncStatus.Failed && result.reason == SyncFailure.NOT_FOUND -> BleBackgroundOutcome.RETRY
-            result is SyncStatus.Failed && result.reason == SyncFailure.NO_FILES -> BleBackgroundOutcome.SYNCED // nothing new
-            else -> BleBackgroundOutcome.FAILED
+        // The remembered address only: no scan, and no location permission. Also keep the watch's own automatic sync
+        // (B21) and a find-my-watch round from fighting the background job for the link.
+        if (!claimSync(watch.name, SyncSource.GARMIN_BLE, respectAutoSync = true)) return BleBackgroundOutcome.SKIPPED
+        return try {
+            val result = withContext(io) { runSync(SyncFailure.NO_FILES) { garminBle.open(watch.copy(paired = true)) } }
+            publish(SyncSource.GARMIN_BLE, result, refreshAfter = false)
+            when {
+                result is SyncStatus.Done -> BleBackgroundOutcome.SYNCED
+                result is SyncStatus.Failed && result.reason == SyncFailure.NOT_FOUND -> BleBackgroundOutcome.RETRY
+                result is SyncStatus.Failed && result.reason == SyncFailure.NO_FILES -> BleBackgroundOutcome.SYNCED // nothing new
+                else -> BleBackgroundOutcome.FAILED
+            }
+        } finally {
+            // A stopped worker cancels inside runSync: reset the card before letting the claim go, or it stays Running.
+            if (_state.value.sync is SyncStatus.Running) _state.update { it.copy(sync = SyncStatus.Idle) }
+            releaseSync()
         }
+    }
+
+    /**
+     * Takes the one sync slot under [lock], so a check-then-set race cannot start two syncs. With [respectAutoSync] the
+     * background job also yields to the watch's own automatic sync (B21) and its cooldown, and counts as one itself.
+     * The state change stays a pure copy inside the lock: it calls nothing that could take the lock again.
+     */
+    private fun claimSync(name: String, source: SyncSource, respectAutoSync: Boolean = false): Boolean = synchronized(lock) {
+        if (syncClaimed || sendingFiles || askingApps || finding != null) return@synchronized false
+        if (respectAutoSync) {
+            if (autoSyncJob?.isActive == true) return@synchronized false
+            val at = now().toEpochMilli()
+            if (lastAutoSyncAt != 0L && at - lastAutoSyncAt < autoSyncTimings.cooldownMs) return@synchronized false
+            lastAutoSyncAt = at
+        }
+        syncClaimed = true
+        _state.update { it.copy(sync = SyncStatus.Running(name, 0, 0, ""), syncSource = source) }
+        true
+    }
+
+    private fun releaseSync() {
+        synchronized(lock) { syncClaimed = false }
     }
 
     /**

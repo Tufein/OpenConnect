@@ -99,7 +99,9 @@ class WorkManagerBleBackgroundSync(private val context: Context) : BackgroundSyn
 
 class GarminBleSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        // Without the Bluetooth permission (Android 12 and newer) there is nothing to try; the app asks for it when the watch is used.
+        // The worker only opens the remembered bonded address; it never scans, so it needs no location permission (not
+        // even on API 28-30, where a scan would). Without the Bluetooth permission (Android 12 and newer) there is
+        // nothing to try; the app asks for it when the watch is used.
         if (android.os.Build.VERSION.SDK_INT >= 31 &&
             androidx.core.content.ContextCompat.checkSelfPermission(applicationContext, android.Manifest.permission.BLUETOOTH_CONNECT) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED
