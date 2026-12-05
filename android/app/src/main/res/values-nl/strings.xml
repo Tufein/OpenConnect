@@ -1430,7 +1430,7 @@
     <string name="privacy_host_oura">Oura (cloud.ouraring.com, api.ouraring.com): inloggen en je dagen, als je een Oura Ring koppelt.</string>
     <string name="privacy_host_claude">Claude (api.anthropic.com): een korte samenvatting van je cijfers en activiteitsnamen, nooit je route, en wat je aan de coach typt, als je een Claude-sleutel toevoegt.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): hetzelfde, als je een Gemini-sleutel toevoegt.</string>
-    <string name="privacy_host_github">GitHub (api.github.com, github.com): de updater vraagt de nieuwste release op en haalt hem binnen. Er gaat niets over jou mee, maar GitHub ziet je netwerkadres, zoals elke website.</string>
+    <string name="privacy_host_github">GitHub (api.github.com, github.com, objects.githubusercontent.com): de updater vraagt de nieuwste release op en haalt hem binnen; GitHub verwijst de download door naar zijn assetservice, objects.githubusercontent.com. Er gaat niets over jou mee, maar GitHub ziet je netwerkadres, zoals elke website.</string>
     <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, en geocoding-api.open-meteo.com voor het zoeken van een plaats): alleen als het horloge om weer vraagt en de schakelaar aan staat, en alleen als je een plaats zoekt. Het weer opzoeken krijgt de plek die het horloge noemt, of die je koos, afgerond op ongeveer een kilometer, en niets anders. Het zoeken krijgt de naam die je typte en de taal van de app. Geen account, geen sleutel. Open-Meteo ziet je netwerkadres, zoals elke website.</string>
     <string name="about_privacy_statement">Lees de volledige privacyverklaring</string>
 
@@ -1621,6 +1621,8 @@
     <string name="privacy_section_needs">Nodig</string>
     <string name="privacy_section_technical">Technische details</string>
     <string name="privacy_to">Naar: %1$s</string>
+    <string name="privacy_to_own_server">Naar: je eigen server, %1$s</string>
+    <string name="privacy_weather_garmin_note">De weerservernamen van Garmin (api.gcs.garmin.com, api.gcs.garmin.cn, cache.dciwx.com) worden op deze telefoon beantwoord en nooit benaderd.</string>
     <string name="privacy_when_line">Wanneer: %1$s</string>
     <string name="privacy_no_sends">Er wordt niets verstuurd.</string>
     <string name="privacy_no_receives">Er komt niets terug.</string>

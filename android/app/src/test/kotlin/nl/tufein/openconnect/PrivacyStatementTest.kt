@@ -12,7 +12,20 @@ import kotlin.test.assertTrue
  * checks that the app text in all four languages and docs/PRIVACY.md name each address the app calls.
  */
 class PrivacyStatementTest {
-    private val sources = listOf("src/main/kotlin", "../core/src/main/kotlin", "src/main/res/values/strings.xml", "src/main/AndroidManifest.xml")
+    /** Main and the flavor sources (the GitHub build adds its manifest); a missing flavor folder is simply skipped. */
+    private val sources = listOf(
+        "src/main/kotlin", "../core/src/main/kotlin", "src/main/res/values/strings.xml", "src/main/AndroidManifest.xml",
+    ) + listOf("src/github", "src/store").filter { File(it).isDirectory }
+
+    /** The one file per network seam, for host constants that carry no scheme and so escape [hostsInTheCode]. */
+    private val seamFiles = listOf(
+        "../core/src/main/kotlin/nl/tufein/openconnect/core/garmin/GarminHttp.kt",
+        "../core/src/main/kotlin/nl/tufein/openconnect/core/homeserver/HomeServer.kt",
+        "../core/src/main/kotlin/nl/tufein/openconnect/core/oura/OuraApi.kt",
+        "../core/src/main/kotlin/nl/tufein/openconnect/core/reports/Providers.kt",
+        "../core/src/main/kotlin/nl/tufein/openconnect/core/updates/UpdateHttp.kt",
+        "../core/src/main/kotlin/nl/tufein/openconnect/core/weather/OpenMeteo.kt",
+    )
 
     private fun hostsInTheCode(): Set<String> {
         val pattern = Regex("""https?://([A-Za-z0-9][A-Za-z0-9.-]*[A-Za-z0-9])""")
@@ -50,6 +63,37 @@ class PrivacyStatementTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun schemeLessHostConstantsInTheSeamsAreKnown() {
+        val unknown = schemeLessHostsInSeams() - PrivacyStatement.allKnown
+        assertEquals(
+            emptySet(),
+            unknown,
+            "these scheme-less host constants are in a seam but not in PrivacyStatement (core/Privacy.kt): $unknown",
+        )
+    }
+
+    /**
+     * Hosts written without `https://` are invisible to [hostsInTheCode]. Only constants whose name says HOST, HOSTS,
+     * BASE or URL are read, and only their value when it looks like a host name, so field names and paths do not count.
+     */
+    private fun schemeLessHostsInSeams(): Set<String> {
+        val assignment = Regex(
+            """(?:const\s+val|val|private\s+val)\s+[A-Z_]*(?:HOST|HOSTS|BASE|BASE_URL|URL)[A-Z_]*\s*(?::\s*String)?\s*=\s*"([^"]+)"""",
+        )
+        val hostLike = Regex("""[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+""")
+        val found = LinkedHashSet<String>()
+        for (path in seamFiles) {
+            val file = File(path)
+            assertTrue(file.isFile, "no seam at $path")
+            for (match in assignment.findAll(file.readText())) {
+                val value = match.groupValues[1]
+                if ("://" !in value && hostLike.matches(value)) found += value.lowercase()
+            }
+        }
+        return found
     }
 
     @Test

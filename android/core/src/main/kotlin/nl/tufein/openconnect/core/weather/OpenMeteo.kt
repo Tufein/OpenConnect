@@ -27,11 +27,17 @@ fun interface WeatherHttp {
     fun get(url: String): ByteArray
 }
 
-/** Plain HTTPS GET with a size cap and short timeouts: a slow or hostile server cannot hold a watch's question for long. */
-class UrlConnectionWeatherHttp(private val maxBytes: Int = 512 * 1024) : WeatherHttp {
+/**
+ * Plain HTTPS GET with a size cap and short timeouts: a slow or hostile server cannot hold a watch's question for long.
+ * [openConnection] is a seam for tests: production uses the real [URL.openConnection].
+ */
+class UrlConnectionWeatherHttp(
+    private val maxBytes: Int = 512 * 1024,
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : WeatherHttp {
     override fun get(url: String): ByteArray {
         require(url.startsWith("https://")) { "Only HTTPS weather URLs are allowed" }
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = openConnection(URL(url))
         try {
             connection.requestMethod = "GET"
             connection.connectTimeout = 8_000

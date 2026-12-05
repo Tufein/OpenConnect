@@ -1431,7 +1431,7 @@
     <string name="privacy_host_oura">Oura (cloud.ouraring.com, api.ouraring.com) : la connexion et vos journées, lorsque vous connectez une bague Oura.</string>
     <string name="privacy_host_claude">Claude (api.anthropic.com) : un court résumé de vos chiffres et des noms d\'activités, jamais votre parcours, ainsi que ce que vous écrivez au coach, lorsque vous ajoutez une clé Claude.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com) : la même chose, lorsque vous ajoutez une clé Gemini.</string>
-    <string name="privacy_host_github">GitHub (api.github.com, github.com) : le module de mise à jour demande la dernière version et la télécharge. Il n\'envoie rien sur vous, mais GitHub voit votre adresse réseau, comme n\'importe quel site web.</string>
+    <string name="privacy_host_github">GitHub (api.github.com, github.com, objects.githubusercontent.com) : le module de mise à jour demande la dernière version et la télécharge ; GitHub redirige le téléchargement vers son service d\'assets, objects.githubusercontent.com. Il n\'envoie rien sur vous, mais GitHub voit votre adresse réseau, comme n\'importe quel site web.</string>
     <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, et geocoding-api.open-meteo.com pour la recherche d’un lieu) : seulement quand la montre demande la météo et que l’interrupteur est activé, et seulement quand vous cherchez un lieu. La recherche de météo reçoit le lieu indiqué par la montre, ou celui que vous avez choisi, arrondi à environ un kilomètre, et rien d’autre. La recherche d’un lieu reçoit le nom saisi et la langue de l’appli. Pas de compte, pas de clé. Open-Meteo voit votre adresse réseau, comme n’importe quel site web.</string>
     <string name="about_privacy_statement">Lire la déclaration de confidentialité complète</string>
 
@@ -1629,6 +1629,8 @@
     <string name="privacy_section_needs">Nécessaire</string>
     <string name="privacy_section_technical">Détails techniques</string>
     <string name="privacy_to">Vers : %1$s</string>
+    <string name="privacy_to_own_server">Vers : votre propre serveur, %1$s</string>
+    <string name="privacy_weather_garmin_note">Les noms des serveurs météo de Garmin (api.gcs.garmin.com, api.gcs.garmin.cn, cache.dciwx.com) sont traités sur ce téléphone et jamais contactés.</string>
     <string name="privacy_when_line">Quand : %1$s</string>
     <string name="privacy_no_sends">Rien n\'est envoyé.</string>
     <string name="privacy_no_receives">Rien ne revient.</string>

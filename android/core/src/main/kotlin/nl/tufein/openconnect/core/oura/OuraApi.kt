@@ -29,9 +29,16 @@ fun interface OuraHttp {
     fun send(method: String, url: String, headers: Map<String, String>, form: String?, timeoutMs: Int): OuraResponse
 }
 
-class UrlConnectionOuraHttp(private val maxBytes: Int = 20 * 1024 * 1024) : OuraHttp {
+/**
+ * Plain `HttpURLConnection` for Oura. [openConnection] is a seam for tests: production uses the real
+ * [URL.openConnection].
+ */
+class UrlConnectionOuraHttp(
+    private val maxBytes: Int = 20 * 1024 * 1024,
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : OuraHttp {
     override fun send(method: String, url: String, headers: Map<String, String>, form: String?, timeoutMs: Int): OuraResponse {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = openConnection(URL(url))
         try {
             connection.requestMethod = method
             connection.connectTimeout = timeoutMs

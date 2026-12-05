@@ -253,9 +253,12 @@ fun interface HttpTransport {
     fun post(url: String, headers: Map<String, String>, body: String, timeoutMs: Int): HttpResult
 }
 
-class UrlConnectionTransport : HttpTransport {
+/** [openConnection] is a seam for tests: production uses the real [URL.openConnection]. */
+class UrlConnectionTransport(
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : HttpTransport {
     override fun post(url: String, headers: Map<String, String>, body: String, timeoutMs: Int): HttpResult {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = openConnection(URL(url))
         try {
             connection.requestMethod = "POST"
             connection.connectTimeout = timeoutMs

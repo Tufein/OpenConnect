@@ -1430,7 +1430,7 @@
     <string name="privacy_host_oura">Oura (cloud.ouraring.com, api.ouraring.com): signing in and your days, when you connect an Oura Ring.</string>
     <string name="privacy_host_claude">Claude (api.anthropic.com): a short summary of your numbers and activity names, never your route, and what you type to the coach, when you add a Claude key.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): the same, when you add a Gemini key.</string>
-    <string name="privacy_host_github">GitHub (api.github.com, github.com): the updater asks for the newest release and downloads it. It sends nothing about you, but GitHub sees your network address, like any website does.</string>
+    <string name="privacy_host_github">GitHub (api.github.com, github.com, objects.githubusercontent.com): the updater asks for the newest release and downloads it; GitHub redirects the download to its asset service, objects.githubusercontent.com. It sends nothing about you, but GitHub sees your network address, like any website does.</string>
     <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, and geocoding-api.open-meteo.com for the search for a place): only when the watch asks for weather and the switch is on, and only when you search for a place. The weather lookup gets the place the watch names, or the one you chose, rounded to about a kilometre, and nothing else. The search gets the name you typed and the app language. No account, no key. Open-Meteo sees your network address, like any website does.</string>
     <string name="about_privacy_statement">Read the full privacy statement</string>
 
@@ -1621,6 +1621,8 @@
     <string name="privacy_section_needs">Needs</string>
     <string name="privacy_section_technical">Technical detail</string>
     <string name="privacy_to">To: %1$s</string>
+    <string name="privacy_to_own_server">To: your own server, %1$s</string>
+    <string name="privacy_weather_garmin_note">Garmin\'s weather server names (api.gcs.garmin.com, api.gcs.garmin.cn, cache.dciwx.com) are answered on this phone and never contacted.</string>
     <string name="privacy_when_line">When: %1$s</string>
     <string name="privacy_no_sends">Nothing is sent.</string>
     <string name="privacy_no_receives">Nothing comes back.</string>

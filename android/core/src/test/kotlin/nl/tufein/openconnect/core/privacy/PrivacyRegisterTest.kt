@@ -132,7 +132,7 @@ class PrivacyRegisterTest {
         assertEquals(listOf("cloud.ouraring.com", "api.ouraring.com"), PrivacyRegister.called.getValue("oura"))
         assertEquals(listOf("api.anthropic.com"), PrivacyRegister.called.getValue("claude"))
         assertEquals(listOf("generativelanguage.googleapis.com"), PrivacyRegister.called.getValue("gemini"))
-        assertEquals(listOf("api.github.com", "github.com"), PrivacyRegister.called.getValue("github"))
+        assertEquals(listOf("api.github.com", "github.com", "objects.githubusercontent.com"), PrivacyRegister.called.getValue("github"))
         assertEquals(listOf("api.open-meteo.com", "geocoding-api.open-meteo.com"), PrivacyRegister.called.getValue("weather"))
         assertEquals(PrivacyRegister.called.values.flatten().toSet(), PrivacyRegister.activeHosts)
         assertTrue(PrivacyRegister.hostsFor(PrivacyPlace.YOUR_WATCH).isEmpty())

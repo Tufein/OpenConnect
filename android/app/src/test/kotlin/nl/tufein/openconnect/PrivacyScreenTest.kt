@@ -3,6 +3,7 @@ package nl.tufein.openconnect
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import nl.tufein.openconnect.homeserver.HomeServerAction
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -66,6 +67,49 @@ class PrivacyScreenTest : AppTestBase() {
             rule.onAllNodes(subjectRow, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(hasText("What leaves your phone", substring = false), "the index is back, not the About screen")
+    }
+
+    @Test
+    fun theOwnServerDetailShowsTheAddressThePersonTyped() {
+        launchFresh(prepare = { app ->
+            // Configure the real controller state the screen reads, instead of relying on preference timing.
+            app.container.homeServer.act(HomeServerAction.Save("https://my-own-server.example", ""))
+        })
+        waitForText("Load demo data")
+        tab("Settings").performClick()
+        clickText("About and licences")
+        waitForText("About Cercis")
+        scrollToText("What leaves your phone")
+        clickText("What leaves your phone")
+        waitForText("What leaves your phone")
+
+        // The index is a lazy list: the home-server row is below the fold, so scroll to its tag before clicking it.
+        scrollToTag("privacy-subject-home-server")
+        clickTag("privacy-subject-home-server")
+        waitForText("Leaves your phone")
+        scrollToText("my-own-server.example", substring = true)
+        assertTrue(hasText("my-own-server.example", substring = true), "the detail names the address the person typed")
+    }
+
+    @Test
+    fun theWeatherDetailSaysGarminsServerNamesAreAnsweredHere() {
+        launchFresh()
+        waitForText("Load demo data")
+        tab("Settings").performClick()
+        clickText("About and licences")
+        waitForText("About Cercis")
+        scrollToText("What leaves your phone")
+        clickText("What leaves your phone")
+        waitForText("What leaves your phone")
+
+        // The index is a lazy list: scroll to the weather row's tag instead of assuming it is composed.
+        scrollToTag("privacy-subject-weather")
+        clickTag("privacy-subject-weather")
+        waitForText("Leaves your phone")
+        assertTrue(
+            hasText("api.gcs.garmin.com", substring = true),
+            "the weather detail says Garmin's server names are answered on the phone",
+        )
     }
 
     @Test

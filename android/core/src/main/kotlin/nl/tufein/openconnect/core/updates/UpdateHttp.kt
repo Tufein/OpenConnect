@@ -13,11 +13,21 @@ fun interface UpdateHttp {
 
 fun UpdateHttp.get(url: String): ByteArray = get(url) {}
 
-/** Plain HTTPS GET with a hard size cap: a broken or hostile server cannot fill the phone's storage. */
-class UrlConnectionUpdateHttp(private val maxBytes: Int = 60 * 1024 * 1024) : UpdateHttp {
+/**
+ * Plain HTTPS GET with a hard size cap: a broken or hostile server cannot fill the phone's storage.
+ *
+ * Redirects stay on: `github.com` answers a release-asset download with a redirect to GitHub's asset service
+ * (`https://objects.githubusercontent.com`), which is named in the privacy register and docs/PRIVACY.md. The request
+ * carries no account, token or health data, so following it to GitHub's own download service adds no subject.
+ * [openConnection] is a seam for tests: production uses the real [URL.openConnection].
+ */
+class UrlConnectionUpdateHttp(
+    private val maxBytes: Int = 60 * 1024 * 1024,
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : UpdateHttp {
     override fun get(url: String, onProgress: (bytesRead: Int) -> Unit): ByteArray {
         require(url.startsWith("https://")) { "Only HTTPS update URLs are allowed" }
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = openConnection(URL(url))
         try {
             connection.requestMethod = "GET"
             connection.connectTimeout = 20_000

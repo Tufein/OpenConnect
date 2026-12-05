@@ -1424,7 +1424,7 @@
     <string name="privacy_host_oura">Oura (cloud.ouraring.com, api.ouraring.com): die Anmeldung und deine Tage, wenn du einen Oura Ring verbindest.</string>
     <string name="privacy_host_claude">Claude (api.anthropic.com): eine kurze Zusammenfassung deiner Werte und Aktivitätsnamen, nie deine Route, und was du dem Coach schreibst, wenn du einen Claude-Schlüssel hinzufügst.</string>
     <string name="privacy_host_gemini">Gemini (generativelanguage.googleapis.com): dasselbe, wenn du einen Gemini-Schlüssel hinzufügst.</string>
-    <string name="privacy_host_github">GitHub (api.github.com, github.com): der Updater fragt die neueste Version ab und lädt sie herunter. Er sendet nichts über dich, aber GitHub sieht deine Netzwerkadresse, wie jede Website.</string>
+    <string name="privacy_host_github">GitHub (api.github.com, github.com, objects.githubusercontent.com): der Updater fragt die neueste Version ab und lädt sie herunter; GitHub leitet den Download an seinen Asset-Dienst objects.githubusercontent.com weiter. Er sendet nichts über dich, aber GitHub sieht deine Netzwerkadresse, wie jede Website.</string>
     <string name="privacy_host_weather">Open-Meteo (api.open-meteo.com, und geocoding-api.open-meteo.com für die Suche nach einem Ort): nur wenn die Uhr nach Wetter fragt und der Schalter an ist, und nur wenn du einen Ort suchst. Die Wetterabfrage bekommt den Ort, den die Uhr nennt oder den du gewählt hast, auf etwa einen Kilometer gerundet, und sonst nichts. Die Suche bekommt den getippten Namen und die Sprache der App. Kein Konto, kein Schlüssel. Open-Meteo sieht deine Netzwerkadresse, wie jede Website.</string>
     <string name="about_privacy_statement">Die vollständige Datenschutzerklärung lesen</string>
 
@@ -1621,6 +1621,8 @@
     <string name="privacy_section_needs">Nötig</string>
     <string name="privacy_section_technical">Technische Details</string>
     <string name="privacy_to">An: %1$s</string>
+    <string name="privacy_to_own_server">An: deinen eigenen Server, %1$s</string>
+    <string name="privacy_weather_garmin_note">Garmins Wetter-Servernamen (api.gcs.garmin.com, api.gcs.garmin.cn, cache.dciwx.com) werden auf diesem Telefon beantwortet und nie kontaktiert.</string>
     <string name="privacy_when_line">Wann: %1$s</string>
     <string name="privacy_no_sends">Es wird nichts gesendet.</string>
     <string name="privacy_no_receives">Es kommt nichts zurück.</string>
