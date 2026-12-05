@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v2.1.0, 2026-12-04)
+## 1. Waar we staan (v2.2.0, 2026-12-05)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -124,6 +124,14 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v2.2.0: netwerk, sync en opstart gecontroleerd.** De privacyverklaring
+  wordt nu tegen elke netwerkverbinding getest: elke host die de app opent moet in
+  het register staan, inclusief de updater-omleiding, en de eigen-server-kaart
+  toont het adres dat je zelf invulde (P4). Handmatige, horloge-verzoek- en
+  achtergrondsync delen één atomaire claim, met afkoelcheck en een nette reset als
+  een worker stopt (B3). De emulatorwandeling meet de koude start (beste van
+  drie, 20 s grens); een eigen opstartprofiel wordt in CI gegenereerd zodra de
+  *Baseline profile*-taak draait (A9, 🟡).
 - **Sinds v2.1.0: uitleg ook op kaarten zonder grafiek.** De uitleg *Waarom zegt
   de app dit?* uit v1.40.0 staat nu ook op de meetkaarten zonder grafiek op
   *Vandaag* (rusthartslag, Body Battery, stress, slaap en gemiddelde stappen) en
@@ -370,7 +378,7 @@ versie waarin het uitkwam.
 |---|-----|----------------------------|------|----------|
 | B1 | ✅ v1.13.13 Bluetooth-sync, horlogebatterij, meldingen en live hartslag bevestigd op een fenix 8 | Stefans melding van 2026-11-28 | — | — |
 | B2 | 🟡 v1.65.0 (deels) **Training Effect** (aeroob en anaeroob, velden 24 en 137 van de sessie), de belasting (168) en hoe zwaar het voelde en hoe je je voelde (192 en 193) uit de FIT van een activiteit, met Garmins woorden en een uitleg; **hersteltijd** en **Performance Condition** nog niet: die staan niet in de beschreven velden van het FIT-profiel | Eigen FIT-exports heen en terug, back-up, samenvoegen, schema 11 vanaf elke versie; later een echte fenix 8-FIT als vast bestand | L | ❓ één echte activiteit van Stefans fenix 8 (voor hersteltijd en Performance Condition) |
-| B3 | **Synchroniseren zonder de app te openen:** koppelen via Android's CompanionDeviceManager, zodat het horloge op de achtergrond synct als het in de buurt komt; WorkManager als terugval | Robolectric met een neplink; echt: een nacht op Stefans telefoon | L | proef van Stefan |
+| B3 | **Synchroniseren zonder de app te openen:** koppelen via Android's CompanionDeviceManager, zodat het horloge op de achtergrond synct als het in de buurt komt; WorkManager als terugval. Het bestaande WorkManager-pad is in v2.2.0 gehard (één atomaire syncclaim); CompanionDeviceManager volgt in v2.3.0 na de proef | Robolectric met een neplink; echt: een nacht op Stefans telefoon | L | proef van Stefan |
 | B4 | ✅ v1.42.0 (op de fenix 8 te bevestigen) **Agenda op het horloge:** het horloge vraagt nu al om afspraken en krijgt "geen afspraken"; met toestemming (standaard uit) krijgt het de echte afspraken van vandaag en morgen, met een regel in *Wat verlaat je telefoon* | Nepwatch stuurt de agendavraag; het antwoord bevat de afspraken | M | bevestiging op fenix 8 |
 | B5 | ✅ v1.33.0 (op de fenix 8 te bevestigen) **Zoek mijn telefoon** vanaf het horloge: de telefoon gaat over, ook op stil | Nepwatch stuurt het verzoek; de app start het geluid | S/M | protocol bevestigen op fenix 8 |
 | B6 | ✅ v1.45.0 (op de fenix 8 te bevestigen) **Muziekbediening** van de telefoon vanaf het horloge (afspelen, volgende, volume), en wat er speelt op het muziekscherm van het horloge | Nepwatch; Android MediaSession in Robolectric | M | bevestiging op fenix 8 |
@@ -594,6 +602,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v2.0.0-rc.3** ✅ | Reparatie | Een vastgelopen horlogeverbinding wordt door de sync verbroken en automatisch opnieuw opgebouwd; geen nieuwe functie | S |
 | **v2.0.0-rc.2** ✅ | Reparatie | Een beschadigde back-upkop met een lijst of object in plaats van tekst of getal wordt netjes geweigerd; geen nieuwe functie | S |
 | **v2.0.0-rc.1** ✅ | Bevriezen | De eerste release candidate voor 2.0: geen nieuwe functie, alleen versienummer en documentatie; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen | M |
+| **v2.2.0** ✅ | Verdieping | Privacyverklaring tegen elke netwerkverbinding gecontroleerd, één atomaire horlogesyncclaim en een opstartmeting in de emulatorwandeling; het opstartprofiel is deels (🟡) | M |
 | **v2.1.0** ✅ | Verdieping | Uitleg *Waarom zegt de app dit?* op de meetkaarten zonder grafiek op Vandaag en Gezondheid; geen schema- of protocolwijziging | M |
 | **v2.0.0** ✅ | Eerste stabiele 2.0 | De som van alle eerdere releases plus de rc-reparaties; P6 groen, de overige poorten deels nog extern bewijs; de eigenaar vroeg om nu als stabiel uit te brengen | XL |
 
@@ -770,6 +779,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v2.2.0 | Netwerk, sync en opstart: `NetworkUrlRegisterTest` controleert elke seam tegen `PrivacyRegister` (inclusief de updater-omleiding naar `objects.githubusercontent.com` en de ingestelde eigen-server-adres); de OWN_SERVER-detail toont het ingevulde adres; `WatchController.claimSync` geeft handmatige, achtergrond- en horloge-sync één atomaire claim met afkoelcheck en reset in `finally`; `emulator_smoke.py` meet de koude start (beste van drie, 20 s grens, `startup.txt`) en de `:baselineprofile`-module met `BaselineProfileRule` is aangelegd; geen schemawijziging |
 | v2.1.0 | Uitleg op kaarten: `whyTag` en `WhyFold` kregen een optionele kaartsleutel voor unieke tags, `ScoreTile`/`StatTile`/`MetricTile` een optionele `explanation`-slot; `HomeScreen` en `HealthScreen` voegen `WhyFold` toe met bestaande `ChartInsight.of`-reeksen en een standaard `InsightSource`; `WhyScreenTest` controleert negen grafiekloze tegels en een niet-meting; geen schemawijziging |
 | v2.0.0 | Eerste stabiele 2.0: versienummer 2.0.0 (`versionCode` 170), de acceptatienota in `docs/releases/v2.0.0.md` en de bijgewerkte README/ROADMAP; geen codewijziging; stabiel en publiek; volledige acceptatie op fenix 8 (software 24.20, protocol 151), telefoon SM-G938B/DS met Android 17 en Oura-ring 4 Ceramic; P6 groen, de overige poorten deels nog extern bewijs |
 | v2.0.0-rc.5 | Reparatie: `LiveWatchRegistry` reserveert de enkele GATT-plek met identity-owned tokens, deelt dezelfde sessie met HR/sync-borrowers en stelt afsluiten uit tot de borrowers klaar zijn; alle BLE-operaties lopen via acquire/publish; `AndroidGarminBleLink.openHeartRate` publiceert een standalone HR-sessie; de Live-sessie bedient ook bestaande watch-acties; registry lifecycle tests en WatchClock-tests bijgewerkt; geen schemawijziging |

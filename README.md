@@ -15,10 +15,11 @@
   <img src="https://img.shields.io/badge/Android-9%2B-green" alt="Android 9 or newer">
 </p>
 
-**Latest public release: v2.1.0 (stable).** Stable 1.x and 2.x releases are
-public; 2.0 release candidates stay drafts. Cercis is test-first: each 1.x
+**Latest public release: v2.2.0 (stable).** Stable 1.x and 2.x releases are
+public; 2.x release candidates stay drafts. Cercis is test-first: each 1.x
 release added one feature, 2.0 is the sum of that work plus the repair
-candidates, and 2.1 starts the post-2.0 deepening with explanations on cards.
+candidates, and 2.x deepens the basics: v2.1 added explanations on cards,
+v2.2 checks the network statement, watch syncs and startup.
 
 Cercis is the app in this repository; the repository itself keeps the historical
 name OpenConnect. The app has no account and no server of ours. It reads the data
