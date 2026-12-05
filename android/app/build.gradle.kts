@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("androidx.baselineprofile")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -114,6 +115,10 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    // v2.2.0 (A9): the app-owned baseline profile. profileinstaller installs the profile for apps that do not come
+    // through Play (the GitHub channel); it was already transitive, now it is named so its removal fails the build here.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    baselineProfile(project(":baselineprofile"))
 
     val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     implementation(composeBom)

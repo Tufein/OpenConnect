@@ -9,9 +9,11 @@ What it does, on a real Android (an emulator in CI), not on the JVM:
   2. loads the demo data and opens Home, Activities, Health, Insights, Settings and the About screen,
   3. saves a fake AI key (this goes through the real Android Keystore and EncryptedSharedPreferences),
   4. stops the app, starts it again and checks the key is still saved (read back from the Keystore),
-  5. fails if the app's process died or the crash log mentions the app at any point.
-Screenshots of every step, the app's log and the whole device log (logcat.txt, streamed while the walk runs) are
-written to OUT_DIR. Only the Python standard library and adb are needed.
+  5. measures the cold start (`am start -W` TotalTime, best of a few starts) and fails over the budget in
+     docs/PERFORMANCE.md,
+  6. fails if the app's process died or the crash log mentions the app at any point.
+Screenshots of every step, the app's log, the measured starts (`startup.txt`) and the whole device log (logcat.txt,
+streamed while the walk runs) are written to OUT_DIR. Only the Python standard library and adb are needed.
 """
 
 import os
@@ -42,6 +44,15 @@ class DeviceLost(Smoke):
 
 
 EXIT_EMULATOR_LOST = 3
+
+# The cold-start budget for the emulator walk, in milliseconds. `am start -W` reports TotalTime: from the moment
+# Android accepts the start until MainActivity's first frame is drawn, with the app's process not running. The CI
+# runners draw with a software GPU and are slow and noisy (the same APK can take twice as long from one run to the
+# next), so this is a loose ceiling that catches a start that became seconds slower, not a promise for a phone. The
+# walk starts the app STARTUP_RUNS times and judges the fastest TotalTime. docs/PERFORMANCE.md states the same
+# number and tests/unit/test_startup_budget.py keeps the two together.
+STARTUP_BUDGET_MS = 20_000
+STARTUP_RUNS = 3
 
 
 def adb(*args, timeout=90, check=True):
@@ -312,7 +323,7 @@ class Run:
             self.back()
 
     def start(self):
-        adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+        return adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
 
     def log_tail(self):
         pid = adb("shell", "pidof", PKG, check=False).strip().split(" ")[0]
@@ -320,6 +331,69 @@ class Run:
         mine = [line for line in log.splitlines() if (pid and f" {pid} " in line) or PKG in line]
         with open(os.path.join(self.out, "app-log.txt"), "w") as f:
             f.write("\n".join(mine[-1500:]))
+
+
+def parse_start(output):
+    """The (TotalTime, WaitTime) in milliseconds from `am start -W`, or None when it did not report a TotalTime.
+
+    The output has a line such as `TotalTime: 1234` and usually `WaitTime: 1290`; WaitTime is allowed to be missing."""
+    total = re.search(r"^TotalTime:\s*(\d+)\s*$", output, re.MULTILINE)
+    if total is None:
+        return None
+    wait = re.search(r"^WaitTime:\s*(\d+)\s*$", output, re.MULTILINE)
+    return int(total.group(1)), int(wait.group(1)) if wait else None
+
+
+def best_start(readings):
+    """The fastest of the measured starts: a slow moment of a shared runner must not fail a release, while a real
+    regression slows every start."""
+    return min(readings, key=lambda reading: reading[0])
+
+
+def measure_start(run, runs=STARTUP_RUNS):
+    """Starts the app from a stopped process [runs] times and returns the readings that could be parsed."""
+    readings = []
+    for attempt in range(1, runs + 1):
+        adb("shell", "am", "force-stop", PKG, check=False)
+        time.sleep(1)
+        reading = parse_start(run.start())
+        if reading is None or reading[0] <= 0:
+            # A zero means the activity was already in front (the force-stop was lost), not a cold start.
+            print(f"Start {attempt}: no usable TotalTime in the output")
+            continue
+        waited = f"{reading[1]} ms" if reading[1] is not None else "not reported"
+        print(f"Start {attempt}: TotalTime {reading[0]} ms, WaitTime {waited}")
+        readings.append(reading)
+    return readings
+
+
+def startup_report(readings, budget):
+    """The lines written to startup.txt: every measured start, the one judged and the budget."""
+    lines = [
+        f"Cold start of {PKG} on the emulator (`am start -W`), budget {budget} ms TotalTime.",
+        f"The fastest of {len(readings)} starts is judged; a slow moment of a shared runner must not fail a release.",
+    ]
+    for attempt, (total, wait) in enumerate(readings, 1):
+        waited = f"{wait} ms" if wait is not None else "not reported"
+        lines.append(f"  start {attempt}: TotalTime {total} ms, WaitTime {waited}")
+    fastest = best_start(readings)
+    verdict = "within budget" if fastest[0] <= budget else "OVER BUDGET"
+    lines.append(f"Judged: TotalTime {fastest[0]} ms of {budget} ms ({verdict}).")
+    return lines
+
+
+def check_startup(run, out):
+    """Measures the cold start, writes startup.txt to the artifact directory and fails over the budget."""
+    readings = measure_start(run)
+    if not readings:
+        raise Smoke("no start reported a TotalTime (`am start -W` did not print one)")
+    lines = startup_report(readings, STARTUP_BUDGET_MS)
+    with open(os.path.join(out, "startup.txt"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    fastest = best_start(readings)
+    if fastest[0] > STARTUP_BUDGET_MS:
+        raise Smoke(f"the cold start took {fastest[0]} ms, over the budget of {STARTUP_BUDGET_MS} ms")
 
 
 def save_fake_key(run, attempts=3):
@@ -364,7 +438,9 @@ def main(apk, out):
         time.sleep(2)
         adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS", check=False)
 
-        run.start()
+        # Measure the cold start before the walk, so startup.txt is in the artifact even when a later screen fails:
+        # the app is stopped and started a few times and the fastest TotalTime is judged against the budget.
+        check_startup(run, out)
         first = run.wait(*WELCOME, "Load demo data", timeout=150)
         run.shot("first-screen")
         if first.text in WELCOME:
