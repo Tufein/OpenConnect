@@ -1,9 +1,9 @@
 package nl.tufein.openconnect
 
-import android.content.Context
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import nl.tufein.openconnect.homeserver.HomeServerAction
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -72,9 +72,8 @@ class PrivacyScreenTest : AppTestBase() {
     @Test
     fun theOwnServerDetailShowsTheAddressThePersonTyped() {
         launchFresh(prepare = { app ->
-            app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
-                .putString("home_server_address", "https://my-own-server.example")
-                .commit()
+            // Configure the real controller state the screen reads, instead of relying on preference timing.
+            app.container.homeServer.act(HomeServerAction.Save("https://my-own-server.example", ""))
         })
         waitForText("Load demo data")
         tab("Settings").performClick()
@@ -84,10 +83,8 @@ class PrivacyScreenTest : AppTestBase() {
         clickText("What leaves your phone")
         waitForText("What leaves your phone")
 
-        rule.waitUntil(15_000) {
-            rule.onAllNodes(hasTestTag("privacy-subject-home-server")).fetchSemanticsNodes().isNotEmpty()
-        }
-        scrollToText("Your own server")
+        // The index is a lazy list: the home-server row is below the fold, so scroll to its tag before clicking it.
+        scrollToTag("privacy-subject-home-server")
         clickTag("privacy-subject-home-server")
         waitForText("Leaves your phone")
         scrollToText("my-own-server.example", substring = true)
@@ -105,10 +102,8 @@ class PrivacyScreenTest : AppTestBase() {
         clickText("What leaves your phone")
         waitForText("What leaves your phone")
 
-        rule.waitUntil(15_000) {
-            rule.onAllNodes(hasTestTag("privacy-subject-weather")).fetchSemanticsNodes().isNotEmpty()
-        }
-        scrollToText("Weather on the watch")
+        // The index is a lazy list: scroll to the weather row's tag instead of assuming it is composed.
+        scrollToTag("privacy-subject-weather")
         clickTag("privacy-subject-weather")
         waitForText("Leaves your phone")
         assertTrue(
