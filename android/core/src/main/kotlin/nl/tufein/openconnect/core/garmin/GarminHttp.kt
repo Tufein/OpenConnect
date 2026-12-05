@@ -16,10 +16,16 @@ fun interface GarminHttp {
     fun send(method: String, url: String, headers: Map<String, String>, timeoutMs: Int): GarminResponse
 }
 
-/** Plain `HttpURLConnection`, no body in either direction of a request, and a cap on how much it reads back. */
-class UrlConnectionGarminHttp(private val maxBytes: Int = 30 * 1024 * 1024) : GarminHttp {
+/**
+ * Plain `HttpURLConnection`, no body in either direction of a request, and a cap on how much it reads back.
+ * [openConnection] is a seam for tests: production uses the real [URL.openConnection].
+ */
+class UrlConnectionGarminHttp(
+    private val maxBytes: Int = 30 * 1024 * 1024,
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : GarminHttp {
     override fun send(method: String, url: String, headers: Map<String, String>, timeoutMs: Int): GarminResponse {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = openConnection(URL(url))
         try {
             connection.requestMethod = method
             connection.connectTimeout = timeoutMs

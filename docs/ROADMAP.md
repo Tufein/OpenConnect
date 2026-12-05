@@ -327,7 +327,7 @@ De richting, nog zonder belofte:
 | **P1 Geschiedenis** | 🧪 | Elke bron die de app noemt importeert zonder verlies, een tweede import verdubbelt niets, alles komt terug uit een back-up, en de archief-import is met minstens één echte Garmin- of Strava-export bevestigd | E, K |
 | **P2 Echt** | 🧪 | Elke bron is op echte hardware of tegen de echte dienst geprobeerd en gedateerd, of draagt in de app het label *Experimenteel* | B, D, F |
 | **P3 Talen** | 🧪 | Nederlands, Engels, Duits en Frans volledig; de taaltest faalt op een ontbrekende regel; Duits en Frans native nagekeken | I |
-| **P4 Uitleg** | 🧪 | Elke tegel noemt zijn bron en berekening; *Wat verlaat je telefoon* klopt met de code en met een netwerktest | F, H |
+| **P4 Uitleg** | 🧪 | Elke meettegel met een datumreeks noemt zijn bron en berekening; tegels zonder `ChartMetric`-reeks blijven bewust zonder uitleg (zie F3); *Wat verlaat je telefoon* klopt met de code en met een netwerktest | F, H |
 | **P5 Bereik** | 🧪 | De app werkt zonder server, netwerk en updater; een winkelversie en de GitHub-versie botsen niet; minstens één winkelinstallatie of een reproduceerbare F-Droid-build | I |
 | **P6 Fundament** | ✅ v2.0.0-rc.3 | Nul compilerwaarschuwingen in eigen code als CI-poort, geen afgeschreven beveiligings-API's, fuzz-tests over elke lezer, drie CI-runs op rij groen zonder opnieuw starten, APK binnen budget | A, H |
 | **P7 Sleutel** | ❓ | De ondertekeningssleutel in GitHub-secrets met een offline kopie, de conceptrelease weg, privé melden van kwetsbaarheden aan | H |

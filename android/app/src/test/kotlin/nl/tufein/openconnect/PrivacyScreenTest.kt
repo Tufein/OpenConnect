@@ -1,5 +1,6 @@
 package nl.tufein.openconnect
 
+import android.content.Context
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -66,6 +67,54 @@ class PrivacyScreenTest : AppTestBase() {
             rule.onAllNodes(subjectRow, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(hasText("What leaves your phone", substring = false), "the index is back, not the About screen")
+    }
+
+    @Test
+    fun theOwnServerDetailShowsTheAddressThePersonTyped() {
+        launchFresh(prepare = { app ->
+            app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+                .putString("home_server_address", "https://my-own-server.example")
+                .commit()
+        })
+        waitForText("Load demo data")
+        tab("Settings").performClick()
+        clickText("About and licences")
+        waitForText("About Cercis")
+        scrollToText("What leaves your phone")
+        clickText("What leaves your phone")
+        waitForText("What leaves your phone")
+
+        rule.waitUntil(15_000) {
+            rule.onAllNodes(hasTestTag("privacy-subject-home-server")).fetchSemanticsNodes().isNotEmpty()
+        }
+        scrollToText("Your own server")
+        clickTag("privacy-subject-home-server")
+        waitForText("Leaves your phone")
+        scrollToText("my-own-server.example", substring = true)
+        assertTrue(hasText("my-own-server.example", substring = true), "the detail names the address the person typed")
+    }
+
+    @Test
+    fun theWeatherDetailSaysGarminsServerNamesAreAnsweredHere() {
+        launchFresh()
+        waitForText("Load demo data")
+        tab("Settings").performClick()
+        clickText("About and licences")
+        waitForText("About Cercis")
+        scrollToText("What leaves your phone")
+        clickText("What leaves your phone")
+        waitForText("What leaves your phone")
+
+        rule.waitUntil(15_000) {
+            rule.onAllNodes(hasTestTag("privacy-subject-weather")).fetchSemanticsNodes().isNotEmpty()
+        }
+        scrollToText("Weather on the watch")
+        clickTag("privacy-subject-weather")
+        waitForText("Leaves your phone")
+        assertTrue(
+            hasText("api.gcs.garmin.com", substring = true),
+            "the weather detail says Garmin's server names are answered on the phone",
+        )
     }
 
     @Test

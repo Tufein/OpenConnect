@@ -73,11 +73,16 @@ fun interface HomeServerHttp {
     fun post(url: String, token: String, gzipJson: ByteArray): HomeServerReply
 }
 
-/** HTTPS POST with the token as a bearer header. A redirect is reported, never followed: it could lead to plain HTTP. */
-class UrlConnectionHomeServerHttp : HomeServerHttp {
+/**
+ * HTTPS POST with the token as a bearer header. A redirect is reported, never followed: it could lead to plain HTTP.
+ * [openConnection] is a seam for tests: production uses the real [URL.openConnection].
+ */
+class UrlConnectionHomeServerHttp(
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : HomeServerHttp {
     override fun post(url: String, token: String, gzipJson: ByteArray): HomeServerReply {
         require(url.startsWith("https://")) { "Only HTTPS addresses are allowed" }
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = openConnection(URL(url))
         try {
             connection.requestMethod = "POST"
             connection.connectTimeout = 20_000

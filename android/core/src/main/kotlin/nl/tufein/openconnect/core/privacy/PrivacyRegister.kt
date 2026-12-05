@@ -54,7 +54,7 @@ enum class PrivacyPlace(val key: String, val hosts: List<String> = emptyList()) 
     OURA("oura", listOf("cloud.ouraring.com", "api.ouraring.com")),
     ANTHROPIC("anthropic", listOf("api.anthropic.com")),
     GOOGLE("google", listOf("generativelanguage.googleapis.com")),
-    GITHUB("github", listOf("api.github.com", "github.com")),
+    GITHUB("github", listOf("api.github.com", "github.com", "objects.githubusercontent.com")),
     /** v1.51.0: the weather service the phone asks for the watch's weather widget; v1.56.0 (B14) also its search for a place by name. */
     OPEN_METEO("open-meteo", listOf("api.open-meteo.com", "geocoding-api.open-meteo.com")),
     YOUR_WATCH("your-watch"),

@@ -586,6 +586,7 @@ fun OpenConnectRoot(
                 PrivacyScreen(
                     onBack = { nav.popBackStack() },
                     contentPadding = padding,
+                    homeServerAddress = homeServer.address,
                 )
             }
             composable(Tab.Oura.route) {

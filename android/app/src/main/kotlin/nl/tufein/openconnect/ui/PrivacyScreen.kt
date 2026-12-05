@@ -52,6 +52,8 @@ private val visibleSubjects: List<PrivacySubjectSpec> =
 fun PrivacyScreen(
     onBack: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
+    /** The address the person typed for their own server, shown on the OWN_SERVER detail; blank when they set none. */
+    homeServerAddress: String = "",
 ) {
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = selectedKey?.let { key -> visibleSubjects.firstOrNull { it.subject.key == key } }
@@ -68,6 +70,7 @@ fun PrivacyScreen(
             spec = selected,
             onBack = { selectedKey = null },
             contentPadding = contentPadding,
+            homeServerAddress = homeServerAddress,
         )
     }
 }
@@ -166,6 +169,7 @@ fun PrivacyDetailScreen(
     spec: PrivacySubjectSpec,
     onBack: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
+    homeServerAddress: String = "",
 ) {
     val context = LocalContext.current
     val key = spec.subject.key
@@ -203,16 +207,33 @@ fun PrivacyDetailScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (spec.subject == PrivacySubject.WEATHER) {
+                    Text(
+                        stringResource(R.string.privacy_weather_garmin_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         item {
             FoldableCard("privacy-$key-leaves", stringResource(R.string.privacy_section_leaves)) {
-                OperationFields(spec.operations.filter { it.sends.isNotEmpty() }, sending = true, emptyText = R.string.privacy_no_sends)
+                OperationFields(
+                    spec.operations.filter { it.sends.isNotEmpty() },
+                    sending = true,
+                    emptyText = R.string.privacy_no_sends,
+                    homeServerAddress = homeServerAddress,
+                )
             }
         }
         item {
             FoldableCard("privacy-$key-comes-back", stringResource(R.string.privacy_section_comes_back)) {
-                OperationFields(spec.operations.filter { it.receives.isNotEmpty() }, sending = false, emptyText = R.string.privacy_no_receives)
+                OperationFields(
+                    spec.operations.filter { it.receives.isNotEmpty() },
+                    sending = false,
+                    emptyText = R.string.privacy_no_receives,
+                    homeServerAddress = homeServerAddress,
+                )
             }
         }
         item {
@@ -254,17 +275,19 @@ fun PrivacyDetailScreen(
 
 /** One operation per block: where it goes, when it runs and the readable names of the fields it carries. */
 @Composable
-private fun OperationFields(operations: List<PrivacyOperation>, sending: Boolean, emptyText: Int) {
+private fun OperationFields(operations: List<PrivacyOperation>, sending: Boolean, emptyText: Int, homeServerAddress: String) {
     if (operations.isEmpty()) {
         Text(stringResource(emptyText), style = MaterialTheme.typography.bodyMedium)
         return
     }
     for (operation in operations) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(R.string.privacy_to, placeLabel(operation.destination)),
-                style = MaterialTheme.typography.titleSmall,
-            )
+            val destination = if (operation.destination == PrivacyPlace.OWN_SERVER && homeServerAddress.isNotBlank()) {
+                stringResource(R.string.privacy_to_own_server, homeServerAddress)
+            } else {
+                stringResource(R.string.privacy_to, placeLabel(operation.destination))
+            }
+            Text(destination, style = MaterialTheme.typography.titleSmall)
             Text(
                 stringResource(R.string.privacy_when_line, triggerLabel(operation.trigger)),
                 style = MaterialTheme.typography.bodySmall,
