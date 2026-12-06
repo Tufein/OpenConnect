@@ -27,7 +27,7 @@ class AboutAndDiagnosticsScreenTest : AppTestBase() {
         waitForText("Load demo data")
         tab("Settings").performClick()
         scrollToText("Status: tested on a real device", substring = true)
-        assertTrue(hasText("Status: experimental, not tried on a real device yet", substring = false), "Oura was never tried")
+        assertFalse(hasText("Status: experimental, not tried on a real device yet", substring = false), "Oura should be tested")
         shot("about-status-lines")
     }
 
@@ -38,7 +38,7 @@ class AboutAndDiagnosticsScreenTest : AppTestBase() {
         tab("Settings").performClick()
         clickText("About and licences")
         waitForText("About Cercis")
-        scrollToText("Oura Ring: experimental, not tried on a real device yet")
+        scrollToText("Oura Ring: tested on a real device", substring = true)
         assertTrue(hasText("Garmin account (your own key): tested on a real device", substring = true), "the one tried source says so")
         scrollToText(Licences.all.first().licence, substring = true)
         scrollToText("Garmin, Garmin Connect and fenix are trademarks", substring = true)
