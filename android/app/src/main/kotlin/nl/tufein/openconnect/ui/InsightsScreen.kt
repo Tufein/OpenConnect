@@ -236,6 +236,14 @@ private fun WeekContent(
                     { StatTile(stringResource(R.string.intensity_minutes), week.intensityMinutes.toString(), it, color = colors.stress, onClick = onOpenActivities) },
                 )
             }
+            // One note under the whole block, not one per tile: all six numbers are counted here from the same period.
+            item {
+                Text(
+                    stringResource(R.string.tile_source_period),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         item { ReportCard(state.report, busy, onGenerate, active) }
         if (state.efforts.isNotEmpty()) {

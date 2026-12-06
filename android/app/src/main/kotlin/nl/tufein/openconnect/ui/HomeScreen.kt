@@ -459,6 +459,13 @@ fun HomeScreen(
                         { StatTile(stringResource(R.string.distance), Fmt.km(week.totalDistanceM), it, unit = "km", color = metrics.distance, onClick = onOpenActivities) },
                         { StatTile(stringResource(R.string.activities), week.activityCount.toString(), it, color = MaterialTheme.colorScheme.primary, onClick = onOpenActivities) },
                     )
+                    // One note under the row, not one per tile: both numbers are counted here from the same days.
+                    Text(
+                        stringResource(R.string.tile_source_period),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
             }
             block("home-steps-stats") {
@@ -480,6 +487,8 @@ fun HomeScreen(
                             it,
                             color = metrics.calories,
                             onClick = { onOpenHealth(ChartMetric.STEPS) },
+                            // This one number is a comparison, so it says so where it stands; the average next to it has its why-button.
+                            source = stringResource(R.string.tile_source_compare7),
                         )
                     },
                 )

@@ -2136,4 +2136,9 @@
     <string name="watch_others_use">%1$s verwenden</string>
     <string name="watch_others_forget">Vergessen</string>
     <string name="watch_others_note">Uhren, die du früher synchronisiert hast. Es gibt immer eine aktuelle Uhr: Sie synchronisiert, bekommt deine Benachrichtigungen und Musik und zeigt ihren Akku auf Home. Deine Daten von allen bleiben.</string>
+    <!-- Where the number on a tile comes from, for tiles that are not a dated series -->
+    <string name="tile_source_period">Auf diesem Handy aus den Aktivitäten und Tagen dieses Zeitraums gezählt, alle Quellen zusammen.</string>
+    <string name="tile_source_estimate">Cercis\' eigene Schätzung, kein Gerätewert.</string>
+    <string name="tile_source_live">Live von der Uhr, wie es ankommt.</string>
+    <string name="tile_source_compare7">Verglichen mit den 7 Tagen davor.</string>
 </resources>

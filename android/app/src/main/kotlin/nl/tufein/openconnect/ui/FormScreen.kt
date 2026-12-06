@@ -121,6 +121,14 @@ fun FormContent(form: FormSeries?, advice: TodayAdvice?, monotony: MonotonyResul
                 { StatTile(stringResource(R.string.form_load_today), latest.load.roundToInt().toString(), it, color = metrics.calories) },
             )
         }
+        // One note under both rows: these four numbers are worked out by the app itself, not read from a device.
+        item {
+            Text(
+                stringResource(R.string.tile_source_estimate),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
         val labels = form.points.map { Fmt.shortDate(it.date) }
         item {
             FoldableCard("form-fitness", stringResource(R.string.form_chart_fitness)) {

@@ -117,6 +117,12 @@ fun LiveControls(
                 { StatTile(stringResource(R.string.watch_live_max), live.max?.toString() ?: "–", it) },
                 { StatTile(stringResource(R.string.watch_live_hrv), live.rmssdMs?.toString() ?: "–", it, unit = "ms") },
             )
+            // One note under both rows: every number here arrives while the watch is streaming.
+            Text(
+                stringResource(R.string.tile_source_live),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Text(
             stringResource(R.string.watch_live_time) + ": " + Fmt.duration(live.seconds.toDouble()),

@@ -380,6 +380,12 @@ fun ColorDot(color: Color, modifier: Modifier = Modifier) {
     Box(modifier.size(8.dp).background(color, if (retro) androidx.compose.ui.graphics.RectangleShape else CircleShape))
 }
 
+/**
+ * A number on a card: its label, the value in the theme's title type and an optional [unit] beside it. [source] says in
+ * one quiet line where the number comes from, for a tile that is not a dated series and so has no why-button to fold;
+ * it wraps as long as it needs and adds nothing at all when it is null. [explanation] is an optional folded why-button
+ * at the foot.
+ */
 @Composable
 fun StatTile(
     label: String,
@@ -389,6 +395,7 @@ fun StatTile(
     color: Color? = null,
     onClick: (() -> Unit)? = null,
     explanation: @Composable (() -> Unit)? = null,
+    source: String? = null,
 ) {
     val tint = color ?: MaterialTheme.colorScheme.onSurface
     Panel(modifier.tappable(onClick), tint = color, padding = 14.dp, spacing = 2.dp) {
@@ -410,6 +417,10 @@ fun StatTile(
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
             }
+        }
+        // Plain text in the note style: no icon, no colour of its own, no way to fold it away.
+        if (source != null) {
+            Text(source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         explanation?.invoke()
     }
