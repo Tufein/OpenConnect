@@ -102,9 +102,9 @@ jobs:
 
   # Generates the app-owned Baseline Profile on request only, never on a pull request: it starts an emulator, installs
   # the non-minified benchmark build of the app and runs BaselineProfileGenerator (android/baselineprofile). The profile
-  # is uploaded as an artifact and committed by hand to app/src/<variant>/generated/baselineProfiles/baseline-prof.txt;
-  # from then on every build (and the APK size check) uses it. The github flavor is profiled; both flavors share the
-  # start-up code. See docs/PERFORMANCE.md and A9 in docs/ROADMAP.md.
+  # is uploaded as an artifact and committed by hand to app/src/main/baselineProfiles/baseline-prof.txt; the workflow
+  # copies the generated file there. From then on every build (and the APK size check) uses it. The github flavor is
+  # profiled; both flavors share the start-up code. See docs/PERFORMANCE.md and A9 in docs/ROADMAP.md.
   baseline-profile:
     if: github.event_name == 'workflow_dispatch' && inputs.published == ''
     runs-on: ubuntu-latest
@@ -130,14 +130,15 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            cd android
-            ./gradlew :app:generateGithubReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile --console=plain
+          # The runner splits multi-line scripts into separate shells, so keep this on one line (or use working-directory).
+          script: ./gradlew :app:generateGithubReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile --console=plain --stacktrace
+          working-directory: android
       - name: Show the generated profile
         if: always()
         run: |
           find android/app/src -type f \( -name "baseline-prof.txt" -o -path "*generated/baselineProfiles/*" \) -print -exec wc -l {} \;
           find android/app/build/outputs -name "BaselineProfileGenerator*.txt" -print -exec wc -l {} \; 2>/dev/null || true
+          find android/baselineprofile/build -type f \( -name "baseline-prof.txt" -o -name "BaselineProfileGenerator*.txt" -o -path "*baselineProfiles*" \) -print -exec wc -l {} \; 2>/dev/null || true
       - name: Keep the generated profile
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -147,6 +148,8 @@ jobs:
             android/app/src/**/baseline-prof.txt
             android/app/src/**/generated/baselineProfiles/
             android/app/build/outputs/**/BaselineProfileGenerator*.txt
+            android/baselineprofile/build/outputs/**
+            android/baselineprofile/build/reports/**
           if-no-files-found: warn
 
   # Walks APKs that were published before, on today's emulator and runner, with today's walk. Only on request.
