@@ -15,11 +15,12 @@
   <img src="https://img.shields.io/badge/Android-9%2B-green" alt="Android 9 or newer">
 </p>
 
-**Latest public release: v2.2.0 (stable).** Stable 1.x and 2.x releases are
+**Latest public release: v2.3.0 (stable).** Stable 1.x and 2.x releases are
 public; 2.x release candidates stay drafts. Cercis is test-first: each 1.x
 release added one feature, 2.0 is the sum of that work plus the repair
 candidates, and 2.x deepens the basics: v2.1 added explanations on cards,
-v2.2 checks the network statement, watch syncs and startup.
+v2.2 checked the network statement, watch syncs and startup, and v2.3 ships the
+generated startup profile, quiet source notes and an honest device register.
 
 Cercis is the app in this repository; the repository itself keeps the historical
 name OpenConnect. The app has no account and no server of ours. It reads the data
@@ -41,7 +42,9 @@ English are complete, German and French are machine-drafted.
 
 - **Today and insights** — readiness, sleep, HRV, Body Battery, stress, SpO2 and
   blood pressure next to your activities. “Why does the app say this?” opens the
-  source, calculation, threshold band, days and trend behind a metric.
+  source, calculation, threshold band, days and trend behind a metric. Cards
+  without a dated series carry a quiet note saying whether the number was
+  counted on the phone, estimated by Cercis or received live from the watch.
   Year-over-year comparisons, look-back, trophies, hi-scores and reports show
   what actually changed.
 - **Activities** — maps, splits, heart-rate and power zones, running form,
