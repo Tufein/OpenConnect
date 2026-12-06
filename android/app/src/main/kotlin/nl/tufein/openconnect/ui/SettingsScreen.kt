@@ -61,6 +61,7 @@ import nl.tufein.openconnect.ai.AiUi
 import nl.tufein.openconnect.ai.AiVendorUi
 import androidx.health.connect.client.PermissionController
 import nl.tufein.openconnect.core.DataSourceKind
+import nl.tufein.openconnect.core.Diagnostics
 import nl.tufein.openconnect.core.DataOverview
 import nl.tufein.openconnect.core.health.HealthAccess
 import nl.tufein.openconnect.health.AndroidHealthConnectGateway
@@ -744,7 +745,7 @@ private fun SyncLogBody(log: List<SyncLogEntry>, onClear: () -> Unit) {
                 else -> R.string.synclog_account
             },
         )
-        val result = if (e.ok) stringResource(R.string.synclog_ok, e.added) else stringResource(R.string.synclog_failed, e.detail.ifBlank { "?" })
+        val result = if (e.ok) stringResource(R.string.synclog_ok, e.added) else stringResource(R.string.synclog_failed, Diagnostics.redact(e.detail.ifBlank { "?" }))
         Text(
             Fmt.dateTime(e.time) + " · " + where + " · " + result,
             style = MaterialTheme.typography.bodySmall,

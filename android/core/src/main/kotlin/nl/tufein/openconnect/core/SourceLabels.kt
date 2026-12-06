@@ -48,19 +48,25 @@ object SourceLabels {
         DataSourceKind.WATCH_BLUETOOTH,
         DataSourceKind.LIVE_HEART_RATE,
         -> SourceStatus(kind, LocalDate.of(2026, 11, 28), "1.13.12")
-        DataSourceKind.GARMIN_ACCOUNT_ACTIVITIES,
-        DataSourceKind.WATCH_USB,
-        DataSourceKind.WATCH_FOLDER,
+        // The ten-item acceptance round on 2026-12-03/04 with v2.0.0-rc.5, on a fenix 8 (software 24.20, protocol 151),
+        // an Oura Ring 4 Ceramic and a phone SM-G938B/DS on Android 17 (docs/PUBLIC_RELEASE.md, section 2): Bluetooth sync
+        // (repeated, including the rc.3 stall recovery), a workout and a route over Bluetooth, Health Connect with the
+        // widgets, Oura after re-consent, and the key vault with app lock. The USB cable, the AI keys, the updater and
+        // the archive import were not part of that round, so they stay experimental.
         DataSourceKind.WORKOUTS_TO_WATCH,
         DataSourceKind.HEALTH_CONNECT,
         DataSourceKind.OURA,
+        DataSourceKind.KEY_VAULT_AND_LOCK,
+        -> SourceStatus(kind, LocalDate.of(2026, 12, 3), "2.0.0-rc.5")
+        DataSourceKind.GARMIN_ACCOUNT_ACTIVITIES,
+        DataSourceKind.WATCH_USB,
+        DataSourceKind.WATCH_FOLDER,
         DataSourceKind.WHOOP,
         DataSourceKind.HUME,
         DataSourceKind.FILE_IMPORT,
         DataSourceKind.AI_CLAUDE,
         DataSourceKind.AI_GEMINI,
         DataSourceKind.UPDATER,
-        DataSourceKind.KEY_VAULT_AND_LOCK,
         DataSourceKind.AUTOMATION,
         DataSourceKind.HOME_SERVER,
         -> SourceStatus(kind)

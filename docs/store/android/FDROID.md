@@ -142,7 +142,9 @@ This is the most important user-facing consequence:
    Google-side concerns. F-Droid inclusion does not replace Play's Health Connect declaration. Confirm no Google Play
    Services dependency sneaks in.
 9. ⚠️ **Real-device testing.** The T1–T17 hardware trial is incomplete. F-Droid does not require it for inclusion, but
-   the app should not be advertised as tested when it is not.
+   the app should not be advertised as tested when it is not. *Progress (2026-12-05):* the 2026-12-03/04 rc.5 round
+   covered ten items on a real phone, Fenix 8 and Oura Ring; T1/T2/T3/T5/T6/T8/T11/T13-clear-all/T14-themes-and-TalkBack/
+   T15-USB/T16 remain open, and none of it was run on an F-Droid build.
 
 ## Submission (not done)
 

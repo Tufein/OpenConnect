@@ -16,7 +16,7 @@ telefoon of account niet te controleren is, staat er eerlijk bij.
 De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 **[PUBLIC_RELEASE.md](PUBLIC_RELEASE.md)**. Dit bestand is het plan; dat bestand is de lijst die je afvinkt.
 
-**Legenda:** ✅ klaar · 🔜 volgende · 🧪 gebouwd en getest met nepgegevens, nog nooit op echte hardware of tegen de
+**Legenda:** ✅ klaar · 🟡 op echte hardware geprobeerd, maar de proef is niet compleet · 🔜 volgende · 🧪 gebouwd en getest met nepgegevens, nog nooit op echte hardware of tegen de
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
@@ -26,10 +26,16 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
   en zonder abonnement. Daarnaast een Python-server voor wie liever zelf host. AGPL-3.0, openbare repository,
   Nederlands, Engels, Duits en Frans (de laatste twee machine-draft, niet native nagekeken).
-- **Op echte hardware bevestigd (drie bronnen):** de Garmin-account met eigen sleutel (2026-11-12), Bluetooth-sync met
-  horlogebatterij en live hartslag op een **fenix 8** (2026-11-28, v1.13.12), en meldingen van de telefoon op dat
-  horloge (zelfde dag). In de app dragen die bronnen het label *Getest op echt apparaat* met datum en versie; de rest
-  draagt *Experimenteel*. Zie het register in paragraaf 7.
+- **Op echte hardware bevestigd (ronde van 2026-12-03/04, v2.0.0-rc.5):** op een **fenix 8** (software 24.20, protocol
+  151), een **Oura Ring 4 Ceramic** en een telefoon SM-G938B/DS op Android 17: Bluetooth-sync (herhaald, inclusief het
+  herstel van een vastgelopen verbinding), live hartslag tijdens de sync, meldingen, weer, zoek mijn telefoon en horloge,
+  agenda en muziek, een training en een route over Bluetooth, Health Connect met de widgets, Oura na opnieuw toestemming,
+  en de sleutelkluis met app-vergrendeling. De updater is gecontroleerd, maar een volledige installatie via de updater is
+  niet apart vastgelegd. Eerder al: de Garmin-account met eigen sleutel (2026-11-12,
+  v0.4.0) en Bluetooth-sync met horlogebatterij en live hartslag (2026-11-28, v1.13.12). In de app dragen die bronnen het
+  label *Getest op echt apparaat* met datum en versie; de rest draagt *Experimenteel*. **Nog open:** USB (T6), scherm tien
+  minuten uit (T8), TalkBack, thema's, iconen en lettergrootte (T14), de batterijproef (T16), een winkelinstallatie en de
+  native controle van Duits en Frans. Zie het register in paragraaf 7.
 - **Kwaliteit:** ruim 1.400 tests over app, `core` en server, waarvan sinds v1.13.13 **fuzz-tests** die elke
   bestandslezer en elke Bluetooth-lezer met tienduizenden beschadigde invoeren bestoken; dat vond zeven echte fouten,
   die in v1.13.13 zijn gerepareerd. Een emulator-rooktest houdt elke release tegen.
@@ -140,13 +146,14 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
   uitleg; kaarten zonder `ChartMetric`-reeks (activiteiten, afstand, duur)
   blijven zonder uitleg (F3).
 - **Sinds v2.0.0: de eerste stabiele release.** De eigenaar vroeg om 2.0 nu als volle release uit te brengen. De
-  volledige acceptatielijst is met de hand op echte apparaten doorlopen (fenix 8 met software 24.20 en protocol 151,
-  telefoon SM-G938B/DS met Android 17, Oura-ring 4 Ceramic). P6 is groen; P1, P2, P5 en P7 wachten nog op bewijs van
+  tien onderdelen van de acceptatieronde zijn met de hand op echte apparaten doorlopen (fenix 8 met software 24.20 en
+  protocol 151, telefoon SM-G938B/DS met Android 17, Oura-ring 4 Ceramic); dat is smaller dan de volledige T1-T17-lijst,
+  zie paragraaf 7. P6 is groen; P1, P2, P5 en P7 wachten nog op bewijs van
   Stefan of van buiten het project, P3 op native controle van Duits en Frans en P4 is deels open.
 - **Sinds v2.0.0-rc.5: één GATT-verbinding voor hartslag en sync.** De Watch-log van een echte fenix 8 liet zien dat
   een sync een tweede Bluetooth-verbinding opende terwijl de live-hartslagverbinding actief bleef; het horloge sloot
   daarop zijn handles en de sync-handshake liep vast. Sync leent nu dezelfde geregistreerde verbinding en alle
-  horloge-openingen reserveren de enkele GATT-plek. De maker bevestigde de volledige acceptatielijst op echte
+  horloge-openingen reserveren de enkele GATT-plek. De maker bevestigde de tien onderdelen van de acceptatieronde op echte
   apparaten (fenix 8, Oura-ring en Android-telefoon), met live hartslag actief tijdens sync; dit onderdeel werkt goed.
 - **Sinds v2.0.0-rc.4: agenda en muziek op het horloge.** Agenda-afspraken zonder antwoord op de uitnodiging werden
   overgeslagen; de query laat een lege `SELF_ATTENDEE_STATUS` nu toe. De muziekschakelaar werkt meteen op een open
@@ -646,22 +653,31 @@ De bron van waarheid voor poort P2 (en vroeger G1). Een regel gaat pas naar ✅ 
 
 | Bron of onderdeel | Stand | Waar staat het |
 |-------------------|-------|----------------|
-| Garmin-account met eigen sleutel (daggegevens, slaap, HRV, SpO2, Body Battery) | ✅ een keer live geprobeerd tegen een echt account | [GARMIN.md](GARMIN.md) |
-| Activiteiten via de sleutel, Ping/Pull-callbacks, snapshots, epoch summaries | 🧪 veldnamen en callbacklayouts niet tegen een echt account | [GARMIN.md](GARMIN.md) |
+| Garmin-account met eigen sleutel (daggegevens, slaap, HRV, SpO2, Body Battery) | 🟡 2026-11-12, v0.4.0: één keer live tegen een echt account (token en alle dagtypes); geen vergelijking met Garmin Connect, dus T5 blijft 🟡. Het label in de app is *Getest op echt apparaat* | [GARMIN.md](GARMIN.md) |
+| Activiteiten via de sleutel | 🟡 2026-11-12, v0.4.0: één activiteit gedownload; niet met het horloge of Garmin Connect vergeleken, dus het label blijft *Experimenteel* | [GARMIN.md](GARMIN.md) |
+| Ping/Pull-callbacks, snapshots, epoch summaries | 🧪 veldnamen en callbacklayouts niet tegen een echt account | [GARMIN.md](GARMIN.md) |
 | Server met zakelijke OAuth (Garmin Developer Program) | 🧪 ❓ nooit, vraagt goedkeuring van Garmin | [GARMIN.md](GARMIN.md) |
-| Horloge over USB (fenix 8) en een map met horlogebestanden | 🧪 niet op een echt horloge | [WATCH.md](WATCH.md) |
-| Bluetooth-sync, horlogebatterij en live hartslag uit de eigen Garmin-dienst | ✅ fenix 8 en Stefans telefoon, 2026-11-28, v1.13.12 ("werkt allemaal heel goed"; geen logboek per stap) | [BLUETOOTH.md](BLUETOOTH.md) |
-| Meldingen van de telefoon op het horloge | ✅ fenix 8, 2026-11-28, v1.13.12 (zelfde bevestiging) | [NOTIFICATIONS.md](NOTIFICATIONS.md) |
-| Zoek mijn telefoon vanaf het horloge (v1.33.0) | 🧪 berichten 5039 en 5040 uit Gadgetbridge, getest met de nepwatch; niet op een echte fenix 8 | [NOTIFICATIONS.md](NOTIFICATIONS.md) |
-| Voorgrondservice met melding bij live hartslag | ✅ in gebruik op Stefans telefoon sinds v1.13.8; de proef met het scherm tien minuten uit (T8) en de batterijproef (T16) zijn niet apart gemeten | [WATCH.md](WATCH.md) |
-| Trainingen naar `GARMIN/NewFiles` | 🧪 ❓ of een fenix 8 de bestanden accepteert | [WATCH.md](WATCH.md) |
-| Health Connect (lezen en schrijven) | 🧪 niet op een echte telefoon | [ANDROID.md](ANDROID.md) |
-| Oura Ring | 🧪 nooit tegen de echte dienst | [OURA.md](OURA.md) |
-| Claude en Gemini voor rapporten en coach | 🧪 geen live aanroepen met eigen sleutels | [AI.md](AI.md) |
+| Horloge over USB (fenix 8) | 🧪 nooit op een echt horloge geprobeerd (T6) | [WATCH.md](WATCH.md) |
+| Een map met horlogebestanden | 🧪 niet met bestanden van een echt horloge | [WATCH.md](WATCH.md) |
+| Bluetooth-sync en horlogebatterij | ✅ 2026-12-03/04, v2.0.0-rc.5, fenix 8 (software 24.20, protocol 151): koppelen en synchroniseren, herhaald synchroniseren inclusief herstel van een vastgelopen verbinding; eerder bevestigd op 2026-11-28 met v1.13.12; horlogebatterij niet apart genoteerd | [BLUETOOTH.md](BLUETOOTH.md) |
+| Live hartslag uit de eigen Garmin-dienst | ✅ 2026-12-03/04, v2.0.0-rc.5: de gedeelde GATT-verbinding uit rc.5 is opnieuw getest met live hartslag actief tijdens de sync; eerder bevestigd op 2026-11-28 met v1.13.12 | [BLUETOOTH.md](BLUETOOTH.md) |
+| Meldingen van de telefoon op het horloge (T17) | ✅ 2026-12-03/04, v2.0.0-rc.5: meldingen kwamen door; de testknop, wegvegen op het horloge en een niet-gekozen app zijn niet apart genoteerd | [NOTIFICATIONS.md](NOTIFICATIONS.md) |
+| Zoek mijn telefoon vanaf het horloge | ✅ 2026-12-03/04, v2.0.0-rc.5: werkt op de fenix 8 | [NOTIFICATIONS.md](NOTIFICATIONS.md) |
+| Zoek mijn horloge vanaf de telefoon | ✅ 2026-12-03/04, v2.0.0-rc.5: werkt op de fenix 8 | [NOTIFICATIONS.md](NOTIFICATIONS.md) |
+| Weer op het horloge | ✅ 2026-12-03/04, v2.0.0-rc.5: weer kwam door op de fenix 8 | [WATCH.md](WATCH.md) |
+| Agenda en muziek op het horloge | ✅ 2026-12-03/04, v2.0.0-rc.5: de agenda- en muziekfix uit rc.4 werkten op de fenix 8 | [WATCH.md](WATCH.md) |
+| Voorgrondservice met melding bij live hartslag (T8) | 🧪 live hartslag bleef tijdens de sync actief (rc.5), maar de proef met het scherm tien minuten uit is niet gedaan | [WATCH.md](WATCH.md) |
+| Training en route naar het horloge via Bluetooth | ✅ 2026-12-03/04, v2.0.0-rc.5: een training en een route naar de fenix 8 gestuurd en daar geopend | [WATCH.md](WATCH.md) |
+| Trainingen naar `GARMIN/NewFiles` via USB (T15) | 🧪 ❓ nooit geprobeerd; of een fenix 8 de bestanden accepteert is onbekend | [WATCH.md](WATCH.md) |
+| Health Connect (lezen en schrijven) | ✅ 2026-12-03/04, v2.0.0-rc.5, telefoon SM-G938B/DS op Android 17: samen met de widgets | [ANDROID.md](ANDROID.md) |
+| Oura Ring | 🟡 2026-12-03/04, v2.0.0-rc.5, Oura Ring 4 Ceramic: opnieuw toestemming, de nieuwste hartslag, slaap en paraatheid, daarna een herstart; geen vergelijking naast de Oura-app, dus T10 blijft 🟡. Het label in de app is *Getest op echt apparaat* | [OURA.md](OURA.md) |
+| Claude en Gemini voor rapporten en coach (T11) | 🧪 geen live aanroepen met eigen sleutels | [AI.md](AI.md) |
 | Archief-import (Strava- en Garmin-export, ZIP en `.gz`) | 🧪 gebouwd met zelf gemaakte archieven in de indeling die de bronnen beschrijven; nooit met een echte export | [MIGRATING.md](MIGRATING.md) |
-| In-app-updater (GitHub-versie) | 🧪 niet op een echte telefoon | [ANDROID.md](ANDROID.md) |
+| In-app-updater (GitHub-versie) (T4) | 🟡 2026-12-03/04, v2.0.0-rc.5: de updater onder Instellingen gecontroleerd; een volledige installatie via de updater is niet apart vastgelegd, dus het label blijft *Experimenteel* | [ANDROID.md](ANDROID.md) |
 | Winkelvariant (`store`) | 🧪 gebouwd en per kanaal getest; niet gepubliceerd, geen echte winkelinstallatie | [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) |
-| Sleutelkluis, appvergrendeling, iconen en thema's | 🧪 niet op een echte telefoon | [ANDROID.md](ANDROID.md) |
+| Sleutelkluis en app-vergrendeling | ✅ 2026-12-03/04, v2.0.0-rc.5: de sleutels overleefden een herstart en de app-vergrendeling werkt; alles wissen is niet apart genoteerd (T13) | [ANDROID.md](ANDROID.md) |
+| Iconen, thema's, lettergrootte en TalkBack (T14) | 🟡 alleen de app-vergrendeling is gedaan; een ander icoon, twee thema's, de grootste lettergrootte en TalkBack zijn niet geprobeerd | [ANDROID.md](ANDROID.md) |
+| Batterijverbruik over een dag (T16) | ❓ nooit gemeten; de proef vraagt een echte telefoon over een dag | [PERFORMANCE.md](PERFORMANCE.md) |
 
 De drempels en afbakeningen van de inzichten (vorm, vroege waarschuwing, slaapbehoefte, seizoensfases, scores van de ring) zijn vuistregels die door tests vastliggen, niet door een studie.
 

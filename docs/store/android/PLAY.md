@@ -267,6 +267,8 @@ Current URL: `https://github.com/Tufein/OpenConnect/blob/main/docs/PRIVACY.md`
    and Connect IQ names aligned. 🚫 Legal clearance remains open (section 0).
 2. [ ] 🚫 Feature graphic and 2–8 real phone screenshots captured and checked.
 3. [ ] ⚠️ Run the T1–T17 hardware trial in `docs/PUBLIC_RELEASE.md` on the store build, or record what remains untested.
+   *Progress (2026-12-05):* the 2026-12-03/04 rc.5 round covered ten items on a real phone and watch, but not on the
+   store build and not T1/T2/T3/T5/T6/T8/T11/T13-clear-all/T14-themes-and-TalkBack/T15-USB/T16. The checkbox stays open.
 4. [ ] ⚠️ Build the AAB with the upload key; run `verify-store-aab.sh` on the AAB and APK; keep the output.
 5. [ ] ⚠️ Upload to an **internal** track first; install from Play on a clean phone; test first start, demo data,
    Health Connect, notifications, watch, import/export and delete-all.
