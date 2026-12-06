@@ -13,7 +13,9 @@ def test_the_generated_profile_is_committed_for_both_flavors():
     lines = PROFILE.read_text(encoding="utf-8").splitlines()
     assert len(lines) > 1000, "an app-owned baseline profile has thousands of rules"
     assert all(line and line[0] in "LH" for line in lines[:20]), "unexpected profile grammar"
-    assert any("androidx/activity" in line for line in lines[:200]), "missing AndroidX startup rules"
+    assert any("androidx/activity" in line for line in lines[:200]), (
+        "missing AndroidX startup rules"
+    )
 
 
 def test_documentation_and_workflow_name_the_shared_path():
@@ -31,7 +33,9 @@ def test_generation_runs_from_the_android_directory():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     assert "working-directory: android" in workflow
     assert "script: ./gradlew :app:generateGithubReleaseBaselineProfile" in workflow
-    assert "cd android" not in workflow.split("Generate the Baseline Profile", 1)[-1].split("Show the generated profile", 1)[0]
+    section = workflow.split("Generate the Baseline Profile", 1)[-1]
+    section = section.split("Show the generated profile", 1)[0]
+    assert "cd android" not in section
 
 
 def test_the_app_consumes_the_profile_and_installer():
