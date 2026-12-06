@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.2.0: netwerk, sync en opstart onder de loep
+
+Deze verdiepingsrelease maakt drie bestaande fundamenten aantoonbaar in plaats van alleen geloofwaardig: de privacyverklaring wordt nu tegen elke netwerkverbinding gecontroleerd, horlogesyncs kunnen elkaar niet meer dubbel starten, en de emulatorwandeling meet hoe snel de app koud start.
+
+[Release notes](docs/releases/v2.2.0.md)
+
 ## v2.1.0: uitleg op de kaarten zonder grafiek
 
 Sinds v1.40.0 klapt *Waarom zegt de app dit?* open onder elke grafiek. In v2.1.0 komt dezelfde uitleg ook naar de meetkaarten die geen grafiek hebben: op *Vandaag* bij rusthartslag, Body Battery, stress, slaap en gemiddelde stappen, en op *Gezondheid* bij paraatheid, slaapscore, Body Battery en stress. De uitleg geeft de bron, de berekening, de grenzen van het oordeel, de dagen erachter en wat de …

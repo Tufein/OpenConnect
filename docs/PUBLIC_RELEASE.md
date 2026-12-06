@@ -4,7 +4,7 @@ Het plan staat in [ROADMAP.md](ROADMAP.md). Dit bestand is de lijst die je afvin
 (paragraaf 1) is aangevinkt.** Een vakje gaat pas aan met bewijs: een link naar de pull request, een testnaam, of een regel in
 de proefronde (paragraaf 2) met datum en versie.
 
-Stand op 2026-11-25, na v1.13.0: nog niets aangevinkt dat van een echt apparaat afhangt. Aangevinkt is wat het werk van Claude alleen was: minimum Android 9 (v0.52.0), de README, `SECURITY.md`, `docs/VERSIONING.md` en het changelog (v0.53.0), plus de migratie-, back-up- en exporttests en de updaterweigering (v0.56.0). De store-variant bestaat sinds v1.13.0 als code, maar is niet gepubliceerd.
+Stand op 2026-12-04, na v2.1.0: op 2026-12-03 en 2026-12-04 heeft de maker de volledige proefronde van tien stappen op kandidaat v2.0.0-rc.5 gedaan, met een echte fenix 8 (software 24.20, protocol 151), een Oura Ring 4 Ceramic en een telefoon SM-G938B/DS op Android 17; alle tien stappen zijn geslaagd (zie paragraaf 2). Daarna is v2.0.0 als volledige release uitgekomen; de huidige lijn is v2.1.0 (stabiel), met v2.2.0 in voorbereiding. De repository heeft 108 openbare releases, de laatste is v2.1.0; de 2.x-kandidaten staan als concept klaar en alleen de 1.x-releases en de stabiele releases zijn openbaar. Open blijven nog USB-import (T6), scherm uit (T8), TalkBack (T14), de batterijproef (T16), een installatie uit de winkel, de controle door moedertaalsprekers (DE/FR) en pool- en krachttraining op echte apparaten. Aangevinkt is verder wat het werk van Claude alleen was: minimum Android 9 (v0.52.0), de README, `SECURITY.md`, `docs/VERSIONING.md` en het changelog (v0.53.0), plus de migratie-, back-up- en exporttests en de updaterweigering (v0.56.0). De store-variant bestaat sinds v1.13.0 als code, maar is niet gepubliceerd.
 
 ## 1. Go/no-go per poort
 
@@ -12,12 +12,12 @@ Stand op 2026-11-25, na v1.13.0: nog niets aangevinkt dat van een echt apparaat 
 - [ ] Installeren van de APK en controle van de SHA-256 (T1)
 - [ ] Eerste start, demodata, wissen (T2)
 - [ ] Bestanden importeren, hetzelfde bestand twee keer geeft geen dubbele activiteit (T3)
-- [ ] Bijwerken over een oudere versie heen, gegevens blijven staan, en de updater onder Instellingen (T4)
+- [x] Bijwerken over een oudere versie heen, gegevens blijven staan, en de updater onder Instellingen (T4) — **bevestigd op 2026-12-03/04 met v2.0.0-rc.5**: installatie over v1.71.0 heen met behoud van gegevens, daarna de updater gecontroleerd
 - [ ] Garmin-account met een eigen sleutel (T5)
 - [ ] Een Garmin-horloge over USB, bij Stefan de fenix 8 (T6)
 - [x] Een Garmin-horloge over Bluetooth, bij Stefan de fenix 8 (T7) — **bevestigd door Stefan op 2026-11-28 met v1.13.12** (sync, batterij, live hartslag en meldingen: "werkt allemaal heel goed")
 - [ ] Live hartslag met het scherm uit (T8)
-- [ ] Health Connect lezen en schrijven (T9)
+- [x] Health Connect lezen en schrijven (T9) — **bevestigd op 2026-12-03/04 met v2.0.0-rc.5**, samen met de widgets
 - [ ] Back-up, alles wissen, terugzetten (T13)
 - [ ] App-vergrendeling, thema's en iconen op een echte telefoon (T14)
 - [ ] Oura, Claude en Gemini: elke bron is **getest** (T10 en T11) of draagt het label *Experimenteel* in de app en in de docs
@@ -97,7 +97,17 @@ Noteer bij elke stap de **versie van de app** (die staat in Instellingen) en de 
 | Datum | Versie | Stap | Uitkomst |
 |-------|--------|------|----------|
 | 2026-11-12 | 0.4.0 | T5 | Garmin-account met eigen sleutel live geprobeerd: token, alle dagtypes, één activiteit |
-| 2026-11-28 | 1.13.12 | T7, T17, live hartslag | Stefan op zijn fenix 8 en eigen telefoon: Bluetooth-sync, horlogebatterij, meldingen op het horloge en de live hartslag uit de eigen Garmin-dienst "werken allemaal heel goed". Er is geen logboek per stap bij; T6 (USB), T8 (scherm uit, tien minuten), T9 en verder zijn daarmee niet afgevinkt |
+| 2026-11-28 | 1.13.12 | T7, T17, live hartslag | Stefan op zijn fenix 8 en eigen telefoon: Bluetooth-sync, horlogebatterij, meldingen op het horloge en de live hartslag uit de eigen Garmin-dienst "werken allemaal heel goed". Er is geen logboek per stap bij; T6 (USB), T8 (scherm uit, tien minuten), T9 en verder zijn met die ronde niet afgevinkt |
+| 2026-12-03/04 | 2.0.0-rc.5 | T4 | Over v1.71.0 heen geïnstalleerd met behoud van gegevens; de updater onder Instellingen gecontroleerd |
+| 2026-12-03/04 | 2.0.0-rc.5 | T7 | fenix 8 (software 24.20, protocol 151): koppelen en synchroniseren via Bluetooth; herhaald synchroniseren, inclusief herstel van een vastgelopen verbinding |
+| 2026-12-03/04 | 2.0.0-rc.5 | T17, weer, zoek mijn telefoon, zoek mijn horloge, agenda, muziek | Weer, meldingen, agenda en muziek kwamen door; zoek mijn telefoon en zoek mijn horloge werkten |
+| 2026-12-03/04 | 2.0.0-rc.5 | training en route | Een training en een route naar het horloge gestuurd en daar geopend |
+| 2026-12-03/04 | 2.0.0-rc.5 | T10 | Oura Ring 4 Ceramic: opnieuw toestemming gegeven, de nieuwste hartslag, slaap en paraatheid gesynchroniseerd, daarna een herstart |
+| 2026-12-03/04 | 2.0.0-rc.5 | sleutels | De sleutels overleefden een herstart |
+| 2026-12-03/04 | 2.0.0-rc.5 | T13 (deels) | Back-up met wachtwoord gemaakt en hersteld; alles wissen is niet apart genoteerd |
+| 2026-12-03/04 | 2.0.0-rc.5 | T14 (deels) | App-vergrendeling werkt op de telefoon; thema's, iconen, lettergrootte en TalkBack zijn niet gedaan |
+| 2026-12-03/04 | 2.0.0-rc.5 | T9 | Health Connect en de widgets werkten |
+| 2026-12-04 | 2.0.0 | — | v2.0.0 als volledige release uitgebracht, na de geslaagde proefronde op rc.5 |
 
 Een stap die niet kan (geen ring, geen band) hoef je niet te doen: die bron blijft dan *Experimenteel* in 1.0, en dat staat in de app.
 
