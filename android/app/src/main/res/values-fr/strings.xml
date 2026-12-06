@@ -2152,4 +2152,9 @@
     <string name="watch_others_use">Utiliser %1$s</string>
     <string name="watch_others_forget">Oublier</string>
     <string name="watch_others_note">Les montres que vous avez déjà synchronisées. Il y a toujours une montre actuelle : elle se synchronise, reçoit vos notifications et votre musique, et affiche sa batterie sur l\'accueil. Vos données de toutes restent.</string>
+    <!-- Where the number on a tile comes from, for tiles that are not a dated series -->
+    <string name="tile_source_period">Compté sur ce téléphone à partir des activités et des jours de cette période, toutes sources confondues.</string>
+    <string name="tile_source_estimate">Estimation propre à Cercis, pas un score d\'appareil.</string>
+    <string name="tile_source_live">En direct de la montre, tel qu\'il arrive.</string>
+    <string name="tile_source_compare7">Comparé aux 7 jours précédents.</string>
 </resources>

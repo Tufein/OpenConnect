@@ -2150,4 +2150,9 @@
     <string name="watch_others_use">Use %1$s</string>
     <string name="watch_others_forget">Forget</string>
     <string name="watch_others_note">Watches you synced before. One is the current watch at a time: it syncs, gets your notifications and music, and shows its battery on Home. Your data from all of them stays.</string>
+    <!-- Where the number on a tile comes from, for tiles that are not a dated series -->
+    <string name="tile_source_period">Counted on this phone from the activities and days in this period, all sources together.</string>
+    <string name="tile_source_estimate">Cercis\'s own estimate, not a device score.</string>
+    <string name="tile_source_live">Live from the watch, as it comes in.</string>
+    <string name="tile_source_compare7">Compared with the 7 days before.</string>
 </resources>

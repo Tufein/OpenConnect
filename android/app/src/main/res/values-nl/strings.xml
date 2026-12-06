@@ -2136,4 +2136,9 @@
     <string name="watch_others_use">%1$s gebruiken</string>
     <string name="watch_others_forget">Vergeten</string>
     <string name="watch_others_note">Horloges die je eerder synchroniseerde. Er is telkens één huidig horloge: dat synchroniseert, krijgt je meldingen en muziek, en toont zijn batterij op Home. Je gegevens van allemaal blijven.</string>
+    <!-- Where the number on a tile comes from, for tiles that are not a dated series -->
+    <string name="tile_source_period">Op deze telefoon geteld uit de activiteiten en dagen in deze periode, alle bronnen samen.</string>
+    <string name="tile_source_estimate">Eigen schatting van Cercis, geen score van een apparaat.</string>
+    <string name="tile_source_live">Live van het horloge, zoals het binnenkomt.</string>
+    <string name="tile_source_compare7">Vergeleken met de 7 dagen ervoor.</string>
 </resources>
