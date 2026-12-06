@@ -62,6 +62,8 @@ jobs:
       # The release workflow fails above the same budget, so a change that makes the APK too big is found here, not at release time.
       - name: Check the size of the GitHub APK
         run: python3 scripts/check_apk_size.py app/build/outputs/apk/github/release/app-github-release.apk --summary "$GITHUB_STEP_SUMMARY"
+      - name: Check the size of the Store APK
+        run: python3 scripts/check_apk_size.py app/build/outputs/apk/store/release/app-store-release.apk --summary "$GITHUB_STEP_SUMMARY"
       - name: Check the bill of materials can be written
         # The release writes a CycloneDX file from this same list (tools/sbom.py, v1.32.0); a change that breaks it fails here,
         # not on release day. Only the app's half: the server's packages are not installed in this job.
