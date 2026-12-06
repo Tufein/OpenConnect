@@ -20,7 +20,7 @@ De afvinklijst voor proeven op echte apparaten en het terugdraaiplan staan in
 echte dienst · ❓ heeft iets nodig dat alleen de eigenaar (of iemand buiten het project) kan geven · **S/M/L/XL** =
 klein (een sessie), middel, groot (meerdere releases), heel groot
 
-## 1. Waar we staan (v2.2.0, 2026-12-05)
+## 1. Waar we staan (v2.3.0, 2026-12-06)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -130,14 +130,22 @@ klein (een sessie), middel, groot (meerdere releases), heel groot
 - **Sinds v1.40.0: waarom zegt de app dit?** Onder elke grafiek klapt een uitleg open: waar het getal vandaan komt (een
   apparaat zoals het binnenkwam, of de eigen schatting van de app), de grenzen van *goed*, *redelijk* en *let op* naast
   je eigen gemiddelde, uit welke dagen het komt en wat de trend vergelijkt (F3).
+- **Sinds v2.3.0: opstartprofiel en eerlijke status.** Het appprofiel voor de
+  eerste start is in CI op een emulator opgewekt en ligt nu op
+  `app/src/main/baselineProfiles/baseline-prof.txt`, gedeeld door github en store
+  (A9 ✅). Kaarten zonder datumreeks noemen kort of het getal op de telefoon is
+  geteld, een eigen schatting is of live van het horloge komt (F4). Het register
+  van echte-apparaatbewijs is bijgewerkt: Oura, Health Connect, trainingen naar
+  het horloge en de sleutelkluis dragen datum en versie, de rest blijft
+  experimenteel; tokens in de synchronisatielog worden ook in de instellingen
+  gemaskeerd.
 - **Sinds v2.2.0: netwerk, sync en opstart gecontroleerd.** De privacyverklaring
   wordt nu tegen elke netwerkverbinding getest: elke host die de app opent moet in
   het register staan, inclusief de updater-omleiding, en de eigen-server-kaart
   toont het adres dat je zelf invulde (P4). Handmatige, horloge-verzoek- en
   achtergrondsync delen één atomaire claim, met afkoelcheck en een nette reset als
   een worker stopt (B3). De emulatorwandeling meet de koude start (beste van
-  drie, 20 s grens); een eigen opstartprofiel wordt in CI gegenereerd zodra de
-  *Baseline profile*-taak draait (A9, 🟡).
+  drie, 20 s grens); het eigen opstartprofiel is inmiddels vastgelegd (zie v2.3.0).
 - **Sinds v2.1.0: uitleg ook op kaarten zonder grafiek.** De uitleg *Waarom zegt
   de app dit?* uit v1.40.0 staat nu ook op de meetkaarten zonder grafiek op
   *Vandaag* (rusthartslag, Body Battery, stress, slaap en gemiddelde stappen) en
@@ -609,6 +617,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v2.0.0-rc.3** ✅ | Reparatie | Een vastgelopen horlogeverbinding wordt door de sync verbroken en automatisch opnieuw opgebouwd; geen nieuwe functie | S |
 | **v2.0.0-rc.2** ✅ | Reparatie | Een beschadigde back-upkop met een lijst of object in plaats van tekst of getal wordt netjes geweigerd; geen nieuwe functie | S |
 | **v2.0.0-rc.1** ✅ | Bevriezen | De eerste release candidate voor 2.0: geen nieuwe functie, alleen versienummer en documentatie; de zeven poorten staan in paragraaf 3 en zijn nog niet allemaal groen | M |
+| **v2.3.0** ✅ | Verdieping | Gegenereerd opstartprofiel in beide APK's, korte bronnregels op kaarten zonder grafiek en een register dat alleen echt bewezen bronnen als getest markeert | M |
 | **v2.2.0** ✅ | Verdieping | Privacyverklaring tegen elke netwerkverbinding gecontroleerd, één atomaire horlogesyncclaim en een opstartmeting in de emulatorwandeling; het opstartprofiel is deels (🟡) | M |
 | **v2.1.0** ✅ | Verdieping | Uitleg *Waarom zegt de app dit?* op de meetkaarten zonder grafiek op Vandaag en Gezondheid; geen schema- of protocolwijziging | M |
 | **v2.0.0** ✅ | Eerste stabiele 2.0 | De som van alle eerdere releases plus de rc-reparaties; P6 groen, de overige poorten deels nog extern bewijs; de eigenaar vroeg om nu als stabiel uit te brengen | XL |
@@ -626,7 +635,7 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 | Versie | Richting | Wat |
 |--------|----------|-----|
 | **v2.x** | Verdiepen | De onderdelen die op ❓ bleven wachten; routes via Bluetooth (B8, deel 2), protobuf-sync (B9), profiel uit het horloge (B10), weer (B7) als Stefan daarvoor kiest |
-| **v2.x** | Kwaliteit | Opstartprofiel (A9) |
+| **v2.3.0** ✅ | Kwaliteit | Opstartprofiel (A9), korte bronnregels (F4) en een eerlijk apparatenregister |
 | **v3.0.0** | Je eigen sportlab | Eind-tot-eind versleuteld bijhouden tussen je eigen apparaten, analyses als gedocumenteerde bouwstenen, een coach die op de telefoon blijft; zie paragraaf 2 |
 
 ## 6. Wat alleen Stefan kan
@@ -795,6 +804,7 @@ Wat elke versie bracht staat uitgebreid in `docs/releases/`. Nieuwe versies kome
 | v1.41.0 | Bloeddruk: schema 9 met een tabel `blood_pressure` (sleutel `time_ms`, systolisch, diastolisch, pols, bron) en een migratiefixture; `Repository.upsertBloodPressure`, `listBloodPressure`, `deleteBloodPressure`; `BloodPressure.category` (ESC 2024: onder 120/70, tot 139/89, vanaf 140/90, en laag onder 90/60), `check` weigert tikfouten en omgedraaide getallen, `summary` geeft de laatste, 30 dagen gemiddeld en ochtend en avond; `bloodPressure` in de back-up en `docs/OPEN-FORMAT.md`; `HealthConnectGateway.bloodPressure` (standaard leeg) en de optionele `READ_BLOOD_PRESSURE`, alleen waar er op dat moment nog niets is; niet in de AI-feiten |
 | v1.42.0 | Agenda op het horloge: `core/watch/ble/GarminCalendar.kt` leest de agendavraag van het horloge (`calendar_service.calendar_request`, velden uit Gadgetbridges `gdi_calendar_service.proto`) en antwoordt met titel, plaats, begin, einde en hele dag, beperkt tot vandaag en morgen, de limieten van het horloge en 375 bytes; het uurwerk (1970 of Garmins 1989) volgt de vraag. `GarminBleSession.calendar` (standaard leeg, dus "geen afspraken" zoals voorheen), `AndroidCalendarReader` via `Instances` (zichtbare agenda's, geweigerde afspraken niet), `READ_CALENDAR` pas na de schakelaar, onderwerp `calendar` in het privacyregister; de log telt alleen |
 | v1.43.0 | Hartslag naar Health Connect: `HealthSession.withHeartRate` en `heartRate`, `HeartRateSamples.from` (25 tot 250 bpm, binnen de training, minstens 5 s uit elkaar, hoogstens 3000, gelijkmatig uitgedund), `HealthConnectGateway.canWriteHeartRate` (standaard nee); het spoor wordt alleen gelezen voor wat nu weggaat, per batch; de vingerafdruk krijgt `|hr` alleen met hartslag, dus oude vingerafdrukken blijven gelijk; `HeartRateRecord` met eigen client-id, de optionele `WRITE_HEART_RATE`; `HealthPermissionsTest` bewaakt dat elke gevraagde toestemming in het manifest staat |
+| v2.3.0 | Opstartprofiel en eerlijke status: `app/src/main/baselineProfiles/baseline-prof.txt` (17.190 regels, run 47682843690) wordt door beide flavors meegenomen en door `tests/unit/test_baseline_profile.py` bewaakt; de emulatorworkflow gebruikt één regel `./gradlew` met `working-directory: android` en `android.yml` checkt beide APK-groottes; `StatTile` kreeg een optionele `source`-regel met vier nieuwe vertalingen (F4); `SourceLabels` markeert OURA, HEALTH_CONNECT, WORKOUTS_TO_WATCH en KEY_VAULT_AND_LOCK als getest op 2026-12-03 met 2.0.0-rc.5 en `SettingsScreen` redacteert `e.detail`; geen schemawijziging |
 | v2.2.0 | Netwerk, sync en opstart: `NetworkUrlRegisterTest` controleert elke seam tegen `PrivacyRegister` (inclusief de updater-omleiding naar `objects.githubusercontent.com` en de ingestelde eigen-server-adres); de OWN_SERVER-detail toont het ingevulde adres; `WatchController.claimSync` geeft handmatige, achtergrond- en horloge-sync één atomaire claim met afkoelcheck en reset in `finally`; `emulator_smoke.py` meet de koude start (beste van drie, 20 s grens, `startup.txt`) en de `:baselineprofile`-module met `BaselineProfileRule` is aangelegd; geen schemawijziging |
 | v2.1.0 | Uitleg op kaarten: `whyTag` en `WhyFold` kregen een optionele kaartsleutel voor unieke tags, `ScoreTile`/`StatTile`/`MetricTile` een optionele `explanation`-slot; `HomeScreen` en `HealthScreen` voegen `WhyFold` toe met bestaande `ChartInsight.of`-reeksen en een standaard `InsightSource`; `WhyScreenTest` controleert negen grafiekloze tegels en een niet-meting; geen schemawijziging |
 | v2.0.0 | Eerste stabiele 2.0: versienummer 2.0.0 (`versionCode` 170), de acceptatienota in `docs/releases/v2.0.0.md` en de bijgewerkte README/ROADMAP; geen codewijziging; stabiel en publiek; volledige acceptatie op fenix 8 (software 24.20, protocol 151), telefoon SM-G938B/DS met Android 17 en Oura-ring 4 Ceramic; P6 groen, de overige poorten deels nog extern bewijs |

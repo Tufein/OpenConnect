@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.3.0: opstartprofiel en eerlijke status
+
+Deze verdiepingsrelease maakt drie zaken af die in 2.2 nog open of gedeeltelijk waren: de app krijgt een eigen opstartprofiel in de APK, kaarten zonder grafiek noemen kort waar hun getal vandaan komt, en het register van echte-apparaatbewijs is bijgewerkt zonder te doen alsof alles op hardware is geprobeerd.
+
+[Release notes](docs/releases/v2.3.0.md)
+
 ## v2.2.0: netwerk, sync en opstart onder de loep
 
 Deze verdiepingsrelease maakt drie bestaande fundamenten aantoonbaar in plaats van alleen geloofwaardig: de privacyverklaring wordt nu tegen elke netwerkverbinding gecontroleerd, horlogesyncs kunnen elkaar niet meer dubbel starten, en de emulatorwandeling meet hoe snel de app koud start.
