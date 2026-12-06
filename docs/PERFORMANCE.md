@@ -35,20 +35,22 @@ the newest 300 routes and thins each to 500 positions, however much history ther
 
 ## Baseline profile (app-owned)
 
-A9 puts the plumbing for an app-owned Baseline Profile in place. Until v2.2.0 the APK carried only the profiles that the
-Jetpack libraries bring (`assets/dexopt/baseline.prof`, about 7.5 KB). Now there is a `:baselineprofile` module
-(`com.android.test`, self-instrumenting, `targetProjectPath = ":app"`) that drives the real app through
-`BaselineProfileRule` with `includeInStartupProfile = true`, and the `androidx.baselineprofile` plugin on `:app` turns
-the result into `app/src/<variant>/generated/baselineProfiles/baseline-prof.txt`. The `benchmark` and
-`nonMinifiedRelease` build types it adds are for profiling only and are never shipped; the release APK and its 8 MiB
-budget are unchanged, and `androidx.profileinstaller` is now named explicitly instead of only arriving transitively.
+Since v2.3.0 the APK carries an app-owned Baseline Profile next to the profiles from Jetpack libraries
+(`assets/dexopt/baseline.prof`). The `:baselineprofile` module (`com.android.test`, self-instrumenting,
+`targetProjectPath = ":app"`) drives the real app through `BaselineProfileRule` with
+`includeInStartupProfile = true`; the `androidx.baselineprofile` plugin on `:app` compiles the committed profile into
+the APK, and `androidx.profileinstaller` is named explicitly so sideloaded installs use it. The profile is committed at
+`app/src/main/baselineProfiles/baseline-prof.txt`, shared by the github and store flavors. It was captured on an API 34
+emulator in *Emulator smoke* run 47682843690 on 2026-12-06 (artifact `baseline-profile-github`, 17,190 profile lines).
+The `benchmark` and `nonMinifiedRelease` build types it adds are for profiling only and are never shipped; the release
+APK and its 8 MiB budget are still checked for both flavors.
 
-**The first profile is not generated yet.** The module and the task graph build here (the release APK was rebuilt and
-checked against the size budget), but the sandbox that wrote this had no emulator binary, system image or AVD, and a
-profile can only be captured on Android. The *Baseline profile* job in *Emulator smoke* does that on `workflow_dispatch`
-only (an extra emulator on every pull request is too slow); it uploads `baseline-prof.txt` as an artifact. Run it, put
-the file under the variant directory it prints, and commit it. Until then the app ships only the library profiles and
-the cold start is the same as before. The emulator walk's 20 s budget above still guards the start.
+To regenerate: dispatch *Emulator smoke* (`workflow_dispatch`, leave `published` empty), wait for the *Baseline profile*
+job, download artifact `baseline-profile-github`, copy
+`app/src/githubRelease/generated/baselineProfiles/baseline-prof.txt` to the shared path above, and commit it. The
+workflow's single-line Gradle command and `working-directory: android` are required because android-emulator-runner
+splits multi-line scripts into separate shells. `tests/unit/test_baseline_profile.py` keeps this page, the workflow and
+the committed profile in sync. The emulator walk's 20 s budget above still guards the start.
 
 ## Size of the APK
 
