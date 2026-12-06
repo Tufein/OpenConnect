@@ -138,7 +138,7 @@ dependencies {
 
     // AGP 9 builds Kotlin itself, so the kotlin("test") capability helper of the Kotlin plugin is not applied here;
     // name the JUnit 4 flavour so kotlin.test.Test resolves.
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.4.21")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.5.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core-ktx:1.6.1")
