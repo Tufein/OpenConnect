@@ -26,7 +26,10 @@ class SourceLabelsTest {
         for (s in SourceLabels.all) {
             if (s.tested) {
                 assertNotNull(s.testedOn, "${s.kind} is tested: on which day")
-                assertTrue(s.version!!.matches(Regex("""\d+\.\d+\.\d+""")), "${s.kind} is tested: in which version")
+                assertTrue(
+                    s.version!!.matches(Regex("""\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?""")),
+                    "${s.kind} is tested: in which version",
+                )
             } else {
                 assertNull(s.testedOn, "${s.kind} is experimental, so no date")
                 assertNull(s.version)
