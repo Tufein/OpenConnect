@@ -174,11 +174,13 @@ The look is editorial by default (see [DESIGN.md](DESIGN.md)): a calm page with 
 
 ### About, source labels and diagnostics (v0.55.0)
 
-- **Label per source.** `core/SourceLabels.kt` is the one list: every data source (16 of them) is either *Tested on a real
+- **Label per source.** `core/SourceLabels.kt` is the one list: every data source (17 of them) is either *Tested on a real
   device (date, version)* or *Experimental*. A test forces every source to have a label. A source only moves to tested with
   a real trial to point at, and a line in the register in [ROADMAP.md](ROADMAP.md) (section 7). The labels show under
-  *Settings, Your devices*, on the first-start screen and on the About screen. Today only the Garmin account (2026-11-12,
-  v0.4.0) is tested.
+  *Settings, Your devices*, on the first-start screen and on the About screen. As of v2.3.0, seven sources are tested: the
+  Garmin account (2026-11-12, v0.4.0), Bluetooth sync and live heart rate (2026-11-28, v1.13.12), and workouts/routes to
+  the watch, Health Connect, Oura and the key vault with app lock (2026-12-03, v2.0.0-rc.5). Everything else is
+  *Experimental*; the honest current list is section 7 of the [roadmap](ROADMAP.md).
 - **About and licences** (`ui/AboutScreen.kt`, a sub-screen of Settings): version, AGPL-3.0, link to the source, what has
   been tried on a real device, a short privacy note, **What leaves your phone** (an index and a detail page per source from
   `core/privacy/PrivacyRegister.kt`), every licence (`core/Licences.kt`; a test compares it with the libraries in the build

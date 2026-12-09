@@ -144,7 +144,7 @@ flow; Personal API support is built into the server (§7).
 3. Lap table, interactive charts and best efforts (fastest 1K/5K/10K) from tracks.
 4. ~~Follow Ping/Pull `callbackURL`s; backfill UI.~~ ✅
 5. Training API (workouts and plans) and Courses API publishing for business-tier users.
-6. Monthly and yearly reports remain. ~~Optional app-level authentication.~~ ✅ (single password). (Custom weekly goals shipped in v0.9.0; the full plan is in [ROADMAP.md](ROADMAP.md).)
+6. Monthly and yearly reports remain. ~~Optional app-level authentication.~~ ✅ (single password). (Custom weekly goals shipped in v0.9.0; the current plan, with links to both archives, is in [ROADMAP.md](ROADMAP.md).)
 
 ## 8. Legal and privacy notes
 

@@ -1,6 +1,6 @@
 # Cercis: roadmap tot en met v1.13.13 (archief)
 
-> **Archief.** Dit is de roadmap zoals hij gold tot en met v1.13.13 (2026-11-28): de weg naar 1.0, de mijlpalen M1 tot en met M16, het 1.1-programma en de eerste koers naar 2.0. Hij wordt niet meer bijgewerkt. Het plan van nu staat in **[ROADMAP.md](ROADMAP.md)**; het register van wat niet is gecontroleerd en de lijst *Klaar per versie* zijn daar meegegaan.
+> **Archief.** Dit is de roadmap zoals hij gold tot en met v1.13.13 (2026-11-28): de weg naar 1.0, de mijlpalen M1 tot en met M16, het 1.1-programma en de eerste koers naar 2.0. Hij wordt niet meer bijgewerkt. Het plan van nu staat in **[ROADMAP.md](ROADMAP.md)**; de roadmap van v1.14.0 tot en met v2.3.0 staat in **[ROADMAP-2.0-ARCHIEF.md](ROADMAP-2.0-ARCHIEF.md)**. Het register van wat niet is gecontroleerd en de lijst *Klaar per versie* zijn met die roadmaps meegegaan.
 
 Waar Cercis staat en hoe het verder groeit. Opnieuw geschreven op 2026-11-20, na v1.0.4, op 2026-11-22 (na
 v1.2.0) met een **thematische koerswissel** (paragraaf 4b, "Je geschiedenis is van jou") en op **2026-11-24 (na

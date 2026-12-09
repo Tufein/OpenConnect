@@ -21,6 +21,8 @@ release added one feature, 2.0 is the sum of that work plus the repair
 candidates, and 2.x deepens the basics: v2.1 added explanations on cards,
 v2.2 checked the network statement, watch syncs and startup, and v2.3 ships the
 generated startup profile, quiet source notes and an honest device register.
+The next phase is in the [roadmap](docs/ROADMAP.md): close the remaining 2.0
+evidence gates, then build 3.0 as your own sport lab.
 
 Cercis is the app in this repository; the repository itself keeps the historical
 name OpenConnect. The app has no account and no server of ours. It reads the data
@@ -89,7 +91,7 @@ The full walkthrough is in [docs/INSTALL.md](docs/INSTALL.md).
 
 ## What is tested
 
-More than 1,500 Android core tests and 395 Python tests run on every change,
+More than 1,500 Android core tests and 476 Python tests run on every change,
 together with Android lint, both release builds and an emulator walk of the
 signed APK. That is not the same as every real device. The automated tests run
 in CI and on the emulator, not on hardware; this table says what was actually
@@ -213,10 +215,15 @@ go out with an empty description.
 The 1.x line added one feature per release, test-first. The 2.0 line froze new
 features until the seven gates in the [roadmap](docs/ROADMAP.md) were green;
 only evidence and repairs went in. The 2.x line now deepens what is already
-there, test-first; v2.1.0 adds explanations to metric cards without a chart.
-Some remaining work still needs real devices, real exports and owner accounts.
-Later ideas include the newer Garmin BLE sync, watch profiles, more weather
-choice and end-to-end encrypted sync between your own devices.
+there, test-first, and closes the remaining 2.0 evidence and quality gates
+before 3.0: per-screen view models, configuration cache, StrictMode, Gradle
+verification, the real-device trials and the last archive, language and store
+evidence. The [roadmap](docs/ROADMAP.md) has the numbered tracks, the release
+ladder and the five gates for 3.0: end-to-end encrypted sync between your own
+devices, analyses as documented and tested building blocks, an honest coach
+that stays on the phone, and the owner decisions that remain. The plans up to
+v2.3.0 are kept in [docs/ROADMAP-2.0-ARCHIEF.md](docs/ROADMAP-2.0-ARCHIEF.md)
+and [docs/ROADMAP-HISTORIE.md](docs/ROADMAP-HISTORIE.md).
 
 ## License
 
@@ -228,7 +235,7 @@ trademarks of their owners; Cercis is not affiliated with them.
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
-- [Roadmap and the seven 2.0 gates](docs/ROADMAP.md)
+- [Roadmap: from v2.3.0 to 3.0, with the 2.0 and 3.0 gates](docs/ROADMAP.md)
 - [Installation](docs/INSTALL.md)
 - [Privacy](docs/PRIVACY.md)
 - [Performance](docs/PERFORMANCE.md)

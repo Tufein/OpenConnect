@@ -1,7 +1,8 @@
 # Performance, size and battery
 
-What the app is held to, how it is checked and what is **not** measured. Added in v0.58.0 (milestone M5 of
-[ROADMAP.md](ROADMAP.md)).
+What the app is held to, how it is checked and what is **not** measured. Added in v0.58.0 (milestone M5 of the 1.0
+roadmap, now in [ROADMAP-HISTORIE.md](ROADMAP-HISTORIE.md)); the startup profile and the cold-start budget are guarded
+by A9 in [ROADMAP.md](ROADMAP.md).
 
 ## The budget (checked in every CI run)
 

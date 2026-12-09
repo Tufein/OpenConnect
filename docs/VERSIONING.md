@@ -37,11 +37,11 @@ race predictions (they are rules of thumb, not measurements), and anything marke
 
 ## The Python server
 
-It gets the same number but is not the product of 1.0: it keeps its documented limits ([SECURITY.md](../SECURITY.md))
+It gets the same number but is not the product of the app: it keeps its documented limits ([SECURITY.md](../SECURITY.md))
 and only gets security fixes and the same schema promise for its own database.
 
 ## Releases
 
-How a release is made is in [ROADMAP.md](ROADMAP.md) (section 9) and the checklist for 1.0 in
-[PUBLIC_RELEASE.md](PUBLIC_RELEASE.md). The release notes of every version are in [releases](releases) and, as a short
-list, in [../CHANGELOG.md](../CHANGELOG.md).
+How a release is made is in [ROADMAP.md](ROADMAP.md) (section 9); the hardware trials T1 to T17 and the checklist that
+began as the 1.0 go/no-go are in [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) and remain the evidence list for 2.x and 3.0.
+The release notes of every version are in [releases](releases) and, as a short list, in [../CHANGELOG.md](../CHANGELOG.md).
