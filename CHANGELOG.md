@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.4.0: synchroniseren zonder de app te openen
+
+Deze release — versienummer voorlopig, nummers worden pas bij de release gegeven — laat het horloge op de achtergrond synchroniseren als het in de buurt komt, zonder dat je de app opent. Onder Horloge staat onder de schakelaar *Zoek het horloge op de achtergrond* een nieuwe rij, *Koppel voor achtergrondsynchronisatie*, die het horloge koppelt via Android's CompanionDeviceManager. De …
+
+[Release notes](docs/releases/v2.4.0.md)
+
 ## v2.3.0: opstartprofiel en eerlijke status
 
 Deze verdiepingsrelease maakt drie zaken af die in 2.2 nog open of gedeeltelijk waren: de app krijgt een eigen opstartprofiel in de APK, kaarten zonder grafiek noemen kort waar hun getal vandaan komt, en het register van echte-apparaatbewijs is bijgewerkt zonder te doen alsof alles op hardware is geprobeerd.

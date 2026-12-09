@@ -82,4 +82,22 @@ request and notifications, and pushes bytes in and out of the session.
 - Only the classic file sync is built, which is what Gadgetbridge uses for most watches. The newer protobuf file sync (which Gadgetbridge switches on for
   the Venu 4, Venu X1 and Cirqa Smart Band),
   Bluetooth Classic (RFCOMM), GPS updates and settings are not. Notifications, music and weather are built later and have their own switches on the Watch screen.
-- The background sync job does not use Bluetooth yet; tap *Sync* on the Watch screen.
+- The background sync job uses Bluetooth for the remembered watch only, about every three hours; since
+  v2.4.0 it can also sync when the watch appears nearby, if you pair it under the background switch
+  (see *Background sync* below). A manual sync is still *Sync* on the Watch screen.
+
+## Background sync
+
+Two triggers, one sync. The switch *Look for the watch in the background* schedules a WorkManager job
+(`garmin-ble-sync`, about every three hours, battery not low) that opens only the remembered bonded address;
+it never scans and never pairs. Since v2.4.0 (B3, provisional) the same switch has a separate opt-in row
+under it, *Pair for background sync*, which pairs the remembered watch with Android's CompanionDeviceManager
+(Android 13 or newer; older phones keep only the three-hour job). When the watch appears nearby, Android
+binds `GarminCompanionService`, which runs one background sync and stops; no foreground service, no scan,
+no re-bonding. Both triggers go through the one background sync in `WatchController`, guarded by the atomic
+claim from v2.2.0, so a second sync cannot start while one runs and the watch's own automatic sync shares
+the cooldown. Switching the background off, forgetting the watch or switching watches removes the pairing;
+the three-hour job keeps running as the fallback either way. What it does *not* do: no new network
+connection, no location (the system scans on the app's behalf), and no new permission the app does not
+already declare for Bluetooth. Whether Garmin Connect is still installed on the phone is not known here;
+a watch pairs with one phone app at a time, so the trial (T18) must say whether it still syncs.

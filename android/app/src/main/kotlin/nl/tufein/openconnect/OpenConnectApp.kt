@@ -54,14 +54,19 @@ import nl.tufein.openconnect.updates.UpdateController
 import java.io.File
 import nl.tufein.openconnect.garmin.GarminController
 import nl.tufein.openconnect.garmin.GarminSettings
+import nl.tufein.openconnect.watch.AndroidCompanionSync
 import nl.tufein.openconnect.watch.AndroidGarminBleLink
 import nl.tufein.openconnect.watch.BleHeartRateLink
+import nl.tufein.openconnect.watch.CompanionAssociationStore
+import nl.tufein.openconnect.watch.CompanionSyncTrigger
 import nl.tufein.openconnect.watch.FolderLink
 import nl.tufein.openconnect.watch.ForegroundLiveRecording
 import nl.tufein.openconnect.watch.GarminBleLink
 import nl.tufein.openconnect.watch.HeartRateLink
+import nl.tufein.openconnect.watch.InMemoryCompanionAssociationStore
 import nl.tufein.openconnect.watch.LiveWatchRegistry
 import nl.tufein.openconnect.watch.LiveRecordingKeeper
+import nl.tufein.openconnect.watch.NoCompanionSyncTrigger
 import nl.tufein.openconnect.watch.NoGarminBleLink
 import nl.tufein.openconnect.watch.NoLiveRecordingKeeper
 import nl.tufein.openconnect.watch.SafFolderLink
@@ -105,6 +110,10 @@ class AppContainer(
     weatherHttp: nl.tufein.openconnect.core.weather.WeatherHttp = nl.tufein.openconnect.core.weather.UrlConnectionWeatherHttp(),
     /** Starts and stops the experimental background Bluetooth job. Tests pass a fake; the app passes WorkManager. */
     bleBackgroundSync: BackgroundSync = BackgroundSync { },
+    /** v2.4.0 (B3): Android's CompanionDeviceManager, behind the trigger seam. Tests pass a fake; older phones get the no-op. */
+    val companionTrigger: CompanionSyncTrigger = NoCompanionSyncTrigger,
+    /** v2.4.0 (B3): where the association is kept. Tests pass an in-memory one; the app passes the settings-backed one. */
+    companionStore: CompanionAssociationStore = InMemoryCompanionAssociationStore(),
     bleOptions: nl.tufein.openconnect.watch.GarminBleOptions = settings.garminBle,
     /** Shows a nudge. Tests pass a fake; the app posts an Android notification. */
     nudgeNotifier: NudgeNotifier = NudgeNotifier { },
@@ -271,6 +280,8 @@ class AppContainer(
         onSynced = syncLog::record,
         garminOptions = bleOptions,
         onBleBackgroundWanted = bleBackgroundSync::set,
+        companionTrigger = companionTrigger,
+        companionStore = companionStore,
         keeper = keeper,
         liveMemory = settings.liveSensor,
         liveOptions = settings.liveOptions,
@@ -485,6 +496,8 @@ class OpenConnectApp : Application() {
             stepsChanges = stepsChanges,
             statsChanges = statsChanges,
             bleBackgroundSync = WorkManagerBleBackgroundSync(this),
+            companionTrigger = AndroidCompanionSync(this),
+            companionStore = settingsStore.companionAssociation,
             nudgeNotifier = AndroidNudgeNotifier(this),
             nudgeSync = WorkManagerNudgeSync(this),
             healthConnect = AndroidHealthConnectGateway(this),

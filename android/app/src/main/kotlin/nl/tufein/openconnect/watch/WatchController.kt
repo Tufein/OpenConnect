@@ -83,6 +83,12 @@ data class GarminBleUi(
     val archiveAfterRead: Boolean = false,
     /** Switch (experimental): look for the watch in the background. */
     val background: Boolean = false,
+    /** v2.4.0 (B3): the watch paired for background sync, if any; only the remembered watch can be associated. */
+    val companion: CompanionAssociation = CompanionAssociation.None,
+    /** v2.4.0 (B3): true when this phone can pair a watch for background sync (Android 13 or newer). */
+    val companionAvailable: Boolean = false,
+    /** v2.4.0 (B3): true while Android is watching for the associated watch to appear. */
+    val companionObserving: Boolean = false,
     /** Switch (v1.33.0): ring when the watch looks for the phone. */
     val findPhone: Boolean = true,
     /** Switch (v1.42.0): today's and tomorrow's appointments to the watch. */
@@ -245,6 +251,10 @@ class WatchController(
     private val garminOptions: GarminBleOptions = InMemoryGarminBleOptions(),
     /** Told whether the background Bluetooth job is wanted, which is when the switch is on. */
     private val onBleBackgroundWanted: (Boolean) -> Unit = {},
+    /** v2.4.0 (B3): Android's CompanionDeviceManager, behind the trigger seam; tests pass a fake, older phones get the no-op. */
+    private val companionTrigger: CompanionSyncTrigger = NoCompanionSyncTrigger,
+    /** v2.4.0 (B3): where the association is kept; the app passes the settings-backed one. */
+    private val companionStore: CompanionAssociationStore = InMemoryCompanionAssociationStore(),
     /** Waits before reconnect attempt number [attempt] (1, 2, ...). Tests replace it. */
     private val reconnectDelay: suspend (attempt: Int) -> Unit = { attempt -> delay(minOf(2_000L * attempt, 10_000L)) },
     /** Keeps the recording alive while the screen is off. The real one shows a notification; tests use a fake. */
@@ -285,6 +295,9 @@ class WatchController(
                 others = garminMemory.others(),
                 archiveAfterRead = garminOptions.archiveAfterRead,
                 background = garminOptions.background,
+                companion = companionStore.load(),
+                companionAvailable = companionTrigger.available,
+                companionObserving = companionTrigger.observing,
                 findPhone = garminOptions.findPhone,
                 calendar = garminOptions.calendar,
                 music = garminOptions.music,
@@ -306,6 +319,18 @@ class WatchController(
 
     init {
         onBleBackgroundWanted(garminOptions.background)
+        // v2.4.0 (B3): an association left from before keeps being watched, but only for the remembered watch
+        // and only while the background switch is on; an association for another watch is dropped, not kept.
+        val stored = companionStore.load()
+        if (stored is CompanionAssociation.Associated) {
+            if (stored.address != garminMemory.load()?.address) {
+                companionStore.clear()
+                _state.update { it.copy(garmin = it.garmin.copy(companion = CompanionAssociation.None)) }
+            } else if (garminOptions.background && companionTrigger.available) {
+                companionTrigger.startObserving(stored)
+                _state.update { it.copy(garmin = it.garmin.copy(companionObserving = companionTrigger.observing)) }
+            }
+        }
         // A recording keeps a notification (and so the process) alive while it streams or reconnects, and lets it go
         // as soon as the recording ends. Watching the state covers every path: start, stop, and the last failed retry.
         scope.launch {
@@ -841,7 +866,71 @@ class WatchController(
     fun setGarminBackground(on: Boolean) {
         garminOptions.background = on
         onBleBackgroundWanted(on)
+        if (!on) {
+            // switching the background off removes the pairing too; the three-hour job is cancelled by the callback above
+            disassociateCompanion()
+        } else {
+            // switching it back on resumes watching for an association that is still there
+            val stored = companionStore.load()
+            val remembered = garminMemory.load()
+            if (stored is CompanionAssociation.Associated && remembered != null && stored.address == remembered.address && companionTrigger.available) {
+                companionTrigger.startObserving(stored)
+                _state.update { it.copy(garmin = it.garmin.copy(companionObserving = companionTrigger.observing)) }
+            }
+        }
         _state.update { it.copy(garmin = it.garmin.copy(background = on)) }
+    }
+
+    /**
+     * v2.4.0 (B3): Android's pairing flow finished for [address] with [associationId]. Only the remembered
+     * watch is kept: a different address is refused, removed from Android, and never replaces the
+     * remembered watch. Returns true when the association was kept and is being watched (while the
+     * background switch is on; otherwise it is kept and starts watching when the switch goes on).
+     */
+    fun companionAssociated(address: String, associationId: String): Boolean {
+        val watch = garminMemory.load() ?: return false
+        if (address != watch.address) {
+            companionTrigger.disassociate(associationId)
+            if (companionStore.load() is CompanionAssociation.None) {
+                _state.update { it.copy(garmin = it.garmin.copy(companion = CompanionAssociation.WrongAddress(address))) }
+            }
+            return false
+        }
+        if (!companionTrigger.available) return false
+        val associated = CompanionAssociation.Associated(address, associationId)
+        companionStore.save(associated)
+        if (garminOptions.background) companionTrigger.startObserving(associated)
+        _state.update { it.copy(garmin = it.garmin.copy(companion = associated, companionObserving = companionTrigger.observing)) }
+        return true
+    }
+
+    /**
+     * v2.4.0 (B3): the associated watch appeared nearby. One background sync, through the same claim
+     * as the WorkManager job and the watch's own automatic sync, and only for the remembered watch.
+     * A NOT_FOUND here is not re-fired: the next appearance or the three-hour job picks it up.
+     */
+    suspend fun companionDeviceAppeared(address: String): BleBackgroundOutcome {
+        val watch = garminMemory.load() ?: return BleBackgroundOutcome.SKIPPED
+        if (!garminOptions.background) return BleBackgroundOutcome.SKIPPED
+        val stored = companionStore.load()
+        if (stored !is CompanionAssociation.Associated || stored.address != address || stored.address != watch.address) return BleBackgroundOutcome.SKIPPED
+        return syncGarminInBackground()
+    }
+
+    /** v2.4.0 (B3): the watch went away. Never cancels a running sync; it finishes on its own and releases the claim in `finally`. */
+    fun companionDeviceDisappeared(address: String) = Unit
+
+    /**
+     * v2.4.0 (B3): stops watching and removes the association, from Android and from the settings.
+     * The WorkManager job is untouched: it is the fallback, and it keeps running while the companion
+     * trigger is active and after it is gone.
+     */
+    fun disassociateCompanion() {
+        val stored = companionStore.load()
+        companionTrigger.stopObserving()
+        if (stored is CompanionAssociation.Associated) companionTrigger.disassociate(stored.associationId)
+        companionStore.clear()
+        _state.update { it.copy(garmin = it.garmin.copy(companion = CompanionAssociation.None, companionObserving = false)) }
     }
 
     /**
@@ -898,6 +987,7 @@ class WatchController(
      */
     fun forgetGarmin() {
         val before = garminMemory.load() ?: return
+        disassociateCompanion()
         val others = garminMemory.others()
         val next = others.firstOrNull()
         garminMemory.save(next)
@@ -923,6 +1013,8 @@ class WatchController(
     /** The current watch becomes [watch]; the one before goes to the front of the others, and the list stays short. */
     private fun makeCurrent(watch: GarminBleWatch) {
         val before = garminMemory.load()
+        // v2.4.0 (B3): the old watch's pairing does not follow the switch; the new watch needs its own opt-in
+        if (before?.address != watch.address) disassociateCompanion()
         val others = (listOfNotNull(before) + garminMemory.others())
             .filter { it.address != watch.address }
             .distinctBy { it.address }

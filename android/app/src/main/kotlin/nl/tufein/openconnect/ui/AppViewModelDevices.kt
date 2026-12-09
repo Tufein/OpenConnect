@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import nl.tufein.openconnect.R
 import nl.tufein.openconnect.core.reports.AiVendor
 import nl.tufein.openconnect.watch.BleSensor
+import nl.tufein.openconnect.watch.CompanionAssociation
 import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.WatchInfo
 
@@ -110,6 +111,20 @@ fun AppViewModel.chooseWeatherPlace(place: nl.tufein.openconnect.core.weather.We
 fun AppViewModel.forgetWeatherPlace() = container.watch.forgetWeatherPlace()
 
 fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
+
+/**
+ * v2.4.0 (B3): starts Android's pairing flow for the remembered watch. The answer comes back through
+ * the controller, which checks that the address is the remembered watch's before keeping it.
+ */
+fun AppViewModel.requestCompanionAssociation(activity: android.app.Activity) {
+    val watch = container.watch.state.value.garmin.remembered ?: return
+    container.companionTrigger.requestAssociation(activity, watch.address) { result ->
+        if (result is CompanionAssociation.Associated) container.watch.companionAssociated(result.address, result.associationId)
+    }
+}
+
+/** v2.4.0 (B3): stops watching and removes the pairing. The three-hour job keeps running. */
+fun AppViewModel.disassociateCompanion() = container.watch.disassociateCompanion()
 
 /** v1.61.0 (B21): sync when the watch asks for it. */
 fun AppViewModel.setWatchAutoSync(on: Boolean) = container.watch.setWatchAutoSync(on)

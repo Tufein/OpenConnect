@@ -513,6 +513,12 @@
     <string name="watch_ble_archive_note">Wie Garmin Connect, nachdem die Dateien hier gespeichert sind. Die Uhr kann diese Dateien dann löschen, um Platz zu schaffen, also halte eine Sicherung bereit. Schalte es nur ein, wenn diese App die Uhr liest.</string>
     <string name="watch_ble_background">Im Hintergrund nach der Uhr suchen (experimentell)</string>
     <string name="watch_ble_background_note">Etwa alle drei Stunden, bei geschlossener App, nur für die Uhr oben. Android kann es verzögern. Auf einer echten Uhr noch nicht getestet.</string>
+    <string name="watch_companion_associate">Für Hintergrund-Sync koppeln</string>
+    <string name="watch_companion_disassociate">Hintergrundkopplung beenden</string>
+    <string name="watch_companion_associated">Gekoppelt: Die Uhr kann mit geschlossener App synchronisieren.</string>
+    <string name="watch_companion_not_associated">Nicht gekoppelt: Tippen, um die Uhr oben zu koppeln, damit sie mit geschlossener App synchronisieren kann.</string>
+    <string name="watch_companion_wrong">Diese Kopplung galt einer anderen Uhr; die gemerkte Uhr oben ist unverändert.</string>
+    <string name="watch_companion_unavailable">Hintergrundkopplung braucht Android 13 oder neuer; dieses Telefon behält die Prüfung alle drei Stunden.</string>
     <string name="widget_description">Bereitschaft, Schritte und dein wöchentliches Aktivitätsziel; wächst mit dem verfügbaren Platz</string>
     <string name="widget_readiness">Bereitschaft</string>
     <string name="widget_none">–</string>

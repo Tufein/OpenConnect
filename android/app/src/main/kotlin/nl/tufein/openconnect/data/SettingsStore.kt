@@ -9,6 +9,8 @@ import nl.tufein.openconnect.garmin.GarminSettings
 import nl.tufein.openconnect.health.HealthSettings
 import nl.tufein.openconnect.i18n.AppLocale
 import nl.tufein.openconnect.notify.NudgeSettings
+import nl.tufein.openconnect.watch.CompanionAssociation
+import nl.tufein.openconnect.watch.CompanionAssociationStore
 import nl.tufein.openconnect.watch.GarminBleOptions
 import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.GarminWatchMemory
@@ -608,6 +610,32 @@ class SettingsStore(
             }
     }
 
+    /**
+     * v2.4.0 (B3): the CompanionDeviceManager association, kept apart from the Bluetooth switches:
+     * only the watch's address and Android's id for the association, nothing about the person.
+     */
+    val companionAssociation: CompanionAssociationStore = object : CompanionAssociationStore {
+        override fun load(): CompanionAssociation {
+            val address = prefs.getString(KEY_COMPANION_ADDRESS, null) ?: return CompanionAssociation.None
+            val id = prefs.getString(KEY_COMPANION_ID, null) ?: return CompanionAssociation.None
+            return CompanionAssociation.Associated(address, id)
+        }
+
+        override fun save(association: CompanionAssociation) {
+            val edit = prefs.edit()
+            if (association is CompanionAssociation.Associated) {
+                edit.putString(KEY_COMPANION_ADDRESS, association.address).putString(KEY_COMPANION_ID, association.associationId)
+            } else {
+                edit.remove(KEY_COMPANION_ADDRESS).remove(KEY_COMPANION_ID)
+            }
+            edit.apply()
+        }
+
+        override fun clear() {
+            prefs.edit().remove(KEY_COMPANION_ADDRESS).remove(KEY_COMPANION_ID).apply()
+        }
+    }
+
     /** The sensor that last streamed a live heart rate, and whether the app starts it by itself. */
     val liveSensor: LiveSensorMemory = object : LiveSensorMemory {
         override fun load(): BleSensor? {
@@ -786,6 +814,8 @@ class SettingsStore(
         private const val KEY_WEATHER_PLACE_LAT = "weather_place_lat100"
         private const val KEY_WEATHER_PLACE_LON = "weather_place_lon100"
         private const val KEY_BLE_BACKGROUND = "ble_background"
+        private const val KEY_COMPANION_ADDRESS = "companion_address"
+        private const val KEY_COMPANION_ID = "companion_association_id"
         private const val KEY_LIVE_ADDRESS = "live_sensor_address"
         private const val KEY_LIVE_NAME = "live_sensor_name"
         private const val KEY_LIVE_GARMIN = "live_sensor_garmin"

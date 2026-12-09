@@ -513,6 +513,12 @@
     <string name="watch_ble_archive_note">Comme Garmin Connect, une fois les fichiers stockés ici. La montre peut alors supprimer ces fichiers pour faire de la place, alors gardez une sauvegarde. Activez cette option uniquement si cette application est celle qui lit la montre.</string>
     <string name="watch_ble_background">Chercher la montre en arrière-plan (expérimental)</string>
     <string name="watch_ble_background_note">Environ toutes les trois heures, application fermée, uniquement pour la montre ci-dessus. Android peut le retarder. Pas encore testé sur une montre réelle.</string>
+    <string name="watch_companion_associate">Associer pour la synchro en arrière-plan</string>
+    <string name="watch_companion_disassociate">Arrêter l'association en arrière-plan</string>
+    <string name="watch_companion_associated">Associée : la montre peut se synchroniser avec l'application fermée.</string>
+    <string name="watch_companion_not_associated">Non associée : touchez pour associer la montre ci-dessus, afin qu'elle puisse se synchroniser avec l'application fermée.</string>
+    <string name="watch_companion_wrong">Cette association concernait une autre montre ; la montre mémorisée ci-dessus est inchangée.</string>
+    <string name="watch_companion_unavailable">L'association en arrière-plan nécessite Android 13 ou plus récent ; ce téléphone garde la vérification toutes les trois heures.</string>
     <string name="widget_description">Préparation, pas et votre objectif hebdomadaire d\'activité ; s\'adapte à l\'espace disponible</string>
     <string name="widget_readiness">Préparation</string>
     <string name="widget_none">–</string>

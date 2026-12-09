@@ -516,6 +516,12 @@
     <string name="watch_ble_archive_note">Zoals Garmin Connect, nadat de bestanden hier zijn opgeslagen. Het horloge kan die bestanden daarna wissen om ruimte te maken, dus houd een back-up. Zet dit alleen aan als deze app het horloge uitleest.</string>
     <string name="watch_ble_background">Op de achtergrond naar het horloge zoeken (experimenteel)</string>
     <string name="watch_ble_background_note">Ongeveer elke drie uur, met de app dicht, alleen voor het horloge hierboven. Android kan het uitstellen. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="watch_companion_associate">Koppelen voor synchronisatie op de achtergrond</string>
+    <string name="watch_companion_disassociate">Koppeling voor de achtergrond stoppen</string>
+    <string name="watch_companion_associated">Gekoppeld: het horloge kan synchroniseren met de app dicht.</string>
+    <string name="watch_companion_not_associated">Niet gekoppeld: tik om het horloge hierboven te koppelen, zodat het kan synchroniseren met de app dicht.</string>
+    <string name="watch_companion_wrong">Die koppeling was voor een ander horloge; het onthouden horloge hierboven is ongewijzigd.</string>
+    <string name="watch_companion_unavailable">Koppeling op de achtergrond vraagt Android 13 of nieuwer; deze telefoon houdt de controle van elke drie uur.</string>
     <string name="widget_description">Gereedheid, stappen en je weekdoel voor activiteiten; groeit mee met de ruimte</string>
     <string name="widget_readiness">Gereedheid</string>
     <string name="widget_none">–</string>

@@ -516,6 +516,12 @@
     <string name="watch_ble_archive_note">Like Garmin Connect, after the files are stored here. The watch may then delete those files to make room, so keep a backup. Only turn it on if this app is the one that reads the watch.</string>
     <string name="watch_ble_background">Look for the watch in the background (experimental)</string>
     <string name="watch_ble_background_note">About every three hours, with the app closed, for the watch above only. Android may delay it. Not tried on a real watch yet.</string>
+    <string name="watch_companion_associate">Pair for background sync</string>
+    <string name="watch_companion_disassociate">Stop background pairing</string>
+    <string name="watch_companion_associated">Paired: the watch can sync with the app closed.</string>
+    <string name="watch_companion_not_associated">Not paired: tap to pair the watch above, so it can sync with the app closed.</string>
+    <string name="watch_companion_wrong">That pairing was for another watch; the remembered watch above is unchanged.</string>
+    <string name="watch_companion_unavailable">Background pairing needs Android 13 or newer; this phone keeps the three-hour check.</string>
     <string name="widget_description">Readiness, steps and your weekly activity goal; grows with the space it gets</string>
     <string name="widget_readiness">Readiness</string>
     <string name="widget_none">–</string>

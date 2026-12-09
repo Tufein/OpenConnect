@@ -31,6 +31,11 @@
          only let an app scan when it may also see the location. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- v2.4.0 (B3): pairing the watch for background sync, on Android 13 and newer; older phones keep the three-hour job. -->
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_USE_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
     <uses-permission
         android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="30"
@@ -223,6 +228,16 @@
             android:name=".notify.ForwardingService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- v2.4.0 (B3): Android binds this when the associated watch appears nearby; it runs one background sync and stops. -->
+        <service
+            android:name=".watch.GarminCompanionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
 
         <!--
           Notification access: Android binds this when the person switched it on in Settings, and tells it about every

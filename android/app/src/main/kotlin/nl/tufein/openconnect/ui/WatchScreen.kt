@@ -42,6 +42,7 @@ import nl.tufein.openconnect.notify.ForwardUi
 import nl.tufein.openconnect.watch.AutoSyncOutcome
 import nl.tufein.openconnect.watch.AutoSyncSeen
 import nl.tufein.openconnect.watch.BleSensor
+import nl.tufein.openconnect.watch.CompanionAssociation
 import nl.tufein.openconnect.core.watch.BleSync
 import nl.tufein.openconnect.watch.FindFailure
 import nl.tufein.openconnect.watch.GarminBleWatch
@@ -89,6 +90,10 @@ fun WatchScreen(
     onFindMyWatch: () -> Unit = {},
     onStopFindMyWatch: () -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
+    /** v2.4.0 (B3): pair the remembered watch for background sync; needs the activity for Android's consent dialog. */
+    onCompanionAssociate: (android.app.Activity) -> Unit = {},
+    /** v2.4.0 (B3): stop watching and remove the pairing. */
+    onCompanionDisassociate: () -> Unit = {},
     /** v1.61.0 (B21): sync when the watch asks for it. */
     onWatchAutoSync: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
@@ -189,6 +194,8 @@ fun WatchScreen(
                     onFindMyWatch = { withBluetooth(onFindMyWatch) },
                     onStopFindMyWatch = onStopFindMyWatch,
                     onBackground = onGarminBackground,
+                    onCompanionAssociate = onCompanionAssociate,
+                    onCompanionDisassociate = onCompanionDisassociate,
                     onAutoSync = onWatchAutoSync,
                 )
             }
@@ -575,6 +582,10 @@ private fun GarminBleControls(
     onForgetOther: (GarminBleWatch) -> Unit = {},
     onArchive: (Boolean) -> Unit,
     onBackground: (Boolean) -> Unit,
+    /** v2.4.0 (B3): pair the remembered watch for background sync; needs the activity for Android's consent dialog. */
+    onCompanionAssociate: (android.app.Activity) -> Unit = {},
+    /** v2.4.0 (B3): stop watching and remove the pairing. */
+    onCompanionDisassociate: () -> Unit = {},
     onFindPhone: (Boolean) -> Unit,
     onCalendar: (Boolean) -> Unit = {},
     calendarDenied: Boolean = false,
@@ -668,6 +679,29 @@ private fun GarminBleControls(
     SwitchRow(checked = g.background, onCheckedChange = onBackground, enabled = g.remembered != null) {
         Text(stringResource(R.string.watch_ble_background), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.watch_ble_background_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    // v2.4.0 (B3): pairing is a separate opt-in under the background switch, only for the remembered watch
+    if (g.remembered != null && g.background) {
+        val activity = LocalContext.current as? android.app.Activity
+        val associated = g.companion is CompanionAssociation.Associated
+        SecondaryButton(
+            onClick = { if (associated) onCompanionDisassociate() else activity?.let(onCompanionAssociate) },
+            enabled = associated || (g.companionAvailable && activity != null),
+            modifier = Modifier.fillMaxWidth().testTag("watch-companion"),
+        ) { Text(stringResource(if (associated) R.string.watch_companion_disassociate else R.string.watch_companion_associate)) }
+        Text(
+            stringResource(
+                when {
+                    !g.companionAvailable -> R.string.watch_companion_unavailable
+                    associated -> R.string.watch_companion_associated
+                    g.companion is CompanionAssociation.WrongAddress -> R.string.watch_companion_wrong
+                    else -> R.string.watch_companion_not_associated
+                },
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("watch-companion-line"),
+        )
     }
     // v1.61.0 (B21): the watch asks over the connection notifications keep open; the line says when it last asked
     SwitchRow(checked = g.autoSync, onCheckedChange = onAutoSync, modifier = Modifier.testTag("watch-auto-sync")) {

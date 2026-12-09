@@ -105,7 +105,11 @@ contacts or calendar, and it does not collect your location for itself.
   reads today's and tomorrow's appointments when the watch asks and passes them to the watch, nothing else. Refuse it and
   the watch keeps getting an empty calendar.
 - **Bluetooth / nearby devices**: to talk to a watch or heart-rate strap. On Android 11 and older the system also requires
-  the location permission for Bluetooth scanning; the app never reads your location.
+  the location permission for Bluetooth scanning; the app never reads your location. Since v2.4.0, if you pair the watch
+  under the background switch (*Pair for background sync*, Android 13 or newer), Android's CompanionDeviceManager may let
+  the app sync when the watch appears nearby even with the app closed; the pairing is stored on the phone only (the watch's
+  address and Android's id for the pairing) and is removed when you switch the background off, forget the watch or switch
+  watches. It sends nothing off the phone and uses only the Bluetooth permissions already listed here.
 - **Foreground service (connected device)**: while live heart rate runs or the watch connection is kept for forwarding.
 - **Biometrics**: only for the app lock, if you switch it on.
 - **Health Connect**: only the types you allow. Cercis reads steps, sleep, weight and blood pressure, and writes exercise, distance and
@@ -233,7 +237,12 @@ authenticatieheader. De app leest je contacten of agenda niet en verzamelt niet 
   Cercis leest je afspraken van vandaag en morgen als het horloge erom vraagt en geeft ze aan het horloge, verder niets.
   Weiger je, dan krijgt het horloge een lege agenda.
 - **Bluetooth / apparaten in de buurt**: om met een horloge of hartslagband te praten. Op Android 11 en ouder vraagt het
-  systeem ook de locatietoestemming voor Bluetooth-scannen; de app leest je locatie nooit.
+  systeem ook de locatietoestemming voor Bluetooth-scannen; de app leest je locatie nooit. Sinds v2.4.0 kan, als je het
+  horloge onder de achtergrondschakelaar koppelt (*Koppel voor achtergrondsynchronisatie*, Android 13 of nieuwer),
+  Android's CompanionDeviceManager de app laten synchroniseren als het horloge in de buurt komt, ook met de app gesloten;
+  de koppeling staat alleen op de telefoon (het adres van het horloge en Androids id voor de koppeling) en verdwijnt als
+  je de achtergrond uitzet, het horloge vergeet of van horloge wisselt. Ze stuurt niets van de telefoon en gebruikt alleen
+  de Bluetooth-rechten die hier al staan.
 - **Voorgrondservice (verbonden apparaat)**: zolang live hartslag loopt of de horlogeverbinding voor doorsturen open blijft.
 - **Biometrie**: alleen voor de app-vergrendeling, als je die aanzet.
 - **Health Connect**: alleen de soorten die je toestaat. Cercis leest stappen, slaap, gewicht en bloeddruk, en schrijft training,

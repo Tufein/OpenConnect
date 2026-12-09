@@ -393,7 +393,7 @@ versie waarin het uitkwam.
 |---|-----|----------------------------|------|----------|
 | B1 | ✅ v1.13.13 Bluetooth-sync, horlogebatterij, meldingen en live hartslag bevestigd op een fenix 8 | Stefans melding van 2026-11-28 | — | — |
 | B2 | 🟡 v1.65.0 (deels) **Training Effect** (aeroob en anaeroob, velden 24 en 137 van de sessie), de belasting (168) en hoe zwaar het voelde en hoe je je voelde (192 en 193) uit de FIT van een activiteit, met Garmins woorden en een uitleg; **hersteltijd** en **Performance Condition** nog niet: die staan niet in de beschreven velden van het FIT-profiel | Eigen FIT-exports heen en terug, back-up, samenvoegen, schema 11 vanaf elke versie; later een echte fenix 8-FIT als vast bestand | L | ❓ één echte activiteit van Stefans fenix 8 (voor hersteltijd en Performance Condition) |
-| B3 | **Synchroniseren zonder de app te openen:** koppelen via Android's CompanionDeviceManager, zodat het horloge op de achtergrond synct als het in de buurt komt; WorkManager als terugval. Het bestaande WorkManager-pad is in v2.2.0 gehard (één atomaire syncclaim); CompanionDeviceManager volgt in v2.3.0 na de proef | Robolectric met een neplink; echt: een nacht op Stefans telefoon | L | proef van Stefan |
+| B3 | **Synchroniseren zonder de app te openen:** koppelen via Android's CompanionDeviceManager, zodat het horloge op de achtergrond synct als het in de buurt komt; WorkManager als terugval. Het bestaande WorkManager-pad is in v2.2.0 gehard (één atomaire syncclaim); CompanionDeviceManager volgt in v2.4.0 (voorlopig) na de proef van een nacht op Stefans telefoon | Robolectric met een neplink; echt: een nacht op Stefans telefoon | L | proef van Stefan |
 | B4 | ✅ v1.42.0 (op de fenix 8 te bevestigen) **Agenda op het horloge:** het horloge vraagt nu al om afspraken en krijgt "geen afspraken"; met toestemming (standaard uit) krijgt het de echte afspraken van vandaag en morgen, met een regel in *Wat verlaat je telefoon* | Nepwatch stuurt de agendavraag; het antwoord bevat de afspraken | M | bevestiging op fenix 8 |
 | B5 | ✅ v1.33.0 (op de fenix 8 te bevestigen) **Zoek mijn telefoon** vanaf het horloge: de telefoon gaat over, ook op stil | Nepwatch stuurt het verzoek; de app start het geluid | S/M | protocol bevestigen op fenix 8 |
 | B6 | ✅ v1.45.0 (op de fenix 8 te bevestigen) **Muziekbediening** van de telefoon vanaf het horloge (afspelen, volgende, volume), en wat er speelt op het muziekscherm van het horloge | Nepwatch; Android MediaSession in Robolectric | M | bevestiging op fenix 8 |
@@ -566,7 +566,7 @@ schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven.
 | **v1.26.0** ✅ | Ziek of geblesseerd | Dagboeklabel Geblesseerd, vrijgestelde planweek, rust als advies (D4) | M |
 | **v1.27.0** ✅ | Retro heatmap en Obtainium | Pixel-heatmap als blokjeskaart (G7), Obtainium in één tik (I6) | S |
 | **v1.28.0** ✅ | Eerlijke coach, deel 2 | Tokens per antwoord en per gesprek (F5), modellenlijst met het nieuwste Claude-model en een test die haar bewaakt (F4) | S |
-| **later** | Op de achtergrond | Synchroniseren zonder de app te openen (B3) | L |
+| **v2.4.0** (voorlopig) | Op de achtergrond | Synchroniseren zonder de app te openen (B3) | L |
 | **v1.29.0** ✅ | Geschiedenis heel | Samenvoegen en splitsen (E3), dubbelen-rapport (E6) | M |
 | **v1.30.0** ✅ | Koppelbaar | Tasker en Home Assistant (K3), server-import (J2), Python 3.14 (J4) | M |
 | **v1.31.0** ✅ | Thuisbasis | Telefoon naar eigen server (J3), webhook (K4) | L |
@@ -635,6 +635,7 @@ Tussendoor komen patchreleases als een proef of een melding daarom vraagt.
 | Versie | Richting | Wat |
 |--------|----------|-----|
 | **v2.x** | Verdiepen | De onderdelen die op ❓ bleven wachten; routes via Bluetooth (B8, deel 2), protobuf-sync (B9), profiel uit het horloge (B10), weer (B7) als Stefan daarvoor kiest |
+| **v2.4.0** (voorlopig) | Op de achtergrond | Synchroniseren zonder de app te openen (B3): koppelen via Android's CompanionDeviceManager, met de drie-uurlijkse WorkManager-taak als terugval |
 | **v2.3.0** ✅ | Kwaliteit | Opstartprofiel (A9), korte bronnregels (F4) en een eerlijk apparatenregister |
 | **v3.0.0** | Je eigen sportlab | Eind-tot-eind versleuteld bijhouden tussen je eigen apparaten, analyses als gedocumenteerde bouwstenen, een coach die op de telefoon blijft; zie paragraaf 2 |
 

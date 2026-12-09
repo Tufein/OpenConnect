@@ -16,11 +16,15 @@ import nl.tufein.openconnect.data.SettingsStore
 import nl.tufein.openconnect.data.SqliteRepository
 import nl.tufein.openconnect.garmin.FakeGarminHttp
 import nl.tufein.openconnect.garmin.FakeGarminSettings
+import nl.tufein.openconnect.watch.BleBackgroundOutcome
+import nl.tufein.openconnect.watch.CompanionAssociation
+import nl.tufein.openconnect.watch.FakeCompanionSync
 import nl.tufein.openconnect.watch.FakeBle
 import nl.tufein.openconnect.watch.FakeGarminBle
 import nl.tufein.openconnect.watch.FakeUsb
 import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.InMemoryGarminBleOptions
+import nl.tufein.openconnect.watch.NoCompanionSyncTrigger
 import nl.tufein.openconnect.watch.OpenedWatch
 import nl.tufein.openconnect.watch.SyncStatus
 import nl.tufein.openconnect.watch.WatchLinkException
@@ -220,6 +224,87 @@ class BackgroundSyncTest {
         assertEquals(ListenableWorker.Result.success(), runBle())
         assertEquals(ListenableWorker.Result.success(), runBle(), "the second run waits like the watch's own automatic sync")
         assertEquals(1, ble.opened.size)
+    }
+
+    // ------------------------------------------------- the companion trigger (v2.4.0, B3)
+
+    /**
+     * Wires the app for the companion trigger as well as the Bluetooth worker: the same remembered
+     * watch, the same switches, and a fake CompanionDeviceManager the test can associate with.
+     */
+    private fun bleContainerWithCompanion(ble: FakeGarminBle, background: Boolean = true): FakeCompanionSync {
+        val trigger = FakeCompanionSync()
+        val store = SettingsStore(app)
+        store.garminWatch.save(remembered)
+        val options = InMemoryGarminBleOptions(background = background)
+        app.containerOverride = AppContainer(
+            SqliteRepository(app),
+            store,
+            FakeUsb { error("no USB in this test") },
+            FakeBle(),
+            garminBle = ble,
+            bleOptions = options,
+            companionTrigger = trigger,
+            companionStore = store.companionAssociation,
+        )
+        return trigger
+    }
+
+    @Test
+    fun `companion appeared and the worker in the same window sync once`() {
+        grantBluetooth()
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { } }
+        bleContainerWithCompanion(ble)
+        assertTrue(app.container.watch.companionAssociated(remembered.address, "7"))
+        assertEquals(BleBackgroundOutcome.SYNCED, runBlocking { app.container.watch.companionDeviceAppeared(remembered.address) })
+        assertEquals(ListenableWorker.Result.success(), runBle(), "the worker waits out the cooldown instead of syncing again")
+        assertEquals(1, ble.opened.size, "one sync, not one per trigger")
+    }
+
+    @Test
+    fun `turning the bluetooth background on with an association keeps the periodic job`() {
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { } }
+        val trigger = bleContainerWithCompanion(ble)
+        assertTrue(app.container.watch.companionAssociated(remembered.address, "7"))
+        val sync = WorkManagerBleBackgroundSync(app)
+        sync.set(true)
+        assertTrue(bleInfos().any { it.state == WorkInfo.State.ENQUEUED }, "the fallback job stays scheduled while the companion trigger is active")
+
+        // disassociating leaves the job running: the three-hour check is the fallback, not the companion trigger
+        app.container.watch.disassociateCompanion()
+        assertFalse(trigger.observing)
+        assertTrue(bleInfos().any { it.state == WorkInfo.State.ENQUEUED })
+    }
+
+    @Test
+    fun `turning the bluetooth background on without an association still schedules the periodic job`() {
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { } }
+        bleContainerWithCompanion(ble)
+        assertEquals(CompanionAssociation.None, app.container.watch.state.value.garmin.companion)
+        val sync = WorkManagerBleBackgroundSync(app)
+        sync.set(true)
+        assertTrue(bleInfos().any { it.state == WorkInfo.State.ENQUEUED }, "no association, no companion trigger — the job is the only background sync")
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun `on API 28-30 the companion trigger is a no-op and the bluetooth worker still runs`() {
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { } }
+        val store = SettingsStore(app)
+        store.garminWatch.save(remembered)
+        app.containerOverride = AppContainer(
+            SqliteRepository(app),
+            store,
+            FakeUsb { error("no USB in this test") },
+            FakeBle(),
+            garminBle = ble,
+            bleOptions = InMemoryGarminBleOptions(background = true),
+            companionTrigger = NoCompanionSyncTrigger,
+            companionStore = store.companionAssociation,
+        )
+        assertFalse(app.container.watch.companionAssociated(remembered.address, "7"))
+        assertEquals(ListenableWorker.Result.success(), runBle(), "the WorkManager job is the behaviour below API 33")
+        assertEquals(listOf(remembered), ble.opened)
     }
 
     // ------------------------------------------------------------------------------ the schedule
