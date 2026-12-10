@@ -515,7 +515,7 @@
     <string name="watch_ble_archive">Bestanden als gesynchroniseerd markeren op het horloge</string>
     <string name="watch_ble_archive_note">Zoals Garmin Connect, nadat de bestanden hier zijn opgeslagen. Het horloge kan die bestanden daarna wissen om ruimte te maken, dus houd een back-up. Zet dit alleen aan als deze app het horloge uitleest.</string>
     <string name="watch_ble_background">Op de achtergrond naar het horloge zoeken (experimenteel)</string>
-    <string name="watch_ble_background_note">Ongeveer elke drie uur, met de app dicht, alleen voor het horloge hierboven. Android kan het uitstellen. Nog niet op een echt horloge geprobeerd.</string>
+    <string name="watch_ble_background_note">Komt het horloge in de buurt, dan synchroniseert Cercis één keer, ook met de app dicht; Android vraagt één keer om het horloge te koppelen. Ongeveer elke drie uur blijft de periodieke job als terugval, en Android kan die uitstellen. Experimenteel: nog niet een nacht op een echt horloge geprobeerd.</string>
     <string name="widget_description">Gereedheid, stappen en je weekdoel voor activiteiten; groeit mee met de ruimte</string>
     <string name="widget_readiness">Gereedheid</string>
     <string name="widget_none">–</string>
