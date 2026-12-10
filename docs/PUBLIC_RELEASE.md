@@ -1,10 +1,16 @@
 # De weg naar 1.0: afvinklijst, proefronde en terugdraaiplan
 
-Het plan staat in [ROADMAP.md](ROADMAP.md). Dit bestand is de lijst die je afvinkt. **1.0 gaat uit als elk vakje van de zeven poorten
-(paragraaf 1) is aangevinkt.** Een vakje gaat pas aan met bewijs: een link naar de pull request, een testnaam, of een regel in
-de proefronde (paragraaf 2) met datum en versie.
+> **Historische lijst, nog steeds de bewijslijst.** Dit bestand is geschreven voor 1.0 en blijft de go/no-go van die
+> release en de proefronde T1 tot en met T17. Sinds v2.0.0 is 1.0 allang uit; dezelfde proefstappen en het uitgevoerde
+> register zijn de bewijslijst voor de poorten van 2.0 en 3.0 in [ROADMAP.md](ROADMAP.md). De vakjes hieronder zijn niet
+> met terugwerkende kracht aangevinkt.
 
-Stand op 2026-12-05, na v2.2.0: op 2026-12-03 en 2026-12-04 heeft de maker de proefronde van tien onderdelen op kandidaat v2.0.0-rc.5 gedaan, met een echte fenix 8 (software 24.20, protocol 151), een Oura Ring 4 Ceramic en een telefoon SM-G938B/DS op Android 17; alle tien onderdelen zijn geslaagd (zie paragraaf 2). Die tien onderdelen zijn **smaller dan de volledige T1-T17-lijst**: T1, T2, T3, T5, T6, T8, T11, T13 (alles wissen), T14 (thema's, iconen, lettergrootte, TalkBack) en T15 (USB) zaten er niet of maar deels in. Daarna is v2.0.0 als volledige release uitgekomen en daarna v2.2.0; de huidige lijn is **v2.2.0 (stabiel)**, met v2.3.0 in voorbereiding. De repository heeft **109 openbare releases**, de laatste is **v2.2.0**; de 2.x-kandidaten staan als concept klaar en alleen de 1.x-releases en de stabiele releases zijn openbaar. Open blijven nog USB-import (T6), scherm uit (T8), TalkBack, thema's en iconen (T14), de batterijproef (T16), een installatie uit de winkel, de controle door moedertaalsprekers (DE/FR) en pool- en krachttraining op echte apparaten. Aangevinkt is verder wat het werk van Claude alleen was: minimum Android 9 (v0.52.0), de README, `SECURITY.md`, `docs/VERSIONING.md` en het changelog (v0.53.0), plus de migratie-, back-up- en exporttests en de updaterweigering (v0.56.0). De store-variant bestaat sinds v1.13.0 als code, maar is niet gepubliceerd.
+Het plan van nu staat in [ROADMAP.md](ROADMAP.md). Dit bestand is de lijst die je afvinkt. **1.0 ging uit op verzoek van
+de eigenaar, voordat elk vakje van de zeven poorten (paragraaf 1) groen was; de vakjes zijn niet met terugwerkende kracht
+aangevinkt.** Een vakje gaat pas aan met bewijs: een link naar de pull request, een testnaam, of een regel in de
+proefronde (paragraaf 2) met datum en versie.
+
+Stand op 2026-12-09, na v2.3.0: op 2026-12-03 en 2026-12-04 heeft de maker de proefronde van tien onderdelen op kandidaat v2.0.0-rc.5 gedaan, met een echte fenix 8 (software 24.20, protocol 151), een Oura Ring 4 Ceramic en een telefoon SM-G938B/DS op Android 17; alle tien onderdelen zijn geslaagd (zie paragraaf 2). Die tien onderdelen zijn **smaller dan de volledige T1-T17-lijst**: T1, T2, T3, T5, T6, T8, T11, T13 (alles wissen), T14 (thema's, iconen, lettergrootte, TalkBack) en T15 (USB) zaten er niet of maar deels in. Daarna zijn v2.0.0, v2.1.0, v2.2.0 en v2.3.0 als stabiele releases uitgekomen; de huidige lijn is **v2.3.0 (stabiel)**. De 2.x-kandidaten blijven concept en alleen de 1.x- en stabiele releases zijn openbaar. Open blijven nog USB-import (T6), scherm uit (T8), TalkBack, thema's en iconen (T14), de batterijproef (T16), een installatie uit de winkel, de controle door moedertaalsprekers (DE/FR) en de laatste echte bestanden voor kracht, zwemmen, ronden, statistieken en Training Effect. Aangevinkt is verder wat het werk van Claude alleen was: minimum Android 9 (v0.52.0), de README, `SECURITY.md`, `docs/VERSIONING.md` en het changelog (v0.53.0), plus de migratie-, back-up- en exporttests en de updaterweigering (v0.56.0). De store-variant bestaat sinds v1.13.0 als code, maar is niet gepubliceerd.
 
 ## 1. Go/no-go per poort
 
@@ -42,7 +48,7 @@ Stand op 2026-12-05, na v2.2.0: op 2026-12-03 en 2026-12-04 heeft de maker de pr
 - [x] Minimum Android op 9 gezet (Stefan, 2026-11-18, v0.52.0): sleutelwissel met een bewijsketen werkt daardoor op elke ondersteunde telefoon (zie paragraaf 4)
 
 ### G4 Kwaliteit
-- [x] De 13 Dependabot-voorstellen zijn samengevoegd of met reden gesloten (v0.58.0; de gereedschapssprong naar AGP 9 en Kotlin 2.4 is een aparte klus na 1.0, zie ROADMAP M1)
+- [x] De 13 Dependabot-voorstellen zijn samengevoegd of met reden gesloten (v0.58.0; de gereedschapssprong naar AGP 9 en Kotlin 2.4 is een aparte klus na 1.0, zie M1 in [ROADMAP-HISTORIE.md](ROADMAP-HISTORIE.md))
 - [ ] Drie CI-runs op rij groen zonder opnieuw starten, op `main`
 - [x] Prestatiebudget gehaald (vijf jaar aan gegevens, openingstijd per tabblad; v0.58.0, `docs/PERFORMANCE.md`; op een telefoon nog niet gemeten)
 - [x] Toegankelijkheidstests en taalpariteit staan in CI (v0.57.0: `AccessibilityAuditTest`, `LanguageParityTest`; een echte TalkBack-ronde op een telefoon blijft nodig, T14)
@@ -69,7 +75,7 @@ Stand op 2026-12-05, na v2.2.0: op 2026-12-03 en 2026-12-04 heeft de maker de pr
 ## 2. Proefronde op echte apparaten
 
 Voor Stefan. Doe de stappen op je eigen telefoon en horloge, in deze volgorde (de belangrijkste eerst), en schrijf per stap het
-resultaat op. Sinds v0.55.0 (mijlpaal M2, zie [ROADMAP.md](ROADMAP.md)) geeft Instellingen een knop **Diagnose delen**: die toont eerst de tekst
+resultaat op. Sinds v0.55.0 (mijlpaal M2, zie [ROADMAP-HISTORIE.md](ROADMAP-HISTORIE.md)) geeft Instellingen een knop **Diagnose delen**: die toont eerst de tekst
 en laat sleutels, tokens, namen, gezondheidswaarden en routes weg. Plak die in een nieuwe GitHub-melding met het sjabloon
 "Hardwaretest" (*Issues, New issue, Hardware trial*) en lees hem eerst zelf na.
 

@@ -45,3 +45,14 @@ def test_a_broken_link_is_found(tmp_path):
     page = tmp_path / "page.md"
     page.write_text("[ok](page.md) [gone](missing.md) [web](https://x.example) ```[no](x.md)```")
     assert _broken(page) == ["missing.md"]
+
+
+def test_the_roadmap_keeps_both_archives_and_the_seven_2_0_gates_reachable():
+    """A roadmap rewrite may move work, but not lose where it came from or what 2.0 still asks."""
+    roadmap = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+    for archive in ("ROADMAP-2.0-ARCHIEF.md", "ROADMAP-HISTORIE.md"):
+        assert f"]({archive})" in roadmap, archive
+    for gate in ("P1", "P2", "P3", "P4", "P5", "P6", "P7"):
+        assert f"**{gate} " in roadmap, gate
+    archive = (ROOT / "docs" / "ROADMAP-2.0-ARCHIEF.md").read_text(encoding="utf-8")
+    assert "Archief" in archive and "](ROADMAP.md)" in archive
