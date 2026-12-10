@@ -38,10 +38,21 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!--
+      v2.4.0 (B3): normal permission, granted at install; Android requires it to report that the associated watch comes
+      near (CompanionDeviceManager.startObservingDevicePresence). It is not a runtime prompt and opens no network.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
 
     <!-- Reading a watch over a USB cable needs USB host support, but the app works without it. -->
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!--
+      v2.4.0 (B3): Android's CompanionDeviceManager reports when the associated watch comes near, so the background sync
+      can run once at that moment (the ~3-hour periodic job stays as the fallback). This is a software feature, not a
+      permission: it asks nothing at install time, and the app also installs on a phone without it.
+    -->
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
@@ -223,6 +234,21 @@
             android:name=".notify.ForwardingService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!--
+          v2.4.0 (B3): Android binds this when the watch associated through the CompanionDeviceManager comes near.
+          It only schedules the existing Garmin Bluetooth worker; the binding permission is Android's, only the system
+          holds it, and the service does no work without it.
+        -->
+        <service
+            android:name=".watch.GarminCompanionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE"
+            tools:targetApi="31">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
 
         <!--
           Notification access: Android binds this when the person switched it on in Settings, and tells it about every

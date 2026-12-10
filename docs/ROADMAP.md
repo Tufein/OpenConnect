@@ -24,7 +24,7 @@ releases), heel groot
 De plek om af te vinken blijft **[PUBLIC_RELEASE.md](PUBLIC_RELEASE.md)**: de proefstappen T1 tot en met T17 en het
 register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat bestand is de bewijslijst.
 
-## 1. Waar we staan (v2.3.0, 2026-12-09)
+## 1. Waar we staan (v2.4.0, 2026-12-11)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -54,7 +54,8 @@ register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat best
   controle van Duits en Frans (I4), de batterijproef (T16), TalkBack, thema's, iconen en lettergrootte (T14), de
   schermafbeeldingen van een echte telefoon (G10), de maximale hartslag uit een fenix 8-activiteit (B10), de live
   stappen en live waarden (B17/B18), de horlogecontrole (B19), de Connect IQ-lijst (B20), synchroniseren op verzoek
-  (B21), tijd en tijdzone (B22) en de telefooninstellingen op het horloge (B23). Die staan als *Experimenteel* in de
+  (B21), tijd en tijdzone (B22) en de telefooninstellingen op het horloge (B23). Ook de achtergrond-sync bij nabijheid
+  (B3, gebouwd in v2.4.0 en met een nepwatch getest) staat nog zonder nachtproef. Die staan als *Experimenteel* in de
   app of wachten in paragraaf 7 op een gedateerde proef.
 - **Kwaliteit.** De Python-suite telt 476 tests (`pytest --collect-only`, 2026-12-09); de Kotlin-tests draaien in CI.
   Sinds v1.13.13 fuzzen nachtelijke runs elke bestands- en Bluetooth-lezer; PIT muteert de inzichtberekeningen met een
@@ -68,8 +69,9 @@ register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat best
 
 **Drie correcties op het oude plan.** De nieuwe roadmap neemt geen verouderde claim over:
 
-1. **B3 is niet in v2.3.0 gekomen.** Wat in v2.2.0 wel gebeurde, is het bestaande WorkManager-pad harden met één
-   atomaire syncclaim. `CompanionDeviceManager` staat niet in de code; B3 blijft dus open en groot.
+1. **B3 kwam niet in v2.3.0, wel in v2.4.0 (experimenteel).** Wat in v2.2.0 wel gebeurde, is het bestaande
+   WorkManager-pad harden met één atomaire syncclaim. In v2.4.0 kwam daar de `CompanionDeviceManager`-associatie bij;
+   de nachtproef op een echte telefoon staat nog open, dus B3 blijft Experimenteel tot die proef.
 2. **B8, B15 en B16 zijn verder dan het oude plan zei.** De rc.5-ronde van 2026-12-03/04 bevestigde een training en
    een route over Bluetooth op de fenix 8. Wat open blijft, is de USB-weg (T6/T15), niet de Bluetooth-route.
 3. **D9 is geen open punt meer.** Health Connect is op 2026-12-03/04 op een echte telefoon bevestigd. De oude regel
@@ -165,7 +167,7 @@ Bluetooth). B1 was al bevestigd op 2026-11-28 (v1.13.12). Die rijen blijven ✅;
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
 | B2 | 🟡 v1.65.0 (deels) **Training Effect**, de belasting en hoe zwaar het voelde en hoe je je voelde, uit de FIT van een activiteit. **Hersteltijd** en **Performance Condition** nog niet: die staan niet in de beschreven velden van het FIT-profiel | Eigen FIT-exports heen en terug, back-up, samenvoegen, schema 11 vanaf elke versie; later een echte fenix 8-FIT als vast bestand | L | ❓ één echte activiteit van Stefans fenix 8 (voor hersteltijd en Performance Condition) |
-| B3 | **Synchroniseren zonder de app te openen:** koppelen via Android's CompanionDeviceManager, zodat het horloge op de achtergrond synct als het in de buurt komt; WorkManager als terugval. Het bestaande WorkManager-pad is in v2.2.0 gehard (één atomaire syncclaim); **CompanionDeviceManager is niet in v2.3.0 gekomen** | Robolectric met een neplink; echt: een nacht op Stefans telefoon | L | proef van Stefan |
+| B3 | 🧪 v2.4.0 **Synchroniseren zonder de app te openen:** de bestaande achtergrondschakelaar vraagt bij aanzetten via Android's CompanionDeviceManager de associatie van het onthouden horloge (systeemvenster, Android 12+; op Android 9 tot 11 blijft alleen de periodieke job), en een aanwezigheidsmelding plant één run van dezelfde `GarminBleSyncWorker` met de bestaande atomaire claim, afkoelcheck en "batterij niet laag"-beperking. De drieturenjob uit v2.2.0 blijft ongewijzigd als terugval; uitzetten, vergeten of vervangen disassocieert. Geen scan, geen pairing, geen netwerk | Robolectric met een nep-CompanionDeviceManager en een nepwatch: associatie bij aanzetten (met en zonder horloge), disassociatie, één run bij aanwezigheid zonder stapelen, en de periodieke job ernaast. **Echt: de nachtproef op Stefans telefoon staat nog open**; daarom blijft dit Experimenteel | L | ❓ nachtproef van Stefan |
 | B9 | Garmin's nieuwere **protobuf-bestandssync** naast de bestaande GFDI-sync | Nepwatch met opgenomen berichten | L | ❓ een opname van Stefans horloge |
 | B10 | 🟡 v1.64.0 **Maximale hartslag uit het horloge:** de synchronisatie leest `zones_target`, `user_profile` en de `time_in_zone` van de sessie; het tabblad Zones biedt het maximum aan met één knop. Gewicht en de eigen zonegrenzen van het horloge niet | Eigen export met de berichten erbij zoals een horloge ze schrijft; de nieuwste wint; nooit stil overschrijven | M | een activiteit van de fenix 8 (het tabblad Zones na de eerste synchronisatie) |
 | B11 | 🟡 v1.47.0 **Meer dan één horloge:** wisselen zonder opnieuw te koppelen, met per horloge een eigen batterij | Twee nepwatches in één test; op echte hardware nog niet met twee horloges samen geprobeerd | M | ❓ twee echte horloges bij Stefan |
@@ -307,7 +309,7 @@ komt uit als haar werk en bewijs klaar zijn.
 
 | Versie | Naam | Wat erin zit | Maat |
 |--------|------|--------------|------|
-| **v2.4.0** | Fundament af | A5 stap 2 (AppViewModel per scherm), A10 (configuratiecache), A13 (StrictMode), de rest van A12 en H6 (Gradle-verificatie). Geen nieuwe functie | L |
+| **v2.4.0** 🧪 | Nabijheid | Synchroniseren zonder de app te openen (B3), met een nepwatch getest; de nachtproef op een echt horloge staat nog open. Het fundament-werk (A5 stap 2, A10, A13, A12-rest en H6) schuift door naar de volgende 2.x | L |
 | **v2.5.0** | Bewijs dichterbij | De open watch- en FIT-proeven waar Stefan bestanden voor geeft: B2, B10, C2, C7, C8 en C11; B17 tot en met B23 op de fenix 8; B14 in het logboek. Wat niet binnenkomt, blijft 🟡 en houdt zijn nummer | M |
 | **v2.6.0** | Poorten | De poortentabel opnieuw langs P1 tot en met P7; E2 (echte export), I4 (native talen), I3 (F-Droid) of I2 (winkel), H1 en H2. Deze release gaat pas uit als de poorten die hij claimt echt dicht zijn; anders wordt hij kleiner en blijven de open poorten zichtbaar | L |
 | **v2.7.0** | Winkelklaar | I1 (naam), I2 (Play-account), I5 en G10 (echte beelden), de store- en F-Droid-metadata. Alleen als de juridische en accountkant rond is | M/L |
@@ -358,6 +360,7 @@ je kan navertellen en een coach die niets verzint. Vijf poorten, alle vijf groen
 | P5 | De juridische naamcontrole, een Play-account met testers, of de F-Droid-aanmelding (I1, I2, I3) | Account-, merk- en bewijsstukken |
 | De proeflijst | De proeven T6 (USB), T8 (scherm tien minuten uit), T14 (TalkBack, thema's, iconen, lettergrootte) en T16 (batterij) uit `PUBLIC_RELEASE.md`; G10 (echte schermafbeeldingen) | Alleen jij hebt de apparaten |
 | Bewijs per horlogeonderdeel | Eén echte fenix 8-activiteit als FIT (B2, B10, C2, C7, C8, C11), een nacht sync (B3), een protocolopname (B9), twee horloges (B11), het weerlogboek (B14) en de bevestiging van B17 tot en met B23 | Het protocol en de FIT-velden zijn alleen op een echt horloge te bevestigen |
+| B3 (v2.4.0) | De nachtproef: zet *Op de achtergrond naar het horloge zoeken* aan, keur het systeemvenster goed en laat de app een nacht dicht; kijk of de sync vanzelf liep toen je het horloge in de buurt bracht | Alleen jij hebt de telefoon en het horloge; zonder die proef blijft B3 Experimenteel |
 | F6 | De AI-sleutels een keer echt proberen; Oura en Health Connect zijn al bevestigd | Alleen jij hebt de accounts en sleutels |
 | **Voor 3.0** | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes; ze veranderen wat 3.0 wel en niet bouwt |
 | **Voor 3.0** | Een tweede eigen apparaat (tablet of telefoon) en een eigen server voor de tweerichtingsproef (M5) | De sync moet op meer dan één echt apparaat werken |
@@ -382,7 +385,7 @@ Deze tabel noemt alleen wat nog niet rond is; de bevestigde bronnen staan in par
 | Live stappen, live waarden, horlogecontrole, Connect IQ-lijst, sync op verzoek, tijd en instellingen (B17-B23) | 🟡 gebouwd en met de nepwatch getest; de fenix 8 heeft het nog niet allemaal bevestigd | [BLUETOOTH.md](BLUETOOTH.md) |
 | Meer dan één horloge (B11) | 🟡 twee nepwatches in de test; nog niet met twee echte horloges | [BLUETOOTH.md](BLUETOOTH.md) |
 | Protobuf-bestandssync (B9) | 🧪 ❓ nog geen opname van een echt horloge | [BLUETOOTH.md](BLUETOOTH.md) |
-| Achtergrondsync via CompanionDeviceManager (B3) | 🧪 niet gebouwd; het WorkManager-pad is in v2.2.0 gehard | [BLUETOOTH.md](BLUETOOTH.md) |
+| Achtergrondsync via CompanionDeviceManager (B3) | 🧪 v2.4.0: gebouwd en met een nep-CompanionDeviceManager en een nepwatch getest; de nachtproef op een echte telefoon en een echt horloge staat nog open | [BLUETOOTH.md](BLUETOOTH.md) |
 | Oura Ring | 🟡 2026-12-03/04, v2.0.0-rc.5, Oura Ring 4 Ceramic: opnieuw toestemming, hartslag, slaap en paraatheid, daarna een herstart; niet naast de Oura-app vergeleken (T10) | [OURA.md](OURA.md) |
 | Claude en Gemini voor rapporten en coach (T11/F6) | 🧪 geen live aanroepen met eigen sleutels | [AI.md](AI.md) |
 | Archief-import (Strava- en Garmin-export, ZIP en `.gz`) | 🧪 gebouwd met zelf gemaakte archieven; nooit met een echte export (E2) | [MIGRATING.md](MIGRATING.md) |
@@ -411,6 +414,7 @@ heeft daarnaast een eigen note in `docs/releases/` en een regel in [CHANGELOG.md
 | v1.40.0 - v1.71.0 | Uitleg op elke grafiek, bloeddruk, agenda en muziek, meer horloges, nachtwacht, mutatietests, reproduceerbare build, weer, live waarden, horlogecontrole, sync op verzoek, tijd, instellingen, Training Effect, kracht, zwemmen, ronden, statistieken en de sleutelkluis |
 | v2.0.0 | De eerste stabiele 2.0: de som van v0.1.0 tot en met v1.71.0 plus de rc-reparaties; de hardware-acceptatie op fenix 8, Oura Ring 4 Ceramic en een Android-telefoon |
 | v2.1.0 - v2.3.0 | Uitleg op kaarten zonder grafiek, de netwerk- en synccontrole, het opstartprofiel en de eerlijke bronregels en labels |
+| v2.4.0 | Sync als het horloge in de buurt komt (B3, Experimenteel): CompanionDeviceManager-associatie bij de achtergrondschakelaar en een aanwezigheidsrun naast de drieturenjob; met een nepwatch getest, nachtproef nog open |
 
 ## 9. Hoe releases werken
 

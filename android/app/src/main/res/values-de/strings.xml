@@ -512,7 +512,7 @@
     <string name="watch_ble_archive">Dateien auf der Uhr als synchronisiert markieren</string>
     <string name="watch_ble_archive_note">Wie Garmin Connect, nachdem die Dateien hier gespeichert sind. Die Uhr kann diese Dateien dann löschen, um Platz zu schaffen, also halte eine Sicherung bereit. Schalte es nur ein, wenn diese App die Uhr liest.</string>
     <string name="watch_ble_background">Im Hintergrund nach der Uhr suchen (experimentell)</string>
-    <string name="watch_ble_background_note">Etwa alle drei Stunden, bei geschlossener App, nur für die Uhr oben. Android kann es verzögern. Auf einer echten Uhr noch nicht getestet.</string>
+    <string name="watch_ble_background_note">Kommt die Uhr in die Nähe, synchronisiert Cercis sie einmal, auch bei geschlossener App; Android fragt einmal, um die Uhr zu verknüpfen. Etwa alle drei Stunden läuft der periodische Job weiter als Rückfall, und Android kann ihn verzögern. Experimentell: noch keine Nacht auf einer echten Uhr getestet.</string>
     <string name="widget_description">Bereitschaft, Schritte und dein wöchentliches Aktivitätsziel; wächst mit dem verfügbaren Platz</string>
     <string name="widget_readiness">Bereitschaft</string>
     <string name="widget_none">–</string>

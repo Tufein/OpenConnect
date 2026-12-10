@@ -515,7 +515,7 @@
     <string name="watch_ble_archive">Mark files as synced on the watch</string>
     <string name="watch_ble_archive_note">Like Garmin Connect, after the files are stored here. The watch may then delete those files to make room, so keep a backup. Only turn it on if this app is the one that reads the watch.</string>
     <string name="watch_ble_background">Look for the watch in the background (experimental)</string>
-    <string name="watch_ble_background_note">About every three hours, with the app closed, for the watch above only. Android may delay it. Not tried on a real watch yet.</string>
+    <string name="watch_ble_background_note">When the watch comes near, Cercis syncs it once, even with the app closed; Android asks once to link the watch. About every three hours the periodic job still runs as a fallback, and Android may delay it. Experimental: not tried overnight on a real watch yet.</string>
     <string name="widget_description">Readiness, steps and your weekly activity goal; grows with the space it gets</string>
     <string name="widget_readiness">Readiness</string>
     <string name="widget_none">–</string>

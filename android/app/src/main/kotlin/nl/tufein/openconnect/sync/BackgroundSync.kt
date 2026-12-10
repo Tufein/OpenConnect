@@ -5,11 +5,14 @@ import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import nl.tufein.openconnect.OpenConnectApp
+import nl.tufein.openconnect.data.SettingsStore
 import nl.tufein.openconnect.garmin.BackgroundOutcome
 import nl.tufein.openconnect.watch.BleBackgroundOutcome
 import java.util.concurrent.TimeUnit
@@ -82,6 +85,8 @@ class WorkManagerBleBackgroundSync(private val context: Context) : BackgroundSyn
         }
         if (!enabled) {
             manager.cancelUniqueWork(NAME)
+            // v2.4.0 (B3): a run that the watch's presence scheduled belongs to the same switch
+            manager.cancelUniqueWork(PRESENCE_NAME)
             return
         }
         val request = PeriodicWorkRequestBuilder<GarminBleSyncWorker>(INTERVAL_HOURS, TimeUnit.HOURS)
@@ -93,8 +98,45 @@ class WorkManagerBleBackgroundSync(private val context: Context) : BackgroundSyn
 
     companion object {
         const val NAME = "garmin-ble-sync"
+
+        /** v2.4.0 (B3): the one-time run a CompanionDeviceManager presence event asks for; never another periodic job. */
+        const val PRESENCE_NAME = "garmin-ble-presence"
         const val INTERVAL_HOURS = 3L
     }
+}
+
+/**
+ * B3 (v2.4.0): the watch came near, according to Android's CompanionDeviceManager. Schedules one immediate run of the
+ * same [GarminBleSyncWorker] the periodic job uses, with the same "battery not low" constraint. KEEP means a second
+ * presence event while that run is still queued or running does not stack another; a finished or cancelled run makes
+ * room for the next event. The worker itself keeps the one-sync claim and the automatic-sync cooldown, so a presence
+ * event close to another sync is skipped rather than repeated.
+ */
+fun scheduleGarminBlePresenceSync(context: Context) {
+    val manager = try {
+        WorkManager.getInstance(context)
+    } catch (_: IllegalStateException) {
+        return // WorkManager is not up (a bare unit test); there is nothing to schedule on
+    }
+    val request = OneTimeWorkRequestBuilder<GarminBleSyncWorker>()
+        .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+        .build()
+    manager.enqueueUniqueWork(WorkManagerBleBackgroundSync.PRESENCE_NAME, ExistingWorkPolicy.KEEP, request)
+}
+
+/**
+ * B3 (v2.4.0): decides whether a presence event belongs to the watch and the switch, then schedules the one run. Only the
+ * remembered/associated address is used: nothing is scanned, paired or searched for here. The settings are read fresh
+ * because Android may have started this process just for the event.
+ */
+fun companionWatchNear(context: Context, address: String?) {
+    if (address.isNullOrBlank()) return
+    val settings = SettingsStore(context)
+    if (!settings.garminBle.background) return
+    val watch = settings.garminWatch.load() ?: return
+    if (!watch.address.equals(address, ignoreCase = true)) return
+    scheduleGarminBlePresenceSync(context)
 }
 
 class GarminBleSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

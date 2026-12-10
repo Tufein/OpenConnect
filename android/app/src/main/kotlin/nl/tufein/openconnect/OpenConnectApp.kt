@@ -54,14 +54,17 @@ import nl.tufein.openconnect.updates.UpdateController
 import java.io.File
 import nl.tufein.openconnect.garmin.GarminController
 import nl.tufein.openconnect.garmin.GarminSettings
+import nl.tufein.openconnect.watch.AndroidCompanionSync
 import nl.tufein.openconnect.watch.AndroidGarminBleLink
 import nl.tufein.openconnect.watch.BleHeartRateLink
+import nl.tufein.openconnect.watch.CompanionSync
 import nl.tufein.openconnect.watch.FolderLink
 import nl.tufein.openconnect.watch.ForegroundLiveRecording
 import nl.tufein.openconnect.watch.GarminBleLink
 import nl.tufein.openconnect.watch.HeartRateLink
 import nl.tufein.openconnect.watch.LiveWatchRegistry
 import nl.tufein.openconnect.watch.LiveRecordingKeeper
+import nl.tufein.openconnect.watch.NoCompanionSync
 import nl.tufein.openconnect.watch.NoGarminBleLink
 import nl.tufein.openconnect.watch.NoLiveRecordingKeeper
 import nl.tufein.openconnect.watch.SafFolderLink
@@ -105,6 +108,11 @@ class AppContainer(
     weatherHttp: nl.tufein.openconnect.core.weather.WeatherHttp = nl.tufein.openconnect.core.weather.UrlConnectionWeatherHttp(),
     /** Starts and stops the experimental background Bluetooth job. Tests pass a fake; the app passes WorkManager. */
     bleBackgroundSync: BackgroundSync = BackgroundSync { },
+    /**
+     * v2.4.0 (B3): the CompanionDeviceManager that associates the remembered watch and reports when it comes near.
+     * Tests pass a fake; without it the background switch keeps only the periodic job.
+     */
+    companionSync: CompanionSync = NoCompanionSync,
     bleOptions: nl.tufein.openconnect.watch.GarminBleOptions = settings.garminBle,
     /** Shows a nudge. Tests pass a fake; the app posts an Android notification. */
     nudgeNotifier: NudgeNotifier = NudgeNotifier { },
@@ -271,6 +279,7 @@ class AppContainer(
         onSynced = syncLog::record,
         garminOptions = bleOptions,
         onBleBackgroundWanted = bleBackgroundSync::set,
+        companion = companionSync,
         keeper = keeper,
         liveMemory = settings.liveSensor,
         liveOptions = settings.liveOptions,
@@ -485,6 +494,7 @@ class OpenConnectApp : Application() {
             stepsChanges = stepsChanges,
             statsChanges = statsChanges,
             bleBackgroundSync = WorkManagerBleBackgroundSync(this),
+            companionSync = if (android.os.Build.VERSION.SDK_INT >= 31) AndroidCompanionSync(this) else NoCompanionSync,
             nudgeNotifier = AndroidNudgeNotifier(this),
             nudgeSync = WorkManagerNudgeSync(this),
             healthConnect = AndroidHealthConnectGateway(this),

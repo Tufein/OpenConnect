@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.4.0: sync als het horloge in de buurt komt
+
+Deze verdiepingsrelease maakt de achtergrondsync met het horloge wakker op het moment dat het ertoe doet: komt het onthouden horloge in de buurt, dan synchroniseert Cercis één keer, ook met de app dicht. De drieturenjob blijft als terugval. Het is met een nepwatch en een nep-CompanionDeviceManager getest; de nachtproef op een echte telefoon en een echt horloge staat nog open, dus de schakelaar …
+
+[Release notes](docs/releases/v2.4.0.md)
+
 ## v2.3.0: opstartprofiel en eerlijke status
 
 Deze verdiepingsrelease maakt drie zaken af die in 2.2 nog open of gedeeltelijk waren: de app krijgt een eigen opstartprofiel in de APK, kaarten zonder grafiek noemen kort waar hun getal vandaan komt, en het register van echte-apparaatbewijs is bijgewerkt zonder te doen alsof alles op hardware is geprobeerd.
