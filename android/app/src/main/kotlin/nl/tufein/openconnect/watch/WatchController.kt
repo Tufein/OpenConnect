@@ -245,6 +245,11 @@ class WatchController(
     private val garminOptions: GarminBleOptions = InMemoryGarminBleOptions(),
     /** Told whether the background Bluetooth job is wanted, which is when the switch is on. */
     private val onBleBackgroundWanted: (Boolean) -> Unit = {},
+    /**
+     * v2.4.0 (B3): links the remembered watch through Android's CompanionDeviceManager while the background switch is on,
+     * so a watch that comes near syncs once. Tests pass a fake; without one there is only the periodic job.
+     */
+    private val companion: CompanionSync = NoCompanionSync,
     /** Waits before reconnect attempt number [attempt] (1, 2, ...). Tests replace it. */
     private val reconnectDelay: suspend (attempt: Int) -> Unit = { attempt -> delay(minOf(2_000L * attempt, 10_000L)) },
     /** Keeps the recording alive while the screen is off. The real one shows a notification; tests use a fake. */
@@ -306,6 +311,9 @@ class WatchController(
 
     init {
         onBleBackgroundWanted(garminOptions.background)
+        // v2.4.0 (B3): Android forgets who observes the watch when the app stops; pick an association that is still
+        // there up again at every start. No system window here: that is asked only when the switch goes on.
+        companion.resume(if (garminOptions.background) garminMemory.load() else null)
         // A recording keeps a notification (and so the process) alive while it streams or reconnects, and lets it go
         // as soon as the recording ends. Watching the state covers every path: start, stop, and the last failed retry.
         scope.launch {
@@ -841,6 +849,8 @@ class WatchController(
     fun setGarminBackground(on: Boolean) {
         garminOptions.background = on
         onBleBackgroundWanted(on)
+        // v2.4.0 (B3): with the switch on, Android asks once to associate the remembered watch and reports when it is near
+        companion.set(on, garminMemory.load())
         _state.update { it.copy(garmin = it.garmin.copy(background = on)) }
     }
 
@@ -904,6 +914,9 @@ class WatchController(
         garminMemory.saveOthers(others.drop(1))
         // a question still on its way keeps the button waiting; its answer is dropped, since it belongs to the watch before
         _state.update { it.copy(garmin = it.garmin.copy(remembered = next, others = others.drop(1), apps = WatchAppsUi(asking = it.garmin.apps.asking), autoSyncSeen = null)) }
+        // v2.4.0 (B3): the forgotten watch loses its association; a watch that takes its place may be associated instead
+        companion.forget(before.address)
+        companion.set(garminOptions.background, next)
         onWatchChanged(before, next)
     }
 
@@ -917,6 +930,8 @@ class WatchController(
     fun forgetOtherGarmin(watch: GarminBleWatch) {
         val others = garminMemory.others().filter { it.address != watch.address }
         garminMemory.saveOthers(others)
+        // v2.4.0 (B3): an association may have stayed behind when this watch stopped being the current one
+        companion.forget(watch.address)
         _state.update { it.copy(garmin = it.garmin.copy(others = others)) }
     }
 
@@ -935,7 +950,12 @@ class WatchController(
             // v1.61.0: the line about the last request for a sync belongs to the watch that asked
             it.copy(garmin = it.garmin.copy(remembered = watch, others = others, apps = apps, autoSyncSeen = if (moved) null else it.garmin.autoSyncSeen))
         }
-        if (before?.address != watch.address) onWatchChanged(before, watch)
+        if (before?.address != watch.address) {
+            // v2.4.0 (B3): the association follows the current watch, never the one it replaced
+            companion.forget(before?.address)
+            companion.set(garminOptions.background, watch)
+            onWatchChanged(before, watch)
+        }
     }
 
     private suspend fun runSync(whenEmpty: SyncFailure, open: suspend () -> OpenedWatch): SyncStatus {
