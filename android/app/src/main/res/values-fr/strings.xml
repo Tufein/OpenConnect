@@ -512,7 +512,7 @@
     <string name="watch_ble_archive">Marquer les fichiers comme synchronisés sur la montre</string>
     <string name="watch_ble_archive_note">Comme Garmin Connect, une fois les fichiers stockés ici. La montre peut alors supprimer ces fichiers pour faire de la place, alors gardez une sauvegarde. Activez cette option uniquement si cette application est celle qui lit la montre.</string>
     <string name="watch_ble_background">Chercher la montre en arrière-plan (expérimental)</string>
-    <string name="watch_ble_background_note">Environ toutes les trois heures, application fermée, uniquement pour la montre ci-dessus. Android peut le retarder. Pas encore testé sur une montre réelle.</string>
+    <string name="watch_ble_background_note">Quand la montre s\'approche, Cercis la synchronise une fois, même application fermée ; Android demande une fois de lier la montre. Environ toutes les trois heures, la tâche périodique reste en secours, et Android peut la retarder. Expérimental : pas encore essayé toute une nuit sur une vraie montre.</string>
     <string name="widget_description">Préparation, pas et votre objectif hebdomadaire d\'activité ; s\'adapte à l\'espace disponible</string>
     <string name="widget_readiness">Préparation</string>
     <string name="widget_none">–</string>

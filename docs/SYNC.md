@@ -9,7 +9,7 @@ Written for v0.30.0 after reading the sync code and the API documentation. A Dut
 | Garmin account (Personal API) | when the app opens (if the last sync is over a minute old), every 10 minutes while it is open, about every 15 minutes in the background (WorkManager) | 6 data types for the last 7 days (one request each) plus the activity list, plus a download per new activity (at most 30 per sync) |
 | Oura Ring | the same moments | 6 collections (`sleep`, `daily_sleep`, `daily_readiness`, `daily_activity`, `daily_spo2`, `workout`) for the last 2 days (7 after 12 hours without a sync, 30 for the first one) |
 | Health Connect | after every sync that changed data (only when the switch is on) | writes the activities as sessions with a stable client id |
-| Garmin watch over Bluetooth | every 3 hours in the background, only when switched on | the watch's file directory |
+| Garmin watch over Bluetooth | when the watch comes near (Android 12 and newer, only when the *background* switch is on) and about every three hours in the background as the fallback | the watch's file directory |
 
 ## What the APIs allow
 
@@ -41,6 +41,31 @@ Written for v0.30.0 after reading the sync code and the API documentation. A Dut
    automatic export skip the rest; the button still sends everything. Every batch is remembered at once, so a failure halfway costs only
    the batches after it. Edited activities now carry a rising `clientRecordVersion`, so Health Connect actually replaces them.
 
+## The watch that comes near (v2.4.0, B3)
+
+The background Bluetooth switch now does two things. The existing periodic WorkManager job stays exactly as it was: about
+every three hours, only while the switch is on and the battery is not low. Next to it, on Android 12 and newer, Android's
+**CompanionDeviceManager** associates the remembered watch (the system asks once, in its own window) and reports when that
+watch comes near. A presence event schedules **one** immediate run of the same `GarminBleSyncWorker`; the periodic job
+remains the fallback for phones without the presence callback, for a cancelled association and for the times Android does
+not deliver an event.
+
+- **One run, no stack.** The presence run is unique work with `KEEP`: a second event while a run is queued or running does
+  nothing. A finished run leaves room for the next event.
+- **The same gate as every sync.** The worker calls `WatchController.syncGarminInBackground()`, so it uses the same
+  `claimSync` slot, the same automatic-sync cooldown and the same "battery not low" constraint as the periodic job. A
+  presence event right after another sync is skipped, not repeated.
+- **Only the remembered address.** The worker never scans and never pairs; it opens the watch the person already synced.
+  That is why it needs no location permission (not even on Android 9 to 11, where a scan would).
+- **Turning it off, forgetting or replacing the watch** stops the presence observation and drops the association; the
+  periodic job is cancelled too, because both belong to the same switch.
+- **Local only.** The association is between this app and the watch inside Android. It creates no network connection and
+  sends no data anywhere; the sync itself is the same Bluetooth sync as before.
+
+**Honest status:** this is *Experimental*. It was built and tested with a fake CompanionDeviceManager and a fake watch in
+Robolectric, not overnight on a real phone and watch. Stefan's night test is still open; until it passes, the switch and
+the note in the app say so, and the roadmap keeps B3 at 🧪 rather than ✅.
+
 ## What is not done, and why
 
 - **Webhooks for Oura** would make Oura sync nearly instant and remove most polling, but need an HTTPS server that is always on and a
@@ -56,7 +81,9 @@ Written for v0.30.0 after reading the sync code and the API documentation. A Dut
 ## Not verified
 
 Nothing here ran against the real Garmin, Oura or Health Connect services or on a phone: the rules are covered by unit tests with
-in-memory fakes. The retry waits and the cool-down are chosen conservatively because Garmin publishes no limits.
+in-memory fakes. The retry waits and the cool-down are chosen conservatively because Garmin publishes no limits. The
+CompanionDeviceManager association and its presence callback were not tried on a real phone either; the fake covers the
+scheduling, the one-run rule and the cooldown, not Android's system window.
 
 ## Samenvatting (Nederlands)
 
@@ -64,3 +91,7 @@ Een kort haperende verbinding of een drukke server beëindigt een sync niet meer
 een `Retry-After` wordt gerespecteerd. Na een rate limit wachten de automatische syncs (Garmin en Oura), de knop blijft werken. Een
 sync zonder nieuwe gegevens schrijft niets meer weg en laat de app dus niet meer alles herladen en opnieuw naar Health Connect sturen.
 Een Oura-login wordt niet meer weggegooid omdat Oura even druk was. Health Connect krijgt alleen nieuwe of gewijzigde activiteiten.
+Sinds v2.4.0 (B3) kan het horloge ook synchroniseren wanneer het in de buurt komt: Android's CompanionDeviceManager koppelt
+het onthouden horloge (het systeem vraagt dat één keer) en een aanwezigheidsmelding plant één run van dezelfde
+Bluetooth-worker, met dezelfde claim en afkoeltijd. De drieturenjob blijft als terugval. Dat is met een nepwatch en een
+nep-CompanionDeviceManager getest, nog niet een nacht op een echte telefoon.

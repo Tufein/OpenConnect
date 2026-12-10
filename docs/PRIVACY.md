@@ -105,7 +105,9 @@ contacts or calendar, and it does not collect your location for itself.
   reads today's and tomorrow's appointments when the watch asks and passes them to the watch, nothing else. Refuse it and
   the watch keeps getting an empty calendar.
 - **Bluetooth / nearby devices**: to talk to a watch or heart-rate strap. On Android 11 and older the system also requires
-  the location permission for Bluetooth scanning; the app never reads your location.
+  the location permission for Bluetooth scanning; the app never reads your location. Since v2.4.0 the optional background
+  switch also asks Android's CompanionDeviceManager to associate the remembered watch (a local link inside Android, no
+  network); turning it off or forgetting the watch removes that link.
 - **Foreground service (connected device)**: while live heart rate runs or the watch connection is kept for forwarding.
 - **Biometrics**: only for the app lock, if you switch it on.
 - **Health Connect**: only the types you allow. Cercis reads steps, sleep, weight and blood pressure, and writes exercise, distance and
@@ -233,7 +235,9 @@ authenticatieheader. De app leest je contacten of agenda niet en verzamelt niet 
   Cercis leest je afspraken van vandaag en morgen als het horloge erom vraagt en geeft ze aan het horloge, verder niets.
   Weiger je, dan krijgt het horloge een lege agenda.
 - **Bluetooth / apparaten in de buurt**: om met een horloge of hartslagband te praten. Op Android 11 en ouder vraagt het
-  systeem ook de locatietoestemming voor Bluetooth-scannen; de app leest je locatie nooit.
+  systeem ook de locatietoestemming voor Bluetooth-scannen; de app leest je locatie nooit. Sinds v2.4.0 vraagt de
+  optionele achtergrondschakelaar ook aan Android's CompanionDeviceManager om het onthouden horloge te koppelen (een lokale
+  koppeling binnen Android, geen netwerk); uitzetten of het horloge vergeten maakt die koppeling weer los.
 - **Voorgrondservice (verbonden apparaat)**: zolang live hartslag loopt of de horlogeverbinding voor doorsturen open blijft.
 - **Biometrie**: alleen voor de app-vergrendeling, als je die aanzet.
 - **Health Connect**: alleen de soorten die je toestaat. Cercis leest stappen, slaap, gewicht en bloeddruk, en schrijft training,
