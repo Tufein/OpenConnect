@@ -191,6 +191,30 @@ class GarminBleControllerTest {
     }
 
     @Test
+    fun `a presence background sync logs SOURCE_PRESENCE once and is the presence source on the card`() {
+        options.background = true
+        val log = ArrayList<nl.tufein.openconnect.core.SyncLogEntry>()
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchSource()) { closed++ } }
+        val c = WatchController(
+            repo = repo, usb = FakeUsb { throw AssertionError() }, ble = FakeBle(),
+            scope = CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined, zone = { ZoneId.of("Europe/Amsterdam") },
+            garminBle = ble, garminMemory = InMemoryGarminWatchMemory(fenix.copy(paired = true)), garminOptions = options,
+            onSynced = { log += it },
+        )
+
+        assertEquals(BleBackgroundOutcome.SYNCED, runBlocking { c.syncGarminInBackground(fromPresence = true) })
+
+        assertEquals(1, log.size, "exactly one log line for the run")
+        assertEquals(nl.tufein.openconnect.core.SyncLog.SOURCE_PRESENCE, log.single().source)
+        assertTrue(log.single().ok)
+        assertEquals(SyncSource.PRESENCE, c.state.value.syncSource)
+
+        // straight after a sync the cooldown keeps a second run from connecting or logging again
+        assertEquals(BleBackgroundOutcome.SKIPPED, runBlocking { c.syncGarminInBackground(fromPresence = true) })
+        assertEquals(1, log.size)
+    }
+
+    @Test
     fun `a watch that is out of range is retried later, other failures are not`() {
         options.background = true
         val away = FakeGarminBle { _, _ -> throw WatchLinkException(WatchLinkException.Reason.NOT_FOUND, "not in range") }

@@ -9,6 +9,7 @@ import nl.tufein.openconnect.AppContainer
 import nl.tufein.openconnect.OpenConnectApp
 import nl.tufein.openconnect.data.SettingsStore
 import nl.tufein.openconnect.data.SqliteRepository
+import nl.tufein.openconnect.watch.CompanionState
 import nl.tufein.openconnect.watch.FakeBle
 import nl.tufein.openconnect.watch.FakeCompanionSync
 import nl.tufein.openconnect.watch.FakeUsb
@@ -217,5 +218,74 @@ class CompanionSyncTest {
         sync.set(false)
         assertTrue(periodicInfos().all { it.state == WorkInfo.State.CANCELLED }, "the fallback stops with the switch")
         assertTrue(presenceInfos().all { it.state == WorkInfo.State.CANCELLED }, "and so does a queued presence run")
+    }
+
+    // ----------------------------------------------------------------- v2.4.1: the standing is shown
+
+    /** The controller hears the fake on its own scope, so a state change needs a moment to land in the UI state. */
+    private fun awaitCompanionState(container: AppContainer, expected: CompanionState) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (container.watch.state.value.garmin.companionState != expected && System.nanoTime() < deadline) {
+            Thread.sleep(10)
+        }
+        assertEquals(expected, container.watch.state.value.garmin.companionState)
+    }
+
+    @Test
+    fun `turning the switch on shows pairing until Android answers that it is linked`() {
+        val companion = FakeCompanionSync()
+        val (container, _) = container(companion)
+
+        container.watch.setGarminBackground(true)
+        awaitCompanionState(container, CompanionState.Pairing)
+
+        companion.standing(CompanionState.Associated)
+        awaitCompanionState(container, CompanionState.Associated)
+    }
+
+    @Test
+    fun `an association failure reaches the state with the system's own words`() {
+        val companion = FakeCompanionSync()
+        val (container, _) = container(companion)
+        container.watch.setGarminBackground(true)
+
+        companion.fail("the user turned this down")
+
+        awaitCompanionState(container, CompanionState.Failed("the user turned this down"))
+    }
+
+    @Test
+    fun `link again asks Android to associate the remembered watch again`() {
+        val companion = FakeCompanionSync()
+        val (container, _) = container(companion, background = true)
+        companion.fail("no answer")
+
+        container.watch.rePairCompanion()
+
+        assertEquals(listOf<String?>(remembered.address), companion.reassociated.toList())
+        awaitCompanionState(container, CompanionState.Pairing)
+    }
+
+    @Test
+    fun `link again without a remembered watch asks nothing`() {
+        val companion = FakeCompanionSync()
+        val (container, _) = container(companion, watch = null)
+
+        container.watch.rePairCompanion()
+
+        assertTrue(companion.reassociated.isEmpty(), "there is nothing to link yet")
+    }
+
+    @Test
+    fun `turning the switch off clears a failure back to not associated`() {
+        val companion = FakeCompanionSync()
+        val (container, _) = container(companion)
+        container.watch.setGarminBackground(true)
+        companion.fail("no answer")
+        awaitCompanionState(container, CompanionState.Failed("no answer"))
+
+        container.watch.setGarminBackground(false)
+
+        awaitCompanionState(container, CompanionState.NotAssociated)
     }
 }
