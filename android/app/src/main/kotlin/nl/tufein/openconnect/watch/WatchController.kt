@@ -39,8 +39,8 @@ enum class SyncFailure { NOT_FOUND, NO_PERMISSION, CANNOT_OPEN, NO_FILES, NO_FIL
 /** How a background Bluetooth attempt ended, for the job to decide whether to try again. */
 enum class BleBackgroundOutcome { SKIPPED, SYNCED, RETRY, FAILED }
 
-/** Which card started the sync, so its result shows there. */
-enum class SyncSource { USB, FOLDER, GARMIN_BLE }
+/** Which card started the sync, so its result shows there. [PRESENCE] is the v2.4.1 (B3) run Android scheduled when the watch came near. */
+enum class SyncSource { USB, FOLDER, GARMIN_BLE, PRESENCE }
 
 /** v1.53.0 (B13): where "find my watch" is: nothing, asking the watch (connecting, waiting for its answer), or the watch rings. */
 enum class WatchFinding { IDLE, ASKING, RINGING }
@@ -83,6 +83,8 @@ data class GarminBleUi(
     val archiveAfterRead: Boolean = false,
     /** Switch (experimental): look for the watch in the background. */
     val background: Boolean = false,
+    /** v2.4.1 (B3): where the CompanionDeviceManager association stands, for the status line under that switch. */
+    val companionState: CompanionState = CompanionState.NotAssociated,
     /** Switch (v1.33.0): ring when the watch looks for the phone. */
     val findPhone: Boolean = true,
     /** Switch (v1.42.0): today's and tomorrow's appointments to the watch. */
@@ -290,6 +292,7 @@ class WatchController(
                 others = garminMemory.others(),
                 archiveAfterRead = garminOptions.archiveAfterRead,
                 background = garminOptions.background,
+                companionState = companion.state.value,
                 findPhone = garminOptions.findPhone,
                 calendar = garminOptions.calendar,
                 music = garminOptions.music,
@@ -314,6 +317,13 @@ class WatchController(
         // v2.4.0 (B3): Android forgets who observes the watch when the app stops; pick an association that is still
         // there up again at every start. No system window here: that is asked only when the switch goes on.
         companion.resume(if (garminOptions.background) garminMemory.load() else null)
+        // v2.4.1 (B3): the association can also change while the app sits open (Android answers, or refuses); the
+        // status line under the background switch follows it instead of only what a tap on the switch caused.
+        scope.launch {
+            companion.state.collect { standing ->
+                _state.update { it.copy(garmin = it.garmin.copy(companionState = standing)) }
+            }
+        }
         // A recording keeps a notification (and so the process) alive while it streams or reconnects, and lets it go
         // as soon as the recording ends. Watching the state covers every path: start, stop, and the last failed retry.
         scope.launch {
@@ -386,6 +396,8 @@ class WatchController(
             SyncSource.USB -> SyncLog.SOURCE_USB
             SyncSource.FOLDER -> SyncLog.SOURCE_FOLDER
             SyncSource.GARMIN_BLE -> SyncLog.SOURCE_BLE
+            // v2.4.1 (B3): a run Android scheduled because the watch came near is its own line in the log
+            SyncSource.PRESENCE -> SyncLog.SOURCE_PRESENCE
         }
         return when (result) {
             is SyncStatus.Done -> {
@@ -855,18 +867,31 @@ class WatchController(
     }
 
     /**
+     * v2.4.1 (B3): *Link again* under the background switch: ask Android once more to associate the remembered watch,
+     * after an association that fell away at a start or a refusal the screen showed. Without a remembered watch there
+     * is nothing to link, so the button does not show and this does nothing.
+     */
+    fun rePairCompanion() {
+        val watch = _state.value.garmin.remembered ?: return
+        companion.reassociate(watch)
+    }
+
+    /**
      * One background attempt, for the job: the remembered watch only (nothing is searched for or paired without the
      * person), run to the end on the caller's thread. A watch that is simply not in range is worth a retry later.
      */
-    suspend fun syncGarminInBackground(): BleBackgroundOutcome {
+    suspend fun syncGarminInBackground(fromPresence: Boolean = false): BleBackgroundOutcome {
         val watch = garminMemory.load()
         if (!garminOptions.background || watch == null) return BleBackgroundOutcome.SKIPPED
+        // v2.4.1 (B3): only the worker tells whether Android scheduled this run because the watch came near; that
+        // is what makes the run its own log line instead of another periodic-job line.
+        val source = if (fromPresence) SyncSource.PRESENCE else SyncSource.GARMIN_BLE
         // The remembered address only: no scan, and no location permission. Also keep the watch's own automatic sync
         // (B21) and a find-my-watch round from fighting the background job for the link.
-        if (!claimSync(watch.name, SyncSource.GARMIN_BLE, respectAutoSync = true)) return BleBackgroundOutcome.SKIPPED
+        if (!claimSync(watch.name, source, respectAutoSync = true)) return BleBackgroundOutcome.SKIPPED
         return try {
             val result = withContext(io) { runSync(SyncFailure.NO_FILES) { garminBle.open(watch.copy(paired = true)) } }
-            publish(SyncSource.GARMIN_BLE, result, refreshAfter = false)
+            publish(source, result, refreshAfter = false)
             when {
                 result is SyncStatus.Done -> BleBackgroundOutcome.SYNCED
                 result is SyncStatus.Failed && result.reason == SyncFailure.NOT_FOUND -> BleBackgroundOutcome.RETRY

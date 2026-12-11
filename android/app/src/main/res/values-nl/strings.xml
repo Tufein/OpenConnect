@@ -248,7 +248,7 @@
     <string name="garmin_stop_other">De synchronisatie stopte vroegtijdig. Wat al opgehaald was, is opgeslagen.</string>
     <string name="garmin_failed">De synchronisatie stopte: %1$s</string>
     <string name="garmin_last_sync">Laatste volledige synchronisatie: %1$s</string>
-    <string name="garmin_auto">Automatisch synchroniseren: als de app opent en op de achtergrond ongeveer elke 3 uur</string>
+    <string name="garmin_auto">Automatisch synchroniseren: als de app opent en op de achtergrond ongeveer elke %1$d minuten</string>
     <string name="garmin_copy_details">Technische details kopiëren</string>
     <string name="garmin_copied">Gekopieerd. Er staan alleen namen en aantallen in, geen gegevens en geen key.</string>
     <string name="garmin_terms">Garmin staat de persoonlijke key toe voor je eigen gegevens in hulpmiddelen die je zelf draait. Deel hem niet en zet hem niet in apps van anderen.</string>
@@ -508,6 +508,7 @@
     <string name="synclog_usb">Horloge (USB)</string>
     <string name="synclog_folder">Horlogemap</string>
     <string name="synclog_ble">Horloge (Bluetooth)</string>
+    <string name="synclog_presence">Horloge (in de buurt gekomen)</string>
     <string name="synclog_account">Garmin-account</string>
     <string name="synclog_ok">%1$d nieuw</string>
     <string name="synclog_failed">mislukt: %1$s</string>
@@ -515,7 +516,14 @@
     <string name="watch_ble_archive">Bestanden als gesynchroniseerd markeren op het horloge</string>
     <string name="watch_ble_archive_note">Zoals Garmin Connect, nadat de bestanden hier zijn opgeslagen. Het horloge kan die bestanden daarna wissen om ruimte te maken, dus houd een back-up. Zet dit alleen aan als deze app het horloge uitleest.</string>
     <string name="watch_ble_background">Op de achtergrond naar het horloge zoeken (experimenteel)</string>
-    <string name="watch_ble_background_note">Komt het horloge in de buurt, dan synchroniseert Cercis één keer, ook met de app dicht; Android vraagt één keer om het horloge te koppelen. Ongeveer elke drie uur blijft de periodieke job als terugval, en Android kan die uitstellen. Experimenteel: nog niet een nacht op een echt horloge geprobeerd.</string>
+    <string name="watch_ble_background_note">Komt het horloge in de buurt, dan synchroniseert Cercis één keer, ook met de app dicht; Android vraagt één keer om het horloge te koppelen. Ongeveer elke %1$d uur blijft deze horloge-job als terugval lopen, en Android kan die uitstellen. Dit is los van de Garmin-accountjob (ongeveer elke %2$d minuten). Experimenteel: nog niet een nacht op een echt horloge geprobeerd.</string>
+    <string name="watch_ble_background_needs_watch">Synchroniseer eerst hierboven een horloge via Bluetooth; dan kan deze schakelaar er op de achtergrond naar zoeken.</string>
+    <string name="watch_companion_unsupported">Deze Android-versie kan niet melden wanneer het horloge in de buurt komt; de periodieke achtergrondjob blijft lopen.</string>
+    <string name="watch_companion_not_associated">Nog niet gekoppeld met Android: zet de schakelaar aan en Android vraagt één keer om het horloge te koppelen.</string>
+    <string name="watch_companion_pairing">Android vragen het horloge te koppelen…</string>
+    <string name="watch_companion_associated">Gekoppeld met Android: Cercis hoort wanneer het horloge in de buurt komt.</string>
+    <string name="watch_companion_failed">Android kon het horloge niet koppelen. Het systeem zei:</string>
+    <string name="watch_companion_repair">Opnieuw koppelen</string>
     <string name="widget_description">Gereedheid, stappen en je weekdoel voor activiteiten; groeit mee met de ruimte</string>
     <string name="widget_readiness">Gereedheid</string>
     <string name="widget_none">–</string>

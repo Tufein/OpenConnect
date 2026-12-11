@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.workDataOf
 import androidx.work.testing.WorkManagerTestInitHelper
 import nl.tufein.openconnect.AppContainer
 import nl.tufein.openconnect.OpenConnectApp
@@ -146,6 +147,16 @@ class BackgroundSyncTest {
         TestListenableWorkerBuilder<GarminBleSyncWorker>(app as Context).setRunAttemptCount(attempt).build().startWork().get()
     }
 
+    /** v2.4.1 (B3): the run as the presence event schedules it, flag and all. */
+    private fun runBleFromPresence() = runBlocking {
+        TestListenableWorkerBuilder<GarminBleSyncWorker>(app as Context)
+            .setInputData(workDataOf(WorkManagerBleBackgroundSync.INPUT_FROM_PRESENCE to true))
+            .build().startWork().get()
+    }
+
+    private fun loggedSources() =
+        nl.tufein.openconnect.core.SyncLog.decode(SettingsStore(app).syncLogText).map { it.source }
+
     private fun watchFiles() = nl.tufein.openconnect.core.watch.InMemoryWatchSource("fenix 8", emptyMap())
 
     @Test
@@ -159,6 +170,34 @@ class BackgroundSyncTest {
         assertFalse(ble.searching, "the background job never scans")
         assertEquals(1, closed)
         assertFalse(app.container.watch.state.value.sync is SyncStatus.Running, "the card does not stay on Running")
+    }
+
+    @Test
+    fun `a worker run the presence event scheduled logs the presence source once`() {
+        grantBluetooth()
+        SettingsStore(app).syncLogText = ""
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { } }
+        bleContainerWith(ble)
+
+        assertEquals(ListenableWorker.Result.success(), runBleFromPresence())
+
+        assertEquals(
+            listOf(nl.tufein.openconnect.core.SyncLog.SOURCE_PRESENCE),
+            loggedSources(),
+            "the night test reads this one line back as the presence run",
+        )
+    }
+
+    @Test
+    fun `a periodical worker run without the flag keeps the bluetooth source`() {
+        grantBluetooth()
+        SettingsStore(app).syncLogText = ""
+        val ble = FakeGarminBle { _, _ -> OpenedWatch(watchFiles()) { } }
+        bleContainerWith(ble)
+
+        assertEquals(ListenableWorker.Result.success(), runBle())
+
+        assertEquals(listOf(nl.tufein.openconnect.core.SyncLog.SOURCE_BLE), loggedSources())
     }
 
     @Test

@@ -39,6 +39,7 @@ import nl.tufein.openconnect.garmin.GarminSyncUi
 import nl.tufein.openconnect.garmin.GarminUi
 import nl.tufein.openconnect.garmin.KeyCheck
 import nl.tufein.openconnect.garmin.KeyProblem
+import nl.tufein.openconnect.sync.WorkManagerBackgroundSync
 
 const val GARMIN_KEY_PAGE = "https://connect.garmin.com/app/settings/personalApiToken"
 
@@ -143,7 +144,12 @@ fun GarminScreen(
         }
         item {
             SwitchRow(checked = ui.autoSync, onCheckedChange = onAutoSync, enabled = ui.hasKey) {
-                Text(stringResource(R.string.garmin_auto), style = MaterialTheme.typography.bodyMedium)
+                // v2.4.1: this is the Garmin account job (minutes), not the watch job on the Watch screen (hours);
+                // the number comes from the job's own constant so the sentence cannot drift from the schedule
+                Text(
+                    stringResource(R.string.garmin_auto, WorkManagerBackgroundSync.INTERVAL_MINUTES),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
         item {

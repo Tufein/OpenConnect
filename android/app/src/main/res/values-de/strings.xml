@@ -248,7 +248,7 @@
     <string name="garmin_stop_other">Die Synchronisierung wurde vorzeitig beendet. Was geladen wurde, ist gespeichert.</string>
     <string name="garmin_failed">Die Synchronisierung wurde beendet: %1$s</string>
     <string name="garmin_last_sync">Letzte vollständige Synchronisierung: %1$s</string>
-    <string name="garmin_auto">Automatisch synchronisieren: beim Öffnen der App und im Hintergrund etwa alle 3 Stunden</string>
+    <string name="garmin_auto">Automatisch synchronisieren: beim Öffnen der App und im Hintergrund etwa alle %1$d Minuten</string>
     <string name="garmin_copy_details">Technische Details kopieren</string>
     <string name="garmin_copied">Kopiert. Enthält nur Namen und Anzahlen, keine Daten und keinen Schlüssel.</string>
     <string name="garmin_terms">Garmin erlaubt den persönlichen Schlüssel für deine eigenen Daten in Tools, die du selbst betreibst. Teile ihn nicht und füge ihn nicht in Apps anderer Leute ein.</string>
@@ -505,6 +505,7 @@
     <string name="synclog_usb">Uhr (USB)</string>
     <string name="synclog_folder">Uhr-Ordner</string>
     <string name="synclog_ble">Uhr (Bluetooth)</string>
+    <string name="synclog_presence">Uhr (kam in die Nähe)</string>
     <string name="synclog_account">Garmin-Konto</string>
     <string name="synclog_ok">%1$d neu</string>
     <string name="synclog_failed">fehlgeschlagen: %1$s</string>
@@ -512,7 +513,14 @@
     <string name="watch_ble_archive">Dateien auf der Uhr als synchronisiert markieren</string>
     <string name="watch_ble_archive_note">Wie Garmin Connect, nachdem die Dateien hier gespeichert sind. Die Uhr kann diese Dateien dann löschen, um Platz zu schaffen, also halte eine Sicherung bereit. Schalte es nur ein, wenn diese App die Uhr liest.</string>
     <string name="watch_ble_background">Im Hintergrund nach der Uhr suchen (experimentell)</string>
-    <string name="watch_ble_background_note">Kommt die Uhr in die Nähe, synchronisiert Cercis sie einmal, auch bei geschlossener App; Android fragt einmal, um die Uhr zu verknüpfen. Etwa alle drei Stunden läuft der periodische Job weiter als Rückfall, und Android kann ihn verzögern. Experimentell: noch keine Nacht auf einer echten Uhr getestet.</string>
+    <string name="watch_ble_background_note">Kommt die Uhr in die Nähe, synchronisiert Cercis sie einmal, auch bei geschlossener App; Android fragt einmal, um die Uhr zu verknüpfen. Etwa alle %1$d Stunden läuft dieser Uhr-Job weiter als Rückfall, und Android kann ihn verzögern. Das ist getrennt vom Garmin-Konto-Job (etwa alle %2$d Minuten). Experimentell: noch keine Nacht auf einer echten Uhr getestet.</string>
+    <string name="watch_ble_background_needs_watch">Synchronisiere zuerst oben eine Uhr über Bluetooth; dann kann dieser Schalter im Hintergrund danach suchen.</string>
+    <string name="watch_companion_unsupported">Diese Android-Version kann nicht melden, wenn die Uhr in die Nähe kommt; der periodische Hintergrundjob läuft weiter.</string>
+    <string name="watch_companion_not_associated">Noch nicht mit Android verknüpft: Schalter einschalten, Android fragt einmal, um die Uhr zu verknüpfen.</string>
+    <string name="watch_companion_pairing">Android bitten, die Uhr zu verknüpfen…</string>
+    <string name="watch_companion_associated">Mit Android verknüpft: Cercis erfährt, wenn die Uhr in die Nähe kommt.</string>
+    <string name="watch_companion_failed">Android konnte die Uhr nicht verknüpfen. Das System sagte:</string>
+    <string name="watch_companion_repair">Erneut verknüpfen</string>
     <string name="widget_description">Bereitschaft, Schritte und dein wöchentliches Aktivitätsziel; wächst mit dem verfügbaren Platz</string>
     <string name="widget_readiness">Bereitschaft</string>
     <string name="widget_none">–</string>

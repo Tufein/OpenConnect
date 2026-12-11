@@ -739,6 +739,8 @@ private fun SyncLogBody(log: List<SyncLogEntry>, onClear: () -> Unit) {
                 SyncLog.SOURCE_USB -> R.string.synclog_usb
                 SyncLog.SOURCE_FOLDER -> R.string.synclog_folder
                 SyncLog.SOURCE_BLE -> R.string.synclog_ble
+                // v2.4.1 (B3): a run because the watch came near, so the night test reads back in this log
+                SyncLog.SOURCE_PRESENCE -> R.string.synclog_presence
                 SyncLog.SOURCE_OURA -> R.string.synclog_oura
                 SyncLog.SOURCE_HEALTH -> R.string.synclog_health
                 SyncLog.SOURCE_ARCHIVE -> R.string.synclog_archive

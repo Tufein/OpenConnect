@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import nl.tufein.openconnect.OpenConnectApp
 import nl.tufein.openconnect.data.SettingsStore
 import nl.tufein.openconnect.garmin.BackgroundOutcome
@@ -101,6 +102,9 @@ class WorkManagerBleBackgroundSync(private val context: Context) : BackgroundSyn
 
         /** v2.4.0 (B3): the one-time run a CompanionDeviceManager presence event asks for; never another periodic job. */
         const val PRESENCE_NAME = "garmin-ble-presence"
+
+        /** v2.4.1 (B3): input flag on that one-time run, so the worker (and the sync log) know it came from presence. */
+        const val INPUT_FROM_PRESENCE = "from_presence"
         const val INTERVAL_HOURS = 3L
     }
 }
@@ -119,6 +123,8 @@ fun scheduleGarminBlePresenceSync(context: Context) {
         return // WorkManager is not up (a bare unit test); there is nothing to schedule on
     }
     val request = OneTimeWorkRequestBuilder<GarminBleSyncWorker>()
+        // v2.4.1 (B3): the flag is the only difference in the request; the periodic job's runs carry none.
+        .setInputData(workDataOf(WorkManagerBleBackgroundSync.INPUT_FROM_PRESENCE to true))
         .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
         .build()
@@ -151,7 +157,8 @@ class GarminBleSyncWorker(context: Context, params: WorkerParameters) : Coroutin
             return Result.success()
         }
         val watch = (applicationContext as OpenConnectApp).container.watch
-        return when (watch.syncGarminInBackground()) {
+        val fromPresence = inputData.getBoolean(WorkManagerBleBackgroundSync.INPUT_FROM_PRESENCE, false)
+        return when (watch.syncGarminInBackground(fromPresence)) {
             BleBackgroundOutcome.SKIPPED, BleBackgroundOutcome.SYNCED, BleBackgroundOutcome.FAILED -> Result.success()
             // not in range right now: a couple of backed-off tries, then the next scheduled run
             BleBackgroundOutcome.RETRY -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
