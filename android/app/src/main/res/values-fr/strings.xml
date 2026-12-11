@@ -248,7 +248,7 @@
     <string name="garmin_stop_other">La synchronisation s\'est arrêtée tôt. Ce qui a été récupéré est enregistré.</string>
     <string name="garmin_failed">La synchronisation s\'est arrêtée : %1$s</string>
     <string name="garmin_last_sync">Dernière synchronisation complète : %1$s</string>
-    <string name="garmin_auto">Synchroniser automatiquement : à l\'ouverture de l\'application et en arrière-plan environ toutes les 3 heures</string>
+    <string name="garmin_auto">Synchroniser automatiquement : à l\'ouverture de l\'application et en arrière-plan environ toutes les %1$d minutes</string>
     <string name="garmin_copy_details">Copier les détails techniques</string>
     <string name="garmin_copied">Copié. Il ne contient que des noms et des nombres, aucune donnée et aucune clé.</string>
     <string name="garmin_terms">Garmin autorise la clé personnelle pour vos propres données dans des outils que vous exécutez vous-même. Ne la partagez pas et ne la placez pas dans les applications d\'autres personnes.</string>
@@ -505,6 +505,7 @@
     <string name="synclog_usb">Montre (USB)</string>
     <string name="synclog_folder">Dossier de la montre</string>
     <string name="synclog_ble">Montre (Bluetooth)</string>
+    <string name="synclog_presence">Montre (arrivée à proximité)</string>
     <string name="synclog_account">Compte Garmin</string>
     <string name="synclog_ok">%1$d nouveaux</string>
     <string name="synclog_failed">échec : %1$s</string>
@@ -512,7 +513,14 @@
     <string name="watch_ble_archive">Marquer les fichiers comme synchronisés sur la montre</string>
     <string name="watch_ble_archive_note">Comme Garmin Connect, une fois les fichiers stockés ici. La montre peut alors supprimer ces fichiers pour faire de la place, alors gardez une sauvegarde. Activez cette option uniquement si cette application est celle qui lit la montre.</string>
     <string name="watch_ble_background">Chercher la montre en arrière-plan (expérimental)</string>
-    <string name="watch_ble_background_note">Quand la montre s\'approche, Cercis la synchronise une fois, même application fermée ; Android demande une fois de lier la montre. Environ toutes les trois heures, la tâche périodique reste en secours, et Android peut la retarder. Expérimental : pas encore essayé toute une nuit sur une vraie montre.</string>
+    <string name="watch_ble_background_note">Quand la montre s\'approche, Cercis la synchronise une fois, même application fermée ; Android demande une fois de lier la montre. Environ toutes les %1$d heures, cette tâche de la montre reste en secours, et Android peut la retarder. C\'est distinct de la tâche du compte Garmin (environ toutes les %2$d minutes). Expérimental : pas encore essayé toute une nuit sur une vraie montre.</string>
+    <string name="watch_ble_background_needs_watch">Synchronisez d\'abord une montre en Bluetooth ci-dessus ; ensuite cet interrupteur pourra la chercher en arrière-plan.</string>
+    <string name="watch_companion_unsupported">Cette version d\'Android ne peut pas signaler l\'arrivée de la montre ; la tâche d\'arrière-plan périodique continue.</string>
+    <string name="watch_companion_not_associated">Pas encore lié à Android : activez l\'interrupteur et Android demande une fois de lier la montre.</string>
+    <string name="watch_companion_pairing">Demande à Android de lier la montre…</string>
+    <string name="watch_companion_associated">Lié à Android : Cercis sait quand la montre approche.</string>
+    <string name="watch_companion_failed">Android n\'a pas pu lier la montre. Le système a dit :</string>
+    <string name="watch_companion_repair">Lier la montre à nouveau</string>
     <string name="widget_description">Préparation, pas et votre objectif hebdomadaire d\'activité ; s\'adapte à l\'espace disponible</string>
     <string name="widget_readiness">Préparation</string>
     <string name="widget_none">–</string>
