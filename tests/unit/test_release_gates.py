@@ -24,7 +24,32 @@ def _needs(job: dict) -> list:
 
 
 def test_the_release_job_waits_for_the_android_build_and_the_smoke():
-    assert set(_needs(JOBS["release"])) == {"android", "smoke"}
+    # detect is the source of the tag; android and smoke remain the gates.
+    assert set(_needs(JOBS["release"])) == {"detect", "android", "smoke"}
+
+
+def test_a_push_to_main_and_a_tag_push_trigger_the_release_workflow():
+    on = WORKFLOW.get("on") or WORKFLOW.get(True)
+    assert on["push"]["branches"] == ["main"]
+    assert on["push"]["tags"] == ["v*"]
+    assert on["workflow_dispatch"]["inputs"]["tag"]["required"] is True
+
+
+def test_android_only_runs_when_detect_decided_to_release():
+    assert "detect" in _needs(JOBS["android"])
+    assert JOBS["android"]["if"] == "needs.detect.outputs.should_release == 'true'"
+
+
+def test_both_emulator_walks_use_the_tag_detect_decided_on():
+    for step in _walk_steps():
+        script = step["with"]["script"]
+        assert "${{ needs.detect.outputs.tag }}" in script
+        assert "inputs.tag" not in script
+
+
+def test_release_runs_are_serialised_and_never_cancelled_in_progress():
+    assert WORKFLOW["concurrency"]["group"] == "release"
+    assert WORKFLOW["concurrency"]["cancel-in-progress"] is False
 
 
 def test_the_smoke_job_is_not_advisory():
