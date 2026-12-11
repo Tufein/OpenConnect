@@ -39,11 +39,15 @@ import nl.tufein.openconnect.notify.ForwardHint
 import nl.tufein.openconnect.notify.ForwardPhase
 import nl.tufein.openconnect.notify.ForwardTrail
 import nl.tufein.openconnect.notify.ForwardUi
+import nl.tufein.openconnect.sync.WorkManagerBackgroundSync
+import nl.tufein.openconnect.sync.WorkManagerBleBackgroundSync
 import nl.tufein.openconnect.watch.AutoSyncOutcome
 import nl.tufein.openconnect.watch.AutoSyncSeen
 import nl.tufein.openconnect.watch.BleSensor
+import nl.tufein.openconnect.watch.CompanionState
 import nl.tufein.openconnect.core.watch.BleSync
 import nl.tufein.openconnect.watch.FindFailure
+import nl.tufein.openconnect.watch.GarminBleUi
 import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.GarminStep
 import nl.tufein.openconnect.watch.SyncFailure
@@ -89,6 +93,8 @@ fun WatchScreen(
     onFindMyWatch: () -> Unit = {},
     onStopFindMyWatch: () -> Unit = {},
     onGarminBackground: (Boolean) -> Unit = {},
+    /** v2.4.1 (B3): ask Android again to link the remembered watch (the status line's button). */
+    onCompanionRepair: () -> Unit = {},
     /** v1.61.0 (B21): sync when the watch asks for it. */
     onWatchAutoSync: (Boolean) -> Unit = {},
     forward: ForwardUi = ForwardUi(),
@@ -189,6 +195,7 @@ fun WatchScreen(
                     onFindMyWatch = { withBluetooth(onFindMyWatch) },
                     onStopFindMyWatch = onStopFindMyWatch,
                     onBackground = onGarminBackground,
+                    onRepairCompanion = onCompanionRepair,
                     onAutoSync = onWatchAutoSync,
                 )
             }
@@ -560,7 +567,8 @@ private fun UsbControls(ui: WatchUi, onSearch: () -> Unit, onRead: (WatchInfo) -
     SecondaryButton(onClick = onSearch, enabled = !running, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.watch_usb_search))
     }
-    if (ui.syncSource != SyncSource.GARMIN_BLE) SyncResult(ui.sync, ui.syncSource)
+    // v2.4.1 (B3): a presence run is the same Bluetooth sync, so its result shows here too, not on the USB card
+    if (ui.syncSource != SyncSource.GARMIN_BLE && ui.syncSource != SyncSource.PRESENCE) SyncResult(ui.sync, ui.syncSource)
 }
 
 @Composable
@@ -575,6 +583,8 @@ private fun GarminBleControls(
     onForgetOther: (GarminBleWatch) -> Unit = {},
     onArchive: (Boolean) -> Unit,
     onBackground: (Boolean) -> Unit,
+    /** v2.4.1 (B3): ask Android again to link the remembered watch. */
+    onRepairCompanion: () -> Unit = {},
     onFindPhone: (Boolean) -> Unit,
     onCalendar: (Boolean) -> Unit = {},
     calendarDenied: Boolean = false,
@@ -648,7 +658,7 @@ private fun GarminBleControls(
         }
     }
     g.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    if (running && ui.syncSource == SyncSource.GARMIN_BLE && g.step != null) {
+    if (running && (ui.syncSource == SyncSource.GARMIN_BLE || ui.syncSource == SyncSource.PRESENCE) && g.step != null) {
         Text(
             when (g.step) {
                 GarminStep.PAIRING -> stringResource(R.string.watch_ble_step_pairing)
@@ -658,8 +668,8 @@ private fun GarminBleControls(
             style = MaterialTheme.typography.bodyMedium,
         )
         PixelProgress(Modifier.fillMaxWidth())
-    } else if (ui.syncSource == SyncSource.GARMIN_BLE) {
-        SyncResult(ui.sync, SyncSource.GARMIN_BLE)
+    } else if (ui.syncSource == SyncSource.GARMIN_BLE || ui.syncSource == SyncSource.PRESENCE) {
+        SyncResult(ui.sync, ui.syncSource)
     }
     SwitchRow(checked = g.archiveAfterRead, onCheckedChange = onArchive) {
         Text(stringResource(R.string.watch_ble_archive), style = MaterialTheme.typography.bodyMedium)
@@ -667,8 +677,18 @@ private fun GarminBleControls(
     }
     SwitchRow(checked = g.background, onCheckedChange = onBackground, enabled = g.remembered != null) {
         Text(stringResource(R.string.watch_ble_background), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.watch_ble_background_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // v2.4.1: both jobs' periods come from their constants, so this note cannot drift from what is scheduled
+        Text(
+            stringResource(
+                R.string.watch_ble_background_note,
+                WorkManagerBleBackgroundSync.INTERVAL_HOURS,
+                WorkManagerBackgroundSync.INTERVAL_MINUTES,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+    CompanionStatusLine(g, onRepairCompanion)
     // v1.61.0 (B21): the watch asks over the connection notifications keep open; the line says when it last asked
     SwitchRow(checked = g.autoSync, onCheckedChange = onAutoSync, modifier = Modifier.testTag("watch-auto-sync")) {
         Text(stringResource(R.string.watch_auto_sync), style = MaterialTheme.typography.bodyMedium)
@@ -848,7 +868,7 @@ private fun BleHint(text: Int) {
 
 @Composable
 private fun SyncResult(sync: SyncStatus, source: SyncSource) {
-    val ble = source == SyncSource.GARMIN_BLE
+    val ble = source == SyncSource.GARMIN_BLE || source == SyncSource.PRESENCE
     when (sync) {
         SyncStatus.Idle -> Unit
         is SyncStatus.Running -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -886,6 +906,55 @@ private fun SyncResult(sync: SyncStatus, source: SyncSource) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
         )
+    }
+}
+
+/**
+ * v2.4.1 (B3): where the CompanionDeviceManager association stands, under the background switch that asks for it.
+ * Without a remembered watch the switch above stays greyed, and this line says why. A failure shows this app's own
+ * localized line first, then the system's words untranslated (Android gives no localized error to show instead);
+ * while the switch is on, *Link again* asks once more. A run the presence event scheduled lands in the log as its
+ * own source, so the night test can be read back without a notification from the app.
+ */
+@Composable
+private fun CompanionStatusLine(g: GarminBleUi, onRepair: () -> Unit) {
+    if (g.remembered == null) {
+        Text(
+            stringResource(R.string.watch_ble_background_needs_watch),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("watch-companion-needs-watch"),
+        )
+        return
+    }
+    val standing = g.companionState
+    val failed = standing is CompanionState.Failed
+    Text(
+        when (standing) {
+            CompanionState.Unsupported -> stringResource(R.string.watch_companion_unsupported)
+            CompanionState.NotAssociated -> stringResource(R.string.watch_companion_not_associated)
+            CompanionState.Pairing -> stringResource(R.string.watch_companion_pairing)
+            CompanionState.Associated -> stringResource(R.string.watch_companion_associated)
+            is CompanionState.Failed -> stringResource(R.string.watch_companion_failed)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("watch-companion-status"),
+    )
+    if (standing is CompanionState.Failed) {
+        standing.detail?.takeIf { it.isNotBlank() }?.let { detail ->
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("watch-companion-failed-detail"),
+            )
+        }
+    }
+    if (g.background && (failed || standing == CompanionState.NotAssociated)) {
+        SecondaryButton(onClick = onRepair, modifier = Modifier.fillMaxWidth().testTag("watch-companion-repair")) {
+            Text(stringResource(R.string.watch_companion_repair))
+        }
     }
 }
 

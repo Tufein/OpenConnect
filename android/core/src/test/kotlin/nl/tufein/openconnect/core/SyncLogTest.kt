@@ -38,6 +38,15 @@ class SyncLogTest {
     }
 
     @Test
+    fun `a presence entry survives being stored with its own source`() {
+        // v2.4.1 (B3): the run Android scheduled because the watch came near, next to the periodic job's line
+        val presence = SyncLogEntry(Instant.parse("2026-01-01T00:00:00Z"), SyncLog.SOURCE_PRESENCE, ok = true, added = 2)
+        val periodic = SyncLogEntry(Instant.parse("2026-01-01T01:00:00Z"), SyncLog.SOURCE_BLE, ok = true, added = 0)
+        assertEquals("garmin-ble-presence", SyncLog.SOURCE_PRESENCE)
+        assertEquals(listOf(presence, periodic), SyncLog.decode(SyncLog.encode(listOf(presence, periodic))))
+    }
+
+    @Test
     fun `overview counts per source with the period`() {
         val repo = InMemoryRepository()
         repo.upsertActivity(Activity(id = "1", source = "garmin", startTime = Instant.parse("2026-06-01T06:00:00Z")))

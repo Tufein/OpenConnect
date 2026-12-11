@@ -111,6 +111,9 @@ fun AppViewModel.forgetWeatherPlace() = container.watch.forgetWeatherPlace()
 
 fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
 
+/** v2.4.1 (B3): *Link again* under that switch asks Android once more to associate the remembered watch. */
+fun AppViewModel.repairCompanion() = container.watch.rePairCompanion()
+
 /** v1.61.0 (B21): sync when the watch asks for it. */
 fun AppViewModel.setWatchAutoSync(on: Boolean) = container.watch.setWatchAutoSync(on)
 

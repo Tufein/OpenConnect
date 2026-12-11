@@ -15,6 +15,9 @@ object SyncLog {
     const val SOURCE_USB = "usb"
     const val SOURCE_FOLDER = "folder"
     const val SOURCE_BLE = "garmin-ble"
+
+    /** v2.4.1 (B3): the Bluetooth sync that ran because Android reported the watch came near, not the periodic job. */
+    const val SOURCE_PRESENCE = "garmin-ble-presence"
     const val SOURCE_ACCOUNT = "garmin-account"
     const val SOURCE_OURA = "oura"
     const val SOURCE_WHOOP = "whoop"
