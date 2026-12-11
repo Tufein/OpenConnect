@@ -31,7 +31,7 @@ class ForwardingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            runCatching { onStop() } // switch forwarding off first; that removes the notification
+            runCatching { onStop() }.onFailure { } // switch forwarding off first; that removes the notification
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         } else {

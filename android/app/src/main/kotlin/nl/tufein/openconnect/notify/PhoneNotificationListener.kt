@@ -24,20 +24,20 @@ class PhoneNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         instance = this
         worker.execute {
-            runCatching { forwarder.listenerChanged(true) }
-            runCatching { forwarder.refresh() }
+            runCatching { forwarder.listenerChanged(true) }.onFailure { }
+            runCatching { forwarder.refresh() }.onFailure { }
         }
     }
 
     override fun onListenerDisconnected() {
         if (instance === this) instance = null
         worker.execute {
-            runCatching { forwarder.listenerChanged(false) }
-            runCatching { forwarder.refresh() }
+            runCatching { forwarder.listenerChanged(false) }.onFailure { }
+            runCatching { forwarder.refresh() }.onFailure { }
         }
         // Android drops a listener now and then (a crash elsewhere, a low-memory phase); ask to be bound again.
         if (ForwardAccess.hasNotificationAccess(this)) {
-            runCatching { requestRebind(ComponentName(this, PhoneNotificationListener::class.java)) }
+            runCatching { requestRebind(ComponentName(this, PhoneNotificationListener::class.java)) }.onFailure { }
         }
     }
 
@@ -47,12 +47,12 @@ class PhoneNotificationListener : NotificationListenerService() {
             runCatching {
                 val phone = StatusBarMapper.map(sbn, appName = labels.labelOf(sbn.packageName), ranking = ranking)
                 forwarder.onPosted(phone)
-            }
+            }.onFailure { }
         }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
-        worker.execute { runCatching { forwarder.onRemoved(sbn.key) } }
+        worker.execute { runCatching { forwarder.onRemoved(sbn.key) }.onFailure { } }
     }
 
     override fun onDestroy() {
@@ -68,12 +68,12 @@ class PhoneNotificationListener : NotificationListenerService() {
 
         /** Asks Android to start the listener again: it does not always do so by itself after an update. */
         fun rebind(context: android.content.Context) {
-            runCatching { requestRebind(ComponentName(context, PhoneNotificationListener::class.java)) }
+            runCatching { requestRebind(ComponentName(context, PhoneNotificationListener::class.java)) }.onFailure { }
         }
 
         /** Swipes a notification away on the phone, for when the person dismissed it on the watch. */
         fun cancel(key: String) {
-            runCatching { instance?.cancelNotification(key) }
+            runCatching { instance?.cancelNotification(key) }.onFailure { }
         }
     }
 }

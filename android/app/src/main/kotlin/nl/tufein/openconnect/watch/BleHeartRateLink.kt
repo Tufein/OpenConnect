@@ -73,7 +73,7 @@ class BleHeartRateLink(private val context: Context) : HeartRateLink {
             onError("Bluetooth permission is missing")
             return AutoCloseable { }
         }
-        return AutoCloseable { runCatching { scanner.stopScan(callback) } }
+        return AutoCloseable { runCatching { scanner.stopScan(callback) }.onFailure { } }
     }
 
     // minSdk 28: the newer connectGatt overload only exists on Android 13 and newer.
@@ -150,7 +150,7 @@ class BleHeartRateLink(private val context: Context) : HeartRateLink {
         }
         return AutoCloseable {
             closedOnPurpose = true
-            runCatching { gatt.disconnect() }
+            runCatching { gatt.disconnect() }.onFailure { }
         }
     }
 }

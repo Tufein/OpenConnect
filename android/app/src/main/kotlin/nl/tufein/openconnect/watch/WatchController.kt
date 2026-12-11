@@ -474,7 +474,7 @@ class WatchController(
         if (!on) synchronized(lock) { autoSyncJob?.cancel() }
         _state.update { it.copy(garmin = it.garmin.copy(autoSync = on, autoSyncSeen = if (on) it.garmin.autoSyncSeen else null)) }
         // v1.63.0 (B23): the watch hears it too, so it stops (or starts) asking
-        runCatching { onAutoSyncChanged(on) }
+        runCatching { onAutoSyncChanged(on) }.onFailure { }
     }
 
     /**
@@ -809,12 +809,12 @@ class WatchController(
             _state.update { it.copy(garmin = it.garmin.copy(step = null)) }
             if (!isCurrent(round)) {
                 // stopped or answered while the connection was being made: let it go
-                runCatching { ringer.close() }
+                runCatching { ringer.close() }.onFailure { }
                 return@launch
             }
             delay(findTimings.answerMs)
             if (isCurrent(round) && _state.value.garmin.finding == WatchFinding.ASKING) {
-                runCatching { ringer.stop() } // in case it only answers late
+                runCatching { ringer.stop() }.onFailure { } // in case it only answers late
                 endFinding(round, FindFailure.NO_ANSWER)
             }
             delay((findTimings.ringMs - findTimings.answerMs).coerceAtLeast(0))
@@ -825,7 +825,7 @@ class WatchController(
     /** Asks the watch to stop ringing, and ends the round; the connection is let go a moment later so the question leaves. */
     fun stopFindMyWatch() {
         val round = synchronized(lock) { finding } ?: return
-        runCatching { round.ringer?.stop() }
+        runCatching { round.ringer?.stop() }.onFailure { }
         endFinding(round, null)
     }
 
@@ -853,7 +853,7 @@ class WatchController(
         val ringer = round.ringer ?: return
         scope.launch {
             delay(findTimings.closeGraceMs)
-            runCatching { ringer.close() }
+            runCatching { ringer.close() }.onFailure { }
         }
     }
 
@@ -1013,7 +1013,7 @@ class WatchController(
                     },
                 )
                 // a listener that fails costs the sync nothing
-                report.heartProfile?.let { profile -> runCatching { onHeartProfile(profile) } }
+                report.heartProfile?.let { profile -> runCatching { onHeartProfile(profile) }.onFailure { } }
                 when {
                     report.filesFound == 0 -> SyncStatus.Failed(whenEmpty)
                     // Everything that was tried failed to read: the cable came out or the folder went away, nothing was read.

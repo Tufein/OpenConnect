@@ -516,9 +516,9 @@ class GarminBleSession(
         heartRateSubscribed = false
         pending?.result?.completeExceptionally(error)
         synchronized(lock) { sending.also { sending = null } }?.result?.completeExceptionally(error)
-        hrEnded?.let { callback -> runCatching { callback(if (error.reason == GarminBleException.Reason.CLOSED) null else error.message) } }
+        hrEnded?.let { callback -> runCatching { callback(if (error.reason == GarminBleException.Reason.CLOSED) null else error.message) }.onFailure { } }
         val watching = synchronized(musicLock) { musicWatch.also { musicWatch = null } }
-        watching?.let { runCatching { it.close() } }
+        watching?.let { runCatching { it.close() }.onFailure { } }
         synchronized(lock) {
             fitQueue = null
             longAnswers.clear()
@@ -526,7 +526,7 @@ class GarminBleSession(
         }
         // the lazy worker is only made (and so only stopped) if the watch ever asked for weather
         if (weather != null) weatherWorker.shutdownNow()
-        runCatching { onEnded(error) } // a listener that throws must not break the shutdown
+        runCatching { onEnded(error) }.onFailure { } // a listener that throws must not break the shutdown
     }
 
     // ------------------------------------------------------------------------------- multi-link
@@ -1119,7 +1119,7 @@ class GarminBleSession(
             musicSent = null
             old
         }
-        previous?.let { runCatching { it.close() } }
+        previous?.let { runCatching { it.close() }.onFailure { } }
         if (player == null || !synchronized(lock) { initialized }) return
         startMusic()
         onMusicCapabilities()
@@ -1143,7 +1143,7 @@ class GarminBleSession(
                 false
             }
         }
-        if (late) runCatching { watching.close() }
+        if (late) runCatching { watching.close() }.onFailure { }
     }
 
     private fun onNowPlaying(now: NowPlaying) {
@@ -1297,7 +1297,7 @@ class GarminBleSession(
         next?.let { send(it) }
         done?.let { given ->
             log("weather: the watch has the weather")
-            runCatching { onWeatherSent(given) }
+            runCatching { onWeatherSent(given) }.onFailure { }
         }
     }
 
@@ -1339,7 +1339,7 @@ class GarminBleSession(
                                 is GarminWeatherHttp.WebAsk -> GarminWeatherHttp.webAnswer(ask, body)
                             }
                             log("weather: answered $where, ${body.size} bytes${if (result.fromCache) " (from the last lookup)" else ""}")
-                            runCatching { onWeatherSent(result.weather) }
+                            runCatching { onWeatherSent(result.weather) }.onFailure { }
                         }
                     }
                 }
@@ -1688,7 +1688,7 @@ class GarminBleSession(
             return
         }
         run.position = run.end
-        runCatching { run.onProgress(run.position, run.data.size) }
+        runCatching { run.onProgress(run.position, run.data.size) }.onFailure { }
         val percent = (100L * run.position / run.data.size).toInt()
         if (percent >= run.nextLogAt && run.position < run.data.size) {
             log("upload: the watch has $percent% of the file")

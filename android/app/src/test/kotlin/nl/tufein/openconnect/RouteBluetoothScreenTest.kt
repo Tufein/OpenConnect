@@ -111,7 +111,7 @@ class RouteBluetoothScreenTest {
     /** Pixel buttons keep the tag on an outer box and the click on a row inside it: find the click below the tag. */
     private fun click(tag: String) {
         rule.waitUntil(10_000) { hasTag(tag) }
-        runCatching { rule.onNode(hasTestTag(tag), useUnmergedTree = true).performScrollTo() }
+        runCatching { rule.onNode(hasTestTag(tag), useUnmergedTree = true).performScrollTo() }.onFailure { }
         val target = clickTarget(tag)
         rule.runOnIdle { target.config[SemanticsActions.OnClick].action?.invoke() }
         rule.waitForIdle()
@@ -136,7 +136,7 @@ class RouteBluetoothScreenTest {
     private fun scrollToText(text: String) {
         if (!has(text)) {
             val scrollers = rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes()
-            if (scrollers.isNotEmpty()) runCatching { rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasTextMatcher(text)) }
+            if (scrollers.isNotEmpty()) runCatching { rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasTextMatcher(text)) }.onFailure { }
         }
         rule.waitUntil(10_000) { has(text) }
     }
@@ -163,7 +163,7 @@ class RouteBluetoothScreenTest {
     fun theDetailScreenShowsThePercentageWhileSending() {
         showDetail(bluetooth = true, percent = 7)
         scrollToText("Sending to the watch… 7%")
-        runCatching { rule.onNode(hasTestTag("activity-route-send"), useUnmergedTree = true).performScrollTo() }
+        runCatching { rule.onNode(hasTestTag("activity-route-send"), useUnmergedTree = true).performScrollTo() }.onFailure { }
         assertTrue(isDisabled("activity-route-send-bluetooth"), "a second send cannot start while the first one is going")
         assertTrue(isDisabled("activity-route-send"), "nor the USB one: both write to the same watch")
     }

@@ -779,7 +779,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             ),
         )
         // v1.30.0: Home was worked out again, so Tasker and Home Assistant may have something new (only when on).
-        runCatching { container.publishAutomation(todayLocal) }
+        runCatching { container.publishAutomation(todayLocal) }.onFailure { }
     }
 
     fun loadTrophies() = io {

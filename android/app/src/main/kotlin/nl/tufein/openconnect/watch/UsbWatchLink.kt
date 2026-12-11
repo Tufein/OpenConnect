@@ -60,7 +60,7 @@ class UsbWatchLink(private val context: Context) : WatchLink {
         val action = "${context.packageName}.USB_PERMISSION"
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                runCatching { context.unregisterReceiver(this) }
+                runCatching { context.unregisterReceiver(this) }.onFailure { }
                 if (continuation.isActive) continuation.resume(intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false))
             }
         }
@@ -68,7 +68,7 @@ class UsbWatchLink(private val context: Context) : WatchLink {
         // The system fills in the result, so this has to be mutable from Android 12 on.
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
         val pending = PendingIntent.getBroadcast(context, 0, Intent(action).setPackage(context.packageName), flags)
-        continuation.invokeOnCancellation { runCatching { context.unregisterReceiver(receiver) } }
+        continuation.invokeOnCancellation { runCatching { context.unregisterReceiver(receiver) }.onFailure { } }
         usb.requestPermission(device, pending)
     }
 }

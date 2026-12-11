@@ -179,7 +179,7 @@ class OuraAndTouchScreenTest : AppTestBase() {
         for (label in listOf("Overzicht", "Sport", "Gezond", "Inzichten", "Oura", "Opties")) {
             tab(label).assertIsDisplayed()
             val layout = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
-            rule.onNode(hasText(label) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)), useUnmergedTree = true)
+            val _ = rule.onNode(hasText(label) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)), useUnmergedTree = true)
                 .fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
             val l = layout.single()
             assertTrue(l.multiParagraph.maxIntrinsicWidth <= l.layoutInput.constraints.maxWidth, "\"$label\" fits its tab")

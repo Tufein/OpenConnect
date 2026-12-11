@@ -99,7 +99,7 @@ class RingtoneAlarmSound(private val context: Context) : AlarmSound {
         val audio = context.getSystemService(AudioManager::class.java)
         volumeBefore = runCatching { audio.getStreamVolume(AudioManager.STREAM_ALARM) }.getOrNull()
         // Do Not Disturb may forbid changing the volume: then it rings at the volume the alarm already has
-        runCatching { audio.setStreamVolume(AudioManager.STREAM_ALARM, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0) }
+        runCatching { audio.setStreamVolume(AudioManager.STREAM_ALARM, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0) }.onFailure { }
         val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: return
@@ -114,10 +114,10 @@ class RingtoneAlarmSound(private val context: Context) : AlarmSound {
 
     @Synchronized
     override fun stop() {
-        player?.let { runCatching { it.stop() }; it.release() }
+        player?.let { runCatching { it.stop() }.onFailure { }; it.release() }
         player = null
         val audio = context.getSystemService(AudioManager::class.java)
-        volumeBefore?.let { level -> runCatching { audio.setStreamVolume(AudioManager.STREAM_ALARM, level, 0) } }
+        volumeBefore?.let { level -> runCatching { audio.setStreamVolume(AudioManager.STREAM_ALARM, level, 0) }.onFailure { } }
         volumeBefore = null
     }
 }

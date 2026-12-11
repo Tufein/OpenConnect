@@ -82,7 +82,7 @@ class AudioTrackChiptunePlayer : ChiptunePlayer {
                 } finally {
                     track.release()
                 }
-            }
+            }.onFailure { }
             // A phone without a free audio output (a call, a broken mixer) simply stays quiet: a tune is never worth a crash.
         }
     }

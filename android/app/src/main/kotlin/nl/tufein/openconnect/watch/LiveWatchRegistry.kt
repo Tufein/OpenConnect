@@ -193,7 +193,7 @@ class LiveWatchRegistry {
 
     private fun notifyPublished(connection: Live) {
         // A listener that fails must not cost the connection anything.
-        runCatching { onPublished(connection) }
+        runCatching { onPublished(connection) }.onFailure { }
     }
 
     private fun ownerHandle(installed: Entry): AutoCloseable {
@@ -233,7 +233,7 @@ class LiveWatchRegistry {
     }
 
     private fun finishClose(owner: Entry, callback: () -> Unit) {
-        runCatching(callback)
+        runCatching(callback).onFailure { }
         lock.withLock {
             if (draining === owner) draining = null
             changed.signalAll()
