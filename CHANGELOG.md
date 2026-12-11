@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.4.1: B3 zichtbaar maken
+
+Deze patchrelease maakt zichtbaar wat v2.4.0 stil deed. Sinds v2.4.0 kan Cercis het onthouden horloge synchroniseren zodra het in de buurt komt, maar op het scherm stond alleen één schakelaar: de koppelstatus las geen enkel scherm, een geweigerde koppeling verdween spoorloos en een aanwezigheidsronde was in het logboek niet te onderscheiden van de periodieke job. Zonder dat is de nachtproef op …
+
+[Release notes](docs/releases/v2.4.1.md)
+
 ## v2.4.0: sync als het horloge in de buurt komt
 
 Deze verdiepingsrelease maakt de achtergrondsync met het horloge wakker op het moment dat het ertoe doet: komt het onthouden horloge in de buurt, dan synchroniseert Cercis één keer, ook met de app dicht. De drieturenjob blijft als terugval. Het is met een nepwatch en een nep-CompanionDeviceManager getest; de nachtproef op een echte telefoon en een echt horloge staat nog open, dus de schakelaar …
