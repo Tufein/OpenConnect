@@ -248,7 +248,7 @@
     <string name="garmin_stop_other">The sync stopped early. What was fetched is saved.</string>
     <string name="garmin_failed">The sync stopped: %1$s</string>
     <string name="garmin_last_sync">Last complete sync: %1$s</string>
-    <string name="garmin_auto">Sync automatically: when the app opens and in the background about every 3 hours</string>
+    <string name="garmin_auto">Sync automatically: when the app opens and in the background about every %1$d minutes</string>
     <string name="garmin_copy_details">Copy technical details</string>
     <string name="garmin_copied">Copied. It holds names and counts only, no data and no key.</string>
     <string name="garmin_terms">Garmin allows the personal key for your own data in tools you run yourself. Do not share it and do not put it in other people\'s apps.</string>
@@ -508,6 +508,7 @@
     <string name="synclog_usb">Watch (USB)</string>
     <string name="synclog_folder">Watch folder</string>
     <string name="synclog_ble">Watch (Bluetooth)</string>
+    <string name="synclog_presence">Watch (came near)</string>
     <string name="synclog_account">Garmin account</string>
     <string name="synclog_ok">%1$d new</string>
     <string name="synclog_failed">failed: %1$s</string>
@@ -515,7 +516,14 @@
     <string name="watch_ble_archive">Mark files as synced on the watch</string>
     <string name="watch_ble_archive_note">Like Garmin Connect, after the files are stored here. The watch may then delete those files to make room, so keep a backup. Only turn it on if this app is the one that reads the watch.</string>
     <string name="watch_ble_background">Look for the watch in the background (experimental)</string>
-    <string name="watch_ble_background_note">When the watch comes near, Cercis syncs it once, even with the app closed; Android asks once to link the watch. About every three hours the periodic job still runs as a fallback, and Android may delay it. Experimental: not tried overnight on a real watch yet.</string>
+    <string name="watch_ble_background_note">When the watch comes near, Cercis syncs it once, even with the app closed; Android asks once to link the watch. About every %1$d hours this watch job still runs as a fallback, and Android may delay it. This is separate from the Garmin account job (about every %2$d minutes). Experimental: not tried overnight on a real watch yet.</string>
+    <string name="watch_ble_background_needs_watch">First sync a watch over Bluetooth above; then this switch can look for it in the background.</string>
+    <string name="watch_companion_unsupported">This Android version cannot say when the watch comes near; the periodic background job still runs.</string>
+    <string name="watch_companion_not_associated">Not linked with Android yet: turn the switch on and Android asks once to link the watch.</string>
+    <string name="watch_companion_pairing">Asking Android to link the watch…</string>
+    <string name="watch_companion_associated">Linked with Android: Cercis hears when the watch comes near.</string>
+    <string name="watch_companion_failed">Android could not link the watch. The system said:</string>
+    <string name="watch_companion_repair">Link the watch again</string>
     <string name="widget_description">Readiness, steps and your weekly activity goal; grows with the space it gets</string>
     <string name="widget_readiness">Readiness</string>
     <string name="widget_none">–</string>
