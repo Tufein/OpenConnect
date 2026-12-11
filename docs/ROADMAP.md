@@ -63,11 +63,12 @@ register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat best
   is reproduceerbaar op de handtekening na (H8). De pre-push-controle (`tools/prepush.sh`) vangt opmaak, een
   verouderde CHANGELOG en een versienummer dat niet overal gelijk is.
 - **Wat nog rommelig is.** `AppViewModel` is nog steeds één klasse voor alle schermen en groeide naar 2.006 regels
-  (A5, stap 2). De Gradle-configuratiecache en buildcache in CI (A10), StrictMode in debug-builds (A13), de laatste
-  schermtest-herkansingen in het wiebelregister (A12) en de Gradle-verificatie van afhankelijkheden (H6) staan nog
-  open. Dat is geen schaamte; het is werk dat deze lijn afmaakt voordat 3.0 begint.
+  (A5, stap 2). Daarachter staat het resterende fundamentwerk in ladder-volgorde: A14 (Dependabot per familie) en
+  H6-rest (Gradle-verificatie van afhankelijkheden), daarna A13 (StrictMode in debug-builds), A12-rest (de laatste
+  schermtest-herkansingen) en A10 (configuratiecache en buildcache in CI). Voor dit werk is geen echte hardware
+  nodig.
 
-**Drie correcties op het oude plan.** De nieuwe roadmap neemt geen verouderde claim over:
+**Vier correcties op het oude plan.** De nieuwe roadmap neemt geen verouderde claim over:
 
 1. **B3 kwam niet in v2.3.0, wel in v2.4.0 (experimenteel).** Wat in v2.2.0 wel gebeurde, is het bestaande
    WorkManager-pad harden met één atomaire syncclaim. In v2.4.0 kwam daar de `CompanionDeviceManager`-associatie bij;
@@ -77,6 +78,8 @@ register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat best
 3. **D9 is geen open punt meer.** Health Connect is op 2026-12-03/04 op een echte telefoon bevestigd. De oude regel
    "Health Connect op een echte telefoon proberen" is daarmee klaar. De notitie in de v2.3.0-release die bronregels
    **F4** noemt, verwijst naar het werk van F3/P4; **F4 blijft de modellenlijst** uit v1.28.0.
+4. **Het fundament gaat eerst.** De ladder begint nu met ongeblokkeerd fundamentwerk dat zonder Stefan kan, en
+   bewijs dat op Stefan wacht houdt de rest niet op.
 
 ## 2. Richting
 
@@ -300,22 +303,49 @@ contract, met een versie erbij.
 
 ## 5. De ladder
 
-Een voorstel, geen wet: elke release staat op zichzelf en mag van plaats wisselen als een proef op echte hardware
-daarom vraagt. Wat op Stefan wacht (❓) staat bewust apart, zodat het de rest niet ophoudt; komt het eerder binnen, dan
-schuift het naar voren. Versienummers worden pas bij het uitbrengen gegeven. **Geen datum, geen belofte:** een versie
-komt uit als haar werk en bewijs klaar zijn.
+Een voorstel, geen wet en geen datum of belofte: elke release staat op zichzelf en mag van plaats wisselen als een
+proef op echte hardware daarom vraagt. Versienummers worden pas bij het uitbrengen gegeven; een versie komt uit als
+haar werk en bewijs klaar zijn. Wat op Stefan wacht (❓) staat bewust apart, zodat het de rest niet ophoudt; komt
+het eerder binnen, dan schuift het naar voren en komt het binnen als gedateerde label of rij.
 
 ### De volgende 2.x-releases
 
 | Versie | Naam | Wat erin zit | Maat |
 |--------|------|--------------|------|
 | **v2.4.0** 🧪 | Nabijheid | Synchroniseren zonder de app te openen (B3), met een nepwatch getest; de nachtproef op een echt horloge staat nog open. Het fundament-werk (A5 stap 2, A10, A13, A12-rest en H6) schuift door naar de volgende 2.x | L |
-| **v2.5.0** | Bewijs dichterbij | De open watch- en FIT-proeven waar Stefan bestanden voor geeft: B2, B10, C2, C7, C8 en C11; B17 tot en met B23 op de fenix 8; B14 in het logboek. Wat niet binnenkomt, blijft 🟡 en houdt zijn nummer | M |
-| **v2.6.0** | Poorten | De poortentabel opnieuw langs P1 tot en met P7; E2 (echte export), I4 (native talen), I3 (F-Droid) of I2 (winkel), H1 en H2. Deze release gaat pas uit als de poorten die hij claimt echt dicht zijn; anders wordt hij kleiner en blijven de open poorten zichtbaar | L |
-| **v2.7.0** | Winkelklaar | I1 (naam), I2 (Play-account), I5 en G10 (echte beelden), de store- en F-Droid-metadata. Alleen als de juridische en accountkant rond is | M/L |
-| **v2.8.0** | 3.0-fundament | M1 (protocol en dreigingsmodel), N1 (analysecontract), F7 (coachcontract). Documentatie en tests, nog geen sync in de app | L |
-| **v2.9.0** | Sync-proef | M2 tot en met M5 (syncmotor, versleuteld doorgeefluik, sleutelverlies, twee apparaten), N2 en N3, F8. De sync staat optioneel en experimenteel aan tot de proef op twee echte apparaten slaagt | XL |
+| **v2.4.1** 🧪 | B3 zichtbaar maken | Vóór de nachtproef en vóór v2.5.0. Verplicht: (1) aanwezigheids- en associatiestatus zichtbaar op het Watch-scherm, met *opnieuw koppelen* (S–M, strings in 4 talen); (2) associatiefouten zichtbaar met een herkans-knop (S; de systeemfouttekst is niet gelokaliseerd, met een eigen gelokaliseerde regel erboven); (4) de 3-uurs BLE-job en de 15-minuten Garmin-account-job in de UI onderscheiden, met de intervallen uit `BackgroundSync.kt` als bron van waarheid en de bestaande strings `garmin_auto`/`watch_ble_background_note` gecorrigeerd in 4 talen (S). Daarnaast (3) een logregel voor een aanwezigheids-sync — een nieuwe SyncLog-bron `SOURCE_PRESENCE` is expliciet een **dataformaatwijziging** (gedeeld contract met de Python-kern, geen alleen-UI); een melding daarbij alleen als die instelbaar of lage-prioriteit binnen dezelfde release past, anders als expliciet restpunt (M). Versiebump alleen 2.4.0 → 2.4.1 (`versionCode` 175) zodra dit gebouwd is | M |
+| **v2.5.0** | Fundament afmaken | In deze volgorde: A14 Dependabot per familie → H6-rest Gradle dependency verification → A13 StrictMode in debug met test → A12-rest: schermtests schrijven hun herkansing zelf weg → A10 configuratiecache en buildcache in CI, met de CI-tijd vóór en na in de release note. Geen gedrag-, schema- of netwerkwijziging; de nachtelijke H8-build blijft bewust `--no-build-cache` | M |
+| **v2.6.0** | AppViewModel per scherm | A5 stap 2, in de volgorde Instellingen → Activiteiten → Home → Gezondheid → Inzichten → Horloge; de facade verhuist pas mee met het laatste scherm en alle schermtests blijven groen zonder de verwachtingen aan te passen | L |
+| **v2.7.0** | Bewijs en labels | De B3-nachtproef verwerken; die vindt plaats ná v2.4.1. Slagen: het label *Experimenteel* gaat eraf (switchtekst en docs naar getest, een T18-rij in `PUBLIC_RELEASE.md`; geen SourceLabels-flip, want `WATCH_BLUETOOTH` is al getest op 2026-11-28). Falen: het label blijft *Experimenteel*; faalt de nachtproef op iets herstelbaars, dan volgt direct een patchrelease met de fix, met een nieuw nummer als nodig — v2.4.1 is de zichtbaarheidspatch en niet die herstelpatch. Daarnaast binnengekomen bewijs als gedateerde rijen (B17-B23 op de fenix, B2/B10/C2/C7/C8/C11, T6/T8/T16, E2/D8, F6). Komt er niets binnen, dan zijn F7 (coachcontract) en N1 (analysecontract) de inhoud van deze release | M |
+| **v2.8.0** | Poorten en bereik | P1 tot en met P7 opnieuw nalopen en alleen claimen wat echt dicht is. De metadata-voorbereiding voor I3/I5 mag de builder doen; I1/I2/I4/H1/H2 alleen als ze geleverd zijn | L |
+| **v2.9.0** | 3.0-fundament | M1 (protocol en dreigingsmodel), F8 (proefcorpus voor de coach) en N2 (gouden datasets); F7 en N1 als die niet al in v2.7.0 zijn gedaan. Documentatie en tests, nog geen sync in de app | L |
+| **Daarna** | Sync-proef | M2 tot en met M5 (syncmotor, versleuteld doorgeefluik, sleutelverlies, twee apparaten), N3, N4 en F9. De sync staat optioneel en experimenteel aan tot de proef op twee echte apparaten slaagt | XL |
 | **v3.0.0** | Je eigen sportlab | De poorten Q1 tot en met Q5 hieronder zijn groen; de app, de server en de documentatie zijn samen één sportlab | XL |
+
+Zonder de zichtbaarheid uit v2.4.1 is de B3-nachtproef niet betrouwbaar te beoordelen: nu is er alleen één schakelaar,
+de aanwezigheidsstatus leest geen enkel scherm, associatiefouten worden stilzwijgend geslikt en een aanwezigheids-run
+is in de UI en het logboek niet te onderscheiden van de periodieke job. Daarom komt deze patch vóór de nachtproef en
+vóór het fundament van v2.5.0.
+
+### Waarom deze volgorde
+
+Het fundament gaat eerst omdat het ongeblokkeerd is en in v2.4.0 aan *de volgende 2.x* is beloofd; geen enkel
+onderdeel ervan wacht op hardware, een export of een account. Bewijs definieert daarna geen release meer: wat
+binnenkomt, komt binnen als gedateerde labels en rijen, en wat uitblijft houdt de rest niet op. De B3-zichtbaarheid
+komt nog vóór dat fundament, omdat de nachtproef zonder zichtbare status en logregel niet te beoordelen is; een
+herstel na een mislukte nachtproef volgt daarna als patchrelease tussendoor, met een nieuw nummer als nodig.
+
+### Daarna, klein UI-werk
+
+Losse UI-punten die de nachtproef niet blokkeren. Het bestaande designsysteem (thema's, kaarten en testtags) volstaat;
+er komt geen nieuw designsystem bij.
+
+| # | Wat | Maat |
+|---|-----|------|
+| U1 | Importstatus op Home, met het formaat (FIT/GPX/TCX) in de knop | M |
+| U2 | Gelokaliseerde, getypeerde fouten met een herstelactie, in plaats van de ruwe backendstring `GarminBleUi.error` | M |
+| U3 | Taalkeuze-chips lokaliseren, met een systeem-fallbackregel | S |
+| U4 | De BLE-sectie opsplitsen in subkaarten Verbinding / Achtergrond / Horlogefuncties / Live, met B3 bovenin (weinig nieuwe strings) | M |
 
 ### Wat op bewijs wacht (❓)
 
@@ -324,17 +354,30 @@ geen voorwaarde voor elke tussenrelease, maar wel voor de poort waarbij ze horen
 
 | Onderdeel | Nodig voor | Bewijs dat binnen moet komen |
 |-----------|------------|------------------------------|
-| E2, D8 | P1 | Een echte Garmin- en Strava-export, één keer geïmporteerd, met het rapport |
+| E2, D8 | P1 | Een echte Garmin- of Strava-export, één keer geïmporteerd, met het rapport |
 | I4 | P3 | Native controle van Duits en Frans |
 | I2, I3 | P5 | Een echte winkelinstallatie of een F-Droid-build |
 | H1, H2 | P7 | Sleutel in secrets met offline kopie; privé melden van kwetsbaarheden |
-| B2, B10, C2, C7, C8, C11 | bewijs per onderdeel | Een echte fenix 8-activiteit, -training of -export |
-| B3, B9, B11, B14, B17-B23 | bewijs per onderdeel | Een nacht echte sync, een protocolopname, twee horloges of een blik in het logboek |
+| B2, B10, C2, C7, C8, C11 | bewijs per onderdeel | Een echte fenix 8-FIT, -activiteit of -training |
+| B3, B9, B11, B14, B17-B23 | bewijs per onderdeel | Een nacht echte sync (ná v2.4.1, met zichtbare status en logregel), een protocolopname, twee horloges of een blik in het logboek |
 | T6, T8, T14, T16, G10 | de proeflijst en Q5 | De hardwareproeven uit `PUBLIC_RELEASE.md` |
-| F6 | bewijs per onderdeel | Een echte Claude- of Gemini-sleutel |
+| F6 | bewijs per onderdeel | Een echte AI-sleutel (Claude of Gemini) |
 
 D9 (Health Connect op een echte telefoon) is geen open punt meer: het staat sinds 2026-12-03/04 met v2.0.0-rc.5 in
 paragraaf 1 en in `PUBLIC_RELEASE.md`.
+
+### Een apart spoor: iOS (spoor O)
+
+Een persoonlijke proef op de eigen telefoon van de gebruiker, geen tweede product en geen winkelapp. De eerdere spike
+is nooit gecompileerd en niet gepusht. Dit spoor verandert niets aan de Android-ladder hierboven; de gegevensbron
+blijft dezelfde.
+
+| # | Wat | Maat | Voorwaarde |
+|---|-----|------|-----------|
+| O1 | Phase 0: Mac met Xcode, een iPhone op iOS 17 of nieuwer en een fenix 8. Go = 3 schone volledige syncs op horlogesoftware 24.20, ook met een multi-MB-bestand | M | ❓ wacht op de gebruiker |
+| O2 | KMP-kern voor de gedeelde logica | L | Alleen als O1 slaagt |
+| O3 | SwiftUI-schermen Watch en Vandaag | L | — |
+| O4 | Fallback: FIT/GPX/TCX importeren via Files | M | Als O1 faalt |
 
 ### De poorten van 3.0
 
@@ -364,6 +407,8 @@ je kan navertellen en een coach die niets verzint. Vijf poorten, alle vijf groen
 | F6 | De AI-sleutels een keer echt proberen; Oura en Health Connect zijn al bevestigd | Alleen jij hebt de accounts en sleutels |
 | **Voor 3.0** | Kiezen over een eigen Connect IQ-dataveld, delen binnen een huishouden en een webweergave op de server | Richtingkeuzes; ze veranderen wat 3.0 wel en niet bouwt |
 | **Voor 3.0** | Een tweede eigen apparaat (tablet of telefoon) en een eigen server voor de tweerichtingsproef (M5) | De sync moet op meer dan één echt apparaat werken |
+| **Vóór iOS Phase 0 (O1)** | De Mac-spike compileren en de proef met iPhone en fenix 8 doen | Alleen de gebruiker heeft een Mac, iPhone en horloge bij elkaar |
+| **Iedere release** | De gebouwde release openen, een echte sync doen en de B3-nachtproef rapporteren; de nachtproef pas doen vanaf v2.4.1, met zichtbare status en logregel | Alleen jij hebt de telefoon en het horloge om de release echt te proberen |
 
 ## 7. Wat nog niet is gecontroleerd (register)
 
@@ -451,7 +496,9 @@ release verandert geen versienummer; de pre-push-controle controleert alleen dat
 - Geen abonnement, advertenties of cloudopslag van gezondheidsgegevens.
 - Geen medische uitspraken of diagnose; de app legt uit wat je cijfers zijn, niet wat je moet doen alsof hij je arts is.
 - Geen tweede app naast deze, geen horlogecompanion en geen Wear OS-versie. Een eigen Connect IQ-dataveld is een open
-  vraag voor 3.0 (paragraaf 6); het is geen horlogecompanion en geen tweede app.
+  vraag voor 3.0 (paragraaf 6); het is geen horlogecompanion en geen tweede app. De enige uitzondering is het iOS-spoor
+  (O): een persoonlijke, niet-winkelversie op de eigen telefoon met dezelfde gegevensbron; dat verandert niets aan dit
+  uitgangspunt voor andere gebruikers.
 - Geen vermogensanalyse, segmenten of sociaal netwerk, geen upload naar Intervals.icu of Strava (hun voorwaarden),
   geen labuitslagen en geen biologische leeftijd.
 - Geen AI-model op de telefoon zelf: te groot voor het APK-budget en te zwaar voor de batterij.
