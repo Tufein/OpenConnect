@@ -405,7 +405,7 @@ class GarminNotifications(
 
     private fun changed() {
         val now = stats
-        runCatching { onChange(now) } // a listener that throws must not break the conversation
+        runCatching { onChange(now) }.onFailure { } // a listener that throws must not break the conversation
     }
 
     /**
@@ -544,7 +544,7 @@ class GarminNotifications(
         changed()
         val undelivered = lost ?: return
         log("connecting again; ${undelivered.size} notification(s) to send again")
-        runCatching { onUndelivered(undelivered) } // a listener that throws must not stop the new connection
+        runCatching { onUndelivered(undelivered) }.onFailure { } // a listener that throws must not stop the new connection
         onStalled()
     }
 

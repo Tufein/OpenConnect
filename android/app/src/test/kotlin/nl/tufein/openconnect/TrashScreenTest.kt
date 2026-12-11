@@ -83,7 +83,7 @@ class TrashScreenTest {
     /** Pixel buttons keep the tag on an outer box and the click on a row inside it: find the click below the tag. */
     private fun click(tag: String) {
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        runCatching { rule.onNode(hasTestTag(tag), useUnmergedTree = true).performScrollTo() }
+        runCatching { rule.onNode(hasTestTag(tag), useUnmergedTree = true).performScrollTo() }.onFailure { }
         fun find(node: SemanticsNode): SemanticsNode? {
             if (node.config.contains(SemanticsActions.OnClick)) return node
             return node.children.firstNotNullOfOrNull { find(it) }
@@ -100,7 +100,7 @@ class TrashScreenTest {
     private fun waitForText(text: String, substring: Boolean = false) {
         if (!hasText(text, substring)) {
             val scrollers = rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes()
-            if (scrollers.isNotEmpty()) runCatching { rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasTextMatcher(text, substring)) }
+            if (scrollers.isNotEmpty()) runCatching { rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasTextMatcher(text, substring)) }.onFailure { }
         }
         rule.waitUntil(10_000) { hasText(text, substring) }
     }

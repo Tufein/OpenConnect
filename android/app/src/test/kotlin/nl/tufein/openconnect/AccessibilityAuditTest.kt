@@ -88,7 +88,7 @@ class AccessibilityAuditTest : AppTestBase() {
             val layout = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action
             if (layout != null) {
                 val results = ArrayList<TextLayoutResult>()
-                layout(results)
+                val _ = layout(results)
                 val result = results.firstOrNull()
                 if (result != null && result.didOverflowHeight && result.layoutInput.maxLines == Int.MAX_VALUE) {
                     problems += "$screen: ${describe(node)} is cut off at the bottom"

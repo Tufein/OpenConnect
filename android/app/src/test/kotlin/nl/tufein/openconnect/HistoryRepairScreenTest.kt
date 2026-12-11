@@ -116,7 +116,7 @@ class HistoryRepairScreenTest {
     private fun waitForText(text: String, substring: Boolean = false) {
         if (!hasText(text, substring)) {
             val scrollers = rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes()
-            if (scrollers.isNotEmpty()) runCatching { rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasTextMatcher(text, substring)) }
+            if (scrollers.isNotEmpty()) runCatching { rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasTextMatcher(text, substring)) }.onFailure { }
         }
         rule.waitUntil(10_000) { hasText(text, substring) }
     }

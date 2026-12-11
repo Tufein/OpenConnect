@@ -59,7 +59,7 @@ class ForwardTrail(
             _lines.value = lines.toList()
         }
         // outside the lock, and a listener that throws must not cost the trail its line
-        runCatching { onLine(line.text) }
+        runCatching { onLine(line.text) }.onFailure { }
     }
 
     fun clear() {

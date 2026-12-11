@@ -228,7 +228,7 @@ class NotificationForwarder(
                 if (!_state.value.listenerBound) {
                     // access is on but Android has not started the listener (after an update, say): ask it to
                     trail.add("notification access is on but Android has not started the listener; asking it to")
-                    runCatching { rebindListener() }
+                    runCatching { rebindListener() }.onFailure { }
                 }
                 if (job?.isActive != true) startJob(watch)
             }
@@ -259,7 +259,7 @@ class NotificationForwarder(
     private fun stopJob() {
         job?.cancel()
         job = null
-        connection?.let { runCatching { it.close() } }
+        connection?.let { runCatching { it.close() }.onFailure { } }
         connection = null
     }
 
@@ -300,11 +300,11 @@ class NotificationForwarder(
                     val reason = lost.await()
                     attempt = 1
                     forgetConnection(opened)
-                    runCatching { opened.close() } // let the radio go before the wait starts
+                    runCatching { opened.close() }.onFailure { } // let the radio go before the wait starts
                     setPhase(ForwardPhase.WAITING, error = reason, watchName = watch.name)
                 } finally {
                     forgetConnection(opened)
-                    runCatching { opened.close() }
+                    runCatching { opened.close() }.onFailure { }
                 }
             } catch (e: CancellationException) {
                 throw e

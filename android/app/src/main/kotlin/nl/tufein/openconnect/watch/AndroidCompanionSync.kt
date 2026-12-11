@@ -137,7 +137,7 @@ class AndroidCompanionSync(private val context: Context) : CompanionSync {
     private fun forget(manager: CompanionDeviceManager, address: String) {
         runCatching {
             if (Build.VERSION.SDK_INT >= 33) Modern.disassociate(manager, address) else Old.disassociate(manager, address)
-        }
+        }.onFailure { }
     }
 
     private fun associate(manager: CompanionDeviceManager, address: String) {
@@ -202,7 +202,7 @@ class AndroidCompanionSync(private val context: Context) : CompanionSync {
                                 Intent.FLAG_ACTIVITY_NEW_TASK,
                                 0,
                             )
-                        }
+                        }.onFailure { }
                         // The association is made when the person confirms; start observing once it is there.
                         observeWhenAssociated(manager, address, handler, observe, onFailure, ATTEMPTS)
                     }

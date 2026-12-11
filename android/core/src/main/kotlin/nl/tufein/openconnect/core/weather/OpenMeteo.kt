@@ -203,7 +203,7 @@ class OpenMeteo(private val http: WeatherHttp) {
 
     private fun zoneOf(root: JsonObject): ZoneId {
         val name = root.text("timezone")
-        if (name != null) runCatching { return ZoneId.of(name) }
+        if (name != null) runCatching { return ZoneId.of(name) }.onFailure { }
         val offset = root["utc_offset_seconds"]?.let { (it as? JsonPrimitive)?.intOrNull } ?: 0
         return ZoneOffset.ofTotalSeconds(offset)
     }

@@ -32,7 +32,7 @@ class LiveRecordingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            runCatching { onStop() } // end the recording first; the state change removes the notification
+            runCatching { onStop() }.onFailure { } // end the recording first; the state change removes the notification
             stopForegroundCompat()
             stopSelf()
         } else {

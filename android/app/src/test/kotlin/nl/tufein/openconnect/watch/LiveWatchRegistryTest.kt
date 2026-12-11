@@ -313,7 +313,7 @@ class LiveWatchRegistryTest {
             assertSame(apps, session.onInstalledApps, "Connect IQ listener is installed on the HR session")
 
             assertFalse(live.tellTime(), "time updates return the session's not-ready outcome")
-            live.changeAutoUpload(false)
+            val _ = live.changeAutoUpload(false)
             assertFalse(session.autoUpload, "the setting change reaches the HR session")
 
             val player = object : PhoneMusic {

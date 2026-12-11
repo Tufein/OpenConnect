@@ -247,11 +247,11 @@ class AppContainer(
         // Only the real app has widgets; the summary is worked out only when one is on the home screen.
         widgetRefresh?.let { refresh ->
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                dataChanged.collect { runCatching { refresh { widgetSummary(LocalDate.now()) } } }
+                dataChanged.collect { runCatching { refresh { widgetSummary(LocalDate.now()) } }.onFailure { } }
             }
         }
         // New data from the watch or a sync: Tasker and Home Assistant hear about it too, when switched on.
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { dataChanged.collect { runCatching { publishAutomation() } } }
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { dataChanged.collect { runCatching { publishAutomation() }.onFailure { } } }
         // And the person's own server gets what it has not had yet, when switched on (v1.31.0).
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { dataChanged.collect { homeServer.autoPush() } }
     }

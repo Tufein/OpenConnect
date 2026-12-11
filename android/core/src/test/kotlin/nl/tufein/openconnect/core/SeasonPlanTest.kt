@@ -53,7 +53,7 @@ class SeasonPlanTest {
             val plan = SeasonPlanner.plan(goal(weeks, d), today)!!
             assertEquals(weeks.toInt(), plan.blocks.sumOf { it.weeks }, "weeks $weeks $d")
             assertEquals(today, plan.blocks.first().start)
-            plan.blocks.zipWithNext { a, b -> assertEquals(a.start.plusWeeks(a.weeks.toLong()), b.start) }
+            val _ = plan.blocks.zipWithNext { a, b -> assertEquals(a.start.plusWeeks(a.weeks.toLong()), b.start) }
             assertTrue(plan.blocks.last().end >= goal(weeks, d).date.minusDays(1))
         }
     }

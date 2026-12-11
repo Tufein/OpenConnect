@@ -169,7 +169,7 @@ class AndroidGarminBleLink(
             onError("Bluetooth permission is missing")
             return AutoCloseable { }
         }
-        return AutoCloseable { runCatching { scanner.stopScan(callback) } }
+        return AutoCloseable { runCatching { scanner.stopScan(callback) }.onFailure { } }
     }
 
     override suspend fun open(watch: GarminBleWatch, onStep: (GarminStep) -> Unit): OpenedWatch = withContext(Dispatchers.IO) {
@@ -185,7 +185,7 @@ class AndroidGarminBleLink(
                 return@withContext OpenedWatch(GarminBleWatchSource(files, live.name, archiveAfterRead())) {
                     if (closed.compareAndSet(false, true)) {
                         try {
-                            runCatching { live.finishSync() }
+                            runCatching { live.finishSync() }.onFailure { }
                         } finally {
                             acquisition.close()
                         }
@@ -211,15 +211,15 @@ class AndroidGarminBleLink(
         OpenedWatch(GarminBleWatchSource(link.session.asFileAccess(), link.name, archiveAfterRead())) {
             if (closed.compareAndSet(false, true)) {
                 try {
-                    runCatching { link.session.finishSync() }
+                    runCatching { link.session.finishSync() }.onFailure { }
                     // The answer can come just after SYNC_COMPLETE. Do not close before it had a chance to arrive.
                     if (link.session.batteryReportedAt == batteryBeforeSync) {
                         askBattery(link.session)
-                        runCatching { link.session.awaitBattery(BATTERY_GRACE_MS) }
+                        runCatching { link.session.awaitBattery(BATTERY_GRACE_MS) }.onFailure { }
                     }
                     Thread.sleep(300) // let "sync complete" leave before the link goes
                 } finally {
-                    runCatching { link.shutdown() }
+                    runCatching { link.shutdown() }.onFailure { }
                     try {
                         sync.close()
                     } finally {
@@ -246,12 +246,12 @@ class AndroidGarminBleLink(
             if (started) {
                 return@withContext object : WatchRinger {
                     override fun stop() {
-                        live.ring(false, onRinging)
+                        val _ = live.ring(false, onRinging)
                     }
 
                     override fun close() {
                         try {
-                            live.ring(false, null)
+                            val _ = live.ring(false, null)
                         } finally {
                             acquisition.close()
                         }
@@ -282,7 +282,7 @@ class AndroidGarminBleLink(
 
                 override fun close() {
                     if (closed.compareAndSet(false, true)) {
-                        runCatching { link.shutdown() }
+                        runCatching { link.shutdown() }.onFailure { }
                         try {
                             sync.close()
                         } finally {
@@ -292,7 +292,7 @@ class AndroidGarminBleLink(
                 }
             }
         } catch (e: Throwable) {
-            runCatching { link.shutdown() }
+            runCatching { link.shutdown() }.onFailure { }
             try {
                 sync.close()
             } finally {
@@ -471,7 +471,7 @@ class AndroidGarminBleLink(
                 }
             }
         } catch (e: Throwable) {
-            runCatching { link.shutdown() }
+            runCatching { link.shutdown() }.onFailure { }
             try {
                 sync.close()
             } finally {
@@ -693,7 +693,7 @@ class AndroidGarminBleLink(
 
     /** Asks a ready session for its charge; the answer arrives through [GarminBleSession.onBatteryReported]. */
     private fun askBattery(session: GarminBleSession) {
-        runCatching { session.refreshBattery() }
+        runCatching { session.refreshBattery() }.onFailure { }
     }
 
     private fun bondText(state: Int) = when (state) {
@@ -736,7 +736,7 @@ class AndroidGarminBleLink(
             }
             if (!ok) throw WatchLinkException(WatchLinkException.Reason.NOT_PAIRED, "Pairing did not finish")
         } finally {
-            runCatching { context.unregisterReceiver(receiver) }
+            runCatching { context.unregisterReceiver(receiver) }.onFailure { }
         }
     }
 
@@ -782,7 +782,7 @@ class AndroidGarminBleLink(
             if (lost) {
                 log("Bluetooth: writes keep getting stuck; treating the connection as lost")
                 if (!closed) onLost()
-                runCatching { gatt?.disconnect() }
+                runCatching { gatt?.disconnect() }.onFailure { }
             } else {
                 pump()
             }
@@ -796,7 +796,7 @@ class AndroidGarminBleLink(
                     BluetoothProfile.STATE_DISCONNECTED -> {
                         ready.completeExceptionally(WatchLinkException(WatchLinkException.Reason.CANNOT_OPEN, "Connection lost (status $status)"))
                         if (!closed) onLost()
-                        runCatching { g.close() }
+                        runCatching { g.close() }.onFailure { }
                     }
                 }
             }
@@ -931,9 +931,9 @@ class AndroidGarminBleLink(
             closed = true
             main.removeCallbacks(stuckCheck)
             val g = gatt ?: return
-            runCatching { g.disconnect() }
+            runCatching { g.disconnect() }.onFailure { }
             // a link that never connected sends no "disconnected" to close it there, so close it here a moment later
-            main.postDelayed({ runCatching { g.close() } }, 1_000)
+            main.postDelayed({ runCatching { g.close() }.onFailure { } }, 1_000)
         }
     }
 }

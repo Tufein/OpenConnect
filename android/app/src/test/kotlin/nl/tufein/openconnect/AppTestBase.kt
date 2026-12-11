@@ -204,7 +204,7 @@ abstract class AppTestBase {
         }
     } catch (e: AssertionError) {
         failed(e)
-        runCatching { mainScrollable().performScrollToIndex(0) }
+        runCatching { mainScrollable().performScrollToIndex(0) }.onFailure { }
         false
     } catch (e: IllegalStateException) {
         failed(e)
@@ -228,7 +228,7 @@ abstract class AppTestBase {
                         rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                     } catch (e: Throwable) {
                         lastError = e
-                        runCatching { mainScrollable().performScrollToIndex(0) }
+                        runCatching { mainScrollable().performScrollToIndex(0) }.onFailure { }
                         false
                     }
                 }
@@ -245,7 +245,7 @@ abstract class AppTestBase {
             rule.onNode(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNode()
         while (node != null) {
             if (node.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)) {
-                node.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action?.invoke()
+                val _ = node.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action?.invoke()
                 return
             }
             node = node.parent
@@ -261,7 +261,7 @@ abstract class AppTestBase {
         var node: androidx.compose.ui.semantics.SemanticsNode? = rule.onNodeWithText(text).fetchSemanticsNode()
         while (node != null) {
             if (node.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)) {
-                node.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action?.invoke()
+                val _ = node.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action?.invoke()
                 return
             }
             node = node.parent

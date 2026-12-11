@@ -82,6 +82,6 @@ class SettingsHomeServerTest : AppTestBase() {
         }
         val root = rule.onNode(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNode()
         val target = find(root) ?: throw AssertionError("no click action inside test tag $tag")
-        target.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action?.invoke()
+        val _ = target.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action?.invoke()
     }
 }
