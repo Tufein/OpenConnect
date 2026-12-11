@@ -3,7 +3,10 @@ name: Release
 on:
   # Pushing a tag publishes a release. Running the workflow by hand on main
   # does the same and creates the tag at that commit.
+  # Pushing to main runs detect, which releases v<version> when that tag/release
+  # does not exist yet and skips everything else when it does.
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -16,14 +19,40 @@ permissions:
   # v1.38.0: the release job starts the Server images workflow (docker-images.yml) once the release is out.
   actions: write
 
-env:
-  TAG: ${{ inputs.tag || github.ref_name }}
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  # Decide which tag this run releases. A push to main releases v<version> from
+  # pyproject.toml when that tag/release does not exist yet; a tag push and a
+  # manual dispatch always release their tag. Everything else waits for this.
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.decide.outputs.tag }}
+      should_release: ${{ steps.decide.outputs.should_release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Decide the release tag
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: python3 tools/check_release_tag.py
+
   # The APK is built first so a release is only created when both the Python
   # package and the Android app built and passed their tests.
   android:
     runs-on: ubuntu-latest
+    needs: detect
+    if: needs.detect.outputs.should_release == 'true'
+    env:
+      TAG: ${{ needs.detect.outputs.tag }}
     steps:
       - name: Only release from main when started by hand
         if: github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
@@ -98,7 +127,7 @@ jobs:
   # fails both walks.
   smoke:
     runs-on: ubuntu-latest
-    needs: android
+    needs: [detect, android]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,7 +153,7 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
-          script: python3 android/scripts/emulator_smoke.py apk/openconnect-${{ inputs.tag || github.ref_name }}.apk smoke-out
+          script: python3 android/scripts/emulator_smoke.py apk/openconnect-${{ needs.detect.outputs.tag }}.apk smoke-out
       # v1.48.0 (A12): a second walk that goes green hides a wobbly test; say so in the run, for docs/FLAKES.md
       - name: Note that the walk needed a second try
         if: steps.walk.outcome == 'failure'
@@ -138,7 +167,7 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
-          script: python3 android/scripts/emulator_smoke.py apk/openconnect-${{ inputs.tag || github.ref_name }}.apk smoke-out-retry
+          script: python3 android/scripts/emulator_smoke.py apk/openconnect-${{ needs.detect.outputs.tag }}.apk smoke-out-retry
       - name: Keep the screenshots and the log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -151,7 +180,9 @@ jobs:
 
   release:
     runs-on: ubuntu-latest
-    needs: [android, smoke]
+    needs: [detect, android, smoke]
+    env:
+      TAG: ${{ needs.detect.outputs.tag }}
     steps:
       - name: Only release from main when started by hand
         if: github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
