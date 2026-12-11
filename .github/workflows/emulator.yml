@@ -73,7 +73,13 @@ jobs:
           nproc > runner-state/cpus.txt
           nohup sh -c 'while true; do echo "$(date +%T) $(free -m | sed -n 2p)"; sleep 5; done' > runner-state/memory.txt 2>&1 &
       # The same renderer as the release walk (swangle; see release.yml for why not swiftshader_indirect).
+      # Same allowance as the release gate (release.yml): one more walk on a fresh emulator when the first walk
+      # failed, because the GitHub runner can lose its emulator or a walk can time out on a loaded runner
+      # (docs/FLAKES.md); a crash of the app fails both walks. The second walk has no continue-on-error, so a
+      # second failure still turns the job red.
       - name: Walk the app on an emulator
+        id: walk
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
@@ -82,6 +88,21 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: python3 android/scripts/emulator_smoke.py android/app/build/outputs/apk/${{ matrix.channel.flavor }}/release/app-${{ matrix.channel.flavor }}-release.apk smoke-out-${{ matrix.channel.flavor }}-minify-${{ matrix.minify }}
+      # v1.48.0 (A12) in release.yml: a second walk that goes green hides a wobbly test; say so in the run, for
+      # docs/FLAKES.md.
+      - name: Note that the walk needed a second try
+        if: steps.walk.outcome == 'failure'
+        run: echo "::warning title=Wobbly test::The emulator walk failed once and is walked again. If the second walk is green, add it to docs/FLAKES.md."
+      - name: Walk the app again on a fresh emulator
+        if: steps.walk.outcome == 'failure'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 android/scripts/emulator_smoke.py android/app/build/outputs/apk/${{ matrix.channel.flavor }}/release/app-${{ matrix.channel.flavor }}-release.apk smoke-out-${{ matrix.channel.flavor }}-minify-${{ matrix.minify }}-retry
       - name: Keep the kernel's view of the runner
         if: always()
         run: |
@@ -97,6 +118,7 @@ jobs:
           name: emulator-smoke-${{ matrix.channel.flavor }}-minify-${{ matrix.minify }}
           path: |
             smoke-out-${{ matrix.channel.flavor }}-minify-${{ matrix.minify }}/
+            smoke-out-${{ matrix.channel.flavor }}-minify-${{ matrix.minify }}-retry/
             runner-state/
           if-no-files-found: ignore
 

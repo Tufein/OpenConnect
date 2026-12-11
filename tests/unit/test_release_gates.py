@@ -112,15 +112,43 @@ def test_the_release_walks_use_the_renderer_that_survives_the_front_page():
         assert _gpu(step["with"]["emulator-options"]) == RENDERER
 
 
-def test_pull_requests_walk_the_app_on_the_same_renderer_as_a_release():
-    steps = [
+def _emulator_walk_steps():
+    return [
         s
         for s in EMULATOR["jobs"]["smoke"]["steps"]
         if "emulator_smoke.py" in str(s.get("with", {}))
     ]
+
+
+def test_pull_requests_walk_the_app_on_the_same_renderer_as_a_release():
+    steps = _emulator_walk_steps()
     assert steps, "emulator.yml walks the app"
     for step in steps:
         assert _gpu(step["with"].get("emulator-options", "")) == RENDERER
+
+
+def test_pull_requests_walk_the_app_at_most_twice_on_a_fresh_emulator():
+    # Mirrors the release gate above: the PR walk failed sporadically on a loaded runner or a lost
+    # emulator while the same code passed elsewhere, sending people to re-run jobs by hand
+    # (docs/FLAKES.md). One retry on a fresh emulator, and a second failure must still fail the job.
+    steps = _emulator_walk_steps()
+    assert len(steps) == 2, "one walk and one retry on a fresh emulator"
+    first, retry = steps
+    assert first.get("continue-on-error") is True and first.get("id")
+    assert not retry.get("continue-on-error"), "the second failure must fail the job"
+    assert retry["if"].replace(" ", "") == f"steps.{first['id']}.outcome=='failure'"
+    assert {k: v for k, v in first["with"].items() if k != "script"} == {
+        k: v for k, v in retry["with"].items() if k != "script"
+    }, "the retry uses the same emulator as the first walk"
+    assert first["with"]["script"] != retry["with"]["script"], "each walk writes to its own folder"
+    keep = [
+        s
+        for s in EMULATOR["jobs"]["smoke"]["steps"]
+        if str(s.get("uses", "")).startswith("actions/upload-artifact@")
+    ]
+    assert keep and keep[-1]["if"] == "always()"
+    path = keep[-1]["with"]["path"]
+    assert "smoke-out-" in path and "-retry/" in path, "keep the screenshots of both walks"
 
 
 def test_2x_release_candidates_stay_draft():
