@@ -100,6 +100,7 @@ Noteer bij elke stap de **versie van de app** (die staat in Instellingen) en de 
 | T15 | Kopieer een training van je plan naar het horloge (USB, `GARMIN/NewFiles`) en open hem op het horloge | De training staat in de lijst en start | Of het horloge hem weigert, met de naam van het bestand |
 | T16 | Laat de app een dag draaien met je bronnen aan (Garmin, eventueel Oura) en een uur *Live hartslag*. Open daarna Android, Instellingen, Batterij, Cercis | Een batterijverbruik dat je niet hoeft op te merken (Android toont het in procenten en per uur) | Het percentage en wat je aan had staan |
 | T17 | Zet *Watch, Meldingen op het horloge* aan, geef toegang tot meldingen (op Android 13 of nieuwer eerst *Beperkte instellingen toestaan* in de app-info), kies één chat-app en druk op *Stuur een test naar het horloge*. Stuur jezelf daarna een bericht in die app | De test en het bericht staan op het horloge, met titel en tekst; wegvegen op het horloge veegt het ook op de telefoon weg; een app die je niet koos komt niet door | Wat het horloge toont (of niets), het stappenlijstje en het logboek onder *Wat gebeurt er?* (kopieer het), de regel *Laatste melding niet verstuurd* in de app, en of de Garmin Connect-app daarna nog verbinding kreeg |
+| T18 | B3-nachtproef (CompanionDeviceManager): achtergrondschakelaar aan, systeemvenster goedgekeurd, app een nacht dicht; 's ochtends aanwezigheidsstatus/logregel controleren | ❓ open — vereist echte telefoon + fenix 8; nog geen datum/versie | — |
 
 **Uitgevoerd:**
 
