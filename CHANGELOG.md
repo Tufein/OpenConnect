@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.7.0: coach- en analysecontracten (F7+N1)
+
+Deze contractuele release heeft eerlijk geen nieuwe functies, schermen of gedragswijziging: ze investeert in de betrouwbaarheid van de coach- en analysecijfers door vast te leggen wat ze wel en niet beloven. De achtergrondsync blijft **Experimenteel** tot de nachtproef.
+
+[Release notes](docs/releases/v2.7.0.md)
+
 ## v2.6.0: eigen ViewModel per scherm (A5)
 
 Deze onderhoudsrelease splitst de app vanbinnen op per scherm: elk scherm heeft nu een eigen ViewModel (A5). Er komen geen nieuwe functies of schermen bij en er verandert geen gedrag; de achtergrondsync blijft **Experimenteel** tot de nachtproef.

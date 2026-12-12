@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Android-9%2B-green" alt="Android 9 or newer">
 </p>
 
-**Latest public release: v2.6.0 (stable).** Stable 1.x and 2.x releases are
+**Latest public release: v2.7.0 (stable).** Stable 1.x and 2.x releases are
 public; 2.x release candidates stay drafts. Cercis is test-first: each 1.x
 release added one feature, 2.0 is the sum of that work plus the repair
 candidates, and 2.x deepens the basics: v2.1 added explanations on cards,
@@ -29,7 +29,11 @@ dependency verification, debug-only StrictMode, the configuration cache and
 a parallel Android CI split, with no new screens or features, and
 v2.6.0 gives each screen its own ViewModel underneath (A5): Settings,
 Activities, Home, Health, Insights and Watch each keep their screen logic
-in their own ViewModel, with no new screens or features.
+in their own ViewModel, with no new screens or features, and
+v2.7.0 pins the coach and analysis contracts underneath (F7+N1): every
+offline coach note and every analysis calculation now has its source,
+window and known limits frozen in one contract document, with no new
+screens, features or behaviour changes.
 The next phase is in the [roadmap](docs/ROADMAP.md): close the remaining 2.0
 evidence gates, then build 3.0 as your own sport lab.
 
