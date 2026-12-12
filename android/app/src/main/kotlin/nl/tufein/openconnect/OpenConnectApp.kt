@@ -17,6 +17,9 @@ import nl.tufein.openconnect.core.reports.HttpTransport
 import nl.tufein.openconnect.core.reports.ReportService
 import nl.tufein.openconnect.core.reports.UrlConnectionTransport
 import nl.tufein.openconnect.sync.BackgroundSync
+import nl.tufein.openconnect.sync.DeviceSyncController
+import nl.tufein.openconnect.sync.DeviceSyncSettings
+import nl.tufein.openconnect.sync.WorkManagerDeviceSync
 import nl.tufein.openconnect.core.health.HealthConnectGateway
 import nl.tufein.openconnect.core.health.NoHealthConnect
 import nl.tufein.openconnect.health.AndroidHealthConnectGateway
@@ -177,6 +180,15 @@ class AppContainer(
     updateSigner: (File) -> Boolean = { true },
     /** Plays the 8-bit tunes of the retro pack. Tests pass a fake; the app passes AudioTrack. */
     val chiptune: nl.tufein.openconnect.ui.ChiptunePlayer = nl.tufein.openconnect.ui.AudioTrackChiptunePlayer(),
+    /** Starts and stops the encrypted device-sync job (M2 PR-C2). Tests pass a fake; the app passes WorkManager. */
+    deviceSyncJob: BackgroundSync = BackgroundSync { },
+    /** The device-sync switch, workspace id and vault keys (M2 PR-C2). Tests pass a fake. */
+    deviceSyncSettings: DeviceSyncSettings = settings.sync,
+    /**
+     * The relay transport factory for device sync (M2 PR-C2). Null builds the real HTTPS transport over the
+     * home-server address and token above; tests pass a fake relay.
+     */
+    deviceSyncTransport: (() -> nl.tufein.openconnect.core.sync.RelayTransport)? = null,
 ) {
     val stats = StatsService(repository)
 
@@ -221,6 +233,29 @@ class AppContainer(
         io = Dispatchers.IO,
     )
 
+    /**
+     * M2 PR-C2: the encrypted device-to-device sync, over the same repository and database file (schema 16)
+     * and the person's own server as relay. Off by default: it does nothing at all until the switch (not built
+     * yet, D2) calls [DeviceSyncController.enable], which plans the periodic job through [deviceSyncJob].
+     */
+    val deviceSync = DeviceSyncController(
+        repo = repository,
+        store = nl.tufein.openconnect.data.SqliteSyncStore(repository),
+        settings = deviceSyncSettings,
+        address = { homeServerSettings.address },
+        token = { homeServerSettings.token },
+        transportFactory = deviceSyncTransport ?: {
+            nl.tufein.openconnect.core.sync.UrlConnectionSyncTransport(
+                address = { homeServerSettings.address },
+                token = { homeServerSettings.token },
+                workspaceId = { deviceSyncSettings.workspaceId },
+            )
+        },
+        onBackgroundWanted = deviceSyncJob::set,
+    )
+
+    private val deviceSyncWanted = deviceSyncJob
+
     /** What the last syncs did, for the Settings screen. */
     val syncLog = SyncLogKeeper(load = { settings.syncLogText }, save = { settings.syncLogText = it })
     val reports = ReportService(repository, stats)
@@ -245,6 +280,7 @@ class AppContainer(
         // After every sync that wrote something, Health Connect gets the new activities (only when the switch is on).
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { dataChanged.collect { health.autoExport() } }
         nudgeSync.set(nudgeState.enabled) // a switch left on keeps its job after an update or reboot
+        deviceSyncWanted.set(deviceSyncSettings.enabled) // M2 PR-C2: the device-sync switch likewise
         // Only the real app has widgets; the summary is worked out only when one is on the home screen.
         widgetRefresh?.let { refresh ->
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -503,6 +539,7 @@ class OpenConnectApp : Application() {
             automationSender = nl.tufein.openconnect.automation.AndroidAutomationSender(this),
             ouraSync = nl.tufein.openconnect.sync.WorkManagerOuraSync(this),
             healthSync = nl.tufein.openconnect.sync.WorkManagerHealthSync(this),
+            deviceSyncJob = WorkManagerDeviceSync(this),
             keeper = ForegroundLiveRecording(this),
             forwardKeeper = ForegroundForwarding(this, trail::add),
             forwardAccess = { ForwardAccess.hasNotificationAccess(this) },

@@ -9,6 +9,7 @@ import nl.tufein.openconnect.garmin.GarminSettings
 import nl.tufein.openconnect.health.HealthSettings
 import nl.tufein.openconnect.i18n.AppLocale
 import nl.tufein.openconnect.notify.NudgeSettings
+import nl.tufein.openconnect.sync.DeviceSyncSettings
 import nl.tufein.openconnect.watch.GarminBleOptions
 import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.GarminWatchMemory
@@ -281,6 +282,39 @@ class SettingsStore(
         override var lastOkMs: Long
             get() = prefs.getLong(KEY_HOME_SERVER_LAST_OK, 0L)
             set(value) = prefs.edit().putLong(KEY_HOME_SERVER_LAST_OK, value).apply()
+    }
+
+    /**
+     * M2 PR-C2: the encrypted device-to-device sync switch, shaped like [homeServer] above. The switch and the
+     * workspace id are plain preferences (a preference, so *Delete all data* leaves them, like the home-server
+     * ones); this device's Ed25519 seed, X25519 private key and the epoch-1 workspace key are Base64 strings in
+     * the secret vault, like every other key, and never written in plain text. The switch is **off by default**
+     * and nothing here is shown in the UI yet (the switch text is D2's work); the controller reads and writes
+     * these through [DeviceSyncSettings], so D2 only has to bind a switch to enable()/disable() there. The relay
+     * address and phone token are the existing home-server ones ([homeServer]) — deliberately no new fields.
+     */
+    val sync: DeviceSyncSettings = object : DeviceSyncSettings {
+        override val canStoreKeys: Boolean get() = securePrefs != null
+
+        override var enabled: Boolean
+            get() = prefs.getBoolean(KEY_SYNC_ON, false)
+            set(value) = prefs.edit().putBoolean(KEY_SYNC_ON, value).apply()
+
+        override var workspaceId: String?
+            get() = prefs.getString(KEY_SYNC_WORKSPACE_ID, null)?.takeIf { it.isNotBlank() }
+            set(value) = prefs.edit().apply { if (value.isNullOrBlank()) remove(KEY_SYNC_WORKSPACE_ID) else putString(KEY_SYNC_WORKSPACE_ID, value.trim()) }.apply()
+
+        override var signerSeedB64: String?
+            get() = secret(KEY_SYNC_SIGNER_SEED)
+            set(value) = putSecret(KEY_SYNC_SIGNER_SEED, value, trim = true)
+
+        override var x25519PrivateB64: String?
+            get() = secret(KEY_SYNC_X25519_PRIVATE)
+            set(value) = putSecret(KEY_SYNC_X25519_PRIVATE, value, trim = true)
+
+        override var workspaceKeyEpoch1B64: String?
+            get() = secret(KEY_SYNC_WORKSPACE_KEY_1)
+            set(value) = putSecret(KEY_SYNC_WORKSPACE_KEY_1, value, trim = true)
     }
 
     /** The charge of the things this app talks to; -1 or 0 time means it was never reported. */
@@ -725,6 +759,11 @@ class SettingsStore(
         private const val KEY_HOME_SERVER_ON = "home_server_on"
         private const val KEY_HOME_SERVER_LEDGER = "home_server_ledger"
         private const val KEY_HOME_SERVER_LAST_OK = "home_server_last_ok"
+        private const val KEY_SYNC_ON = "device_sync_on"
+        private const val KEY_SYNC_WORKSPACE_ID = "device_sync_workspace_id"
+        private const val KEY_SYNC_SIGNER_SEED = "device_sync_signer_seed"
+        private const val KEY_SYNC_X25519_PRIVATE = "device_sync_x25519_private"
+        private const val KEY_SYNC_WORKSPACE_KEY_1 = "device_sync_workspace_key_1"
         private const val KEY_STYLE = "theme_style"
         private const val KEY_SIGNALS = "theme_signals"
         private const val KEY_RINGS = "theme_rings"

@@ -78,10 +78,12 @@ data class SyncRecordState(
  * message ids (idempotency), the relay cursor, the highest epoch seen, the stamp clamp's last stamp and the
  * paired senders' public keys. C1 is in-memory ([InMemorySyncStore]); C2 persists this on schema 16.
  *
- * Boundary that C2 owns, stated so C1 does not pretend otherwise: in C1 a pull applies to the repository and
- * writes this store in two separate in-memory steps, so nothing here is atomic against a crash halfway
- * through. C2 must make "apply record + ledger entry + applied message + cursor" one database transaction;
- * the shapes in this file are chosen so that transaction is a move, not a redesign.
+ * M2 PR-C2 makes the apply atomic: [transaction] is the one seam the engine wraps each pulled envelope in
+ * (repository apply + ledger entry + applied message + cursor + epoch/stamp movement, all-or-nothing) and
+ * each successful push's ledger marking in. The in-memory store runs the block directly; a database-backed
+ * store runs it inside its database transaction, and a failure halfway rolls the whole envelope back, so the
+ * next [SyncEngine.syncOnce] walks it again from the unmoved cursor. Fetching and posting stay outside:
+ * no network I/O ever runs inside the block.
  */
 interface SyncStateStore {
     /** The ledger entry for `(kind, id)`, or null when no message for that record was ever applied or sent. */
@@ -119,6 +121,13 @@ interface SyncStateStore {
     fun senderPubFor(senderId: ByteArray): ByteArray?
 
     fun putSenderPub(senderId: ByteArray, pub: ByteArray)
+
+    /**
+     * Runs [block] atomically: either every repository and store mutation inside it lands, or (when it throws)
+     * none does. The default runs the block directly, which is all an in-memory store can promise; a persistent
+     * store overrides this with its database transaction. The engine only wraps work that does no network I/O.
+     */
+    fun <T> transaction(block: () -> T): T = block()
 }
 
 /** [SyncStateStore] in memory: the C1 store, and the shape C2 persists. Single-threaded, like the engine. */
@@ -272,8 +281,9 @@ data class SyncReport(
  * retry of the same bytes, cover the case where the first attempt did land server-side).
  *
  * No schema, worker, HTTP transport or UI in C1: everything durable is behind [SyncStateStore], everything
- * on the wire behind [SyncTransport], and nothing is wired into the app. C2 persists the store and makes
- * apply-plus-ledger atomic in one database transaction (see [SyncStateStore]).
+ * on the wire behind [SyncTransport]. C2 persists the store (schema 16) and makes apply-plus-ledger atomic
+ * in one database transaction through [SyncStateStore.transaction] (see there); the order, conflict rule and
+ * poison-cursor behaviour here are unchanged by that wiring.
  */
 class SyncEngine(
     private val repo: Repository,
@@ -297,14 +307,20 @@ class SyncEngine(
             if (batch.isEmpty()) break
             for (item in batch) {
                 pulled++
-                when (process(item.envelope)) {
-                    PullOutcome.Applied -> applied++
-                    PullOutcome.Superseded -> superseded++
-                    PullOutcome.Refused -> refused++
-                    PullOutcome.Duplicate -> duplicatesSkipped++
+                // One transaction per envelope (M2 PR-C2): apply + ledger + applied message + cursor land
+                // together or not at all. The fetch above is outside it, and opening/decoding do no I/O, so
+                // no network work ever runs inside the block. A failure inside rolls back and propagates:
+                // the cursor has not moved, so the next round walks this envelope again.
+                store.transaction {
+                    when (process(item.envelope)) {
+                        PullOutcome.Applied -> applied++
+                        PullOutcome.Superseded -> superseded++
+                        PullOutcome.Refused -> refused++
+                        PullOutcome.Duplicate -> duplicatesSkipped++
+                    }
+                    // The cursor walks past every outcome, poison and duplicates included: see the class doc.
+                    store.setCursor(item.seq)
                 }
-                // The cursor walks past every outcome, poison and duplicates included: see the class doc.
-                store.setCursor(item.seq)
             }
             if (batch.size < PAGE) break
         }
@@ -328,18 +344,22 @@ class SyncEngine(
                 break
             }
             // Any answer counts, duplicate 200 included: the relay having it is the outcome sending wanted.
-            store.putRecord(
-                SyncRecordState(
-                    kind = SyncPayload.KIND_ACTIVITY,
-                    id = action.id,
-                    stampMs = stampMs,
-                    senderIdHex = ownSenderHex(),
-                    messageIdHex = syncMessageIdHex(envelope) ?: throw IllegalStateException("A sealed envelope has no message id."),
-                    hashHex = action.hashHex,
-                    deleted = action.deleted,
-                ),
-            )
-            syncMessageIdHex(envelope)?.let(store::markMessageApplied)
+            // The post above is network work and stays outside; the ledger marking after it is one transaction
+            // (M2 PR-C2), so the record entry and the applied-message mark land together or not at all.
+            store.transaction {
+                store.putRecord(
+                    SyncRecordState(
+                        kind = SyncPayload.KIND_ACTIVITY,
+                        id = action.id,
+                        stampMs = stampMs,
+                        senderIdHex = ownSenderHex(),
+                        messageIdHex = syncMessageIdHex(envelope) ?: throw IllegalStateException("A sealed envelope has no message id."),
+                        hashHex = action.hashHex,
+                        deleted = action.deleted,
+                    ),
+                )
+                syncMessageIdHex(envelope)?.let(store::markMessageApplied)
+            }
             pushed++
         }
 

@@ -284,7 +284,8 @@ class HomeServerTest {
         val spec = PrivacyRegister.bySubject.getValue(PrivacySubject.HOME_SERVER)
         assertEquals(PrivacyGroup.LEAVES_PHONE, spec.group)
         assertEquals(setOf(DataSourceKind.HOME_SERVER), spec.dataSources)
-        val push = spec.operations.single()
+        // M2 PR-C2 added SYNC_PUSH/SYNC_PULL beside PUSH under this subject; the plaintext push is still this one.
+        val push = spec.operations.single { it.id == "PUSH" }
         assertEquals(PrivacyPlace.OWN_SERVER, push.destination)
         assertTrue(push.destination.hosts.isEmpty(), "the host is the person's own and not ours to list")
         assertTrue(PrivacyNever.JOURNAL in push.never && PrivacyNever.OTHER_KEYS in push.never)

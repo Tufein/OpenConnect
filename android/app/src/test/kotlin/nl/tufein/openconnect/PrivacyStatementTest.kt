@@ -25,6 +25,7 @@ class PrivacyStatementTest {
         "../core/src/main/kotlin/nl/tufein/openconnect/core/reports/Providers.kt",
         "../core/src/main/kotlin/nl/tufein/openconnect/core/updates/UpdateHttp.kt",
         "../core/src/main/kotlin/nl/tufein/openconnect/core/weather/OpenMeteo.kt",
+        "../core/src/main/kotlin/nl/tufein/openconnect/core/sync/UrlConnectionSyncTransport.kt",
     )
 
     private fun hostsInTheCode(): Set<String> {

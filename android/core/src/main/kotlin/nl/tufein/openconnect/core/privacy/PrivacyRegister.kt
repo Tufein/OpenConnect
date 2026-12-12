@@ -224,6 +224,16 @@ object PrivacyFields {
     val PHONE_TOKEN = PrivacyField("PHONE_TOKEN", "Authorization: Bearer (the server's phone token)")
     val PUSH_DATA = PrivacyField("PUSH_DATA", "POST /api/phone/push json.activities[],json.daily[],json.sleep[] (gzip)")
     val PUSH_COUNTS = PrivacyField("PUSH_COUNTS", "response.activities.new,response.activities.already_there")
+    // M2 PR-C2: the encrypted relay. Everything below is ciphertext or metadata by design: the relay stores
+    // opaque envelopes and slots, sees the header ids and the workspace header, and can never read a payload.
+    val SYNC_WORKSPACE = PrivacyField("SYNC_WORKSPACE", "X-Workspace-Id header")
+    val SYNC_ENVELOPE = PrivacyField("SYNC_ENVELOPE", "POST /api/sync/envelopes body:application/octet-stream (OCSYNC ciphertext)")
+    val SYNC_ENVELOPES = PrivacyField("SYNC_ENVELOPES", "GET /api/sync/envelopes?after,limit response.items[].envelope_b64")
+    val SYNC_SENDER = PrivacyField("SYNC_SENDER", "PUT /api/sync/senders json.sender_id,json.pubkey_b64,json.epoch")
+    val SYNC_SLOT = PrivacyField(
+        "SYNC_SLOT",
+        "PUT /api/sync/slots body:application/octet-stream (OCSLOT) / GET /api/sync/slots?epoch response.items[].slot_b64",
+    )
     val CALENDAR_TITLE = PrivacyField("CALENDAR_TITLE", "ble.protobuf.calendar_response.events[].title")
     val CALENDAR_LOCATION = PrivacyField("CALENDAR_LOCATION", "ble.protobuf.calendar_response.events[].location")
     val CALENDAR_TIMES = PrivacyField("CALENDAR_TIMES", "ble.protobuf.calendar_response.events[].start_date,end_date,all_day")
@@ -248,6 +258,7 @@ object PrivacyFields {
         DIAGNOSTICS, DAILY_METRICS, ACTIVITY_FILE,
         SLEEP_DATA, READINESS_DATA, ACTIVITY_DATA, SPO2_DATA, WORKOUT_DATA, RING_BATTERY, AI_TEXT, RELEASE_JSON,
         APK_FILE, CHECKSUM_FILE, WATCH_DATA, HEART_RATE, TOKEN, AUTOMATION_SUMMARY, PHONE_TOKEN, PUSH_DATA, PUSH_COUNTS,
+        SYNC_WORKSPACE, SYNC_ENVELOPE, SYNC_ENVELOPES, SYNC_SENDER, SYNC_SLOT,
         CALENDAR_TITLE, CALENDAR_LOCATION, CALENDAR_TIMES, MUSIC_TRACK, MUSIC_PLAYBACK, WEATHER_PLACE, WEATHER_FORECAST,
         WEATHER_FOR_WATCH, WEATHER_PLACE_NAME, WEATHER_PLACE_ANSWERS,
     )
@@ -545,6 +556,11 @@ object PrivacyRegister {
      * v1.31.0 (J3): the phone writes to the person's own OpenConnect server. Everything the server needs to hold the
      * same history goes, GPS tracks included: it is the person's own server, at an address they typed, and that is
      * the point. The journal, notes, the work-outs' text and other keys never go. Off until switched on.
+     *
+     * M2 PR-C2 adds the encrypted device sync against the same server as a blind relay (SYNC_PUSH/SYNC_PULL):
+     * the server holds only OCSYNC ciphertext envelopes and OCSLOT wrapped keys plus header metadata (sender and
+     * message ids, epochs, the workspace id), never plaintext and never a private key. Same address and phone
+     * token as the push above, and off by default behind its own switch.
      */
     private fun homeServer() = PrivacySubjectSpec(
         subject = PrivacySubject.HOME_SERVER,
@@ -557,6 +573,30 @@ object PrivacyRegister {
                 destination = PrivacyPlace.OWN_SERVER,
                 sends = listOf(PrivacyFields.PHONE_TOKEN, PrivacyFields.PUSH_DATA),
                 receives = listOf(PrivacyFields.PUSH_COUNTS),
+                never = listOf(
+                    PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OWN_WORKOUT_TEXT, PrivacyNever.OTHER_KEYS,
+                    PrivacyNever.CONTACTS, PrivacyNever.CALENDAR, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER,
+                ),
+            ),
+            PrivacyOperation(
+                id = "SYNC_PUSH",
+                trigger = PrivacyTrigger.BACKGROUND,
+                destination = PrivacyPlace.OWN_SERVER,
+                sends = listOf(
+                    PrivacyFields.PHONE_TOKEN, PrivacyFields.SYNC_WORKSPACE, PrivacyFields.SYNC_SENDER,
+                    PrivacyFields.SYNC_SLOT, PrivacyFields.SYNC_ENVELOPE,
+                ),
+                never = listOf(
+                    PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OWN_WORKOUT_TEXT, PrivacyNever.OTHER_KEYS,
+                    PrivacyNever.CONTACTS, PrivacyNever.CALENDAR, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER,
+                ),
+            ),
+            PrivacyOperation(
+                id = "SYNC_PULL",
+                trigger = PrivacyTrigger.BACKGROUND,
+                destination = PrivacyPlace.OWN_SERVER,
+                sends = listOf(PrivacyFields.PHONE_TOKEN, PrivacyFields.SYNC_WORKSPACE),
+                receives = listOf(PrivacyFields.SYNC_ENVELOPES, PrivacyFields.SYNC_SLOT),
                 never = listOf(
                     PrivacyNever.JOURNAL, PrivacyNever.NOTES, PrivacyNever.OWN_WORKOUT_TEXT, PrivacyNever.OTHER_KEYS,
                     PrivacyNever.CONTACTS, PrivacyNever.CALENDAR, PrivacyNever.NOTIFICATION_TEXT_TO_SERVER,

@@ -117,11 +117,20 @@ class BackupOnRealDatabaseTest {
      * A table that holds something a person would miss must be in the backup. These are left out on purpose: reports
      * can be written again, the record of which watch files were read only avoids reading them twice, and the trash
      * holds what the person deleted.
+     *
+     * M2 PR-C2 decision (schema 16): the three sync tables are left out too, on purpose. Sync state is rebuildable
+     * by re-walking the relay (a restored phone re-syncs its ledger, cursor and applied messages from there), and
+     * what must never travel in a backup — key material, paired senders' trust, the half-finished state of an
+     * interrupted apply — is exactly what these tables hold or border. A backup carries the activities themselves;
+     * device sync re-derives its own state from them and the relay.
      */
     private val leftOut = mapOf(
         "reports" to "AI reports can be written again from the data",
         "watch_files" to "only remembers which watch files were already read; the next sync reads them again",
         "trash" to "deleted activities (v1.35.0): restoring a backup must not bring back what the person threw away",
+        "sync_messages" to "M2 PR-C2: applied sync message ids are rebuildable by re-walking the relay; not user data",
+        "sync_records" to "M2 PR-C2: the sync ledger (conflict stamps and poll-diff hashes) rebuilds from the activities and the relay",
+        "sync_state" to "M2 PR-C2: cursor, epochs, paired senders and workspace id are sync bookkeeping, and key-adjacent state never travels in a backup",
     )
     private val inBackup = mapOf(
         "activities" to "activities", "daily" to "daily", "sleep" to "sleep", "body_weight" to "body",
