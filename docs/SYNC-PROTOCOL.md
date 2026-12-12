@@ -32,6 +32,12 @@ changes here.
   periodic worker runs the round. Device sync is **off by default** behind its
   own switch (no UI in C2), and no pairing flow, daily or sleep records land
   in C2.
+- **M2 PR-D1 (additive note) implements pairing, revocation and recovery in core, no UI:**
+  [SyncPairing.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncPairing.kt) and
+  [SyncRecoverySlot.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncRecoverySlot.kt)
+  plus the controller seams in `DeviceSyncController`. The pairing-code and recovery-slot formats below are
+  frozen by this change before the code that produces them; no server change, no QR/camera work and no UI
+  land with it (the relay's immutable-slot contract above is unchanged).
 - **M2 PR-C3 (additive note) extends the same motor with daily and sleep kinds:**
   [SyncPayload.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncPayload.kt) and
   [SyncEngine.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncEngine.kt)
@@ -436,6 +442,180 @@ with the same `Backup.dailyJson` / `Backup.sleepJson` serialisation `Backup.writ
   success, exactly as in C1. Pull applies a winning daily record through `upsertDaily` and a winning sleep
   record through `upsertSleep`, inside the same per-envelope transaction as activities; the poison-cursor
   behaviour is unchanged. Samples, body, water, userData and blood pressure remain outside record set v1.
+
+## Pairing code v1 (M2 PR-D1)
+
+A pairing code is how an existing, paired device introduces a new device. It is
+**not** a slot and it carries no workspace key and no private key: anyone who
+reads the code learns public keys and a one-time nonce, and still cannot unwrap
+the slot, which needs the new device's X25519 private key in its vault.
+
+The code is UTF-8 JSON with exactly these fields, in this order when encoded
+(decoding accepts any field order, but no missing and no extra field):
+
+| Field | JSON type | Value / meaning |
+|-------|-----------|-----------------|
+| `v` | number | `= 1` in v1; any other value is refused (bad version) |
+| `relayBase` | string | The pairing device's relay base address, non-blank; the new device's own configured address stays authoritative in v1 |
+| `senderEdPub` | string | Pairing device's Ed25519 public key, base64url without padding, 32 bytes decoded |
+| `fingerprint` | string | Full SHA-256 of `senderEdPub` as 64 lowercase hex characters (recomputed and compared on decode) |
+| `nonce` | string | One-time pairing nonce, base64url without padding, 16 bytes decoded; a pairing code is single-use by intent |
+| `recipientXPub` | string | The *new* device's X25519 public key, base64url without padding, 32 bytes decoded — the key the slot is wrapped for |
+| `ephemeralXPub` | string | The pairing device's one-off X25519 public key for this pairing's slot wrap, base64url without padding, 32 bytes decoded |
+
+The **code form** is the base64url encoding without padding of the compact
+JSON's UTF-8 bytes. The code carries no epoch and no workspace id in v1
+(frozen above): the new device finds its slot by probing epochs (see *Flows*
+below), and the workspace partition is shared out of band before the fetch.
+
+Decode refusal list (fail closed, before any slot is touched):
+
+- **bad code** — not base64url without padding (padding `=` or a non-url
+  alphabet character is refused), over 4096 characters, not UTF-8 JSON, a
+  missing or extra field, a wrong JSON type, a blank `relayBase`, or a
+  base64url field that does not decode to its frozen length.
+- **bad version** — `v` is not 1.
+- **fingerprint mismatch** — `fingerprint` is not exactly 64 lowercase hex
+  characters, or is not the SHA-256 hex of the decoded `senderEdPub`.
+- **wrong recipient** — the code's `recipientXPub` is not this device's own
+  derived X25519 public key, or a candidate slot's `recipient_id` is not this
+  device's sender id.
+- **no slot for pairing** — no fetched slot binds this pairing: its
+  `sender_id`, `recipient_id`, `recipient_x25519_pub` and `ephemeral_x25519_pub`
+  must equal the code's pairing sender, this device, the code's
+  `recipientXPub` and the code's `ephemeralXPub` respectively.
+- **bad slot signature** — a binding slot's Ed25519 signature does not verify
+  against the `senderEdPub` **from the code**, never against the server
+  registry: the relay cannot substitute its own device, because a swapped-in
+  signature only verifies under a key the code itself named out of band.
+
+The ephemeral private key behind `ephemeralXPub` is drawn fresh per pairing by
+the pairing device and never leaves the core pairing object that created the
+code; making the slot is a method of that live object
+(`createPairingSlot`), in the same call flow as creating the code. A code
+string alone can never make a slot — parsing it gives public values only.
+
+## Recovery slot v1 (M2 PR-D1)
+
+A recovery slot is a second wrap of one epoch's workspace key, under a key
+derived from a recovery code the owner keeps offline (see *Key model* above).
+It is a new format with its own magic, frozen here before the code that
+produces it. Size and offsets are analogous to the slot, minus the two X25519
+public keys, plus a salt:
+
+| Field | Offset | Size | Value / meaning |
+|-------|--------|------|-----------------|
+| `magic` | 0 | 6 | `"OCREC1"` — the letters O C R E C 1 |
+| `version` | 6 | 1 | `= 1` in v1; an unknown or higher version is rejected before unwrapping |
+| `suite` | 7 | 1 | `= 1` in v1: AES-256-GCM + HKDF-SHA256 + Ed25519; an unknown suite is rejected before unwrapping |
+| `key_epoch` | 8 | 4 | Unsigned big-endian epoch of the wrapped workspace key; `0` is refused (genesis is 1) |
+| `signer_id` | 12 | 16 | `SHA-256(signer Ed25519 public key)[0:16]`; names the device that made (and signed) this recovery slot |
+| `salt` | 28 | 16 | Random HKDF salt for this recovery wrap, fresh per wrap |
+| `wrap_nonce` | 44 | 12 | AES-GCM nonce for wrapping the workspace key |
+| `wrapped_workspace_key` | 56 | 48 | 32-byte workspace key + 16-byte tag, AES-256-GCM under the HKDF wrap key below, with associated data = bytes 0–56 |
+| `signature` | 104 | 64 | Ed25519 signature by the signer device over bytes 0–104 |
+
+Fixed-field arithmetic: the fields from `magic` through `wrap_nonce` are
+contiguous and sum to 56 bytes (6+1+1+4+16+16+12 = 56), then the 48-byte
+wrapped key, then the 64-byte signature: **a recovery slot is exactly 168
+bytes** (56 + 48 + 64 = 168).
+
+The wrap key is HKDF-SHA256 (RFC 5869, the same hand-rolled `HkdfSha256` as
+the slot wrap) with the slot's salt and the recovery code as input key
+material: `salt = salt` (the 16-byte field above),
+`IKM = codeBytes` (16 bytes), and
+`info = "OCSYNC1-recovery-wrap-v1" || BE32(key_epoch)` — the ASCII prefix
+`OCSYNC1-recovery-wrap-v1`, then the epoch as unsigned big-endian BE32
+(`key_epoch`), concatenated with no separators; the wrap key is the first
+32 bytes of the HKDF expand.
+
+Who signs, and how the receiver verifies: the recovery slot is signed by the
+device that makes it, with that device's Ed25519 seed (the same device whose
+`signer_id` the slot carries). The receiver verifies the signature **before**
+any HKDF unwrap, against a signer public key it already knows: a paired or own
+public key from its local paired-senders store, or a public key supplied out
+of band with the recovery material (the lost-every-device case, where there is
+no store yet). An unknown signer is refused before the signature is asked
+for; a signature that does not verify under the known key is refused next;
+only then is the workspace key unwrapped. The recovery code itself and the
+recovery slot never travel to the relay in v1: the relay's slot endpoint stays
+the 232-byte `OCSLOT` contract above, unchanged, and a recovery slot is
+offline material the owner keeps with the code.
+
+The recovery code is 16 bytes (at least 128 bits of entropy) drawn from the
+platform random source. Its human form is the existing lower-case hex
+convention of this protocol's ids: **32 lowercase hex characters**. Decoding
+trims surrounding whitespace, removes `-` and space separators (grouping is
+for humans only), accepts upper- or lower-case, and then requires exactly 32
+hex characters — anything else is refused as a bad recovery code before any
+slot work. Encoding always emits the 32 lowercase hex characters with no
+separators.
+
+## Pairing, revocation and recovery flows (M2 PR-D1)
+
+**Pairing (existing device introduces a new device).**
+
+1. The new device's public keys are known to the existing device out of band
+   (in v1 core they are call inputs; showing/scanning them is D2's work). The
+   existing device draws a fresh ephemeral X25519 pair and a 16-byte nonce,
+   and freezes them into a pairing code (format above) naming its own
+   Ed25519 public key and fingerprint.
+2. In the same flow, the live pairing object wraps the current epoch's
+   workspace key for the new device (a normal `OCSLOT` slot whose ephemeral
+   public key is the code's `ephemeralXPub`), and the slot is put to the relay
+   (`PUT /api/sync/slots`, the unchanged endpoint). The ephemeral private key
+   is wiped when the pairing object is dropped; it is never in the code.
+3. The new device parses the code fail-closed (refusal list above), checks
+   the fingerprint against `senderEdPub`, and checks `recipientXPub` is its
+   own derived X25519 public key.
+4. Slot fetch by probing epochs: the new device fetches `GET /api/sync/slots`
+   for epoch 1, then 2, and so on (at most 64 epochs), stopping at the first
+   epoch the relay answers empty; within one shared workspace the relay
+   partition (the existing `X-Workspace-Id`) is shared out of band before
+   this fetch — the code carries no workspace id in v1. Old epoch slots stay
+   on the relay (slots are immutable per recipient+epoch), so probing upward
+   from 1 always passes the pairing epoch before the empty epoch.
+5. The new device accepts the one slot that binds the code (sender,
+   recipient, recipient X25519 pub, ephemeral pub), verifies its signature
+   against the code's `senderEdPub` — never the server registry — and only
+   then unwraps the workspace key with its own X25519 private key. It stores
+   the pairing device as a paired sender (`sender_id`, code `senderEdPub`;
+   the code carries no long-term X25519 pub for the pairing device, so its
+   stored X25519 pub stays null until a later pairing teaches it one — see
+   the paired-senders note in the implementation) and stores the unwrapped
+   workspace key per epoch in the vault, next to the untouched epoch-1 key.
+
+**Revocation (epoch rotation, forward-only).**
+
+1. A paired device revokes another: it draws a fresh workspace key for
+   epoch+1 and, per remaining device, a fresh slot — its own ephemeral
+   X25519 pair per slot, signed by the revoking device — plus, optionally, a
+   fresh recovery slot for the new epoch under a new recovery code.
+2. The new slots are put to the relay under the new epoch (a new
+   recipient+epoch key, so the immutable-slot 409 contract does not object);
+   the revoked device simply has no slot at epoch+1, and old slots stay put.
+3. The revoking device stores the new epoch's workspace key in the vault,
+   drops the revoked device from its paired senders, and seals at epoch+1
+   from then on. Remaining devices that know the revoker's public key unwrap
+   their epoch+1 slot on their next round (the same probe-and-unwrap against
+   a locally paired signer, never the registry).
+4. Forward-only, honestly: the revoked device keeps whatever it copied while
+   paired — an epoch≤revocation envelope still opens for it, and an
+   epoch+1 envelope does not (it has no epoch+1 workspace key). Rotation
+   protects later epochs; it cannot unread the past.
+
+**Recovery (no operator).**
+
+1. A device makes a recovery slot for the current epoch (format above),
+   signed with its own Ed25519 seed, and the owner keeps the slot bytes and
+   the 32-hex-character recovery code offline. The code is shown once (D2);
+   there is no server copy and no operator reset.
+2. With every device gone, a fresh install with fresh device keys takes the
+   recovery slot bytes, the code, and the signer device's known public key
+   (supplied out of band with the material), verifies the signature first,
+   then HKDF-unwraps the workspace key, and stores it per epoch in the vault
+   exactly as a pairing would. A wrong code fails the GCM tag; a tampered
+   slot fails the signature — both refuse with nothing stored.
 
 ## How it is guarded
 
