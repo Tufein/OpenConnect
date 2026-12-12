@@ -135,10 +135,14 @@ struct QuietButton: View {
 
 /// Zelfde toestanden als de Android-`SyncBadge`, plus `.demo` voor het
 /// concept (demodata aan): zonder die case zou de pil "gesynct" liegen
-/// over voorbeelddata.
-enum SyncBadge: Sendable {
+/// over voorbeelddata. `.searching`/`.connecting` zijn de
+/// diagnostiek-staten van `WatchDiagnosticsModel` (ontwerp W2/W6);
+/// `Equatable` maakt de badge-mapping in tests toetsbaar.
+enum SyncBadge: Equatable, Sendable {
     case noWatch
     case neverSynced
+    case searching
+    case connecting
     case syncing(done: Int, total: Int, cancelling: Bool)
     case failed(lastGood: Date?)
     case fresh(since: Date)
@@ -178,7 +182,7 @@ struct StatusPill: View {
 
     @ViewBuilder private var dot: some View {
         switch badge {
-        case .syncing:
+        case .syncing, .searching, .connecting:
             ProgressView().controlSize(.mini)
         case .failed:
             Circle().fill(theme.metrics.heart).frame(width: 8, height: 8)
@@ -197,6 +201,10 @@ struct StatusPill: View {
             return String(localized: "sync_status_none")
         case .neverSynced:
             return String(localized: "sync_status_never")
+        case .searching:
+            return String(localized: "watch_searching")
+        case .connecting:
+            return String(localized: "watch_step_connecting")
         case .demo:
             return String(localized: "settings_demo")
         case .syncing(let done, let total, _):

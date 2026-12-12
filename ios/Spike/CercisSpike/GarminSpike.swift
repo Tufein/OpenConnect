@@ -16,6 +16,14 @@
 //
 // It never sends a Garmin protocol byte: the handshake is validated later, in
 // the KMP slice, over a real pipe. This file only proves the radio path.
+//
+// The product concept app carries a couplable version of this behaviour in
+// `ios/Cercis/Cercis/Watch/WatchDiagnostics.swift` (`WatchDiagnosticsModel`,
+// @Observable, protocol-abstracted central layer, log capped at 40 lines).
+// This spike publishes the same surface names (`isScanning`,
+// `connectedWatchName`, `bluetoothState`, `logLines`, `scan()`) so both
+// screens read the same way; the spike additionally discovers services and
+// switches notifications on, the product diagnostics layer does not.
 
 import Combine
 import CoreBluetooth
@@ -31,12 +39,25 @@ final class GarminSpike: NSObject, ObservableObject {
     // MARK: - State the screen shows
 
     @Published var centralState: String = "unknown"
+    /// Zelfde waarde als `centralState`, onder de naam die de
+    /// product-diagnostieklaag (`WatchDiagnosticsModel`) gebruikt.
+    @Published var bluetoothState: String = "unknown"
     @Published var scanning: Bool = false
+    /// Alias op `scanning` met de productnaam; blijft synchroon omdat
+    /// hij dezelfde opgeslagen waarde leest.
+    var isScanning: Bool { scanning }
     /// What the scan found: the peripheral id and the name it advertised.
     @Published var found: [FoundPeripheral] = []
     @Published var connectedName: String = ""
+    /// Alias op `connectedName` met de productnaam.
+    var connectedWatchName: String { connectedName }
     @Published var lastError: String = ""
     @Published var notificationsOn: String = "not yet"
+    /// Laatste logregels voor het scherm (max. `maxLogLines`), gevoed
+    /// vanuit `log(_:)` — dezelfde cap als `WatchDiagnosticsModel`.
+    /// De volledige log blijft in het SpikeLog-bestand staan.
+    @Published var logLines: [String] = []
+    static let maxLogLines = 40
 
     // MARK: - CoreBluetooth
 
@@ -84,6 +105,11 @@ final class GarminSpike: NSObject, ObservableObject {
     }
 
     // MARK: - Scanning
+
+    /// Productnaam-alias voor `startScan(filtered: true)`.
+    func scan() {
+        startScan(filtered: true)
+    }
 
     /// Starts the scan. `filtered` uses Garmin's multi-link service as the
     /// filter, which is what the plan asks for. `filtered == false` scans
@@ -134,6 +160,10 @@ final class GarminSpike: NSObject, ObservableObject {
 
     private func log(_ message: String) {
         SpikeLog.shared.log(message)
+        logLines.append(message)
+        if logLines.count > Self.maxLogLines {
+            logLines.removeFirst(logLines.count - Self.maxLogLines)
+        }
     }
 
     private func describe(_ error: Error) -> String {
@@ -210,6 +240,7 @@ extension GarminSpike: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         let state = describe(state: central.state)
         centralState = state
+        bluetoothState = state
         log("central state: \(state)")
         switch central.state {
         case .poweredOn:
