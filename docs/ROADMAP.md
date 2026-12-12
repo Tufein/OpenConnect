@@ -24,7 +24,7 @@ releases), heel groot
 De plek om af te vinken blijft **[PUBLIC_RELEASE.md](PUBLIC_RELEASE.md)**: de proefstappen T1 tot en met T17 en het
 register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat bestand is de bewijslijst.
 
-## 1. Waar we staan (v2.4.0, 2026-12-11)
+## 1. Waar we staan (v2.5.0, 2026-12-12)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -63,10 +63,10 @@ register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat best
   is reproduceerbaar op de handtekening na (H8). De pre-push-controle (`tools/prepush.sh`) vangt opmaak, een
   verouderde CHANGELOG en een versienummer dat niet overal gelijk is.
 - **Wat nog rommelig is.** `AppViewModel` is nog steeds één klasse voor alle schermen en groeide naar 2.006 regels
-  (A5, stap 2). Daarachter staat het resterende fundamentwerk in ladder-volgorde: A14 (Dependabot per familie) en
-  H6-rest (Gradle-verificatie van afhankelijkheden), daarna A13 (StrictMode in debug-builds), A12-rest (de laatste
-  schermtest-herkansingen) en A10 (configuratiecache en buildcache in CI). Voor dit werk is geen echte hardware
-  nodig.
+  (A5, stap 2). Het fundamentwerk uit de ladder — A14 (Dependabot per familie), H6-rest (Gradle-verificatie van
+  afhankelijkheden), A13 (StrictMode in debug-builds; `penaltyDeath` bewust later), A12-rest (schermtests schrijven
+  hun herkansing zelf weg), A10 (configuratiecache in CI) en de parallelle Android-CI-split — is in v2.5.0 gebouwd.
+  De koude CI-tijdmeting erna loopt nog: de ≤12-minuten-mediaan over tien geslaagde koude runs is niet gemeten.
 
 **Vier correcties op het oude plan.** De nieuwe roadmap neemt geen verouderde claim over:
 
@@ -314,7 +314,7 @@ het eerder binnen, dan schuift het naar voren en komt het binnen als gedateerde 
 |--------|------|--------------|------|
 | **v2.4.0** 🧪 | Nabijheid | Synchroniseren zonder de app te openen (B3), met een nepwatch getest; de nachtproef op een echt horloge staat nog open. Het fundament-werk (A5 stap 2, A10, A13, A12-rest en H6) schuift door naar de volgende 2.x | L |
 | **v2.4.1** 🧪 | B3 zichtbaar maken | Vóór de nachtproef en vóór v2.5.0. Verplicht: (1) aanwezigheids- en associatiestatus zichtbaar op het Watch-scherm, met *opnieuw koppelen* (S–M, strings in 4 talen); (2) associatiefouten zichtbaar met een herkans-knop (S; de systeemfouttekst is niet gelokaliseerd, met een eigen gelokaliseerde regel erboven); (4) de 3-uurs BLE-job en de 15-minuten Garmin-account-job in de UI onderscheiden, met de intervallen uit `BackgroundSync.kt` als bron van waarheid en de bestaande strings `garmin_auto`/`watch_ble_background_note` gecorrigeerd in 4 talen (S). Daarnaast (3) een logregel voor een aanwezigheids-sync — een nieuwe SyncLog-bron `SOURCE_PRESENCE` is expliciet een **dataformaatwijziging** (gedeeld contract met de Python-kern, geen alleen-UI); een melding daarbij alleen als die instelbaar of lage-prioriteit binnen dezelfde release past, anders als expliciet restpunt (M). Versiebump alleen 2.4.0 → 2.4.1 (`versionCode` 175) zodra dit gebouwd is | M |
-| **v2.5.0** | Fundament afmaken | In deze volgorde: A14 Dependabot per familie → H6-rest Gradle dependency verification → A13 StrictMode in debug met test → A12-rest: schermtests schrijven hun herkansing zelf weg → A10 configuratiecache en buildcache in CI, met de CI-tijd vóór en na in de release note. Geen gedrag-, schema- of netwerkwijziging; de nachtelijke H8-build blijft bewust `--no-build-cache` | M |
+| **v2.5.0** ✅ | Fundament afmaken | Gebouwd in deze volgorde: A14 Dependabot per familie → H6-rest Gradle dependency verification (SHA-256, strict) → A13 StrictMode in debug met test (alleen loggen en luisteren, geen `penaltyDeath`) → A12-rest: schermtests schrijven hun herkansing zelf weg → A10 configuratiecache in CI en een parallelle Android-job (tests/lint/assemble). Geen gedrag-, schema- of netwerkwijziging; de nachtelijke H8-build blijft bewust `--no-build-cache --no-configuration-cache`. De koude CI-tijdmediaan na deze wijzigingen is nog niet over tien runs gemeten (zie de release note) | M |
 | **v2.6.0** | AppViewModel per scherm | A5 stap 2, in de volgorde Instellingen → Activiteiten → Home → Gezondheid → Inzichten → Horloge; de facade verhuist pas mee met het laatste scherm en alle schermtests blijven groen zonder de verwachtingen aan te passen | L |
 | **v2.7.0** | Bewijs en labels | De B3-nachtproef verwerken; die vindt plaats ná v2.4.1. Slagen: het label *Experimenteel* gaat eraf (switchtekst en docs naar getest, een T18-rij in `PUBLIC_RELEASE.md`; geen SourceLabels-flip, want `WATCH_BLUETOOTH` is al getest op 2026-11-28). Falen: het label blijft *Experimenteel*; faalt de nachtproef op iets herstelbaars, dan volgt direct een patchrelease met de fix, met een nieuw nummer als nodig — v2.4.1 is de zichtbaarheidspatch en niet die herstelpatch. Daarnaast binnengekomen bewijs als gedateerde rijen (B17-B23 op de fenix, B2/B10/C2/C7/C8/C11, T6/T8/T16, E2/D8, F6). Komt er niets binnen, dan zijn F7 (coachcontract) en N1 (analysecontract) de inhoud van deze release | M |
 | **v2.8.0** | Poorten en bereik | P1 tot en met P7 opnieuw nalopen en alleen claimen wat echt dicht is. De metadata-voorbereiding voor I3/I5 mag de builder doen; I1/I2/I4/H1/H2 alleen als ze geleverd zijn | L |
@@ -430,7 +430,7 @@ Deze tabel noemt alleen wat nog niet rond is; de bevestigde bronnen staan in par
 | Live stappen, live waarden, horlogecontrole, Connect IQ-lijst, sync op verzoek, tijd en instellingen (B17-B23) | 🟡 gebouwd en met de nepwatch getest; de fenix 8 heeft het nog niet allemaal bevestigd | [BLUETOOTH.md](BLUETOOTH.md) |
 | Meer dan één horloge (B11) | 🟡 twee nepwatches in de test; nog niet met twee echte horloges | [BLUETOOTH.md](BLUETOOTH.md) |
 | Protobuf-bestandssync (B9) | 🧪 ❓ nog geen opname van een echt horloge | [BLUETOOTH.md](BLUETOOTH.md) |
-| Achtergrondsync via CompanionDeviceManager (B3) | 🧪 v2.4.0: gebouwd en met een nep-CompanionDeviceManager en een nepwatch getest; de nachtproef op een echte telefoon en een echt horloge staat nog open | [BLUETOOTH.md](BLUETOOTH.md) |
+| Achtergrondsync via CompanionDeviceManager (B3) | 🧪 v2.4.0 gebouwd en met een nep-CompanionDeviceManager en een nepwatch getest; v2.4.1 maakte koppelstatus, fouten en de presence-logregel zichtbaar; de nachtproef op een echte telefoon en een echt horloge (T18) staat nog open, dus B3 blijft *Experimenteel* | [BLUETOOTH.md](BLUETOOTH.md) |
 | Oura Ring | 🟡 2026-12-03/04, v2.0.0-rc.5, Oura Ring 4 Ceramic: opnieuw toestemming, hartslag, slaap en paraatheid, daarna een herstart; niet naast de Oura-app vergeleken (T10) | [OURA.md](OURA.md) |
 | Claude en Gemini voor rapporten en coach (T11/F6) | 🧪 geen live aanroepen met eigen sleutels | [AI.md](AI.md) |
 | Archief-import (Strava- en Garmin-export, ZIP en `.gz`) | 🧪 gebouwd met zelf gemaakte archieven; nooit met een echte export (E2) | [MIGRATING.md](MIGRATING.md) |
@@ -460,6 +460,8 @@ heeft daarnaast een eigen note in `docs/releases/` en een regel in [CHANGELOG.md
 | v2.0.0 | De eerste stabiele 2.0: de som van v0.1.0 tot en met v1.71.0 plus de rc-reparaties; de hardware-acceptatie op fenix 8, Oura Ring 4 Ceramic en een Android-telefoon |
 | v2.1.0 - v2.3.0 | Uitleg op kaarten zonder grafiek, de netwerk- en synccontrole, het opstartprofiel en de eerlijke bronregels en labels |
 | v2.4.0 | Sync als het horloge in de buurt komt (B3, Experimenteel): CompanionDeviceManager-associatie bij de achtergrondschakelaar en een aanwezigheidsrun naast de drieturenjob; met een nepwatch getest, nachtproef nog open |
+| v2.4.1 | B3 zichtbaar maken: koppelstatus en associatiefouten op het Watch-scherm, een eigen presence-logregel en de twee achtergrondintervallen uit één bron; nachtproef nog open |
+| v2.5.0 | Fundament afmaken, zonder nieuwe functies: nieuwere afhankelijkheden (o.a. Kotlin 2.5.0, androidx BOM 2026.12.00), Gradle-verificatie SHA-256 strict, StrictMode alleen in debug (loggen/luisteren), flake-register voor schermtests, configuratiecache en een parallelle Android-CI-split; koude CI-tijdmediaan nog niet gemeten |
 
 ## 9. Hoe releases werken
 
