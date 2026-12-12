@@ -19,12 +19,9 @@ import nl.tufein.openconnect.OpenConnectApp
 import nl.tufein.openconnect.R
 import nl.tufein.openconnect.i18n.AppLocale
 import nl.tufein.openconnect.core.Activity
-import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.DemoDataset
 import nl.tufein.openconnect.core.LookBackCalculator
-import nl.tufein.openconnect.core.WaterEntry
 import nl.tufein.openconnect.core.Backup
-import nl.tufein.openconnect.core.BestEfforts
 import nl.tufein.openconnect.core.OwnWorkout
 import nl.tufein.openconnect.core.fitFile
 import nl.tufein.openconnect.core.PlanAdaptation
@@ -52,17 +49,11 @@ import nl.tufein.openconnect.core.Csv
 import nl.tufein.openconnect.core.DataOverview
 import nl.tufein.openconnect.core.SyncLog
 import nl.tufein.openconnect.core.retro.Chiptune
-import nl.tufein.openconnect.core.retro.Initials
 import nl.tufein.openconnect.core.SyncLogEntry
 import nl.tufein.openconnect.core.ArchiveImport
 import nl.tufein.openconnect.health.HealthUi
-import nl.tufein.openconnect.core.DayInsights
-import nl.tufein.openconnect.core.DayRecords
 import nl.tufein.openconnect.core.DemoData
-import nl.tufein.openconnect.core.BreathingCalculator
 import nl.tufein.openconnect.core.DanielsPaces
-import nl.tufein.openconnect.core.HealthYearsCalculator
-import nl.tufein.openconnect.core.HrvBandCalculator
 import nl.tufein.openconnect.core.PaceZones
 import nl.tufein.openconnect.core.ThresholdCalculator
 import nl.tufein.openconnect.core.Gear
@@ -84,7 +75,6 @@ import nl.tufein.openconnect.core.Vo2Max
 import nl.tufein.openconnect.core.WeeklyGoals
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.formats.FormatError
-import nl.tufein.openconnect.core.personalRecords
 import nl.tufein.openconnect.core.reports.AiVendor
 import nl.tufein.openconnect.core.reports.coachFacts
 import nl.tufein.openconnect.core.reports.ReportError
@@ -110,9 +100,6 @@ private const val BACKUP_MAX_BYTES = 200 * 1024 * 1024
 
 /** How many of the latest long runs have their tracks read to look for the hardest 20 minutes (v1.20.0). */
 private const val THRESHOLD_RUNS = 40
-
-/** Days of all-day readings behind the HRV band (14 shown plus 28 for the band) and the breathing trend (7 plus 28), with room to spare (v1.21.0). */
-private const val HEALTH_HISTORY_DAYS = 60L
 
 private val FIRST_DAY = LocalDate.of(1970, 1, 1)
 private val LAST_DAY = LocalDate.of(2100, 12, 31)
@@ -171,6 +158,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         onTrainingPaused = { loadPlan() },
     )
 
+    /**
+     * The Health screen's own view model (A5 step 2d); this class keeps thin delegates to it below, so the other
+     * screens and the tests keep calling this view model exactly as before. Declared right after the home view
+     * model, whose container (and busy flag) it shares; the hooks it is given are only called from actions, never
+     * while it is built, so the init order further down is untouched. The plan stays here with its single lock:
+     * the Health screen never calls a plan action, and the backup restore and the workout export share that lock.
+     */
+    internal val healthViewModel = HealthViewModel(
+        application,
+        onPublishRace = { publishRace() },
+        onBusyChanged = { on -> homeViewModel.setBusy(on) },
+        onTell = { tell(it) },
+    )
+
     val settings get() = container.settings
 
     val home: StateFlow<HomeState> get() = homeViewModel.home
@@ -188,14 +189,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val importState: StateFlow<ImportUi> = _import.asStateFlow()
     private val importCancelled = java.util.concurrent.atomic.AtomicBoolean(false)
 
-    private val _health = MutableStateFlow(HealthState())
-    val health: StateFlow<HealthState> = _health.asStateFlow()
+    val health: StateFlow<HealthState> get() = healthViewModel.health
 
-    private val _days = MutableStateFlow(DayState())
-    val days: StateFlow<DayState> = _days.asStateFlow()
+    val days: StateFlow<DayState> get() = healthViewModel.days
 
-    private val _reports = MutableStateFlow(ReportsState())
-    val reports: StateFlow<ReportsState> = _reports.asStateFlow()
+    val reports: StateFlow<ReportsState> get() = healthViewModel.reports
 
     val trophies: StateFlow<TrophiesState> get() = homeViewModel.trophies
 
@@ -550,7 +548,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         loadActivities(activitiesViewModel.activities.value.sport)
         loadHealth()
         loadDays()
-        loadReports(_reports.value.weekStart)
+        loadReports(reports.value.weekStart)
         loadEfforts()
         loadPlan()
         loadZones()
@@ -584,75 +582,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openActivity(id: String) = activitiesViewModel.openActivity(id)
 
-    private fun loadHealth() = io {
-        val today = LocalDate.now(ZoneOffset.UTC)
-        val start = today.minusDays(29)
-        // The band and the trends need more than the 30 days the charts show; the years need every day there is.
-        val recent = repo.listDaily(today.minusDays(HEALTH_HISTORY_DAYS), today)
-        val years = HealthYearsCalculator.compute(repo.listDaily(FIRST_DAY, today), repo.listSleep(FIRST_DAY, today))
-        val now = Instant.now()
-        val pressures = repo.listBloodPressure(now.minus(java.time.Duration.ofDays(nl.tufein.openconnect.core.BloodPressure.DAYS)), now)
-        _health.value = HealthState(
-            loaded = true,
-            years = years,
-            yearChange = HealthYearsCalculator.change(years),
-            hrvBand = HrvBandCalculator.compute(recent, today),
-            breathing = BreathingCalculator.compute(recent, today),
-            trend = container.stats.trendSeries(start, today),
-            sleeps = repo.listSleep(start, today),
-            dailies = repo.listDaily(start, today),
-            readiness = container.stats.readinessSeries(start, today),
-            sleepScores = container.stats.sleepScoreSeries(start, today),
-            body = repo.listBody(start, today),
-            water = repo.listWater(start, today),
-            bloodPressure = pressures.asReversed(),
-            bloodPressureSummary = nl.tufein.openconnect.core.BloodPressure.summary(pressures, now),
-            bloodPressureProblem = _health.value.bloodPressureProblem,
-        )
-    }
+    private fun loadHealth() = healthViewModel.loadHealth()
 
     /** Reads the days of the watch and of the ring, whichever are in use, for the Day tab of Insights. */
-    private fun loadDays() = io {
-        val zone = ZoneId.systemDefault()
-        val today = LocalDate.now(zone)
-        val start = today.minusDays(DayInsights.HISTORY_DAYS.toLong())
-        val useOura = container.settings.useOura
-        // Someone who chose no device still has days from files and imports: those are read as the watch's.
-        val useGarmin = container.settings.useGarmin || !useOura
-        _days.value = DayState(
-            loaded = true,
-            today = today,
-            garmin = if (useGarmin) {
-                DayRecords.garmin(
-                    start, today,
-                    dailies = repo.listDaily(start, today),
-                    sleeps = repo.listSleep(start, today),
-                    readiness = container.stats.readinessSeries(start, today),
-                    activities = repo.listActivities(start = start.atStartOfDay(zone).toInstant(), end = today.plusDays(1).atStartOfDay(zone).toInstant(), limit = 10_000),
-                    zone = zone,
-                )
-            } else {
-                null
-            },
-            oura = if (useOura) DayRecords.oura(start, today, repo.listOuraDays(start, today)) else null,
-            whoop = null,
-            hume = null,
-        )
-    }
+    private fun loadDays() = healthViewModel.loadDays()
 
-    fun loadReports(day: LocalDate, period: ReportPeriod = _reports.value.period) = io {
-        val start = period.start(day)
-        val summary = container.stats.summary(start, period.end(start))
-        val report = container.reports.cached(period.kind, start.toString())
-        val records = personalRecords(repo)
-        _reports.update { it.copy(loaded = true, weekStart = start, period = period, summary = summary, report = report, records = records) }
-    }
+    fun loadReports(day: LocalDate, period: ReportPeriod = reports.value.period) =
+        healthViewModel.loadReports(day, period)
 
     /** Moves to the previous (-1) or next (1) week, month or year, whichever is on screen. */
-    fun shiftWeek(by: Long) = loadReports(_reports.value.period.shift(_reports.value.weekStart, by))
+    fun shiftWeek(by: Long) = healthViewModel.shiftWeek(by)
 
     /** Switches between week, month and year, starting at the current one. */
-    fun setReportPeriod(period: ReportPeriod) = loadReports(LocalDate.now(ZoneOffset.UTC), period)
+    fun setReportPeriod(period: ReportPeriod) = healthViewModel.setReportPeriod(period)
 
     fun loadZones() = io {
         val today = LocalDate.now(ZoneOffset.UTC)
@@ -909,7 +851,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         RaceGoal.decode(container.settings.raceGoal)?.let { SeasonPlanner.plan(it, today) }
 
     private fun raceState(today: LocalDate): RaceState =
-        Races.state(_reports.value.efforts, RaceGoal.decode(container.settings.raceGoal), today)
+        Races.state(reports.value.efforts, RaceGoal.decode(container.settings.raceGoal), today)
 
     /** Works out the race predictions and outlook again, after the efforts or the goal changed. */
     private fun publishRace() {
@@ -1022,53 +964,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAppLock(on: Boolean) = settingsViewModel.setAppLock(on)
 
-    private fun loadEfforts() = io {
-        // One pass over the runs gives both: the best efforts are the top line of the hi-score table.
-        val table = BestEfforts.highScores(repo)
-        val initials = Initials.shown(container.settings.initials)
-        _reports.update { it.copy(efforts = table.values.map { places -> places.first() }, hiScores = table, initials = initials) }
-        publishRace()
-    }
+    private fun loadEfforts() = healthViewModel.loadEfforts()
 
     /** The three letters on the hi-score table; anything but A to Z is dropped. */
-    fun setInitials(text: String) {
-        container.settings.initials = Initials.clean(text)
-        _reports.update { it.copy(initials = Initials.shown(container.settings.initials)) }
-    }
+    fun setInitials(text: String) = healthViewModel.setInitials(text)
 
     // ------------------------------------------------------------------------------- actions
 
     /** The weight the person typed on Health; storing it reloads the screens (the card and the trend). */
-    fun saveBody(kg: Double, fatPct: Double?) = io {
-        repo.upsertBody(BodyEntry(LocalDate.now(), Math.round(kg * 1000).toInt(), fatPct))
-        container.dataChanged.tryEmit(Unit)
-    }
+    fun saveBody(kg: Double, fatPct: Double?) = healthViewModel.saveBody(kg, fatPct)
 
     /**
      * v1.41.0 (D5): a blood pressure reading typed on Health, stored at this moment (whole seconds). A reading that cannot
      * be right (a typo, the two numbers swapped) is refused and the card says why; nothing is stored then.
      */
-    fun saveBloodPressure(systolic: Int, diastolic: Int, pulse: Int?) = io {
-        val problem = nl.tufein.openconnect.core.BloodPressure.check(systolic, diastolic, pulse)
-        _health.update { it.copy(bloodPressureProblem = problem) }
-        if (problem != null) return@io
-        val now = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
-        repo.upsertBloodPressure(nl.tufein.openconnect.core.BloodPressureReading(now, systolic, diastolic, pulse))
-        container.dataChanged.tryEmit(Unit)
-    }
+    fun saveBloodPressure(systolic: Int, diastolic: Int, pulse: Int?) =
+        healthViewModel.saveBloodPressure(systolic, diastolic, pulse)
 
-    fun deleteBloodPressure(time: Instant) = io {
-        repo.deleteBloodPressure(time)
-        container.dataChanged.tryEmit(Unit)
-    }
+    fun deleteBloodPressure(time: Instant) = healthViewModel.deleteBloodPressure(time)
 
     /** Adds to today's water total (v1.1.0); the card reads it back from the database, so taps add up. */
-    fun addWater(millilitres: Int) = io {
-        val today = LocalDate.now()
-        val already = repo.listWater(today, today).firstOrNull()?.millilitres ?: 0
-        repo.upsertWater(WaterEntry(today, (already + millilitres).coerceAtLeast(0)))
-        container.dataChanged.tryEmit(Unit)
-    }
+    fun addWater(millilitres: Int) = healthViewModel.addWater(millilitres)
 
     /** v1.3.0: a workout the person typed in. It is stored like any other activity, with its own source. */
     fun addManualActivity(manual: ManualActivity) = io {
@@ -1512,16 +1428,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun generateActivityReport(force: Boolean) = activitiesViewModel.generateActivityReport(force)
 
-    fun generateWeeklyReport(force: Boolean) = io {
-        homeViewModel.setBusy(true)
-        try {
-            val shown = _reports.value
-            val report = container.reports.periodReport(shown.period, shown.weekStart, container.ai.provider(), container.ai.language, force)
-            _reports.update { it.copy(report = report) }
-        } finally {
-            homeViewModel.setBusy(false)
-        }
-    }
+    fun generateWeeklyReport(force: Boolean) = healthViewModel.generateWeeklyReport(force)
 
     private fun readLimited(input: InputStream, limit: Int = MAX_IMPORT_BYTES): ByteArray {
         val out = java.io.ByteArrayOutputStream()
