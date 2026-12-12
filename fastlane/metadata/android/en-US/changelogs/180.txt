@@ -1,0 +1,1 @@
+Cercis 2.9.1 quiets the notification log to your watch: the app's own notifications (live heart rate, about once a second) no longer flood it with held-back lines, and stay on the phone as before. The real reasons stay visible. No new permissions or network calls. Background sync stays Experimental.

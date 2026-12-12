@@ -1,0 +1,1 @@
+Cercis 2.9.1 beruhigt das Benachrichtigungsprotokoll an deine Uhr: Eigene Benachrichtigungen (Live-Herzfrequenz, etwa 1× pro Sekunde) fluten es nicht mehr mit „zurückgehalten“-Zeilen und bleiben wie bisher auf dem Telefon. Die echten Gründe bleiben sichtbar. Keine neuen Berechtigungen oder Netzwerkverbindungen. Hintergrundsync bleibt Experimentell.
