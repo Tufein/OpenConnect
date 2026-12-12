@@ -24,7 +24,7 @@ releases), heel groot
 De plek om af te vinken blijft **[PUBLIC_RELEASE.md](PUBLIC_RELEASE.md)**: de proefstappen T1 tot en met T17 en het
 register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat bestand is de bewijslijst.
 
-## 1. Waar we staan (v2.6.0, 2026-12-12)
+## 1. Waar we staan (v2.7.0, 2026-12-12)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -62,15 +62,15 @@ register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat best
   drempel van 88% (nu 91%); de app en de core bouwen met `allWarningsAsErrors`; de APK blijft binnen 8 MiB; de build
   is reproduceerbaar op de handtekening na (H8). De pre-push-controle (`tools/prepush.sh`) vangt opmaak, een
   verouderde CHANGELOG en een versienummer dat niet overal gelijk is.
-- **Wat nog rommelig is.** Elk scherm heeft nu een eigen ViewModel (A5, stap 2, #200-#205): Instellingen,
-  Activiteiten, Home, Gezondheid, Inzichten en Horloge houden hun schermlogica in een eigen ViewModel. `AppViewModel`
-  telt nu 1.290 regels en blijft bewust de coördinator: de facade-delegates (~312 regels), de gedeelde
-  messages/navigatie/tekst/tell/io, init/collectors/ticker, de `refreshAll`-orkestratie, plan en routes onder
-  `planMutex`, import/backup/export/restore en manual/demo/clearAll blijven daar bewust staan; de niet-Horloge-delen
-  (AI/coach, Health Connect, forwarding, Garmin-account, Oura) staan in `AppViewModelDevices.kt` (183 regels) als
-  latere opruiming benoemd. Het fundamentwerk uit de ladder — A14, H6-rest, A13, A12-rest, A10 en de parallelle
-  Android-CI-split — is in v2.5.0 gebouwd. De koude CI-tijdmeting erna loopt nog: de ≤12-minuten-mediaan over tien
-  geslaagde koude runs is niet gemeten.
+- **Wat nog rommelig is.** De contracten leggen nu vast wat de bestaande coach- en analysecijfers wel en niet
+  beloven (F7, #207; N1, #208): de bron per coachnoot is type-afgedwongen en de vensters staan upstream gepind,
+  en alle 44 analyseberekeningen hebben een contractrij. De bevindingen daarbij zijn open punten, geen fixes in
+  v2.7.0: de bronregels van Goals, Advice en Status zeggen minder dan hun contractrij, vrije AI-antwoorden vallen
+  buiten het coachcontract (F8/F9), en Android- en Python-analyses kunnen bewust uiteenlopen. Elk scherm heeft
+  sinds v2.6.0 een eigen ViewModel (A5, #200-#205) en `AppViewModel` blijft bewust de coördinator. Het
+  fundamentwerk uit de ladder — A14, H6-rest, A13, A12-rest, A10 en de parallelle Android-CI-split — is in v2.5.0
+  gebouwd. De B3-nachtproef is niet gerapporteerd en blijft open, dus B3 blijft *Experimenteel*; de koude
+  CI-tijdmeting loopt nog: de ≤12-minuten-mediaan over tien geslaagde koude runs is niet gemeten.
 
 **Vier correcties op het oude plan.** De nieuwe roadmap neemt geen verouderde claim over:
 
@@ -222,13 +222,15 @@ bewerken), E6 (dubbelen-rapport) en E7 (Op deze dag).
 
 ### F. Coach en AI
 
-**Klaar:** F1 (coach zonder AI), F2 (zien wat er weggaat), F3 (uitleg op elke meettegel), F4 (modellenlijst) en F5
-(kosten per vraag). De bronregels op kaarten zonder grafiek uit v2.3.0 horen bij F3/P4, niet bij F4.
+**Klaar:** F1 (coach zonder AI), F2 (zien wat er weggaat), F3 (uitleg op elke meettegel), F4 (modellenlijst), F5
+(kosten per vraag) en F7 (coachcontract, [COACH-CONTRACT.md](COACH-CONTRACT.md), #207; bron per noot
+type-afgedwongen, vensters upstream gepind, AI alleen als invoercontract; de beperkingen van de Goals-, Advice-
+en Status-bronregels en de vrije AI-antwoorden zijn daar als open punten benoemd voor F8/F9). De bronregels op
+kaarten zonder grafiek uit v2.3.0 horen bij F3/P4, niet bij F4.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
 | F6 | **AI met echte sleutels proberen** | Gedateerde rij in het register | S | ❓ Stefan |
-| F7 | 🧪 **Coachcontract voor 3.0:** elke zin noemt zijn bron en venster; geen diagnose; offline is de standaard, AI alleen met een sleutel. Het contractdocument (`docs/COACH-CONTRACT.md`) en de contracttests zijn gebouwd; geen gedragswijziging, dus ✅ volgt pas bij de release-PR | Vaste scenario's met verwachte zinnen en bronnen; een test weigert een zin zonder bron | M | — |
 | F8 | **Proefcorpus voor de coach:** vaste weekscenario's (ziek, gemiste week, race, rust) met verwacht advies, zodat een regelwijziging zichtbaar wordt | Corpus in de tests; elk scenario heeft een expected uitkomst en een reden | M | F7 |
 | F9 | **AI-schil met dezelfde regels:** de exacte payload blijft zichtbaar, alleen gedocumenteerde feiten gaan mee, en zonder sleutel verandert er niets | Test dat het voorbeeld en het verzoek gelijk zijn; test op een payload met een Canary die er niet in mag | M | F6, F7 |
 
@@ -298,9 +300,13 @@ contract, met een versie erbij.
 
 ### N. Analyses als bouwstenen (nieuw voor 3.0)
 
+**Klaar:** N1 (analysecontract, [ANALYSIS-CONTRACT.md](ANALYSIS-CONTRACT.md), #208): 44 rijen — 25 calculators,
+15 extras, GAP en 4 Python-rijen — met invoer, uitvoer, eenheid, venster en bekende grenzen per berekening;
+uitsluitingen, Android↔Python-divergenties en "as reported"-eenheden zijn daar eerlijk benoemd. Geen
+gedragswijziging.
+
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| N1 | **Analysecontract:** per berekening een vaste invoer, uitvoer, eenheid, venster en bekende grenzen, op één plek gedocumenteerd. Gebouwd: [ANALYSIS-CONTRACT.md](ANALYSIS-CONTRACT.md) + `tests/unit/test_analysis_contract.py`; geen gedragswijziging | Elk bestaand inzicht heeft een contractregel; een test faalt op een berekening zonder contract | M | — |
 | N2 | **Gouden datasets:** vaste, kleine reeksen met de verwachte uitkomst per analyse, zodat een formulewijziging zichtbaar wordt | Elke analyse heeft minstens één gouden set en een grensgeval | M | N1 |
 | N3 | **Bijdragepad:** iemand anders kan een analyse toevoegen met dezelfde testregels en zonder de app te hoeven uitbreiden | `CONTRIBUTING.md` noemt de stappen; een voorbeeldanalyse in de tests | M | N1, N2 |
 | N4 | **De app gebruikt alleen de bouwstenen:** geen verborgen formule in een scherm; de uitleg verwijst naar het contract | Test dat elke `ChartInsight` naar een contract verwijst; geen dubbele formule in de UI | M | N1 |
@@ -320,7 +326,7 @@ het eerder binnen, dan schuift het naar voren en komt het binnen als gedateerde 
 | **v2.4.1** 🧪 | B3 zichtbaar maken | Vóór de nachtproef en vóór v2.5.0. Verplicht: (1) aanwezigheids- en associatiestatus zichtbaar op het Watch-scherm, met *opnieuw koppelen* (S–M, strings in 4 talen); (2) associatiefouten zichtbaar met een herkans-knop (S; de systeemfouttekst is niet gelokaliseerd, met een eigen gelokaliseerde regel erboven); (4) de 3-uurs BLE-job en de 15-minuten Garmin-account-job in de UI onderscheiden, met de intervallen uit `BackgroundSync.kt` als bron van waarheid en de bestaande strings `garmin_auto`/`watch_ble_background_note` gecorrigeerd in 4 talen (S). Daarnaast (3) een logregel voor een aanwezigheids-sync — een nieuwe SyncLog-bron `SOURCE_PRESENCE` is expliciet een **dataformaatwijziging** (gedeeld contract met de Python-kern, geen alleen-UI); een melding daarbij alleen als die instelbaar of lage-prioriteit binnen dezelfde release past, anders als expliciet restpunt (M). Versiebump alleen 2.4.0 → 2.4.1 (`versionCode` 175) zodra dit gebouwd is | M |
 | **v2.5.0** ✅ | Fundament afmaken | Gebouwd in deze volgorde: A14 Dependabot per familie → H6-rest Gradle dependency verification (SHA-256, strict) → A13 StrictMode in debug met test (alleen loggen en luisteren, geen `penaltyDeath`) → A12-rest: schermtests schrijven hun herkansing zelf weg → A10 configuratiecache in CI en een parallelle Android-job (tests/lint/assemble). Geen gedrag-, schema- of netwerkwijziging; de nachtelijke H8-build blijft bewust `--no-build-cache --no-configuration-cache`. De koude CI-tijdmediaan na deze wijzigingen is nog niet over tien runs gemeten (zie de release note) | M |
 | **v2.6.0** ✅ | AppViewModel per scherm | Gebouwd in deze volgorde: Instellingen (#200) → Activiteiten (#201) → Home (#202) → Gezondheid (#203) → Inzichten (#204) → Horloge (#205); elk scherm heeft nu een eigen ViewModel en alle schermtests bleven groen zonder de verwachtingen aan te passen. `AppViewModel` (1.290 regels) blijft bewust de coördinator voor plan/routes, import/backup/export, init en de gedeelde orkestratie; de niet-Horloge-delen in `AppViewModelDevices.kt` zijn als latere opruiming benoemd. Geen gedrag-, schema- of netwerkwijziging | L |
-| **v2.7.0** | Bewijs en labels | De B3-nachtproef verwerken; die vindt plaats ná v2.4.1. Slagen: het label *Experimenteel* gaat eraf (switchtekst en docs naar getest, een T18-rij in `PUBLIC_RELEASE.md`; geen SourceLabels-flip, want `WATCH_BLUETOOTH` is al getest op 2026-11-28). Falen: het label blijft *Experimenteel*; faalt de nachtproef op iets herstelbaars, dan volgt direct een patchrelease met de fix, met een nieuw nummer als nodig — v2.4.1 is de zichtbaarheidspatch en niet die herstelpatch. Daarnaast binnengekomen bewijs als gedateerde rijen (B17-B23 op de fenix, B2/B10/C2/C7/C8/C11, T6/T8/T16, E2/D8, F6). Komt er niets binnen, dan zijn F7 (coachcontract) en N1 (analysecontract) de inhoud van deze release | M |
+| **v2.7.0** ✅ | Coach- en analysecontracten | Gebouwd: F7 coachcontract (#207, [COACH-CONTRACT.md](COACH-CONTRACT.md)) en N1 analysecontract (#208, [ANALYSIS-CONTRACT.md](ANALYSIS-CONTRACT.md)); nul productiecode-diff in beide PR's en geen gedragswijziging. De B3-nachtproef is niet gerapporteerd en blijft open, dus het label *Experimenteel* blijft staan (switchtekst en docs ongewijzigd); binnengekomen bewijs kan nog steeds als gedateerde rij volgen | M |
 | **v2.8.0** | Poorten en bereik | P1 tot en met P7 opnieuw nalopen en alleen claimen wat echt dicht is. De metadata-voorbereiding voor I3/I5 mag de builder doen; I1/I2/I4/H1/H2 alleen als ze geleverd zijn | L |
 | **v2.9.0** | 3.0-fundament | M1 (protocol en dreigingsmodel), F8 (proefcorpus voor de coach) en N2 (gouden datasets); F7 en N1 als die niet al in v2.7.0 zijn gedaan. Documentatie en tests, nog geen sync in de app | L |
 | **Daarna** | Sync-proef | M2 tot en met M5 (syncmotor, versleuteld doorgeefluik, sleutelverlies, twee apparaten), N3, N4 en F9. De sync staat optioneel en experimenteel aan tot de proef op twee echte apparaten slaagt | XL |
@@ -434,7 +440,7 @@ Deze tabel noemt alleen wat nog niet rond is; de bevestigde bronnen staan in par
 | Live stappen, live waarden, horlogecontrole, Connect IQ-lijst, sync op verzoek, tijd en instellingen (B17-B23) | 🟡 gebouwd en met de nepwatch getest; de fenix 8 heeft het nog niet allemaal bevestigd | [BLUETOOTH.md](BLUETOOTH.md) |
 | Meer dan één horloge (B11) | 🟡 twee nepwatches in de test; nog niet met twee echte horloges | [BLUETOOTH.md](BLUETOOTH.md) |
 | Protobuf-bestandssync (B9) | 🧪 ❓ nog geen opname van een echt horloge | [BLUETOOTH.md](BLUETOOTH.md) |
-| Achtergrondsync via CompanionDeviceManager (B3) | 🧪 v2.4.0 gebouwd en met een nep-CompanionDeviceManager en een nepwatch getest; v2.4.1 maakte koppelstatus, fouten en de presence-logregel zichtbaar; v2.6.0 verandert daaraan niets (alleen de interne opsplitsing per scherm); de nachtproef op een echte telefoon en een echt horloge (T18) staat nog open, dus B3 blijft *Experimenteel* | [BLUETOOTH.md](BLUETOOTH.md) |
+| Achtergrondsync via CompanionDeviceManager (B3) | 🧪 v2.4.0 gebouwd en met een nep-CompanionDeviceManager en een nepwatch getest; v2.4.1 maakte koppelstatus, fouten en de presence-logregel zichtbaar; v2.7.0 verandert daaraan niets (alleen de contracten F7+N1, geen productiecode); de nachtproef op een echte telefoon en een echt horloge (T18) staat nog open, dus B3 blijft *Experimenteel* | [BLUETOOTH.md](BLUETOOTH.md) |
 | Oura Ring | 🟡 2026-12-03/04, v2.0.0-rc.5, Oura Ring 4 Ceramic: opnieuw toestemming, hartslag, slaap en paraatheid, daarna een herstart; niet naast de Oura-app vergeleken (T10) | [OURA.md](OURA.md) |
 | Claude en Gemini voor rapporten en coach (T11/F6) | 🧪 geen live aanroepen met eigen sleutels | [AI.md](AI.md) |
 | Archief-import (Strava- en Garmin-export, ZIP en `.gz`) | 🧪 gebouwd met zelf gemaakte archieven; nooit met een echte export (E2) | [MIGRATING.md](MIGRATING.md) |
@@ -467,6 +473,7 @@ heeft daarnaast een eigen note in `docs/releases/` en een regel in [CHANGELOG.md
 | v2.4.1 | B3 zichtbaar maken: koppelstatus en associatiefouten op het Watch-scherm, een eigen presence-logregel en de twee achtergrondintervallen uit één bron; nachtproef nog open |
 | v2.5.0 | Fundament afmaken, zonder nieuwe functies: nieuwere afhankelijkheden (o.a. Kotlin 2.5.0, androidx BOM 2026.12.00), Gradle-verificatie SHA-256 strict, StrictMode alleen in debug (loggen/luisteren), flake-register voor schermtests, configuratiecache en een parallelle Android-CI-split; koude CI-tijdmediaan nog niet gemeten |
 | v2.6.0 | AppViewModel per scherm (A5), zonder nieuwe functies: elk van de zes schermen heeft nu een eigen ViewModel (#200-#205); `AppViewModel` blijft bewust de coördinator (plan/routes, import/backup, init), de niet-Horloge-delen in `AppViewModelDevices.kt` als latere opruiming; koude CI-tijdmediaan nog niet gemeten, B3-nachtproef nog open |
+| v2.7.0 | Coach- en analysecontracten (F7+N1), zonder gedragswijziging: bron en venster per coachnoot en invoer/uitvoer/eenheid/venster per analyse mechanisch bevroren (#207/#208), nul productiecode-diff; bekende beperkingen als open bevindingen genoteerd, koude CI-tijdmediaan nog niet gemeten, B3-nachtproef nog open en B3 blijft *Experimenteel* |
 
 ## 9. Hoe releases werken
 
