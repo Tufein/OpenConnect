@@ -148,13 +148,20 @@ class SchemaMigrationTest {
                 time_ms INTEGER PRIMARY KEY, systolic INTEGER NOT NULL, diastolic INTEGER NOT NULL,
                 pulse INTEGER, source TEXT NOT NULL)"""
 
+    /** M2 PR-C2 (schema 16): the encrypted device-sync state, three new tables and nothing else changes. */
+    private val syncMessages = "CREATE TABLE sync_messages (message_id BLOB PRIMARY KEY, applied_ms INTEGER NOT NULL)"
+    private val syncRecords = """CREATE TABLE sync_records (
+                kind TEXT, record_id TEXT, stamp_ms INTEGER, sender_id BLOB, message_id BLOB,
+                deleted INTEGER, hash BLOB, PRIMARY KEY (kind, record_id))"""
+    private val syncState = "CREATE TABLE sync_state (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+
     /** A track of two points as `TrackCodec` wrote it in v0.2.0, frozen as bytes (gzip). */
     private val frozenTrack = (
         "1f8b08000000000000ff63646060606260609cfb483e9ec15e9ef78a033397d101470da070054300c3090638607ea12e2f2bd6c02c59cae06801e4573af0402400fcef0f4c43000000"
         ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
-    /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water), 8 = v1.35.0 (trash), 9 = v1.41.0 (blood pressure), 10 = v1.46.0 (night times), 11 = v1.65.0 (Training Effect), 12 = v1.66.0 (strength sets), 13 = v1.67.0 (pool lengths), 14 = v1.68.0 (watch laps), 15 = v1.69.0 (watch stats). */
-    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+    /** Schema versions: 1 = v0.2.0, 2 = v0.3.0 (watch), 3 = v0.17.0 (Oura), 4 = v0.49.0 (WHOOP), 5 = v0.50.0 (Hume), 6 = v1.0.6 (weight), 7 = v1.1.0 (water), 8 = v1.35.0 (trash), 9 = v1.41.0 (blood pressure), 10 = v1.46.0 (night times), 11 = v1.65.0 (Training Effect), 12 = v1.66.0 (strength sets), 13 = v1.67.0 (pool lengths), 14 = v1.68.0 (watch laps), 15 = v1.69.0 (watch stats), 16 = M2 PR-C2 (device-sync tables). */
+    private val versions = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
 
     /** The database as that release created it, with a little of everything in it. */
     private fun build(version: Int) {
@@ -266,6 +273,17 @@ class SchemaMigrationTest {
                 )
             }
             if (version >= 9) db.execSQL("INSERT INTO blood_pressure VALUES (1777791600000, 128, 82, 64, 'hand')")
+            if (version >= 16) {
+                db.execSQL(syncMessages)
+                db.execSQL(syncRecords)
+                db.execSQL(syncState)
+                db.execSQL("INSERT INTO sync_state VALUES ('workspace_id', '0123456789abcdef0123456789abcdef')")
+                db.execSQL("INSERT INTO sync_messages VALUES (?, 1777800000000)", arrayOf<Any?>(ByteArray(16) { 1 }))
+                db.execSQL(
+                    "INSERT INTO sync_records VALUES ('activity', 'act-1', 1000, ?, ?, 0, ?)",
+                    arrayOf<Any?>(ByteArray(16) { 2 }, ByteArray(16) { 1 }, ByteArray(32) { 3 }),
+                )
+            }
             db.version = version
         }
     }
@@ -336,6 +354,16 @@ class SchemaMigrationTest {
                 // v1.69.0: the watch's stats from schema 15 stay, in the trash too; older rows have none
                 assertEquals(if (version >= 15) statsJson else null, db.scalar("SELECT stats FROM activities WHERE id='garmin-1'"), "v$version: stats")
                 if (version >= 8) assertEquals(if (version >= 15) statsJson else null, db.scalar("SELECT stats FROM trash WHERE id='watch-2'"), "v$version: stats in the trash")
+                // M2 PR-C2 (schema 16): every upgraded database has the sync tables; one built at 16 keeps its rows
+                if (version >= 16) {
+                    assertEquals("0123456789abcdef0123456789abcdef", db.scalar("SELECT value FROM sync_state WHERE key='workspace_id'"), "v$version: sync state")
+                    assertEquals("1", db.scalar("SELECT COUNT(*) FROM sync_messages"), "v$version: sync messages")
+                    assertEquals("act-1", db.scalar("SELECT record_id FROM sync_records"), "v$version: sync ledger")
+                } else {
+                    assertEquals("0", db.scalar("SELECT COUNT(*) FROM sync_messages"), "v$version: sync tables start empty")
+                    assertEquals("0", db.scalar("SELECT COUNT(*) FROM sync_records"), "v$version: sync ledger starts empty")
+                    assertEquals("0", db.scalar("SELECT COUNT(*) FROM sync_state"), "v$version: sync state starts empty")
+                }
             } finally {
                 repo.close()
             }

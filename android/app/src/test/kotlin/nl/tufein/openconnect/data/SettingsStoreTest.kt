@@ -46,6 +46,29 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `device sync starts switched off with no workspace, and keeps its keys in the secret store`() {
+        val s = store()
+        // M2 PR-C2: off by default, and no workspace is generated until the first bootstrap asks for one.
+        assertFalse(s.sync.enabled, "device sync is off on a fresh install")
+        assertNull(s.sync.workspaceId)
+        assertNull(s.sync.signerSeedB64)
+        assertNull(s.sync.x25519PrivateB64)
+        assertNull(s.sync.workspaceKeyEpoch1B64)
+        assertTrue(s.sync.canStoreKeys)
+
+        s.sync.enabled = true
+        s.sync.workspaceId = "0123456789abcdef0123456789abcdef"
+        s.sync.signerSeedB64 = "c2VlZA=="
+        val again = store() // the app was restarted
+        assertTrue(again.sync.enabled)
+        assertEquals("0123456789abcdef0123456789abcdef", again.sync.workspaceId)
+        assertEquals("c2VlZA==", again.sync.signerSeedB64, "the key came back from the (test) secret store, not plain prefs")
+
+        again.sync.workspaceId = null
+        assertNull(store().sync.workspaceId)
+    }
+
+    @Test
     fun `customization keeps only known keys and follows the chosen signals, rings and photo tone`() {
         val s = store()
         s.signals = "clear"
