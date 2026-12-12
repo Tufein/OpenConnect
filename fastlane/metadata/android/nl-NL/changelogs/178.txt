@@ -1,0 +1,1 @@
+Cercis 2.7.0 voegt geen nieuwe functies, schermen of instellingen toe en verandert geen gedrag. Het legt vast wat de offline coachnotities en analysecijfers beloven — bron, venster, eenheid en grenzen — zodat een stille wijziging een test rood maakt. Geen datamigratie of nieuwe permissies/netwerkverbindingen. Achtergrondsync blijft Experimenteel.
