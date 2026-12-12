@@ -1,0 +1,1 @@
+Cercis 2.7.0 adds no new features, screens or settings and changes no behaviour. It pins down what the offline coach notes and analysis figures promise — source, window, unit and limits — so a silent change fails a test. No data migration, no new permissions or network calls. Background sync stays Experimental.
