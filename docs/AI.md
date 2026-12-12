@@ -48,6 +48,10 @@ per input, provider and model, so unchanged data is not written (and billed) twi
 The conversation stays in memory only: closing the app or tapping *New chat* ends it, and an answer that arrives
 after *New chat* is dropped. One question at a time. Without a key the screen explains how to add one.
 
+For the coach without a key, [COACH-CONTRACT.md](COACH-CONTRACT.md) pins, per offline note, its source, the
+upstream window behind its numbers, its unit and its `careful` rule — and, for the AI side, exactly which
+bounded facts may be sent.
+
 ## How it is built
 
 | Where | What |
@@ -57,6 +61,7 @@ after *New chat* is dropped. One question at a time. Without a key the screen ex
 | `core/.../reports/Facts.kt`, `Coach.kt` | `coachFacts` (the digest) and `CoachService` |
 | `app/.../ai/AiController.kt` | keys, checks, choice, language, model, and which provider is active (no Android types) |
 | `app/.../ai/CoachController.kt` | the conversation, one question at a time |
+| [`docs/COACH-CONTRACT.md`](COACH-CONTRACT.md) | the coach contract: source, upstream window, unit and `careful` per offline note, and the bounded AI input |
 | `app/.../data/SettingsStore.kt` | encrypted key storage; the v0.1 to v0.4 Claude key keeps its name, so an earlier key is still found |
 
 ## What has and has not been verified
