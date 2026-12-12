@@ -2,6 +2,7 @@ package nl.tufein.openconnect.data
 
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
+import nl.tufein.openconnect.core.sync.SyncPairedSender
 import nl.tufein.openconnect.core.sync.SyncRecordState
 import nl.tufein.openconnect.core.sync.SyncStateStore
 import org.json.JSONArray
@@ -47,7 +48,10 @@ internal object SyncBytes {
  * `highest_epoch`, `pull_cursor_seq`, `last_stamp_ms`, `paired_senders_json` and `workspace_id`. Paired
  * senders are a JSON array of `{sender_id, pubkey_b64}` objects — the app data layer's existing JSON-in-a-row
  * convention (org.json, as in the vault and the remembered watches), so a damaged value reads as "no senders
- * paired yet" rather than taking the engine down with it.
+ * paired yet" rather than taking the engine down with it. M2 PR-D1 adds an optional `xpubkey_b64` to each
+ * object (the sender's X25519 public key, for wrapping a fresh epoch slot at revocation): entries written
+ * before D1 have no such field and read back with a null X25519 pub until a later pairing teaches this
+ * device one, with no data lost.
  *
  * [transaction] is [SqliteRepository.inTransaction]: the engine wraps one pulled envelope (repository apply,
  * ledger entry, applied message, cursor, epoch and stamp movement) and one successful push's ledger marking
@@ -149,17 +153,22 @@ open class SqliteSyncStore(private val repo: SqliteRepository) : SyncStateStore 
     }
 
     override fun senderPubFor(senderId: ByteArray): ByteArray? =
-        pairedSenders().firstOrNull { it.first.contentEquals(senderId) }?.second?.copyOf()
+        pairedSenders().firstOrNull { it.senderId.contentEquals(senderId) }?.edPub?.copyOf()
 
     override fun putSenderPub(senderId: ByteArray, pub: ByteArray) {
         require(senderId.size == 16) { "A sender id is 16 bytes." }
         require(pub.size == 32) { "An Ed25519 public key is 32 bytes." }
-        val without = pairedSenders().filterNot { it.first.contentEquals(senderId) }
-        putState(KEY_PAIRED_SENDERS, encodeSenders(without + (senderId.copyOf() to pub.copyOf())))
+        // Re-registering a sender (bootstrap, every round) must not erase an X25519 public key stored for it.
+        val knownXPub = pairedSenders().firstOrNull { it.senderId.contentEquals(senderId) }?.xPub
+        putPairedSender(senderId, pub, knownXPub)
     }
 
-    /** Every paired sender as (sender id, Ed25519 public key); a damaged stored value reads as none paired. */
-    private fun pairedSenders(): List<Pair<ByteArray, ByteArray>> {
+    /**
+     * Every paired sender (sender id, Ed25519 public key, X25519 public key when known — M2 PR-D1);
+     * a damaged stored value reads as none paired. Entries written before D1 carry no `xpubkey_b64`
+     * and read back with xPub null.
+     */
+    fun pairedSenders(): List<SyncPairedSender> {
         val text = stateValue(KEY_PAIRED_SENDERS)?.takeIf { it.isNotBlank() } ?: return emptyList()
         return try {
             val array = JSONArray(text)
@@ -167,18 +176,41 @@ open class SqliteSyncStore(private val repo: SqliteRepository) : SyncStateStore 
                 val o: JSONObject = array.optJSONObject(i) ?: return@mapNotNull null
                 val id = o.optString("sender_id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 val pub = o.optString("pubkey_b64").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                runCatching { SyncBytes.unhex(id, 16) to SyncBytes.unb64(pub) }.getOrNull()
-                    ?.takeIf { it.second.size == 32 }
+                val edPub = runCatching { SyncBytes.unb64(pub) }.getOrNull()?.takeIf { it.size == 32 } ?: return@mapNotNull null
+                val senderIdBytes = runCatching { SyncBytes.unhex(id, 16) }.getOrNull() ?: return@mapNotNull null
+                val xText = o.optString("xpubkey_b64").takeIf { it.isNotBlank() }
+                val xPub = xText?.let { runCatching { SyncBytes.unb64(it) }.getOrNull()?.takeIf { bytes -> bytes.size == 32 } }
+                SyncPairedSender(senderIdBytes, edPub, xPub)
             }
         } catch (_: Exception) {
             emptyList()
         }
     }
 
-    private fun encodeSenders(senders: List<Pair<ByteArray, ByteArray>>): String {
+    /** Stores (replaces) a paired sender with both public keys; [xPub] may be null (see [SyncPairedSender]). */
+    fun putPairedSender(senderId: ByteArray, edPub: ByteArray, xPub: ByteArray?) {
+        require(senderId.size == 16) { "A sender id is 16 bytes." }
+        require(edPub.size == 32) { "An Ed25519 public key is 32 bytes." }
+        require(xPub == null || xPub.size == 32) { "An X25519 public key is 32 bytes." }
+        val without = pairedSenders().filterNot { it.senderId.contentEquals(senderId) }
+        val entry = SyncPairedSender(senderId.copyOf(), edPub.copyOf(), xPub?.copyOf())
+        putState(KEY_PAIRED_SENDERS, encodeSenders(without + entry))
+    }
+
+    /** Drops a paired sender (revocation). */
+    fun removePairedSender(senderId: ByteArray) {
+        val remaining = pairedSenders().filterNot { it.senderId.contentEquals(senderId) }
+        putState(KEY_PAIRED_SENDERS, encodeSenders(remaining))
+    }
+
+    private fun encodeSenders(senders: List<SyncPairedSender>): String {
         val array = JSONArray()
-        for ((id, pub) in senders) {
-            array.put(JSONObject().put("sender_id", SyncBytes.hex(id)).put("pubkey_b64", SyncBytes.b64(pub)))
+        for (sender in senders) {
+            val o = JSONObject().put("sender_id", SyncBytes.hex(sender.senderId)).put("pubkey_b64", SyncBytes.b64(sender.edPub))
+            // The X25519 pub field is omitted while unknown, so a sender paired before D1 keeps its
+            // exact C2 shape until a pairing teaches this device its X25519 pub.
+            sender.xPub?.let { o.put("xpubkey_b64", SyncBytes.b64(it)) }
+            array.put(o)
         }
         return array.toString()
     }
