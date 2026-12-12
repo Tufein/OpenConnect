@@ -24,7 +24,7 @@ releases), heel groot
 De plek om af te vinken blijft **[PUBLIC_RELEASE.md](PUBLIC_RELEASE.md)**: de proefstappen T1 tot en met T17 en het
 register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat bestand is de bewijslijst.
 
-## 1. Waar we staan (v2.7.0, 2026-12-12)
+## 1. Waar we staan (v2.9.0, 2026-12-12)
 
 - **Wat Cercis is.** Een Android-app die je Garmin-horloge, je Garmin-account, een Oura Ring, Health Connect en je
   eigen bestanden (FIT, GPX, TCX, hele archieven van Garmin en Strava) op je eigen telefoon samenbrengt, zonder server
@@ -62,15 +62,19 @@ register van wat op echte apparaten is gedaan. Dit bestand is het plan; dat best
   drempel van 88% (nu 91%); de app en de core bouwen met `allWarningsAsErrors`; de APK blijft binnen 8 MiB; de build
   is reproduceerbaar op de handtekening na (H8). De pre-push-controle (`tools/prepush.sh`) vangt opmaak, een
   verouderde CHANGELOG en een versienummer dat niet overal gelijk is.
-- **Wat nog rommelig is.** De contracten leggen nu vast wat de bestaande coach- en analysecijfers wel en niet
-  beloven (F7, #207; N1, #208): de bron per coachnoot is type-afgedwongen en de vensters staan upstream gepind,
-  en alle 44 analyseberekeningen hebben een contractrij. De bevindingen daarbij zijn open punten, geen fixes in
-  v2.7.0: de bronregels van Goals, Advice en Status zeggen minder dan hun contractrij, vrije AI-antwoorden vallen
-  buiten het coachcontract (F8/F9), en Android- en Python-analyses kunnen bewust uiteenlopen. Elk scherm heeft
-  sinds v2.6.0 een eigen ViewModel (A5, #200-#205) en `AppViewModel` blijft bewust de coördinator. Het
-  fundamentwerk uit de ladder — A14, H6-rest, A13, A12-rest, A10 en de parallelle Android-CI-split — is in v2.5.0
-  gebouwd. De B3-nachtproef is niet gerapporteerd en blijft open, dus B3 blijft *Experimenteel*; de koude
-  CI-tijdmeting loopt nog: de ≤12-minuten-mediaan over tien geslaagde koude runs is niet gemeten.
+- **Wat nog rommelig is.** Het 3.0-fundament ligt nu vast (v2.9.0): het toekomstige eigen-apparaten-syncprotocol
+  staat als PROPOSED-spec met dreigingsmodel in [SYNC-PROTOCOL.md](SYNC-PROTOCOL.md) (M1, #211) — nog geen sync in
+  de app, de bestaande telefoon-push blijft ongewijzigd en is géén E2E —; de coach heeft een bevroren proefcorpus
+  van negen scenario's (F8, #213, AI buiten het corpus); en 17 kernanalyses hebben gouden getallen (N2, #212),
+  terwijl 27 analyses bewust zijn uitgesteld met reden-categorie. Daarop voortbouwen de contracten uit v2.7.0
+  (F7, #207; N1, #208): de bron per coachnoot is type-afgedwongen, de vensters staan upstream gepind en alle 44
+  analyseberekeningen hebben een contractrij. De bevindingen daarbij zijn open punten, geen fixes in v2.9.0: de
+  bronregels van Goals, Advice en Status zeggen minder dan hun contractrij, vrije AI-antwoorden vallen buiten het
+  coachcontract (F9), en Android- en Python-analyses kunnen bewust uiteenlopen. Elk scherm heeft sinds v2.6.0 een
+  eigen ViewModel (A5, #200-#205) en `AppViewModel` blijft bewust de coördinator. Het fundamentwerk uit de ladder —
+  A14, H6-rest, A13, A12-rest, A10 en de parallelle Android-CI-split — is in v2.5.0 gebouwd. De B3-nachtproef is
+  niet gerapporteerd en blijft open, dus B3 blijft *Experimenteel*; de koude CI-tijdmeting loopt nog: de
+  ≤12-minuten-mediaan over tien geslaagde koude runs is niet gemeten en de baselinemeting was alleen een dry-run.
 
 **Vier correcties op het oude plan.** De nieuwe roadmap neemt geen verouderde claim over:
 
@@ -223,15 +227,17 @@ bewerken), E6 (dubbelen-rapport) en E7 (Op deze dag).
 ### F. Coach en AI
 
 **Klaar:** F1 (coach zonder AI), F2 (zien wat er weggaat), F3 (uitleg op elke meettegel), F4 (modellenlijst), F5
-(kosten per vraag) en F7 (coachcontract, [COACH-CONTRACT.md](COACH-CONTRACT.md), #207; bron per noot
+(kosten per vraag), F7 (coachcontract, [COACH-CONTRACT.md](COACH-CONTRACT.md), #207; bron per noot
 type-afgedwongen, vensters upstream gepind, AI alleen als invoercontract; de beperkingen van de Goals-, Advice-
-en Status-bronregels en de vrije AI-antwoorden zijn daar als open punten benoemd voor F8/F9). De bronregels op
-kaarten zonder grafiek uit v2.3.0 horen bij F3/P4, niet bij F4.
+en Status-bronregels en de vrije AI-antwoorden zijn daar als open punten benoemd voor F8/F9) en F8 (proefcorpus
+voor de coach, #213: `OfflineCoachCorpusTest` met negen bevroren weekscenario's, elk met verwachte notenlijst en
+reden in [COACH-CONTRACT.md](COACH-CONTRACT.md), sectie Proefcorpus (F8); de dekkingsregels dwingen bronnen- en
+careful-dekking af, en AI blijft buiten het corpus — dat is F9). De bronregels op kaarten zonder grafiek uit
+v2.3.0 horen bij F3/P4, niet bij F4.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
 | F6 | **AI met echte sleutels proberen** | Gedateerde rij in het register | S | ❓ Stefan |
-| F8 | **Proefcorpus voor de coach:** vaste weekscenario's (ziek, gemiste week, race, rust) met verwacht advies, zodat een regelwijziging zichtbaar wordt | Corpus in de tests ([OfflineCoachCorpusTest.kt](../android/core/src/test/kotlin/nl/tufein/openconnect/core/OfflineCoachCorpusTest.kt), negen bevroren scenario's met id-tabel in [COACH-CONTRACT.md](COACH-CONTRACT.md), sectie Proefcorpus (F8); elk scenario heeft een expected uitkomst en een reden | M | F7 |
 | F9 | **AI-schil met dezelfde regels:** de exacte payload blijft zichtbaar, alleen gedocumenteerde feiten gaan mee, en zonder sleutel verandert er niets | Test dat het voorbeeld en het verzoek gelijk zijn; test op een payload met een Canary die er niet in mag | M | F6, F7 |
 
 ### G. Uiterlijk en gevoel, met een retro-hart
@@ -290,9 +296,14 @@ Deze sporen beginnen pas na de 2.x-ladder, maar de keuzes en testregels staan hi
 ciphertext bewaren en doorgeven; hij mag geen gezondheidsgegevens kunnen lezen. Het open formaat (K1) blijft het
 contract, met een versie erbij.
 
+**Klaar:** M1 (protocol en dreigingsmodel, [SYNC-PROTOCOL.md](SYNC-PROTOCOL.md), #211): PROPOSED-spec vóór er code
+is — envelop v1 met offsets en 198 bytes overhead, eisen R1–R9, dreigingsmodel, eenpersoons-QR-pairing als
+trustmodel-default en intrekking die alleen vooruit werkt (forward-only epoch-rotatie). Expliciet nog géén sync in
+de app: de bestaande `/phone/push` blijft ongewijzigd en is géén E2E. Een Python-doc-pariteitstest bewaakt dat de
+spec niet stilletjes van de bevroren velden afdrijft.
+
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| M1 | **Protocol en dreigingsmodel:** apparaatkoppeling, sleuteluitwisseling, versleutelde envelop, versie en terugdraaien; opgeschreven voordat er code is; spec gebouwd in [SYNC-PROTOCOL.md](SYNC-PROTOCOL.md) (PROPOSED, nog niet geïmplementeerd) | Een document met de aanvaller, wat die ziet en wat niet; een test op de envelopversie | L | — |
 | M2 | **Syncmotor:** wijzigingen bijhouden, idempotent toepassen, tombstones voor verwijderen en een vaste conflictregel per record | Property-test: elke volgorde van dezelfde wijzigingen geeft dezelfde uitkomst; een half afgebroken sync laat niets half achter | L | M1 |
 | M3 | **Eigen server als versleuteld doorgeefluik:** uploaden, ophalen en bewaren zonder de sleutel; de bestaande serverfuncties blijven gescheiden | Integratietest met een nepserver die alleen ciphertext ziet; een test dat de sleutel nooit in een verzoek zit | L | M1, M2 |
 | M4 | **Sleutelverlies en apparaat intrekken:** een herstelroute die geen operator nodig heeft, en een ingetrokken apparaat dat niets meer kan lezen | Test met een verloren en een ingetrokken apparaat; de herstelroute staat in de gebruikersdocumentatie | M | M1 |
@@ -303,11 +314,14 @@ contract, met een versie erbij.
 **Klaar:** N1 (analysecontract, [ANALYSIS-CONTRACT.md](ANALYSIS-CONTRACT.md), #208): 44 rijen — 25 calculators,
 15 extras, GAP en 4 Python-rijen — met invoer, uitvoer, eenheid, venster en bekende grenzen per berekening;
 uitsluitingen, Android↔Python-divergenties en "as reported"-eenheden zijn daar eerlijk benoemd. Geen
-gedragswijziging.
+gedragswijziging. N2 (gouden datasets, #212): `GoldenDatasetsTest` pint de kernset van 17 analyses, elk met een
+normale en een grens/null-gouden, plus [GOLDEN-DATASETS.md](GOLDEN-DATASETS.md) met de tolerantietabel (onder meer
+form 1e-6, vo2 0.01); de andere 27 zijn uitgesteld met reden-categorieën (repository 6, track/GPS 8, zone 2,
+custom-input 3, aggregaten 6, tranche-2 2) en `test_golden_datasets.py` dwingt kern ∩ uitgesteld = ∅ en
+unie = 44 af.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| N2 | **Gouden datasets:** vaste, kleine reeksen met de verwachte uitkomst per analyse, zodat een formulewijziging zichtbaar wordt; kernset van 17 analyses gepind in `GoldenDatasetsTest` + [GOLDEN-DATASETS.md](GOLDEN-DATASETS.md), 27 uitgesteld met reden-categorie | Kernset: per analyse één normale en één grens/null-gouden; uitbreidingsregel: een nieuwe analyse moet vóór merge als kern of uitgesteld zijn ingedeeld (`test_golden_datasets.py` dwingt kern ∩ uitgesteld = ∅ en unie = 44 af) | M | N1 |
 | N3 | **Bijdragepad:** iemand anders kan een analyse toevoegen met dezelfde testregels en zonder de app te hoeven uitbreiden | `CONTRIBUTING.md` noemt de stappen; een voorbeeldanalyse in de tests | M | N1, N2 |
 | N4 | **De app gebruikt alleen de bouwstenen:** geen verborgen formule in een scherm; de uitleg verwijst naar het contract | Test dat elke `ChartInsight` naar een contract verwijst; geen dubbele formule in de UI | M | N1 |
 
@@ -328,7 +342,7 @@ het eerder binnen, dan schuift het naar voren en komt het binnen als gedateerde 
 | **v2.6.0** ✅ | AppViewModel per scherm | Gebouwd in deze volgorde: Instellingen (#200) → Activiteiten (#201) → Home (#202) → Gezondheid (#203) → Inzichten (#204) → Horloge (#205); elk scherm heeft nu een eigen ViewModel en alle schermtests bleven groen zonder de verwachtingen aan te passen. `AppViewModel` (1.290 regels) blijft bewust de coördinator voor plan/routes, import/backup/export, init en de gedeelde orkestratie; de niet-Horloge-delen in `AppViewModelDevices.kt` zijn als latere opruiming benoemd. Geen gedrag-, schema- of netwerkwijziging | L |
 | **v2.7.0** ✅ | Coach- en analysecontracten | Gebouwd: F7 coachcontract (#207, [COACH-CONTRACT.md](COACH-CONTRACT.md)) en N1 analysecontract (#208, [ANALYSIS-CONTRACT.md](ANALYSIS-CONTRACT.md)); nul productiecode-diff in beide PR's en geen gedragswijziging. De B3-nachtproef is niet gerapporteerd en blijft open, dus het label *Experimenteel* blijft staan (switchtekst en docs ongewijzigd); binnengekomen bewijs kan nog steeds als gedateerde rij volgen | M |
 | **v2.8.0** | Poorten en bereik | P1 tot en met P7 opnieuw nalopen en alleen claimen wat echt dicht is. De metadata-voorbereiding voor I3/I5 mag de builder doen; I1/I2/I4/H1/H2 alleen als ze geleverd zijn | L |
-| **v2.9.0** | 3.0-fundament | M1 (protocol en dreigingsmodel), F8 (proefcorpus voor de coach) en N2 (gouden datasets); F7 en N1 als die niet al in v2.7.0 zijn gedaan. Documentatie en tests, nog geen sync in de app | L |
+| **v2.9.0** ✅ | 3.0-fundament | Gebouwd: M1 (protocol en dreigingsmodel, [SYNC-PROTOCOL.md](SYNC-PROTOCOL.md), #211; PROPOSED-spec, nog geen sync in de app), F8 (proefcorpus voor de coach, #213) en N2 (gouden kernset van 17 analyses, #212; 27 uitgesteld met reden-categorie). F7 en N1 zijn al in v2.7.0 gedaan. Documentatie en tests, nul productiecode-diff in #211–#213; de B3-nachtproef is niet gerapporteerd en blijft open, dus het label *Experimenteel* blijft staan | L |
 | **Daarna** | Sync-proef | M2 tot en met M5 (syncmotor, versleuteld doorgeefluik, sleutelverlies, twee apparaten), N3, N4 en F9. De sync staat optioneel en experimenteel aan tot de proef op twee echte apparaten slaagt | XL |
 | **v3.0.0** | Je eigen sportlab | De poorten Q1 tot en met Q5 hieronder zijn groen; de app, de server en de documentatie zijn samen één sportlab | XL |
 
@@ -474,6 +488,7 @@ heeft daarnaast een eigen note in `docs/releases/` en een regel in [CHANGELOG.md
 | v2.5.0 | Fundament afmaken, zonder nieuwe functies: nieuwere afhankelijkheden (o.a. Kotlin 2.5.0, androidx BOM 2026.12.00), Gradle-verificatie SHA-256 strict, StrictMode alleen in debug (loggen/luisteren), flake-register voor schermtests, configuratiecache en een parallelle Android-CI-split; koude CI-tijdmediaan nog niet gemeten |
 | v2.6.0 | AppViewModel per scherm (A5), zonder nieuwe functies: elk van de zes schermen heeft nu een eigen ViewModel (#200-#205); `AppViewModel` blijft bewust de coördinator (plan/routes, import/backup, init), de niet-Horloge-delen in `AppViewModelDevices.kt` als latere opruiming; koude CI-tijdmediaan nog niet gemeten, B3-nachtproef nog open |
 | v2.7.0 | Coach- en analysecontracten (F7+N1), zonder gedragswijziging: bron en venster per coachnoot en invoer/uitvoer/eenheid/venster per analyse mechanisch bevroren (#207/#208), nul productiecode-diff; bekende beperkingen als open bevindingen genoteerd, koude CI-tijdmediaan nog niet gemeten, B3-nachtproef nog open en B3 blijft *Experimenteel* |
+| v2.9.0 | 3.0-fundament (M1+F8+N2), zonder gedragswijziging: syncprotocol als PROPOSED-spec met dreigingsmodel vastgelegd (#211, nog geen sync in de app), coach-proefcorpus van negen scenario's bevroren (#213) en gouden kernset van 17 analyses gepind (#212, 27 uitgesteld met reden), nul productiecode-diff; koude CI-tijdmediaan nog niet gemeten (baseline alleen dry-run), B3-nachtproef nog open en B3 blijft *Experimenteel* |
 
 ## 9. Hoe releases werken
 

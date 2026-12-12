@@ -222,10 +222,14 @@ def test_key_model_pairing_recovery_and_forward_only_revocation_are_stated():
         assert phrase in text, phrase
 
 
-def test_the_roadmap_m1_row_points_at_this_spec_without_a_version_claim():
+def test_the_roadmap_m1_klaar_line_points_at_this_spec_without_a_version_claim():
+    # v2.9.0 bump: M1 moved from the track-M table row to the "**Klaar:** M1 ..."
+    # paragraph (the spec itself is still PROPOSED, not implemented), so this
+    # guard follows the row to its new home instead of pinning the old table.
     roadmap = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
-    rows = [line for line in roadmap.splitlines() if line.startswith("| M1 |")]
-    assert len(rows) == 1
-    assert "](SYNC-PROTOCOL.md)" in rows[0]
-    assert "PROPOSED" in rows[0] and "spec gebouwd" in rows[0]
-    assert "\u2705" not in rows[0]
+    assert not [line for line in roadmap.splitlines() if line.startswith("| M1 |")]
+    start = roadmap.index("**Klaar:** M1 (protocol en dreigingsmodel")
+    segment = roadmap[start : roadmap.index("\n\n| # |", start)]
+    assert "](SYNC-PROTOCOL.md)" in segment
+    assert "PROPOSED" in segment
+    assert "\u2705" not in segment
