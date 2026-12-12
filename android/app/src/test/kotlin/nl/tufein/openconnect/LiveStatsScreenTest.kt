@@ -17,6 +17,7 @@ import nl.tufein.openconnect.watch.GarminBleUi
 import nl.tufein.openconnect.watch.WatchUi
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -32,8 +33,10 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
 class LiveStatsScreenTest {
-    @get:Rule
     val rule = createComposeRule()
+
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     private fun has(text: String, substring: Boolean = false) = rule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
 

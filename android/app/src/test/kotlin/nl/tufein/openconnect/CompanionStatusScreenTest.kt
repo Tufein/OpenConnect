@@ -16,6 +16,7 @@ import nl.tufein.openconnect.watch.GarminBleWatch
 import nl.tufein.openconnect.watch.WatchUi
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -31,8 +32,10 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
 class CompanionStatusScreenTest {
-    @get:Rule
     val rule = createComposeRule()
+
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     private fun tagged(tag: String) = rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 

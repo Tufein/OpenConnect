@@ -22,6 +22,7 @@ import nl.tufein.openconnect.ui.TrashCard
 import nl.tufein.openconnect.ui.trashRestoreTag
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -33,8 +34,10 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
 class TrashScreenTest {
-    @get:Rule
     val rule = createComposeRule()
+
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     private val now = Instant.parse("2026-11-28T20:00:00Z")
     private val run = Activity("garmin:1", "garmin", name = "Morning run", sport = Sport.RUNNING, startTime = Instant.parse("2026-11-20T07:00:00Z"), durationS = 1800.0, distanceM = 7200.0)

@@ -20,6 +20,7 @@ import nl.tufein.openconnect.watch.PlaceSearchUi
 import nl.tufein.openconnect.watch.WatchUi
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -34,8 +35,10 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
 class WeatherPlaceScreenTest {
-    @get:Rule
     val rule = createComposeRule()
+
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     private val utrecht = WeatherPlace("Utrecht", "Utrecht, Nederland", 52.09, 5.12)
     private val utah = WeatherPlace("Utrecht", "Utah, Verenigde Staten", 40.76, -111.89)

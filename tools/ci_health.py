@@ -15,6 +15,9 @@ Usage::
     python3 tools/ci_health.py --repo Tufein/OpenConnect   # asks GitHub (GITHUB_TOKEN if set)
     python3 tools/ci_health.py --file runs.json            # a saved answer, for tests and offline
     python3 tools/ci_health.py --file runs.json --strict   # exit 1 unless all three times green
+    python3 tools/ci_health.py --file runs.json --flake-register android/app/build/flake-register.txt
+        # also lists the screen tests that needed a second attempt in that run (v2.4.1, A12-rest;
+        # FlakeRegisterRule in the Android tests writes one line per retry there)
 
 The report is Markdown, so CI can put it in the job summary as it is. Nothing is written
 anywhere else.
@@ -33,6 +36,44 @@ GREEN = "success"
 NEEDED = 3
 # conclusions that say nothing about the code: a run someone stopped, or one GitHub skipped
 IGNORED = {"cancelled", "skipped", "neutral", None}
+
+
+@dataclass
+class FlakeEntry:
+    """One line of ``build/flake-register.txt``: a screen test whose first attempt failed and was run again."""
+
+    timestamp: str  # UTC ISO-8601, as Instant.now() writes it
+    test: str  # fully qualified name; the method can be a whole sentence, spaces included
+    error: str  # first line of the first failure, capped (see FlakeRegisterRule.coreOf)
+
+
+def parse_flake_register(text: str) -> list[FlakeEntry]:
+    """Reads the register the Android screen tests write (``<time> | <test> | <error>`` per retry).
+
+    Lines that are not shaped like that -- an old file, a half-written last line -- are skipped, not fatal:
+    the register is a diagnostic next to a test run, never a reason for the health report itself to fail.
+    """
+    entries = []
+    for line in text.splitlines():
+        parts = [part.strip() for part in line.strip().split(" | ", 2)]
+        if len(parts) != 3 or not all(parts):
+            continue
+        entries.append(FlakeEntry(timestamp=parts[0], test=parts[1], error=parts[2]))
+    return entries
+
+
+def flake_report(entries: list[FlakeEntry]) -> str:
+    """The register as a report section: how many screen tests needed a second attempt, and which."""
+    lines = [
+        "## Flake register (`build/flake-register.txt`)",
+        "",
+        f"{len(entries)} screen test(s) needed a second attempt "
+        "(goal: 0 open rows, see docs/FLAKES.md).",
+        "",
+    ]
+    lines += [f"- {e.timestamp} | {e.test} | {e.error}" for e in entries]
+    lines.append("")
+    return "\n".join(lines)
 
 
 @dataclass
@@ -71,9 +112,10 @@ def assess(answer: dict, branch: str = "main") -> list[Health]:
     return sorted(by_name.values(), key=lambda h: h.name.lower())
 
 
-def report(healths: list[Health], branch: str = "main") -> str:
+def report(healths: list[Health], branch: str = "main", flakes: list[FlakeEntry] | None = None) -> str:
     if not healths:
-        return f"## CI on `{branch}`\n\nNo finished runs found.\n"
+        text = f"## CI on `{branch}`\n\nNo finished runs found.\n"
+        return text + ("\n" + flake_report(flakes) if flakes is not None else "")
     lines = [
         f"## CI on `{branch}`",
         "",
@@ -92,7 +134,8 @@ def report(healths: list[Health], branch: str = "main") -> str:
         f"{wobbles} run(s) went green only after a re-run (goal: 0, see docs/FLAKES.md).",
         "",
     ]
-    return "\n".join(lines)
+    text = "\n".join(lines)
+    return text + (flake_report(flakes) if flakes is not None else "")
 
 
 def fetch(repo: str, branch: str) -> dict:
@@ -114,14 +157,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict", action="store_true", help="exit 1 unless all are three times green"
     )
+    parser.add_argument(
+        "--flake-register",
+        metavar="PATH",
+        help="also list the screen tests that needed a second attempt (build/flake-register.txt)",
+    )
     args = parser.parse_args(argv)
     if args.file:
         with open(args.file, encoding="utf-8") as f:
             answer = json.load(f)
     else:
         answer = fetch(args.repo, args.branch)
+    flakes = None
+    if args.flake_register:
+        try:
+            with open(args.flake_register, encoding="utf-8") as f:
+                flakes = parse_flake_register(f.read())
+        except FileNotFoundError:
+            print(f"flake register not found: {args.flake_register}", file=sys.stderr)
+            return 2
     healths = assess(answer, args.branch)
-    sys.stdout.write(report(healths, args.branch))
+    sys.stdout.write(report(healths, args.branch, flakes))
     if args.strict and not (healths and all(h.three_green for h in healths)):
         return 1
     return 0
