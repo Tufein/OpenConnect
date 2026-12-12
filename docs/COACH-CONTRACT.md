@@ -70,6 +70,34 @@ about them.
   calculator's window changes, the matching test fails until this page and the pinned values change with it.
   That failure is the point.
 
+## Proefcorpus (F8)
+
+The offline coach is pinned by a frozen scenario corpus in
+[OfflineCoachCorpusTest.kt](../android/core/src/test/kotlin/nl/tufein/openconnect/core/OfflineCoachCorpusTest.kt):
+nine fixed week scenarios, each fed to `OfflineCoach.review` with the full expected note lists (order, fields
+and `careful`) asserted. The corpus is a Kotlin test table, not JSON fixtures: the scenarios build their inputs
+with the same builders as `OfflineCoachTest` and `CoachContractTest`, so a rule change fails against the exact
+numbers it produced. Two rules are enforced in the corpus itself: the expected notes must cover every
+`NoteSource`, and every source whose subtype allows both must appear careful and not careful (GOALS is always
+false, WARNING always true); the scenario ids must be unique, and are frozen by `test_coach_contract.py`
+(doc ids, code ids and the frozen set there must agree).
+
+| Id | Story | Pinned notes |
+|----|-------|--------------|
+| `steady-base-week` | A moderate base week: on plan, all goals reached, heavy load, steady ramp, normal advice, productive status, mild warning | PLAN ON_PLAN, GOALS 3/3, LOAD HEAVY, RAMP STEADY; WARNING MILD/2, ADVICE NORMAL, STATUS PRODUCTIVE |
+| `ill-week-excused` | The last finished week is behind but excused (illness): no PLAN note, and no fallback to the week before it; the rest of the base week stands | GOALS 3/3, LOAD HEAVY, RAMP STEADY; WARNING MILD/2, ADVICE NORMAL, STATUS PRODUCTIVE |
+| `missed-week-far-behind` | Nothing of the plan run (share 0.0): the careful PLAN verdict | PLAN FAR_BEHIND (careful), rest as the base week |
+| `slightly-behind-not-careful` | 60 percent of the plan: slightly behind, explicitly not careful | PLAN SLIGHTLY_BEHIND, rest as the base week |
+| `ahead-and-push` | 125 percent of the plan with a push day | PLAN AHEAD, ADVICE PUSH, rest as the base week |
+| `ill-today-rest` | Marked ill today | ADVICE REST limited by ILLNESS (careful), rest as the base week |
+| `race-week-taper` | Race-week taper: light load and a steady, slightly lower ramp. There is no race note to pin, because `review` takes no race input: a taper week shows only as these ordinary numbers | LOAD LIGHT, RAMP STEADY, STATUS RECOVERY, no WARNING |
+| `body-warning-first` | A body warning that comes first today, on top of the load spike behind it | WARNING STRONG/3 first, ADVICE EASY, STATUS UNPRODUCTIVE; LOAD OVERREACHING and RAMP SPIKE careful |
+| `empty-input` | The baseline: no numbers at all | Both lists empty |
+
+AI answers are outside this corpus: `CoachService.ask` and `coachFacts` stay an input contract only (see
+[The AI side](#the-ai-side-an-input-contract-not-an-output-contract) above), with no live keys in the corpus.
+Giving the AI shell the same rules is later work (F9), not part of this corpus.
+
 ## How it is guarded
 
 - `CoachContractTest` ([CoachContractTest.kt](../android/core/src/test/kotlin/nl/tufein/openconnect/core/CoachContractTest.kt)):
@@ -87,6 +115,10 @@ about them.
 - `test_coach_contract.py` ([test_coach_contract.py](../tests/unit/test_coach_contract.py)): this page and the
   code stay aligned — the seven `NoteSource` values are exactly the contract rows, every code path named here
   exists, and the prompt and facts bounds above are still in the code.
+- `OfflineCoachCorpusTest` ([OfflineCoachCorpusTest.kt](../android/core/src/test/kotlin/nl/tufein/openconnect/core/OfflineCoachCorpusTest.kt)):
+  the nine frozen F8 scenarios of [Proefcorpus (F8)](#proefcorpus-f8) produce exactly their pinned notes through
+  `OfflineCoach.review`, cover every source and every careful combination the subtypes allow, with unique ids;
+  `test_coach_contract.py` freezes those ids against this page, so a scenario added in code only fails there.
 
 See also [AI.md](AI.md) for how keys, providers and reports work, and [INSIGHTS.md](INSIGHTS.md) for the
 readiness and form numbers behind the advice row.

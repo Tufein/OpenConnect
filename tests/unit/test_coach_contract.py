@@ -1,4 +1,4 @@
-"""F7: docs/COACH-CONTRACT.md and the coach code cannot drift apart unnoticed.
+"""F7/F8: docs/COACH-CONTRACT.md and the coach code cannot drift apart unnoticed.
 
 The contract page pins, per NoteSource, the source and upstream window of every
 offline coach note. This test reads the enum straight out of OfflineCoach.kt and
@@ -6,6 +6,11 @@ checks it against the page: the values found must be exactly the seven expected
 ones, each must be a row of the contract table, every code path the page names
 must exist, and the AI-side bounds the page claims (the prompt's "Never invent"
 rule and diagnose ban, the 12-week facts cap) must still be in the code.
+
+For F8 it also pins the frozen coach corpus: the scenario ids in the Proefcorpus
+(F8) table of the page and the ids in OfflineCoachCorpusTest.kt must both be
+exactly the frozen set below, so adding a scenario in code only (without the
+doc and this pin) fails here.
 """
 
 import re
@@ -18,6 +23,34 @@ CORE = (
 )
 
 EXPECTED_SOURCES = ["PLAN", "GOALS", "LOAD", "RAMP", "ADVICE", "STATUS", "WARNING"]
+
+CORPUS_TEST = (
+    ROOT
+    / "android"
+    / "core"
+    / "src"
+    / "test"
+    / "kotlin"
+    / "nl"
+    / "tufein"
+    / "openconnect"
+    / "core"
+    / "OfflineCoachCorpusTest.kt"
+)
+
+# The one frozen pin of the F8 corpus ids: the doc table and the Kotlin corpus
+# must both contain exactly these ids, no more and no fewer.
+EXPECTED_CORPUS_IDS = {
+    "steady-base-week",
+    "ill-week-excused",
+    "missed-week-far-behind",
+    "slightly-behind-not-careful",
+    "ahead-and-push",
+    "ill-today-rest",
+    "race-week-taper",
+    "body-warning-first",
+    "empty-input",
+}
 
 
 def _enum_values() -> list[str]:
@@ -73,3 +106,30 @@ def test_the_prompt_still_forbids_inventing_figures_and_diagnoses():
 def test_the_coach_facts_still_cap_the_plan_weeks_at_twelve():
     facts = (CORE / "reports" / "Facts.kt").read_text(encoding="utf-8")
     assert "COACH_PLAN_WEEKS = 12" in facts
+
+
+def _corpus_doc_ids(text: str) -> list[str]:
+    """The scenario ids of the Proefcorpus (F8) table: backticked ids in the first column."""
+    section = re.search(r"^## Proefcorpus \(F8\)\s*$(.*?)(?=^## )", text, re.M | re.S)
+    assert section, "no '## Proefcorpus (F8)' section in COACH-CONTRACT.md"
+    return re.findall(r"^\|\s*`([a-z0-9][a-z0-9-]*)`\s*\|", section.group(1), re.M)
+
+
+def _corpus_code_ids() -> list[str]:
+    """The scenario ids in the Kotlin corpus: every `id = "..."` of a Scenario(...) construction."""
+    text = CORPUS_TEST.read_text(encoding="utf-8")
+    return re.findall(r'\bid\s*=\s*"([^"]+)"', text)
+
+
+def test_the_corpus_ids_are_exactly_the_frozen_scenarios():
+    doc_ids = _corpus_doc_ids(CONTRACT.read_text(encoding="utf-8"))
+    code_ids = _corpus_code_ids()
+    assert len(doc_ids) == len(set(doc_ids)), f"duplicate corpus ids in COACH-CONTRACT.md: {doc_ids}"
+    assert set(doc_ids) == EXPECTED_CORPUS_IDS, (
+        f"corpus ids in COACH-CONTRACT.md must be exactly the frozen scenarios; "
+        f"missing={sorted(EXPECTED_CORPUS_IDS - set(doc_ids))} extra={sorted(set(doc_ids) - EXPECTED_CORPUS_IDS)}"
+    )
+    assert set(code_ids) == EXPECTED_CORPUS_IDS, (
+        f"corpus ids in OfflineCoachCorpusTest.kt must be exactly the frozen scenarios; "
+        f"missing={sorted(EXPECTED_CORPUS_IDS - set(code_ids))} extra={sorted(set(code_ids) - EXPECTED_CORPUS_IDS)}"
+    )
