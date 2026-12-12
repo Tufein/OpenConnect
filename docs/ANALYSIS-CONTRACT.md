@@ -156,6 +156,8 @@ The known divergences, recorded rather than unified:
   `android/core/src/test/kotlin/nl/tufein/openconnect/core/`, plus `test_services.py` on the Python side.
 - `test_docs_links.py` ([test_docs_links.py](../tests/unit/test_docs_links.py)) checks that every relative link
   from this page points at a file that exists.
+- Golden outputs for the core subset of analyses are pinned separately in [GOLDEN-DATASETS.md](GOLDEN-DATASETS.md)
+  (N2), outside this contract's one-row-per-analysis rule.
 
 See also [INSIGHTS.md](INSIGHTS.md) for the user-facing explanations of the readiness, form and zone numbers,
 and [COACH-CONTRACT.md](COACH-CONTRACT.md) for the source and window of every offline coach note.

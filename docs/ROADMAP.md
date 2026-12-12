@@ -307,7 +307,7 @@ gedragswijziging.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| N2 | **Gouden datasets:** vaste, kleine reeksen met de verwachte uitkomst per analyse, zodat een formulewijziging zichtbaar wordt | Elke analyse heeft minstens één gouden set en een grensgeval | M | N1 |
+| N2 | **Gouden datasets:** vaste, kleine reeksen met de verwachte uitkomst per analyse, zodat een formulewijziging zichtbaar wordt; kernset van 17 analyses gepind in `GoldenDatasetsTest` + [GOLDEN-DATASETS.md](GOLDEN-DATASETS.md), 27 uitgesteld met reden-categorie | Kernset: per analyse één normale en één grens/null-gouden; uitbreidingsregel: een nieuwe analyse moet vóór merge als kern of uitgesteld zijn ingedeeld (`test_golden_datasets.py` dwingt kern ∩ uitgesteld = ∅ en unie = 44 af) | M | N1 |
 | N3 | **Bijdragepad:** iemand anders kan een analyse toevoegen met dezelfde testregels en zonder de app te hoeven uitbreiden | `CONTRIBUTING.md` noemt de stappen; een voorbeeldanalyse in de tests | M | N1, N2 |
 | N4 | **De app gebruikt alleen de bouwstenen:** geen verborgen formule in een scherm; de uitleg verwijst naar het contract | Test dat elke `ChartInsight` naar een contract verwijst; geen dubbele formule in de UI | M | N1 |
 
