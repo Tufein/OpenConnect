@@ -296,6 +296,49 @@ class NotificationForwarderTest {
     }
 
     @Test
+    fun `our own notifications flooding in are said once, and counted nowhere as held back`() {
+        // the live heart-rate notification of this app itself is refreshed about once a second
+        val f = forwarder()
+        f.refresh()
+        val own = message(pkg = "nl.tufein.openconnect", key = "0|nl.tufein.openconnect|1|null|1")
+        repeat(100) { f.onPosted(own) }
+        assertTrue(connections.single().posted.isEmpty())
+        assertEquals(100, f.state.value.seen, "Android handed them over, and that still counts")
+        assertFalse(f.state.value.skippedBy.containsKey(SkipReason.OWN_APP))
+        assertNull(f.state.value.lastSkipped)
+        val said = trail.flow.value.filter { "own notifications stay on the phone" in it.text }
+        assertEquals(listOf("nl.tufein.openconnect: own notifications stay on the phone"), said.map { it.text }, trail.flow.value.toString())
+        assertFalse(trail.flow.value.any { "held back, OWN_APP" in it.text })
+    }
+
+    @Test
+    fun `our own notifications do not push away the last reason that matters`() {
+        val f = forwarder()
+        f.refresh()
+        f.onPosted(message(pkg = "com.example.game", key = "0|com.example.game|1|null|1"))
+        assertEquals(SkipReason.APP_NOT_CHOSEN, f.state.value.lastSkipped)
+        f.onPosted(message(pkg = "nl.tufein.openconnect", key = "0|nl.tufein.openconnect|1|null|1"))
+        assertEquals(SkipReason.APP_NOT_CHOSEN, f.state.value.lastSkipped, "our own notification is housekeeping, not the answer to why one did not arrive")
+        assertEquals(mapOf(SkipReason.APP_NOT_CHOSEN to 1), f.state.value.skippedBy)
+        assertEquals(2, f.state.value.seen)
+        assertTrue(inTrail("com.example.game: held back, APP_NOT_CHOSEN"), trail.flow.value.toString())
+        assertFalse(trail.flow.value.any { "held back, OWN_APP" in it.text })
+        assertEquals(1, trail.flow.value.count { it.text == "nl.tufein.openconnect: own notifications stay on the phone" })
+    }
+
+    @Test
+    fun `even when our own app is chosen, its notification does not reach the watch`() {
+        store.apps = setOf("com.whatsapp", "nl.tufein.openconnect")
+        val f = forwarder()
+        f.refresh()
+        f.onPosted(message(pkg = "nl.tufein.openconnect", key = "0|nl.tufein.openconnect|1|null|1"))
+        assertTrue(connections.single().posted.isEmpty())
+        assertNull(f.state.value.lastSkipped)
+        assertFalse(f.state.value.skippedBy.containsKey(SkipReason.OWN_APP))
+        assertEquals(1, f.state.value.seen)
+    }
+
+    @Test
     fun `the same words again are not sent twice, new words are`() {
         val f = forwarder()
         f.refresh()

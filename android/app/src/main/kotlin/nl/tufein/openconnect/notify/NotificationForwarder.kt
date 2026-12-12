@@ -136,6 +136,10 @@ class NotificationForwarder(
 
     private val repeats = RepeatFilter()
 
+    /** Whether the one line about our own notifications has been written yet; see [skipped]. */
+    private var ownSummaryShown = false
+    private val ownSummaryLock = Any()
+
     /** True while the persistent notification is shown. */
     private var keeping = false
     private val keeperLock = Any()
@@ -535,6 +539,20 @@ class NotificationForwarder(
     }
 
     private fun skipped(reason: SkipReason, packageName: String? = null) {
+        if (reason == SkipReason.OWN_APP) {
+            // Our own notifications are housekeeping, not a forwarding problem: the live heart-rate notification is
+            // refreshed about once a second, so a line and a count per update flooded the log and drowned the reasons
+            // a person is actually waiting on. Say it once per time forwarding runs, and keep lastSkipped/skippedBy
+            // for the notifications that matter; `seen` in onPosted already counted this one.
+            val first = synchronized(ownSummaryLock) {
+                if (ownSummaryShown) false else {
+                    ownSummaryShown = true
+                    true
+                }
+            }
+            if (first) trail.add("${packageName ?: ownPackage}: own notifications stay on the phone")
+            return
+        }
         if (packageName != null) trail.add("$packageName: held back, $reason")
         _state.update { it.copy(lastSkipped = reason, skippedBy = it.skippedBy + (reason to ((it.skippedBy[reason] ?: 0) + 1))) }
     }
