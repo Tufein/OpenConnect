@@ -20,6 +20,8 @@ kotlin {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    // M2 PR-A: BouncyCastle lightweight (org.bouncycastle.crypto.*) behind the SyncCurveOps seam; exact pin, no JCE registration.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
 
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
