@@ -1,5 +1,7 @@
 # Readiness, trophies, search and export (v0.5.0)
 
+For the input, output, unit, window and known limits of every calculation behind these insights, see [ANALYSIS-CONTRACT.md](ANALYSIS-CONTRACT.md) (N1).
+
 ## Readiness (Home)
 
 A number from 0 to 100 for how ready the body looks today, with a ring and one of four labels (below 40 *Take it
