@@ -58,7 +58,7 @@ class MainActivity : AppCompatActivity() {
         // The retro pack's tunes play only while the app is on screen; a tune for a sync in the background is dropped.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.jingles.collect { (application as OpenConnectApp).container.chiptune.play(it) }
+                viewModel.homeViewModel.jingles.collect { (application as OpenConnectApp).container.chiptune.play(it) }
             }
         }
         setContent {

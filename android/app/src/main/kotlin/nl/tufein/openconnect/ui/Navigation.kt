@@ -291,6 +291,7 @@ fun OpenConnectRoot(
 ) {
     val settingsVm = vm.settingsViewModel
     val activitiesVm = vm.activitiesViewModel
+    val homeVm = vm.homeViewModel
     val sources by settingsVm.sources.collectAsState()
     val look by settingsVm.look.collectAsState()
     val homePrefs by settingsVm.homePrefs.collectAsState()
@@ -313,13 +314,13 @@ fun OpenConnectRoot(
     val tabs = Tab.entries.filter { it != Tab.Oura || sources.oura }
     val showBar = tabs.any { it.route == route }
 
-    val home by vm.home.collectAsState()
+    val home by homeVm.home.collectAsState()
     val activities by activitiesVm.activities.collectAsState()
     val historyUndo by activitiesVm.historyUndo.collectAsState()
     val detail by activitiesVm.detail.collectAsState()
     val health by vm.health.collectAsState()
     val reports by vm.reports.collectAsState()
-    val overview by vm.overview.collectAsState()
+    val overview by homeVm.overview.collectAsState()
     val nudges by settingsVm.nudges.collectAsState()
     val automationOn by settingsVm.automation.collectAsState()
     val homeServer by vm.homeServer.collectAsState()
@@ -336,7 +337,7 @@ fun OpenConnectRoot(
     val healthConnect by vm.healthConnect.collectAsState()
     val importState by vm.importState.collectAsState()
     val syncLog by vm.syncLog.collectAsState()
-    val trophies by vm.trophies.collectAsState()
+    val trophies by homeVm.trophies.collectAsState()
     val coach by vm.coach.collectAsState()
     val ai by vm.ai.collectAsState()
     val garmin by vm.garmin.collectAsState()
@@ -346,13 +347,13 @@ fun OpenConnectRoot(
     val appLanguage by settingsVm.appLanguage.collectAsState()
     val appIcon by settingsVm.appIcon.collectAsState()
     val goals by settingsVm.goals.collectAsState()
-    val now by vm.now.collectAsState()
-    val busy by vm.busy.collectAsState()
+    val now by homeVm.now.collectAsState()
+    val busy by homeVm.busy.collectAsState()
     val watch by vm.watch.collectAsState()
     val withBluetooth = rememberBluetoothGate()
-    val battery by vm.battery.collectAsState()
+    val battery by homeVm.battery.collectAsState()
     // The front page and the Watch screen both show the stored charge; re-read it when a watch or Oura sync finishes.
-    LaunchedEffect(watch, oura.lastSync) { vm.refreshBattery() }
+    LaunchedEffect(watch, oura.lastSync) { homeVm.refreshBattery() }
     val forward by vm.forward.collectAsState()
     val forwardLog by vm.forwardLog.collectAsState()
     val watchCheck by vm.watchCheck.collectAsState()
@@ -429,7 +430,7 @@ fun OpenConnectRoot(
                     onOpenActivities = { openTab(Tab.Activities) },
                     onOpenInsights = { openInsights(InsightsTab.Week) },
                     onOpenForm = { openInsights(InsightsTab.Form) },
-                    onToggleJournal = vm::toggleJournal,
+                    onToggleJournal = homeVm::toggleJournal,
                     useGarmin = sources.garmin,
                     onOura = if (sources.oura) ::openOura else null,
                     homePrefs = homePrefs,
@@ -622,7 +623,7 @@ fun OpenConnectRoot(
                 // Re-read the stored charge when the screen opens and whenever a watch or Oura sync finishes; the
                 // navigation root also refreshes it, but opening this screen after a test or a setting changed must
                 // show the values already stored.
-                LaunchedEffect(watch, oura.lastSync) { vm.refreshBattery() }
+                LaunchedEffect(watch, oura.lastSync) { homeVm.refreshBattery() }
                 WatchScreen(
                     ui = watch,
                     battery = battery,
