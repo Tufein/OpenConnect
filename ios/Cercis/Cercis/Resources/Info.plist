@@ -12,9 +12,9 @@
 		<string>fr</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Cercis connects to your Garmin watch over Bluetooth to read your activities and health data. In this concept build the connection is not used yet.</string>
+	<string>Cercis uses Bluetooth to find and connect to your Garmin watch for diagnostics. Syncing watch data is not available yet.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Cercis can let your watch connect over Bluetooth while the app is open. In this concept build the connection is not used yet.</string>
+	<string>Cercis can let your watch connect over Bluetooth while the app is open for diagnostics. Syncing watch data is not available yet.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
