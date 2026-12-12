@@ -292,6 +292,7 @@ fun OpenConnectRoot(
     val settingsVm = vm.settingsViewModel
     val activitiesVm = vm.activitiesViewModel
     val homeVm = vm.homeViewModel
+    val healthVm = vm.healthViewModel
     val sources by settingsVm.sources.collectAsState()
     val look by settingsVm.look.collectAsState()
     val homePrefs by settingsVm.homePrefs.collectAsState()
@@ -318,8 +319,8 @@ fun OpenConnectRoot(
     val activities by activitiesVm.activities.collectAsState()
     val historyUndo by activitiesVm.historyUndo.collectAsState()
     val detail by activitiesVm.detail.collectAsState()
-    val health by vm.health.collectAsState()
-    val reports by vm.reports.collectAsState()
+    val health by healthVm.health.collectAsState()
+    val reports by healthVm.reports.collectAsState()
     val overview by homeVm.overview.collectAsState()
     val nudges by settingsVm.nudges.collectAsState()
     val automationOn by settingsVm.automation.collectAsState()
@@ -342,7 +343,7 @@ fun OpenConnectRoot(
     val ai by vm.ai.collectAsState()
     val garmin by vm.garmin.collectAsState()
     val oura by vm.oura.collectAsState()
-    val days by vm.days.collectAsState()
+    val days by healthVm.days.collectAsState()
     val theme by settingsVm.theme.collectAsState()
     val appLanguage by settingsVm.appLanguage.collectAsState()
     val appIcon by settingsVm.appIcon.collectAsState()
@@ -453,7 +454,7 @@ fun OpenConnectRoot(
                     onEmptyTrash = activitiesVm::emptyTrash,
                 )
             }
-            composable(Tab.Health.route) { HealthScreen(health, vm::loadDemo, onImport, padding, focus = healthFocus, onFocusDone = { healthFocus = null }, onSaveBody = vm::saveBody, onAddWater = vm::addWater, onSaveBloodPressure = vm::saveBloodPressure, onDeleteBloodPressure = vm::deleteBloodPressure) }
+            composable(Tab.Health.route) { HealthScreen(health, vm::loadDemo, onImport, padding, focus = healthFocus, onFocusDone = { healthFocus = null }, onSaveBody = healthVm::saveBody, onAddWater = healthVm::addWater, onSaveBloodPressure = healthVm::saveBloodPressure, onDeleteBloodPressure = healthVm::deleteBloodPressure) }
             composable(Tab.Insights.route) {
                 InsightsScreen(
                     tab = insightsTab,
