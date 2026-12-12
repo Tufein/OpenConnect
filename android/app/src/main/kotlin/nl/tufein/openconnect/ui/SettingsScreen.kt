@@ -88,6 +88,8 @@ data class SettingsUi(
     val automation: Boolean = false,
     /** The person's own OpenConnect server (v1.31.0). */
     val homeServer: nl.tufein.openconnect.homeserver.HomeServerUi = nl.tufein.openconnect.homeserver.HomeServerUi(),
+    /** The encrypted sync between devices (M2 PR-D2): the switch, the pairing routes and the recovery. */
+    val deviceSync: DeviceSyncUi = DeviceSyncUi(),
     val sources: SourcesUi = SourcesUi(),
     val look: Look = Look(),
     /** The card under the battery and the optional cards on the front page. */
@@ -173,6 +175,22 @@ fun SettingsScreen(
     onAppLock: (Boolean) -> Unit = {},
     onAutomation: (Boolean) -> Unit = {},
     onHomeServer: (nl.tufein.openconnect.homeserver.HomeServerAction) -> Unit = {},
+    /** The device-sync switch: on plans the periodic job, off cancels it (M2 PR-D2). */
+    onDeviceSyncSwitch: (Boolean) -> Unit = {},
+    /** The card reads the stored switch and the paired devices when it opens (M2 PR-D2). */
+    onDeviceSyncRefresh: () -> Unit = {},
+    /** Makes a pairing code for a new device, from the request that device pasted in (M2 PR-D2). */
+    onDeviceSyncPair: (String) -> Unit = {},
+    /** Finishes a pairing on the new device: the pairing code and the workspace id (M2 PR-D2). */
+    onDeviceSyncAccept: (String, String) -> Unit = { _, _ -> },
+    /** Revokes a paired device by its short id (M2 PR-D2). */
+    onDeviceSyncRevoke: (String) -> Unit = {},
+    /** Makes the recovery material: a fresh recovery code and the slot bytes (M2 PR-D2). */
+    onDeviceSyncRecovery: () -> Unit = {},
+    /** The recovery dialog is closed: the copy of the code and the slot is gone for good (M2 PR-D2). */
+    onDeviceSyncRecoveryDismiss: () -> Unit = {},
+    /** Recovers on a fresh install: the recovery code, the slot bytes and the signer's public key (M2 PR-D2). */
+    onDeviceSyncRecover: (String, String, String) -> Unit = { _, _, _ -> },
     health: HealthUi = HealthUi(),
     onHealthChecked: () -> Unit = {},
     onHealthExport: () -> Unit = {},
@@ -464,6 +482,22 @@ fun SettingsScreen(
                 HomeServerBody(ui.homeServer, onHomeServer)
             }
         }
+        // M2 PR-D2: the encrypted sync between devices, right under the card it borrows the address and the
+        // token from. Off until switched on; while it is off nothing but the switch is on screen.
+        item {
+            FoldableCard("settings-device-sync", stringResource(R.string.settings_sync), initiallyOpen = false) {
+                DeviceSyncBody(
+                    ui = ui.deviceSync,
+                    onSwitch = onDeviceSyncSwitch,
+                    onRefresh = onDeviceSyncRefresh,
+                    onMakePairing = onDeviceSyncPair,
+                    onAcceptPairing = onDeviceSyncAccept,
+                    onRevoke = onDeviceSyncRevoke,
+                    onMakeRecovery = onDeviceSyncRecovery,
+                    onRecover = onDeviceSyncRecover,
+                )
+            }
+        }
         item {
             FoldableCard("settings-health", stringResource(R.string.settings_health)) { HealthConnectBody(health, onHealthChecked, onHealthExport, onHealthImport, onHealthAuto, onHealthAutoImport) }
         }
@@ -544,6 +578,10 @@ fun SettingsScreen(
         }
     }
     if (diagnostics) DiagnosticsDialog(ui, onDismiss = { diagnostics = false })
+    // The recovery material is shown once, in a dialog of its own; closing it throws the copy away.
+    ui.deviceSync.recovery?.let { recovery ->
+        DeviceSyncRecoveryDialog(recovery, onDismiss = onDeviceSyncRecoveryDismiss)
+    }
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },

@@ -136,6 +136,76 @@ data class RevokeResult(
 }
 
 /**
+ * This device's public identity (M2 PR-D2): the sender id both sides use, the Ed25519 public key the
+ * pairing slot names, and the X25519 public key the pairing code binds. Public values only: the private
+ * halves stay in the vault. A new device shows these so the existing device can make a slot for exactly
+ * this device (D1's `pairNewDevice` takes the recipient's public keys).
+ */
+data class DeviceIdentity(
+    val senderId: ByteArray,
+    val edPublicKey: ByteArray,
+    val xPublicKey: ByteArray,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is DeviceIdentity && senderId.contentEquals(other.senderId) &&
+            edPublicKey.contentEquals(other.edPublicKey) && xPublicKey.contentEquals(other.xPublicKey)
+
+    override fun hashCode(): Int {
+        var result = senderId.contentHashCode()
+        result = 31 * result + edPublicKey.contentHashCode()
+        result = 31 * result + xPublicKey.contentHashCode()
+        return result
+    }
+}
+
+/**
+ * One paired device as the list in Settings shows it (M2 PR-D2): the short sender id to recognise it
+ * by, whether its X25519 public key is known (a sender paired before its X25519 pub was learned has
+ * none, and a revocation skips it with an explicit reason), and whether it is this device itself
+ * (this device cannot revoke itself).
+ */
+data class PairedDevice(
+    val senderId: ByteArray,
+    val shortId: String,
+    val knowsX25519: Boolean,
+    val isThisDevice: Boolean,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is PairedDevice && senderId.contentEquals(other.senderId) && shortId == other.shortId &&
+            knowsX25519 == other.knowsX25519 && isThisDevice == other.isThisDevice
+
+    override fun hashCode(): Int {
+        var result = senderId.contentHashCode()
+        result = 31 * result + shortId.hashCode()
+        result = 31 * result + knowsX25519.hashCode()
+        result = 31 * result + isThisDevice.hashCode()
+        return result
+    }
+}
+
+/**
+ * The offline recovery material this device just made (M2 PR-D2): the recovery code in its 32-hex
+ * form, the recovery slot bytes and the epoch the slot wraps. Both halves are shown once and then
+ * gone: nothing here is written to the settings, the vault or the store, so the owner has to keep
+ * them offline. There is no second copy anywhere.
+ */
+data class RecoveryMaterial(
+    val codeText: String,
+    val slotBytes: ByteArray,
+    val epoch: UInt,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is RecoveryMaterial && codeText == other.codeText && slotBytes.contentEquals(other.slotBytes) && epoch == other.epoch
+
+    override fun hashCode(): Int {
+        var result = codeText.hashCode()
+        result = 31 * result + slotBytes.contentHashCode()
+        result = 31 * result + epoch.hashCode()
+        return result
+    }
+}
+
+/**
  * M2 PR-C2: the app-side device sync — keys, bootstrap, scheduling. M2 PR-D1 adds the pairing,
  * revocation and recovery seams below (`pairNewDevice`/`pairFromCode`, `revokeDevice`,
  * `recoverFromCode`) in core-backed form, still with no UI (D2 binds screens to these): this controller
@@ -438,6 +508,76 @@ class DeviceSyncController(
         return PairingResult(DeviceSyncOutcome.Ok, epoch = unwrapped.epoch)
     }
 
+    /**
+     * This device's public identity, as the pairing request it shows (M2 PR-D2): the Ed25519 public key
+     * the other device must name in its slot, the X25519 public key the pairing code binds, and the
+     * sender id both sides use. The private keys stay in the vault and never leave here: this is the
+     * public half only, and it is what a new device shows the existing device so the existing device
+     * can make a slot for exactly this device (D1's `pairNewDevice` takes the recipient's public keys).
+     *
+     * Reading this does not mint anything: the keys are the ones the vault already holds, or — when the
+     * vault holds none yet — the ones a first sync round would mint. Nothing is written by reading it.
+     */
+    fun deviceIdentity(): DeviceIdentity? {
+        val material = materialOrNull() ?: return null
+        return DeviceIdentity(
+            senderId = material.senderId.copyOf(),
+            edPublicKey = material.edPublicKey.copyOf(),
+            xPublicKey = material.xPublicKey.copyOf(),
+        )
+    }
+
+    /**
+     * The paired devices this device knows, for the list in Settings (M2 PR-D2): every paired sender
+     * with its short id, whether its X25519 public key is known (a sender paired before its X25519 pub
+     * was learned has none: a revocation skips it with a reason), and whether it is this device
+     * itself. A read-only view: nothing here writes to the store or to the vault.
+     */
+    fun pairedDevices(): List<PairedDevice> {
+        val own = deviceIdentity()?.senderId
+        return store.pairedSenders().map { sender ->
+            PairedDevice(
+                senderId = sender.senderId.copyOf(),
+                shortId = SyncBytes.hex(sender.senderId).take(SHORT_ID_CHARS),
+                knowsX25519 = sender.xPub != null,
+                isThisDevice = own != null && sender.senderId.contentEquals(own),
+            )
+        }
+    }
+
+    /**
+     * Makes a recovery slot for this device's current epoch (M2 PR-D2): a fresh 16-byte recovery code
+     * and the slot bytes that wrap the current workspace key under that code, signed by this device's
+     * own Ed25519 seed (so the recovering device needs this device's public key, which the owner keeps
+     * with the material).
+     *
+     * The code and the slot are returned in memory only: nothing is written to the settings, the vault
+     * or the store, and the code is not recoverable afterwards — the owner has to keep it offline. That
+     * is the point of a recovery code, so this method deliberately does not persist one.
+     */
+    fun createRecovery(): RecoveryMaterial? {
+        if (!settings.canStoreKeys) return null
+        val material = materialOrNull() ?: return null
+        val currentEpoch = loadWorkspaceKeys().keys.maxOrNull() ?: return null
+        val codeBytes = SyncRecoverySlot.generateRecoveryCode(random)
+        val slot = try {
+            SyncRecoverySlot.wrapRecovery(
+                loadWorkspaceKeys().getValue(currentEpoch),
+                currentEpoch,
+                codeBytes,
+                material.signerSeed,
+                random,
+            )
+        } catch (_: Exception) {
+            return null
+        }
+        return RecoveryMaterial(
+            codeText = SyncRecoverySlot.encodeRecoveryCode(codeBytes),
+            slotBytes = slot,
+            epoch = currentEpoch,
+        )
+    }
+
     /** The gate every networked device-sync step shares: switch on, usable address and token, keys storable. Null means go. */
     private fun configuredOutcome(): DeviceSyncOutcome? {
         if (!settings.enabled) return DeviceSyncOutcome.Disabled
@@ -642,5 +782,8 @@ class DeviceSyncController(
 
         /** How many later-epoch vault entries a bootstrap reads back (2..=that), bounded against a damaged highest epoch. */
         const val MAX_VAULT_EPOCH_PROBE = 100000u
+
+        /** How many hex characters of a sender id the Settings list shows, so a device is recognisable without a wall of digits. */
+        const val SHORT_ID_CHARS = 8
     }
 }

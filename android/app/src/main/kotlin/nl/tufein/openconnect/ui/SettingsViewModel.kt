@@ -285,6 +285,35 @@ class SettingsViewModel(
 
     fun clearSyncLog() = container.syncLog.clear()
 
+    // ------------------------------------------------------------------ device sync (M2 PR-D2)
+
+    /** The card *Sync between apparaten*: the switch, the status line, the pairing and recovery state. */
+    val deviceSync: StateFlow<DeviceSyncUi> = container.deviceSyncCard.state
+
+    /** Re-reads the switch and the paired devices, so the card shows what is true now. */
+    fun refreshDeviceSync() = container.deviceSyncCard.refresh()
+
+    /** The device-sync switch: on plans the periodic job, off cancels it. */
+    fun setDeviceSync(on: Boolean) = container.deviceSyncCard.switch(on)
+
+    /** Makes a pairing code for a new device, from the request that device pasted in. */
+    fun makePairing(request: String) = container.deviceSyncCard.makePairing(request)
+
+    /** Finishes a pairing on the new device: the pairing code and the workspace id. */
+    fun acceptPairing(code: String, workspaceId: String) = container.deviceSyncCard.acceptPairing(code, workspaceId)
+
+    /** Revokes a paired device by its short id: the epoch is rotated forward-only. */
+    fun revokeDevice(shortId: String) = container.deviceSyncCard.revoke(shortId)
+
+    /** Makes the recovery material: a fresh recovery code and the slot bytes, shown once. */
+    fun makeRecovery() = container.deviceSyncCard.makeRecovery()
+
+    /** Forgets the recovery material after the owner closed the dialog: there is no second copy. */
+    fun dismissRecovery() = container.deviceSyncCard.dismissRecovery()
+
+    /** Recovers on a fresh install: the recovery code, the slot bytes and the signer's public key. */
+    fun recoverWorkspace(code: String, slot: String, signer: String) = container.deviceSyncCard.recover(code, slot, signer)
+
     internal fun text(id: Int, vararg args: Any) =
         AppLocale.wrap(getApplication(), container.settings.appLanguage).getString(id, *args)
 
