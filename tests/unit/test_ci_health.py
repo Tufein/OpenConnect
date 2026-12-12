@@ -108,12 +108,14 @@ def test_the_nightly_workflow_fuzzes_with_a_new_seed_and_reports_ci_health():
 
 
 def test_the_flake_register_of_the_screen_tests_is_parsed_line_by_line():
-    # v2.4.1 (A12-rest): FlakeRegisterRule writes "<UTC time> | <fully qualified test> | <first error line>".
+    # v2.4.1 (A12-rest): FlakeRegisterRule writes "<UTC time> | <test> | <error>" per retry.
     # The method name can be a whole sentence with spaces, so only the pipes split the line.
     text = (
-        "2026-12-12T01:02:03.123456789Z | nl.tufein.openconnect.AppSmokeTest.emptyStateThenDemoDataThenEveryScreen"
+        "2026-12-12T01:02:03.123456789Z | nl.tufein.openconnect.AppSmokeTest."
+        "emptyStateThenDemoDataThenEveryScreen"
         " | Load demo data did not appear within 45 s\n"
-        "2026-12-12T01:03:00Z | nl.tufein.openconnect.HomeDayLabelTest.the day label uses the weekday of the data"
+        "2026-12-12T01:03:00Z | nl.tufein.openconnect.HomeDayLabelTest."
+        "the day label uses the weekday of the data"
         " | expected:<Monday> but was:<Tuesday>\n"
         "\n"
         "not a register line at all\n"
@@ -139,40 +141,50 @@ def test_the_flake_register_of_the_screen_tests_is_parsed_line_by_line():
 
 def test_the_flake_register_appears_in_the_report_and_on_the_command_line(tmp_path, capsys):
     tool = _tool()
-    entries = tool.parse_flake_register(
-        "2026-12-12T01:02:03Z | nl.tufein.openconnect.AppSmokeTest.someTest | forced first failure\n"
+    sample = (
+        "2026-12-12T01:02:03Z | nl.tufein.openconnect.AppSmokeTest.someTest | forced first failure"
     )
+    entries = tool.parse_flake_register(sample + "\n")
     text = tool.report(tool.assess(ANSWER), flakes=entries)
     assert "## Flake register (`build/flake-register.txt`)" in text
     assert "1 screen test(s) needed a second attempt" in text
-    assert "- 2026-12-12T01:02:03Z | nl.tufein.openconnect.AppSmokeTest.someTest | forced first failure" in text
+    assert f"- {sample}" in text
     # without the option the report is the old one, word for word at the seams the other tests pin
     assert "## Flake register" not in tool.report(tool.assess(ANSWER))
 
     runs = tmp_path / "runs.json"
     runs.write_text(json.dumps(ANSWER), encoding="utf-8")
     register = tmp_path / "flake-register.txt"
-    register.write_text(
-        "2026-12-12T01:02:03Z | nl.tufein.openconnect.AppSmokeTest.someTest | forced first failure\n",
-        encoding="utf-8",
-    )
+    register.write_text(sample + "\n", encoding="utf-8")
     assert tool.main(["--file", str(runs), "--flake-register", str(register)]) == 0
     assert "1 screen test(s) needed a second attempt" in capsys.readouterr().out
     assert tool.main(["--file", str(runs), "--flake-register", str(tmp_path / "absent.txt")]) == 2
 
 
 def test_screen_tests_retry_once_and_the_android_workflow_keeps_the_register():
-    # v2.4.1 (A12-rest): the retry is the outer rule around the compose rule in AppTestBase (the MainActivity
-    # screen tests) and in the screen tests that carry their own compose rule; the register rides along with
-    # the always-kept screenshots and with the test reports of a failing run.
-    base = (ROOT / "android/app/src/test/kotlin/nl/tufein/openconnect/AppTestBase.kt").read_text(encoding="utf-8")
+    # v2.4.1 (A12-rest): the retry is the outer rule around the compose rule in AppTestBase (the
+    # MainActivity screen tests) and in the screen tests that carry their own compose rule; the
+    # register rides along with the always-kept screenshots and with a failing run's test reports.
+    base = (ROOT / "android/app/src/test/kotlin/nl/tufein/openconnect/AppTestBase.kt").read_text(
+        encoding="utf-8"
+    )
     assert "RuleChain.outerRule(FlakeRegisterRule()).around(rule)" in base
-    rule = (ROOT / "android/app/src/test/kotlin/nl/tufein/openconnect/FlakeRegisterRule.kt").read_text(encoding="utf-8")
+    rule = (
+        ROOT / "android/app/src/test/kotlin/nl/tufein/openconnect/FlakeRegisterRule.kt"
+    ).read_text(encoding="utf-8")
     assert 'File("build/flake-register.txt")' in rule
 
     workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "android.yml").read_text())
-    uploads = [s for s in workflow["jobs"]["build"]["steps"] if str(s.get("uses", "")).startswith("actions/upload-artifact@")]
-    kept = "\n".join(str(s.get("with", {}).get("path", "")) for s in uploads if "flake-register.txt" in str(s.get("with", {}).get("path", "")))
+    uploads = [
+        s
+        for s in workflow["jobs"]["build"]["steps"]
+        if str(s.get("uses", "")).startswith("actions/upload-artifact@")
+    ]
+    kept = "\n".join(
+        str(s.get("with", {}).get("path", ""))
+        for s in uploads
+        if "flake-register.txt" in str(s.get("with", {}).get("path", ""))
+    )
     assert kept.count("android/app/build/flake-register.txt") >= 1
     failure_upload = next(s for s in uploads if s.get("if") == "failure()")
     assert "flake-register.txt" in str(failure_upload["with"]["path"])
