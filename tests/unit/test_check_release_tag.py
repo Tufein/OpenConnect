@@ -1,6 +1,7 @@
 """A push to main releases v<version> when it does not exist yet, and only then."""
 
 import importlib.util
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -149,5 +150,7 @@ def test_main_on_a_push_to_main_writes_the_decision_to_github_output(monkeypatch
     assert tool.main() == 0
 
     text = output.read_text(encoding="utf-8")
-    assert "tag=v2.4.1" in text
+    with open(ROOT / "pyproject.toml", "rb") as handle:
+        version = tomllib.load(handle)["project"]["version"]
+    assert f"tag=v{version}" in text
     assert "should_release=true" in text

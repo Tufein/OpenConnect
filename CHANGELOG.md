@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.5.0: fundament afmaken
+
+Deze fundamentrelease vernieuwt de bouwstenen onder de app zonder nieuwe functies of schermen: nieuwere Android-componenten en Kotlin, strengere controle van afhankelijkheden, StrictMode alleen in debug-builds en een configuratiecache met een parallelle Android-CI. De achtergrondsync uit v2.4.1 blijft ongewijzigd en **Experimenteel** tot de nachtproef.
+
+[Release notes](docs/releases/v2.5.0.md)
+
 ## v2.4.1: B3 zichtbaar maken
 
 Deze patchrelease maakt zichtbaar wat v2.4.0 stil deed. Sinds v2.4.0 kan Cercis het onthouden horloge synchroniseren zodra het in de buurt komt, maar op het scherm stond alleen één schakelaar: de koppelstatus las geen enkel scherm, een geweigerde koppeling verdween spoorloos en een aanwezigheidsronde was in het logboek niet te onderscheiden van de periodieke job. Zonder dat is de nachtproef op …
