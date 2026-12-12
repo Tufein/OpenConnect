@@ -86,7 +86,20 @@ jobs:
           OPENCONNECT_KEYSTORE_BASE64: ${{ secrets.OPENCONNECT_KEYSTORE_BASE64 }}
           OPENCONNECT_KEYSTORE_PASSWORD: ${{ secrets.OPENCONNECT_KEYSTORE_PASSWORD }}
         run: bash android/scripts/signing-key.sh "${RUNNER_TEMP}/signing"
+      # One more try when the first build failed, as with the emulator walk below: a runner can lose a
+      # download or a cache entry mid-build (the v2.5.0 release run failed once while the same code was
+      # green elsewhere), and a manual re-run is the same second build. The retry has no
+      # continue-on-error, so a second failure still fails the job.
       - name: Test and build the signed APK
+        id: testbuild
+        continue-on-error: true
+        working-directory: android
+        run: ./gradlew :core:test :app:testGithubDebugUnitTest :app:assembleGithubRelease --console=plain
+      - name: Note that the build needed a second try
+        if: steps.testbuild.outcome == 'failure'
+        run: echo "::warning title=Wobbly build::The signed build failed once and is built again. If the second build is green, consider docs/FLAKES.md."
+      - name: Test and build the signed APK again
+        if: steps.testbuild.outcome == 'failure'
         working-directory: android
         run: ./gradlew :core:test :app:testGithubDebugUnitTest :app:assembleGithubRelease --console=plain
       - name: Check the APK is signed with the release key

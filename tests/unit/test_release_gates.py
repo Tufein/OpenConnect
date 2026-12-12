@@ -40,6 +40,41 @@ def test_android_only_runs_when_detect_decided_to_release():
     assert JOBS["android"]["if"] == "needs.detect.outputs.should_release == 'true'"
 
 
+SIGNED_BUILD = (
+    "./gradlew :core:test :app:testGithubDebugUnitTest "
+    ":app:assembleGithubRelease --console=plain"
+)
+
+
+def _signed_build_steps():
+    return [
+        s for s in JOBS["android"]["steps"] if s.get("run", "").strip() == SIGNED_BUILD
+    ]
+
+
+def test_the_signed_release_build_is_tried_twice_at_most():
+    # Mirrors the emulator walk below: the v2.5.0 release run failed once in this step while
+    # the same code was green on the PR, on a push run and locally (a lost download or cache
+    # entry on that runner), sending people to re-run the release by hand. One retry with the
+    # same command and environment, and a second failure must still fail the job.
+    assert not JOBS["android"].get("continue-on-error"), "the android job itself gates the release"
+    steps = _signed_build_steps()
+    assert len(steps) == 2, "one build and one retry"
+    first, retry = steps
+    assert first.get("continue-on-error") is True and first.get("id")
+    assert not retry.get("continue-on-error"), "the second failure must fail the job"
+    assert retry["if"].replace(" ", "") == f"steps.{first['id']}.outcome=='failure'"
+    assert first["run"] == retry["run"], "the retry is the same build"
+    assert first.get("working-directory") == retry.get("working-directory") == "android"
+    assert first.get("env") == retry.get("env"), "the retry uses the same environment"
+    warning = [
+        s
+        for s in JOBS["android"]["steps"]
+        if "::warning title=Wobbly build::" in str(s.get("run", ""))
+    ]
+    assert len(warning) == 1 and warning[0]["if"] == f"steps.{first['id']}.outcome == 'failure'"
+
+
 def test_both_emulator_walks_use_the_tag_detect_decided_on():
     for step in _walk_steps():
         script = step["with"]["script"]
