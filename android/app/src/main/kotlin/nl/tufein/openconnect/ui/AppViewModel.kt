@@ -172,6 +172,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         onTell = { tell(it) },
     )
 
+    /**
+     * The Watch screen's own view model (A5 step 2f); this class (and the extensions in AppViewModelDevices.kt)
+     * keep thin delegates to it below, so the other screens and the tests keep calling this view model exactly as
+     * before. Declared right after the insights view model, whose container it shares; the hook it is given is
+     * only called from [WatchViewModel.saveLive], never while it is built, so the init order further down is
+     * untouched. The plan sends and route sends stay here with the plan's single lock, and the init collectors,
+     * the resume ticker and the automatic live start stay here as the app-level orchestration.
+     */
+    internal val watchViewModel = WatchViewModel(
+        application,
+        onTell = { tell(it) },
+    )
+
     val settings get() = container.settings
 
     val home: StateFlow<HomeState> get() = homeViewModel.home
@@ -301,7 +314,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val messages = _messages.receiveAsFlow()
 
     /** The watch screen's state and actions live in [AppContainer.watch], which outlives the activity. */
-    val watch: StateFlow<WatchUi> get() = container.watch.state
+    val watch: StateFlow<WatchUi> get() = watchViewModel.watch
 
     /** The charge of the watch and the ring for the card on the Watch screen, re-read with [refreshBattery]. */
     val battery: MutableStateFlow<BatteriesUi> get() = homeViewModel.battery
@@ -491,16 +504,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun loadForwardApps() = io { _forwardApps.value = container.installedApps.list() }
 
-    fun saveLive(name: String) {
-        if (container.watch.saveLive(name, Sport.OTHER)) tell(text(R.string.watch_live_saved))
-    }
+    fun saveLive(name: String) = watchViewModel.saveLive(name)
 
     /** Saves a recording from the card on the front page under the same name the Watch screen uses. */
-    fun saveLiveRecording() = saveLive(text(R.string.watch_live_name))
+    fun saveLiveRecording() = watchViewModel.saveLiveRecording()
 
-    /** A watch was plugged in: show the watch screen. */
+    /**
+     * A watch was plugged in: show the watch screen. The navigation channel stays with this coordinator, so only
+     * the refresh goes through the watch view model.
+     */
     fun onWatchAttached() {
-        container.watch.refreshUsb()
+        watchViewModel.refreshWatches()
         viewModelScope.launch(Dispatchers.Main.immediate) { _navigation.send(WATCH_ROUTE) }
     }
 
