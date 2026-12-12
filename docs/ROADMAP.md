@@ -292,7 +292,7 @@ contract, met een versie erbij.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| M1 | **Protocol en dreigingsmodel:** apparaatkoppeling, sleuteluitwisseling, versleutelde envelop, versie en terugdraaien; opgeschreven voordat er code is | Een document met de aanvaller, wat die ziet en wat niet; een test op de envelopversie | L | — |
+| M1 | **Protocol en dreigingsmodel:** apparaatkoppeling, sleuteluitwisseling, versleutelde envelop, versie en terugdraaien; opgeschreven voordat er code is; spec gebouwd in [SYNC-PROTOCOL.md](SYNC-PROTOCOL.md) (PROPOSED, nog niet geïmplementeerd) | Een document met de aanvaller, wat die ziet en wat niet; een test op de envelopversie | L | — |
 | M2 | **Syncmotor:** wijzigingen bijhouden, idempotent toepassen, tombstones voor verwijderen en een vaste conflictregel per record | Property-test: elke volgorde van dezelfde wijzigingen geeft dezelfde uitkomst; een half afgebroken sync laat niets half achter | L | M1 |
 | M3 | **Eigen server als versleuteld doorgeefluik:** uploaden, ophalen en bewaren zonder de sleutel; de bestaande serverfuncties blijven gescheiden | Integratietest met een nepserver die alleen ciphertext ziet; een test dat de sleutel nooit in een verzoek zit | L | M1, M2 |
 | M4 | **Sleutelverlies en apparaat intrekken:** een herstelroute die geen operator nodig heeft, en een ingetrokken apparaat dat niets meer kan lezen | Test met een verloren en een ingetrokken apparaat; de herstelroute staat in de gebruikersdocumentatie | M | M1 |

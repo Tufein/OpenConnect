@@ -1,0 +1,231 @@
+"""M1: docs/SYNC-PROTOCOL.md cannot drift from the frozen v1 envelope unnoticed.
+
+The protocol page is PROPOSED design, not implemented code, so this test pins
+the page itself in the style of test_coach_contract.py: the envelope fields,
+offsets and sizes are frozen and must be contiguous and sum to the 58-byte
+header and the 198-byte overhead, version 1 and suite 1 are pinned with their
+refuse-before-decrypt rules, requirements R1-R9 are each exactly one row with
+a guard, the fail-closed refusal list is frozen, and the existing anchors the
+design cites (OCENC in BackupCrypto.kt / OPEN-FORMAT.md, the plaintext
+/phone/push) must still be alive in the code and docs. M2 will add the real
+envelope implementation tests; M1 only freezes the spec.
+"""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROTOCOL = ROOT / "docs" / "SYNC-PROTOCOL.md"
+CORE = (
+    ROOT / "android" / "core" / "src" / "main" / "kotlin" / "nl" / "tufein" / "openconnect" / "core"
+)
+APP_DATA = (
+    ROOT / "android" / "app" / "src" / "main" / "kotlin" / "nl" / "tufein" / "openconnect" / "data"
+)
+
+# Frozen Envelope v1 layout: (field, offset, size). The signature sits at the
+# variable end (118 + n); the ciphertext size is n + 16 (payload plus tag).
+EXPECTED_ENVELOPE = [
+    ("magic", "0", "6"),
+    ("version", "6", "1"),
+    ("suite", "7", "1"),
+    ("key_epoch", "8", "4"),
+    ("message_id", "12", "16"),
+    ("sender_id", "28", "16"),
+    ("nonce", "44", "12"),
+    ("header_len", "56", "2"),
+    ("wrap_nonce", "58", "12"),
+    ("wrapped_message_key", "70", "48"),
+    ("ciphertext+tag", "118", "n+16"),
+    ("signature", "118+n", "64"),
+]
+
+EXPECTED_REQUIREMENTS = {
+    "R1": "end-to-end confidentiality",
+    "R2": "sender authentication before decryption",
+    "R3": "anti-replay",
+    "R4": "revocation with rotation",
+    "R5": "recovery without an operator",
+    "R6": "fail-closed",
+    "R7": "no keys in relay requests",
+    "R8": "payload is open format v1",
+    "R9": "metadata leak is named",
+}
+
+# The exact pinned sentence: the existing push is unchanged and is not E2E.
+PHONE_PUSH_PIN = "existing /phone/push unchanged and is not E2E"
+
+REFUSALS = [
+    "unknown version",
+    "unknown suite",
+    "truncated",
+    "bad signature",
+    "rollback epoch",
+    "revoked sender",
+    "wrong key",
+]
+
+
+def _normalized(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _section(text: str, heading: str) -> str:
+    """Text from a heading line up to (not including) the next heading of any level."""
+    lines = text.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith(heading))
+    end = next(
+        (i for i in range(start + 1, len(lines)) if re.match(r"^#{2,3} ", lines[i])),
+        len(lines),
+    )
+    return "\n".join(lines[start:end])
+
+
+def _envelope_rows() -> list[tuple[str, str, str, str]]:
+    section = _section(PROTOCOL.read_text(encoding="utf-8"), "## Envelope v1")
+    rows = []
+    for line in section.splitlines():
+        match = re.match(r"^\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(.*)\|\s*$", line)
+        if match:
+            rows.append(tuple(part.strip() for part in match.groups()))
+    return rows
+
+
+def _code_paths(text: str) -> list[str]:
+    """Every .kt/.py path named in the page: markdown link targets and backticked paths."""
+    linked = re.findall(r"\]\(([^)\s]+\.(?:kt|py))\)", text)
+    backticked = re.findall(r"`([^`]+\.(?:kt|py))`", text)
+    return linked + backticked
+
+
+def _exists(named: str) -> bool:
+    # A path in the doc is relative to docs/ (../android/...), to the repo root
+    # (tests/...), or a bare filename; resolve all three against the tree.
+    cleaned = named.split("#")[0]
+    if "..." in cleaned:
+        suffix = cleaned.split("...", 1)[1].lstrip("/")
+        return any(ROOT.glob(f"**/{suffix}"))
+    if "/" not in cleaned:
+        return any(ROOT.glob(f"**/{cleaned}"))
+    return (ROOT / "docs" / cleaned).exists() or (ROOT / cleaned).exists()
+
+
+def test_envelope_fields_offsets_and_sizes_are_frozen_and_contiguous():
+    rows = _envelope_rows()
+    assert [(name, offset, size) for name, offset, size, _ in rows] == EXPECTED_ENVELOPE
+    offsets = [int(offset) for _, offset, _, _ in rows[:10]]
+    sizes = [int(size) for _, _, size, _ in rows[:10]]
+    following = [int(offset) for _, offset, _, _ in rows[1:11]]
+    for offset, size, next_offset in zip(offsets, sizes, following, strict=True):
+        assert offset + size == next_offset, f"gap or overlap after offset {offset}"
+
+
+def test_header_sums_to_58_and_total_overhead_is_198_bytes():
+    rows = {name: (offset, size, meaning) for name, offset, size, meaning in _envelope_rows()}
+    header_size = sum(
+        int(rows[name][1])
+        for name in (
+            "magic",
+            "version",
+            "suite",
+            "key_epoch",
+            "message_id",
+            "sender_id",
+            "nonce",
+            "header_len",
+        )
+    )
+    assert header_size == 58
+    assert "= 58" in rows["header_len"][2]
+    ciphertext_at = int(rows["ciphertext+tag"][0])
+    tag_size = int(rows["ciphertext+tag"][1].split("+")[1])
+    signature_size = int(rows["signature"][1])
+    assert ciphertext_at + tag_size + signature_size == 198
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    assert "198 bytes plus the plaintext" in text
+
+
+def test_version_and_suite_are_pinned_at_1_and_refused_before_decryption():
+    rows = {name: meaning for name, _, _, meaning in _envelope_rows()}
+    assert "= 1" in rows["version"]
+    assert "= 1" in rows["suite"]
+    for algorithm in ("AES-256-GCM", "X25519/HKDF-SHA256", "Ed25519"):
+        assert algorithm in rows["suite"], algorithm
+    assert "SHA-256(sender Ed25519 public key)[0:16]" in rows["sender_id"]
+    assert "bytes 0\u201370" in rows["wrapped_message_key"]
+    assert "bytes 0\u2013118" in rows["ciphertext+tag"]
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    assert text.count("rejected before decryption") >= 2
+    assert "Verify the Ed25519 signature first, then decrypt" in text
+
+
+def test_status_is_proposed_and_existing_phone_push_is_not_e2e():
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    assert "PROPOSED v1, not implemented" in text
+    assert PHONE_PUSH_PIN in text
+    assert "single-person workspace with QR pairing" in text
+    assert "[EXISTING]" in text and "[DESIGN]" in text
+
+
+def test_requirements_r1_to_r9_are_exactly_one_row_each_with_a_guard():
+    text = PROTOCOL.read_text(encoding="utf-8")
+    assert "| Guarded later by |" in text
+    rows = re.findall(r"^\|\s*(R\d)\s*\|(.*)\|\s*$", text, re.M)
+    assert [rid for rid, _ in rows] == list(EXPECTED_REQUIREMENTS)
+    for rid, row in rows:
+        requirement, _, guard = row.partition("|")
+        assert EXPECTED_REQUIREMENTS[rid] in requirement.lower(), rid
+        assert guard.strip(), f"{rid} has an empty guard column"
+        assert re.search(r"\bM[234]\b", guard), f"{rid} guard names no later milestone: {guard!r}"
+    r3 = dict(rows)["R3"].lower()
+    assert "anti-rollback" in r3 and "message_id" in r3
+
+
+def test_the_refusal_list_is_frozen_in_the_refusals_section():
+    section = _section(PROTOCOL.read_text(encoding="utf-8"), "### Refusals")
+    for phrase in REFUSALS:
+        assert phrase in section, f"refusal missing from the list: {phrase}"
+
+
+def test_existing_anchors_are_alive_in_code_and_docs():
+    backup_crypto = (CORE / "BackupCrypto.kt").read_text(encoding="utf-8")
+    assert "AES/GCM/NoPadding" in backup_crypto
+    assert "MAX_ITERATIONS" in backup_crypto and "600_000" in backup_crypto
+    assert "OCENC" in (ROOT / "docs" / "OPEN-FORMAT.md").read_text(encoding="utf-8")
+    keystore = (APP_DATA / "KeystoreSecretCipher.kt").read_text(encoding="utf-8")
+    assert "AES/GCM/NoPadding" in keystore
+    phone_push = (ROOT / "src" / "openconnect" / "services" / "phone_push.py").read_text(
+        encoding="utf-8"
+    )
+    assert "def push" in phone_push and "gzip" in phone_push
+
+
+def test_every_code_path_named_in_the_protocol_exists():
+    text = PROTOCOL.read_text(encoding="utf-8")
+    paths = _code_paths(text)
+    assert paths, "the protocol names no code paths"
+    missing = [named for named in paths if not _exists(named)]
+    assert missing == [], f"code paths in SYNC-PROTOCOL.md that do not exist: {missing}"
+
+
+def test_key_model_pairing_recovery_and_forward_only_revocation_are_stated():
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    for phrase in (
+        "workspace key per epoch",
+        "Per-device slot",
+        "Pairing via QR",
+        "The server never mediates trust",
+        "forward-only",
+        "128 bits of entropy",
+        "no operator reset",
+    ):
+        assert phrase in text, phrase
+
+
+def test_the_roadmap_m1_row_points_at_this_spec_without_a_version_claim():
+    roadmap = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+    rows = [line for line in roadmap.splitlines() if line.startswith("| M1 |")]
+    assert len(rows) == 1
+    assert "](SYNC-PROTOCOL.md)" in rows[0]
+    assert "PROPOSED" in rows[0] and "spec gebouwd" in rows[0]
+    assert "\u2705" not in rows[0]
