@@ -185,6 +185,14 @@ object Backup {
         return RestoreReport(activities.size, daily.size, sleep.size, samples.size, createdAt, current.mergedWith(theirs))
     }
 
+    /**
+     * The activities in a file [parse] accepts, read the same way [restore] reads them, and nothing else written.
+     * For the sync payload (M2 PR-C1): the engine reads the payload's sync block itself first, then asks for the
+     * activities here instead of calling [restore], which would merge a whole backup unconditionally.
+     */
+    internal fun activitiesOf(bytes: ByteArray): List<Activity> =
+        parse(bytes).list("activities").map { activityOf(it.jsonObject) }
+
     /** The two first bytes of every gzip stream. Anything else is read as plain JSON (since v1.23.0). */
     private fun isGzip(bytes: ByteArray) = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
 
@@ -263,7 +271,7 @@ object Backup {
         )
     }
 
-    private fun activityJson(a: Activity) = buildJsonObject {
+    internal fun activityJson(a: Activity) = buildJsonObject {
         put("id", a.id)
         put("source", a.source)
         putOptional(this, "externalId", a.externalId)
@@ -312,7 +320,7 @@ object Backup {
         })
     }
 
-    private fun dailyJson(d: DailySummary) = buildJsonObject {
+    internal fun dailyJson(d: DailySummary) = buildJsonObject {
         put("date", d.date.toString())
         put("steps", d.steps)
         putOptional(this, "stepsGoal", d.stepsGoal)
@@ -334,7 +342,7 @@ object Backup {
         putOptional(this, "respirationAvg", d.respirationAvg)
     }
 
-    private fun sleepJson(s: SleepSummary) = buildJsonObject {
+    internal fun sleepJson(s: SleepSummary) = buildJsonObject {
         put("date", s.date.toString())
         put("durationS", s.durationS)
         put("deepS", s.deepS)
