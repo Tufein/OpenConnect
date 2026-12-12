@@ -124,12 +124,18 @@ def _corpus_code_ids() -> list[str]:
 def test_the_corpus_ids_are_exactly_the_frozen_scenarios():
     doc_ids = _corpus_doc_ids(CONTRACT.read_text(encoding="utf-8"))
     code_ids = _corpus_code_ids()
-    assert len(doc_ids) == len(set(doc_ids)), f"duplicate corpus ids in COACH-CONTRACT.md: {doc_ids}"
+    assert len(doc_ids) == len(set(doc_ids)), (
+        f"duplicate corpus ids in COACH-CONTRACT.md: {doc_ids}"
+    )
+    doc_missing = sorted(EXPECTED_CORPUS_IDS - set(doc_ids))
+    doc_extra = sorted(set(doc_ids) - EXPECTED_CORPUS_IDS)
     assert set(doc_ids) == EXPECTED_CORPUS_IDS, (
         f"corpus ids in COACH-CONTRACT.md must be exactly the frozen scenarios; "
-        f"missing={sorted(EXPECTED_CORPUS_IDS - set(doc_ids))} extra={sorted(set(doc_ids) - EXPECTED_CORPUS_IDS)}"
+        f"missing={doc_missing} extra={doc_extra}"
     )
+    code_missing = sorted(EXPECTED_CORPUS_IDS - set(code_ids))
+    code_extra = sorted(set(code_ids) - EXPECTED_CORPUS_IDS)
     assert set(code_ids) == EXPECTED_CORPUS_IDS, (
         f"corpus ids in OfflineCoachCorpusTest.kt must be exactly the frozen scenarios; "
-        f"missing={sorted(EXPECTED_CORPUS_IDS - set(code_ids))} extra={sorted(set(code_ids) - EXPECTED_CORPUS_IDS)}"
+        f"missing={code_missing} extra={code_extra}"
     )
