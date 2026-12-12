@@ -15,10 +15,10 @@ is preparation, not a claim that Cercis is available on Google Play.
 | Item | Value | Source |
 |---|---|---|
 | Package name | `nl.tufein.openconnect` | `android/app/build.gradle.kts` |
-| Version | `1.13.1` (versionCode `94`) | `android/app/build.gradle.kts` |
+| Version | `2.7.0` (versionCode `178`) | `android/app/build.gradle.kts` |
 | Minimum Android | 9 (API 28) | `android/app/build.gradle.kts` |
 | Target Android | 16 (API 36) | `android/app/build.gradle.kts` |
-| Compile SDK | 37 | `android/app/build.gradle.kts` |
+| Compile SDK | 37.1 | `android/app/build.gradle.kts` |
 | Store AAB task | `:app:bundleStoreRelease` | `android/app/build.gradle.kts` |
 | Store APK task | `:app:assembleStoreRelease` | `android/app/build.gradle.kts` |
 | Store AAB output | `android/app/build/outputs/bundle/storeRelease/app-store-release.aab` | build output |
@@ -64,10 +64,16 @@ Copy the text from `fastlane/metadata/android/<locale>/`. The character counts b
 | `title.txt` | 6 | 6 | 6 | 6 | 30 | ✅ Verified (repo) |
 | `short_description.txt` | 60 | 67 | 59 | 67 | 80 | ✅ Verified (repo) |
 | `full_description.txt` | 2642 | 2802 | 2940 | 3211 | 4000 | ✅ Verified (repo) |
+| `changelogs/178.txt` | 312 | 348 | 391 | 403 | 500 | ✅ Verified (repo) |
 | `changelogs/94.txt` | 268 | 285 | 290 | 328 | 500 | ✅ Verified (repo) |
 | `changelogs/93.txt` (previous build) | 416 | 437 | 446 | 435 | 500 | ✅ historical |
 
 The counts are characters without the trailing newline. The changelogs are under 500 characters in all four locales; re-check every field in the Console after any edit.
+
+Changelog coverage: files 93–105 exist in all four locales and `178.txt` was added for the current release (2.7.0 /
+versionCode 178, summarising `docs/releases/v2.7.0.md`). 🚫 The gap 106–177 is missing and was **not** reconstructed
+in this preparation; whether and how to fill it is a separate decision. DE/FR texts are machine drafts in the existing
+style and have not been native-reviewed (see `docs/LANGUAGES.md`).
 
 - [x] Icon: `fastlane/metadata/android/en-US/images/icon.png` is the existing 512 x 512 project mark. ✅ Verified.
 - [ ] 🚫 Feature graphic: missing; see `fastlane/metadata/android/IMAGE_TODO.md`. ⚠️ Play requires 1024 x 500.
@@ -222,7 +228,8 @@ bash scripts/verify-store-aab.sh app/build/outputs/apk/store/release/app-store-r
   same `applicationId` does **not** make the channels interchangeable. Decide whether Play uses the same key as the
   GitHub release; if not, users must export, uninstall and reinstall to switch channels. Document this in the store
   listing and the release notes.
-- [ ] ⚠️ `versionCode 94` must be higher than every previous upload. AAB uploads are immutable; bump for every retry.
+- [ ] ⚠️ The current `versionCode 178` (2.7.0 at the time of writing) must be higher than every previous upload. AAB
+  uploads are immutable; bump for every retry.
 - [ ] ⚠️ Target API: `targetSdk 36`. Confirm Play's current target-API requirement for new apps and updates; API 36 is
   the current target in this repository, but the Console is the authority.
 - [ ] ⚠️ 64-bit: the bundle contains `arm64-v8a` (plus 32-bit and x86 for emulators). Play requires a 64-bit version;
@@ -240,7 +247,8 @@ bash scripts/verify-store-aab.sh app/build/outputs/apk/store/release/app-store-r
 - [ ] 🚫 Feature graphic 1024 x 500: **missing**. See `fastlane/metadata/android/IMAGE_TODO.md`.
 - [ ] 🚫 Phone screenshots: **missing**. Follow
   `fastlane/metadata/android/en-US/images/phoneScreenshots/README.md`; use the store build and demo data, never
-  Robolectric/JVM captures.
+  Robolectric/JVM captures. The four images in `docs/img/screenshots/` are emulator-walk captures from the signed
+  `v2.0.0-rc.3` GitHub-flavor APK (see that directory's README) and are not store-build proof.
 - [ ] ⚠️ Tablet screenshots: optional; only if tablet support is claimed.
 - [ ] ⚠️ Check the current Play image requirements in the Console (count, aspect ratio, minimum/maximum pixels, file
   size). They change; this document deliberately does not freeze a number that may be stale.
@@ -294,4 +302,4 @@ Current URL: `https://github.com/Tufein/OpenConnect/blob/main/docs/PRIVACY.md`
 - `docs/PRIVACY.md`, `docs/ANDROID.md`, `android/app/src/main/AndroidManifest.xml` and
   `android/app/src/github/AndroidManifest.xml`.
 
-_Last written: 2026-11-25, for v1.13.1 / versionCode 94. Display name decided: Cercis. No Play upload has been made._
+_Last written: 2026-12-12, for v2.7.0 / versionCode 178. Display name decided: Cercis. No Play upload has been made._
