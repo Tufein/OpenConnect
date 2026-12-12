@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.9.1: OWN_APP-logruis gedempt
+
+Deze patchrelease dempt de logruis van de eigen meldingen in het notificatielogboek naar het horloge (#220): de eigen live-hartslagmelding (ongeveer 1× per seconde) veroorzaakt geen lange reeksen „held back, OWN_APP” meer, terwijl de echte redenen zichtbaar blijven. Verder verandert er geen gedrag aan het doorsturen zelf.
+
+[Release notes](docs/releases/v2.9.1.md)
+
 ## v2.9.0: 3.0-fundament — syncspec, coachcorpus en gouden kernset
 
 Deze fundamentrelease heeft eerlijk geen nieuwe functies, schermen of gedragswijziging: ze legt het toekomstige eigen-apparaten-syncprotocol vast als spec, bevriest een proefcorpus voor de coach en pint gouden getallen voor de kernanalyses. De achtergrondsync blijft **Experimenteel** tot de nachtproef.

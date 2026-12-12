@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Android-9%2B-green" alt="Android 9 or newer">
 </p>
 
-**Latest public release: v2.9.0 (stable).** Stable 1.x and 2.x releases are
+**Latest public release: v2.9.1 (stable).** Stable 1.x and 2.x releases are
 public; 2.x release candidates stay drafts. Cercis is test-first: each 1.x
 release added one feature, 2.0 is the sum of that work plus the repair
 candidates, and 2.x deepens the basics: v2.1 added explanations on cards,
@@ -38,7 +38,11 @@ v2.9.0 lays the 3.0 foundation underneath (M1+F8+N2): the future
 own-devices sync protocol is written down as a spec and threat model
 (still no sync in the app), the offline coach has a frozen test corpus,
 and 17 core analyses have golden numbers, with no new screens, features
-or behaviour changes.
+or behaviour changes, and
+v2.9.1 quiets the watch notification log (#220): the app's own notifications
+(live heart rate, about once a second) now get one summary line and no
+longer count as held back, so the real reasons stay visible. The bundled
+own-devices sync foundation stays off by default, with no controls in the app yet.
 The next phase is in the [roadmap](docs/ROADMAP.md): close the remaining 2.0
 evidence gates, then build 3.0 as your own sport lab.
 

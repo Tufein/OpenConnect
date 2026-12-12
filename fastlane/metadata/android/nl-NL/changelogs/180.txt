@@ -1,0 +1,1 @@
+Cercis 2.9.1 maakt het notificatielogboek naar je horloge rustig: de eigen meldingen (live hartslag, ongeveer 1× per seconde) vullen het niet meer met held-back-regels en blijven zoals altijd op de telefoon. De echte redenen blijven zichtbaar. Geen nieuwe permissies of netwerkverbindingen. Achtergrondsync blijft Experimenteel.
