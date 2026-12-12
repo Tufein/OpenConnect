@@ -274,7 +274,7 @@ Outputs (debug-signed unless `OPENCONNECT_KEYSTORE` is set):
 - `app/build/outputs/apk/store/release/app-store-release.apk`
 - `app/build/outputs/bundle/storeRelease/app-store-release.aab`
 
-CI runs the tests and lint for both channels and builds both APKs on every pull request. The **release workflow builds
+CI runs the tests and lint for both channels and builds both APKs on every pull request. Debug builds run StrictMode (`StrictModeSetup` in `OpenConnectApp.onCreate`): disk and network work on the main thread is detected and logged to logcat (tag `StrictMode`) and reported to the listener installed there — deliberately logged rather than fatal for now, because building the container does one-time wiring I/O on the main thread, so a fatal penalty would crash a debug build at first start until the container is built off the main thread. The **release workflow builds
 only the GitHub APK** (`:app:assembleGithubRelease`) and attaches it, signed with the release key, to the GitHub release
 (`openconnect-vX.Y.Z.apk` with a `.sha256`). A separate **store workflow** builds the store AAB and APK, verifies that
 they contain neither `REQUEST_INSTALL_PACKAGES` nor the FileProvider, and keeps them as CI artifacts. It publishes
