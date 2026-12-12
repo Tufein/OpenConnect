@@ -32,6 +32,12 @@ changes here.
   periodic worker runs the round. Device sync is **off by default** behind its
   own switch (no UI in C2), and no pairing flow, daily or sleep records land
   in C2.
+- **M2 PR-C3 (additive note) extends the same motor with daily and sleep kinds:**
+  [SyncPayload.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncPayload.kt) and
+  [SyncEngine.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncEngine.kt)
+  now also carry `daily` and `sleep` records (see *Kinds in v1 (M2 PR-C3)* below). No schema
+  change, no worker, UI or server change lands with it; the C2 worker runs the same
+  `syncOnce` round, which now covers the new kinds by itself.
 - The existing phone-to-server push keeps its current shape and is explicitly
   not end-to-end encrypted: the server reads plaintext open-format JSON (see
   *Existing anchors*). It is neither replaced nor re-lettered by this proposal.
@@ -398,6 +404,38 @@ transport network failure the batch stops and the failed record's hash is **not*
 tick sends it again; a duplicate answer from the relay (the 200 above) counts as success and marks the
 ledger. The engine talks only to the `SyncTransport`, `SyncStateStore` and `SyncKeys` interfaces: there is
 no HTTP transport, worker, schema change, UI switch or server change in C1, and `/phone/push` is untouched.
+
+## Kinds in v1 (M2 PR-C3)
+
+PR-C3 adds two kinds to the same payload and the same engine — `SyncPayload.KIND_DAILY` (`"daily"`) and
+`SyncPayload.KIND_SLEEP` (`"sleep"`) next to `SyncPayload.KIND_ACTIVITY` (`"activity"`) — with no schema
+change: the schema-16 ledger already keys records by a generic `kind` column, so `(kind, record_id)` simply
+gains the new kinds. One record per envelope and the open-format v1 arrays stay as they are: a daily put
+carries its one record in `daily` (the other arrays empty), a sleep put its one record in `sleep`, encoded
+with the same `Backup.dailyJson` / `Backup.sleepJson` serialisation `Backup.writePart` writes.
+
+- **Identity is the date.** An activity's record id is its activity id; a daily or sleep record's id is its
+  date as an ISO string (`DailySummary.date` / `SleepSummary.date`, `yyyy-MM-dd`) — exactly the key the
+  repositories already upsert by (one row per day). The sync block's `id` must equal that date, a payload
+  whose record sits in the wrong array is refused, and sender/kind checks are the activity ones.
+- **Daily and sleep have no tombstones.** There is no delete for a day or a night in the app, so there is
+  nothing to sync as a deletion: a daily/sleep payload with `"deleted":true` is refused fail-closed, the
+  engine never sends a daily/sleep tombstone, and a daily/sleep record a device does not (yet) hold is never
+  read as a deletion of a peer's record. Only an activity tombstone exists, as in C1.
+- **Whole-record last-writer-wins, deliberately simpler than phone push.** Per `(kind, record_id)` the same
+  conflict tuple `(stamp_ms, sender_id, message_id)` decides, lexicographically greatest wins, and the
+  winner's *complete* record replaces the loser's — there is no field-level merging. This is device-to-device
+  sync, not the phone push: `phone_push` merges a pushed day's known fields onto the server's existing day
+  (a field-level merge against a server copy), and that merge logic is explicitly **not** copied here.
+  Sync instead takes or leaves the whole record, which is the simpler rule two equal devices can both apply.
+- **Poll-diff over all records.** Push hashes every local record — activities, daily summaries and sleep
+  summaries — with SHA-256 over `Backup.activityJson` / `Backup.dailyJson` / `Backup.sleepJson` in UTF-8
+  (the canonical form the encode writes), and sends each absent or changed record as one new put envelope
+  with its kind in the sync block. No window logic: the hash-diff runs over all local records. A network
+  failure records no hash (the next tick sends the record again) and a duplicate-200 answer counts as
+  success, exactly as in C1. Pull applies a winning daily record through `upsertDaily` and a winning sleep
+  record through `upsertSleep`, inside the same per-envelope transaction as activities; the poison-cursor
+  behaviour is unchanged. Samples, body, water, userData and blood pressure remain outside record set v1.
 
 ## How it is guarded
 

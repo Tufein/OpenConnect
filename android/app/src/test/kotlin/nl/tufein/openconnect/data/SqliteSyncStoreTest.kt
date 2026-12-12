@@ -172,6 +172,16 @@ class SqliteSyncStoreTest {
         reopened.putRecord(tombstone)
         assertEquals(tombstone, reopened.record("activity", "act-2"))
 
+        // M2 PR-C3: the ledger is kind-generic (one kind column), so a daily entry — id = its date — and a
+        // sleep entry on the same date persist and read back beside the activity/tombstone entries.
+        val dailyEntry = record.copy(kind = "daily", id = "2026-12-12", stampMs = 3000L)
+        reopened.putRecord(dailyEntry)
+        assertEquals(dailyEntry, reopened.record("daily", "2026-12-12"))
+        val sleepEntry = record.copy(kind = "sleep", id = "2026-12-12", stampMs = 4000L)
+        reopened.putRecord(sleepEntry)
+        assertEquals(sleepEntry, reopened.record("sleep", "2026-12-12"))
+        assertEquals(4, reopened.records().size)
+
         // clearAll wipes the sync tables with everything else.
         reopenedRepo().clearAll()
         assertEquals(emptyList(), reopened.records())

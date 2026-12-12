@@ -10,6 +10,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.Backup
+import nl.tufein.openconnect.core.DailySummary
+import nl.tufein.openconnect.core.SleepSummary
 import java.security.MessageDigest
 import java.time.Instant
 
@@ -91,24 +93,33 @@ data class ConflictKey(val stampMs: Long, val senderId: ByteArray, val messageId
 }
 
 /**
- * The payload inside one sync envelope (M2 PR-C1): open-format v1 JSON with exactly one record, plus the
- * `sync` block that says what that record is. Record set v1 is activities only — a put carries the activity
- * in `activities`, a tombstone carries none and says `"deleted": true`; `daily` and `sleep` are written empty
- * (their kinds are M2 PR-C3) and refused when non-empty. One record per envelope, so a payload never carries
- * a batch the conflict rule would have to take apart.
+ * The payload inside one sync envelope (M2 PR-C1, kinds daily/sleep added by M2 PR-C3): open-format v1 JSON
+ * with exactly one record, plus the `sync` block that says what that record is. Record set v1 is activities,
+ * daily summaries and sleep summaries — an activity put carries the activity in `activities` and an activity
+ * tombstone carries none and says `"deleted": true`; a daily put carries one record in `daily` and a sleep put
+ * one in `sleep`, always `"deleted": false`, because daily and sleep have no tombstones (there is no delete for
+ * a day or a night to sync). One record per envelope, so a payload never carries a batch the conflict rule
+ * would have to take apart.
  *
- * Encoding reuses [Backup.activityJson] (and one-per-line layout via [Backup.onePerLine], as
- * [Backup.writePart] writes it) instead of inventing a second serialisation of an activity. Decoding parses
- * the sync block first and only then asks [Backup.activitiesOf] for the activity; [Backup.restore] is never
- * called on a sync payload, because a restore merges a whole backup unconditionally and knows no conflicts.
+ * Encoding reuses [Backup.activityJson], [Backup.dailyJson] and [Backup.sleepJson] (and one-per-line layout
+ * via [Backup.onePerLine], as [Backup.writePart] writes it) instead of inventing a second serialisation of a
+ * record. Decoding parses the sync block first and only then asks [Backup.activitiesOf],
+ * [Backup.dailySummariesOf] or [Backup.sleepSummariesOf] for the record; [Backup.restore] is never called on a
+ * sync payload, because a restore merges a whole backup unconditionally and knows no conflicts.
  */
 object SyncPayload {
     const val FORMAT = Backup.FORMAT
     const val VERSION = Backup.VERSION
     const val SYNC_VERSION = 1
     const val KIND_ACTIVITY = "activity"
+    const val KIND_DAILY = "daily"
+    const val KIND_SLEEP = "sleep"
 
-    /** What a successful [decode] gives back: the sync block, validated, and the activity of a put (`null` for a tombstone). */
+    /**
+     * What a successful [decode] gives back: the sync block, validated, and the record of a put (`null` for an
+     * activity tombstone; exactly one of [activity], [daily] and [sleep] is non-null for a put, the one its
+     * [kind] names).
+     */
     data class Decoded(
         val kind: String,
         val id: String,
@@ -117,6 +128,8 @@ object SyncPayload {
         /** The sender named in the sync block, 32 lower-case hex characters; [decode] checked it against the envelope sender. */
         val senderIdHex: String,
         val activity: Activity?,
+        val daily: DailySummary? = null,
+        val sleep: SleepSummary? = null,
     ) {
         /** The sender stamp of this record, the first element of its [ConflictKey]. */
         val stampMs: Long get() = updatedAtMs
@@ -127,13 +140,31 @@ object SyncPayload {
 
     /** A put: [activity] in `activities`, `"deleted": false`, the sync block naming [activity]'s id. */
     fun encodeActivity(activity: Activity, updatedAtMs: Long, senderIdHex: String, createdAt: Instant): ByteArray =
-        encode(listOf(activity), deleted = false, id = activity.id, updatedAtMs, senderIdHex, createdAt)
+        encode(KIND_ACTIVITY, listOf(activity), emptyList(), emptyList(), deleted = false, id = activity.id, updatedAtMs, senderIdHex, createdAt)
 
-    /** A tombstone: `activities` empty, `"deleted": true`, the sync block naming the gone activity's id. */
+    /** A put: [daily] in `daily`, `"deleted": false`, the sync block naming [daily]'s date (`yyyy-MM-dd`). */
+    fun encodeDaily(daily: DailySummary, updatedAtMs: Long, senderIdHex: String, createdAt: Instant): ByteArray =
+        encode(KIND_DAILY, emptyList(), listOf(daily), emptyList(), deleted = false, id = daily.date.toString(), updatedAtMs, senderIdHex, createdAt)
+
+    /** A put: [sleep] in `sleep`, `"deleted": false`, the sync block naming [sleep]'s date (`yyyy-MM-dd`). */
+    fun encodeSleep(sleep: SleepSummary, updatedAtMs: Long, senderIdHex: String, createdAt: Instant): ByteArray =
+        encode(KIND_SLEEP, emptyList(), emptyList(), listOf(sleep), deleted = false, id = sleep.date.toString(), updatedAtMs, senderIdHex, createdAt)
+
+    /** An activity tombstone: `activities` empty, `"deleted": true`, the sync block naming the gone activity's id. */
     fun encodeTombstone(id: String, updatedAtMs: Long, senderIdHex: String, createdAt: Instant): ByteArray =
-        encode(emptyList(), deleted = true, id, updatedAtMs, senderIdHex, createdAt)
+        encode(KIND_ACTIVITY, emptyList(), emptyList(), emptyList(), deleted = true, id, updatedAtMs, senderIdHex, createdAt)
 
-    private fun encode(activities: List<Activity>, deleted: Boolean, id: String, updatedAtMs: Long, senderIdHex: String, createdAt: Instant): ByteArray {
+    private fun encode(
+        kind: String,
+        activities: List<Activity>,
+        daily: List<DailySummary>,
+        sleep: List<SleepSummary>,
+        deleted: Boolean,
+        id: String,
+        updatedAtMs: Long,
+        senderIdHex: String,
+        createdAt: Instant,
+    ): ByteArray {
         require(id.isNotBlank()) { "A sync record needs an id." }
         require(updatedAtMs >= 0) { "A sync stamp is a sender-clock millisecond count, never negative." }
         val senderHex = SyncHex.encode(SyncHex.decode(senderIdHex, 16, "sender id"))
@@ -142,13 +173,13 @@ object SyncPayload {
             put("version", VERSION)
             put("createdAt", createdAt.toString())
             put("activities", JsonArray(activities.map(Backup::activityJson)))
-            put("daily", JsonArray(emptyList()))
-            put("sleep", JsonArray(emptyList()))
+            put("daily", JsonArray(daily.map(Backup::dailyJson)))
+            put("sleep", JsonArray(sleep.map(Backup::sleepJson)))
             put(
                 "sync",
                 buildJsonObject {
                     put("v", SYNC_VERSION)
-                    put("kind", KIND_ACTIVITY)
+                    put("kind", kind)
                     put("id", id)
                     put("deleted", JsonPrimitive(deleted))
                     put("updatedAt", Instant.ofEpochMilli(updatedAtMs).toString())
@@ -164,9 +195,10 @@ object SyncPayload {
      * nothing applied) on: not JSON objects, a bad format or version or `createdAt`, a missing or damaged
      * sync block (no `v` 1, no kind, blank id, a `deleted` that is missing or not a boolean, an `updatedAt`
      * that does not parse, a `senderId` that is not 32 hex characters), a sender that is not the envelope's
-     * sender, an unknown kind, a tombstone carrying an activity, a put carrying zero or several activities,
-     * an activity whose id is not the sync block's id, or a non-empty `daily`/`sleep` (not in record set v1).
-     * The sync block is parsed and checked before the activity is read at all.
+     * sender, an unknown kind, a `daily`/`sleep` tombstone (`deleted: true` — those kinds have no tombstones),
+     * a tombstone carrying an activity, a put carrying zero or several records of its kind or any record of
+     * another kind, or a record whose id (for daily/sleep: its date) is not the sync block's id.
+     * The sync block is parsed and checked before any record is read at all.
      */
     fun decode(plain: ByteArray, expectedSenderId: ByteArray): Decoded {
         if (expectedSenderId.size != 16) throw SyncPayloadException("This sync payload arrived from a sender id of ${expectedSenderId.size} bytes, not 16.")
@@ -189,7 +221,9 @@ object SyncPayload {
         val sync = root["sync"] as? JsonObject ?: throw SyncPayloadException("This sync payload has no sync block.")
         if (sync.int("v") != SYNC_VERSION) throw SyncPayloadException("This sync payload's sync block is not version 1.")
         val kind = sync.str("kind") ?: throw SyncPayloadException("This sync payload's sync block has no kind.")
-        if (kind != KIND_ACTIVITY) throw SyncPayloadException("This sync payload's kind '$kind' is not in record set v1 (activities only).")
+        if (kind != KIND_ACTIVITY && kind != KIND_DAILY && kind != KIND_SLEEP) {
+            throw SyncPayloadException("This sync payload's kind '$kind' is not in record set v1 (activity, daily, sleep).")
+        }
         val id = sync.str("id")?.takeIf { it.isNotBlank() } ?: throw SyncPayloadException("This sync payload's sync block has no record id.")
         val deleted = sync.boolean("deleted") ?: throw SyncPayloadException("This sync payload's sync block has no deleted flag.")
         val updatedAt = sync.str("updatedAt") ?: throw SyncPayloadException("This sync payload's sync block has no updatedAt.")
@@ -204,38 +238,106 @@ object SyncPayload {
             throw SyncPayloadException("This sync payload names a different sender than its envelope.")
         }
 
-        // Then the record counts the deleted flag allows: one activity for a put, none for a tombstone.
+        // Daily and sleep have no tombstones: there is no delete for a day or a night to sync, so a deleted
+        // daily/sleep payload is refused outright, before any record count is looked at.
+        if (deleted && kind != KIND_ACTIVITY) {
+            throw SyncPayloadException("This sync payload is a $kind tombstone, and kind '$kind' has no tombstones.")
+        }
+
+        // Then the record counts the kind and the deleted flag allow: exactly one record of the payload's kind
+        // for a put, none for an activity tombstone, and nothing of any other kind on any payload.
         val activities = root["activities"] as? JsonArray ?: throw SyncPayloadException("This sync payload has no activities list.")
-        for (key in listOf("daily", "sleep")) {
-            val extra = root[key] ?: continue
-            if (extra !is JsonArray || extra.isNotEmpty()) {
-                throw SyncPayloadException("This sync payload carries $key records, which are not in record set v1.")
+        val dailyList = root.arrayOrEmpty("daily")
+        val sleepList = root.arrayOrEmpty("sleep")
+        when (kind) {
+            KIND_ACTIVITY -> {
+                if (dailyList.isNotEmpty()) throw SyncPayloadException("This sync payload carries daily records, which an activity payload may not carry.")
+                if (sleepList.isNotEmpty()) throw SyncPayloadException("This sync payload carries sleep records, which an activity payload may not carry.")
+                if (deleted && activities.isNotEmpty()) throw SyncPayloadException("This sync payload is a tombstone that carries an activity.")
+                if (!deleted && activities.size != 1) throw SyncPayloadException("This sync payload carries ${activities.size} activities, not one.")
+            }
+
+            KIND_DAILY -> {
+                if (activities.isNotEmpty()) throw SyncPayloadException("This sync payload carries activities, which a daily payload may not carry.")
+                if (sleepList.isNotEmpty()) throw SyncPayloadException("This sync payload carries sleep records, which a daily payload may not carry.")
+                if (dailyList.size != 1) throw SyncPayloadException("This sync payload carries ${dailyList.size} daily records, not one.")
+            }
+
+            else -> {
+                if (activities.isNotEmpty()) throw SyncPayloadException("This sync payload carries activities, which a sleep payload may not carry.")
+                if (dailyList.isNotEmpty()) throw SyncPayloadException("This sync payload carries daily records, which a sleep payload may not carry.")
+                if (sleepList.size != 1) throw SyncPayloadException("This sync payload carries ${sleepList.size} sleep records, not one.")
             }
         }
-        if (deleted && activities.isNotEmpty()) throw SyncPayloadException("This sync payload is a tombstone that carries an activity.")
-        if (!deleted && activities.size != 1) throw SyncPayloadException("This sync payload carries ${activities.size} activities, not one.")
 
-        val parsed: List<Activity> = try {
-            Backup.activitiesOf(plain)
-        } catch (e: SyncPayloadException) {
-            throw e
-        } catch (e: Exception) {
-            throw SyncPayloadException("This sync payload's activity is damaged (${e.message}).")
+        var activity: Activity? = null
+        var daily: DailySummary? = null
+        var sleep: SleepSummary? = null
+        when (kind) {
+            KIND_ACTIVITY -> {
+                val parsed: List<Activity> = try {
+                    Backup.activitiesOf(plain)
+                } catch (e: SyncPayloadException) {
+                    throw e
+                } catch (e: Exception) {
+                    throw SyncPayloadException("This sync payload's activity is damaged (${e.message}).")
+                }
+                if (parsed.size != activities.size) throw SyncPayloadException("This sync payload's activities do not read back.")
+                if (!deleted) {
+                    val one = parsed.single()
+                    if (one.id != id) throw SyncPayloadException("This sync payload's activity is '${one.id}', not the sync block's '$id'.")
+                    activity = one
+                }
+            }
+
+            KIND_DAILY -> {
+                val parsed: List<DailySummary> = try {
+                    Backup.dailySummariesOf(plain)
+                } catch (e: SyncPayloadException) {
+                    throw e
+                } catch (e: Exception) {
+                    throw SyncPayloadException("This sync payload's daily record is damaged (${e.message}).")
+                }
+                if (parsed.size != dailyList.size) throw SyncPayloadException("This sync payload's daily records do not read back.")
+                val one = parsed.single()
+                if (one.date.toString() != id) throw SyncPayloadException("This sync payload's daily record is for '${one.date}', not the sync block's '$id'.")
+                daily = one
+            }
+
+            else -> {
+                val parsed: List<SleepSummary> = try {
+                    Backup.sleepSummariesOf(plain)
+                } catch (e: SyncPayloadException) {
+                    throw e
+                } catch (e: Exception) {
+                    throw SyncPayloadException("This sync payload's sleep record is damaged (${e.message}).")
+                }
+                if (parsed.size != sleepList.size) throw SyncPayloadException("This sync payload's sleep records do not read back.")
+                val one = parsed.single()
+                if (one.date.toString() != id) throw SyncPayloadException("This sync payload's sleep record is for '${one.date}', not the sync block's '$id'.")
+                sleep = one
+            }
         }
-        if (parsed.size != activities.size) throw SyncPayloadException("This sync payload's activities do not read back.")
-        val activity = if (deleted) {
-            null
-        } else {
-            val one = parsed.single()
-            if (one.id != id) throw SyncPayloadException("This sync payload's activity is '${one.id}', not the sync block's '$id'.")
-            one
-        }
-        return Decoded(kind, id, deleted, updatedAtMs, senderIdHex, activity)
+        return Decoded(kind, id, deleted, updatedAtMs, senderIdHex, activity, daily, sleep)
+    }
+
+    /** The `daily`/`sleep` list of a payload root: a missing list reads as empty, a present non-list is refused. */
+    private fun JsonObject.arrayOrEmpty(key: String): JsonArray {
+        val extra = this[key] ?: return JsonArray(emptyList())
+        return extra as? JsonArray ?: throw SyncPayloadException("This sync payload carries $key records, which are not a list.")
     }
 
     /** The poll-diff hash of an activity: SHA-256 of its [Backup.activityJson] text in UTF-8, as hex. */
     fun activityHashHex(activity: Activity): String =
         SyncHex.encode(MessageDigest.getInstance("SHA-256").digest(Backup.activityJson(activity).toString().toByteArray(Charsets.UTF_8)))
+
+    /** The poll-diff hash of a daily summary: SHA-256 of its [Backup.dailyJson] text in UTF-8, as hex. */
+    fun dailyHashHex(daily: DailySummary): String =
+        SyncHex.encode(MessageDigest.getInstance("SHA-256").digest(Backup.dailyJson(daily).toString().toByteArray(Charsets.UTF_8)))
+
+    /** The poll-diff hash of a sleep summary: SHA-256 of its [Backup.sleepJson] text in UTF-8, as hex. */
+    fun sleepHashHex(sleep: SleepSummary): String =
+        SyncHex.encode(MessageDigest.getInstance("SHA-256").digest(Backup.sleepJson(sleep).toString().toByteArray(Charsets.UTF_8)))
 
     // Small safe readers on a primitives-only view: a quoted "1" or "false" is not the number/boolean it spells.
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content

@@ -2,9 +2,12 @@
 package nl.tufein.openconnect.core.sync
 
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.DailySummary
 import nl.tufein.openconnect.core.Repository
+import nl.tufein.openconnect.core.SleepSummary
 import java.security.SecureRandom
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * One envelope as the relay stores it: the relay's sequence number for the workspace and the opaque
@@ -64,7 +67,7 @@ data class SyncRecordState(
     val stampMs: Long,
     val senderIdHex: String,
     val messageIdHex: String,
-    /** SHA-256 hex of the winning activity's JSON for a put; null for a tombstone. The push poll-diff compares against this. */
+    /** SHA-256 hex of the winning record's JSON for a put; null for an activity tombstone. The push poll-diff compares against this. */
     val hashHex: String?,
     val deleted: Boolean,
 ) {
@@ -256,7 +259,8 @@ data class SyncReport(
 )
 
 /**
- * The sync engine (M2 PR-C1): pull, then push, over the pure seams above. Record set v1 is activities only.
+ * The sync engine (M2 PR-C1, daily/sleep kinds by M2 PR-C3): pull, then push, over the pure seams above.
+ * Record set v1 is activities, daily summaries and sleep summaries.
  *
  * Pull walks the relay in sequence order. Per envelope: a `message_id` already applied is skipped without
  * opening; otherwise the envelope is opened ([SyncEnvelope.open], signature before decryption, epoch from
@@ -266,19 +270,24 @@ data class SyncReport(
  * envelope can never wedge the walk behind it, and it is never applied; a redelivery under a new sequence
  * would be refused again on its own merits. A valid record then faces the conflict rule of
  * [SyncPayload]: against the ledger's tuple for its `(kind, record_id)`, strictly greater wins and is
- * applied (put = [Repository.upsertActivity], tombstone = [Repository.trashActivity] when the activity is
- * locally active — the existing trash, never a hard delete), anything else is superseded: marked applied
- * terminally in the ledger, repository untouched. Both outcomes advance the cursor.
+ * applied (activity put = [Repository.upsertActivity], daily put = [Repository.upsertDaily], sleep put =
+ * [Repository.upsertSleep], activity tombstone = [Repository.trashActivity] when the activity is locally
+ * active — the existing trash, never a hard delete), anything else is superseded: marked applied
+ * terminally in the ledger, repository untouched. Both outcomes advance the cursor. Daily and sleep have no
+ * tombstones, so there is no delete path for them here (a `deleted: true` daily/sleep payload never gets
+ * past [SyncPayload.decode]).
  *
  * Push is poll-diff, shaped after `HomeServerPush` but with hashes (the precedent decides what is new by
- * id; here they are SHA-256 of the activity's JSON, per record): an active activity whose hash differs from
- * the ledger's — or that the ledger has never seen, or has as deleted — goes out as a new put envelope; a
- * ledger record that is not deleted but is not locally active (trashed, restored-then-trashed again, or
- * purged from the trash for good) goes out as a tombstone. One record per envelope, stamped with the clamp
- * `max(nowMs, lastStamp + 1)` so a sender's stamps never go backwards even on a slow clock. A network
- * failure stops the batch: already-posted records keep their ledger entries, the failed one does not get
- * its hash recorded, so the next tick sends it again (the relay's `message_id` dedupe, and C2's transport
- * retry of the same bytes, cover the case where the first attempt did land server-side).
+ * id; here they are SHA-256 of the record's JSON, per record): an active activity, a daily summary or a
+ * sleep summary whose hash differs from the ledger's — or that the ledger has never seen, or (activities
+ * only) has as deleted — goes out as a new put envelope; a ledger activity record that is not deleted but
+ * is not locally active (trashed, restored-then-trashed again, or purged from the trash for good) goes out
+ * as a tombstone, and a daily/sleep record missing locally sends nothing (no tombstone exists for it). One
+ * record per envelope, stamped with the clamp `max(nowMs, lastStamp + 1)` so a sender's stamps never go
+ * backwards even on a slow clock. A network failure stops the batch: already-posted records keep their
+ * ledger entries, the failed one does not get its hash recorded, so the next tick sends it again (the
+ * relay's `message_id` dedupe, and C2's transport retry of the same bytes, cover the case where the first
+ * attempt did land server-side).
  *
  * No schema, worker, HTTP transport or UI in C1: everything durable is behind [SyncStateStore], everything
  * on the wire behind [SyncTransport]. C2 persists the store (schema 16) and makes apply-plus-ledger atomic
@@ -329,10 +338,11 @@ class SyncEngine(
         var pushFailed = false
         for (action in pushActions()) {
             val stampMs = nextStampMs()
-            val payload = if (action.deleted) {
-                SyncPayload.encodeTombstone(action.id, stampMs, ownSenderHex(), Instant.ofEpochMilli(stampMs))
-            } else {
-                SyncPayload.encodeActivity(action.activity!!, stampMs, ownSenderHex(), Instant.ofEpochMilli(stampMs))
+            val payload = when {
+                action.deleted -> SyncPayload.encodeTombstone(action.id, stampMs, ownSenderHex(), Instant.ofEpochMilli(stampMs))
+                action.kind == SyncPayload.KIND_DAILY -> SyncPayload.encodeDaily(action.daily!!, stampMs, ownSenderHex(), Instant.ofEpochMilli(stampMs))
+                action.kind == SyncPayload.KIND_SLEEP -> SyncPayload.encodeSleep(action.sleep!!, stampMs, ownSenderHex(), Instant.ofEpochMilli(stampMs))
+                else -> SyncPayload.encodeActivity(action.activity!!, stampMs, ownSenderHex(), Instant.ofEpochMilli(stampMs))
             }
             val workspaceKey = keys.workspaceKeyFor(keys.currentEpoch)
                 ?: throw IllegalStateException("There is no workspace key for epoch ${keys.currentEpoch} to send with.")
@@ -349,7 +359,7 @@ class SyncEngine(
             store.transaction {
                 store.putRecord(
                     SyncRecordState(
-                        kind = SyncPayload.KIND_ACTIVITY,
+                        kind = action.kind,
                         id = action.id,
                         stampMs = stampMs,
                         senderIdHex = ownSenderHex(),
@@ -402,14 +412,33 @@ class SyncEngine(
 
         val hashHex: String?
         if (decoded.deleted) {
+            // Only activities have tombstones; a deleted daily/sleep payload is already refused by decode,
+            // and refused again here rather than silently applied as a delete that does not exist.
+            if (decoded.kind != SyncPayload.KIND_ACTIVITY) return PullOutcome.Refused
             if (repo.getActivity(decoded.id) != null) {
                 repo.trashActivity(decoded.id, Instant.ofEpochMilli(decoded.updatedAtMs))
             }
             hashHex = null
         } else {
-            val activity = decoded.activity ?: return PullOutcome.Refused
-            repo.upsertActivity(activity)
-            hashHex = SyncPayload.activityHashHex(activity)
+            when (decoded.kind) {
+                SyncPayload.KIND_DAILY -> {
+                    val daily = decoded.daily ?: return PullOutcome.Refused
+                    repo.upsertDaily(daily)
+                    hashHex = SyncPayload.dailyHashHex(daily)
+                }
+
+                SyncPayload.KIND_SLEEP -> {
+                    val sleep = decoded.sleep ?: return PullOutcome.Refused
+                    repo.upsertSleep(sleep)
+                    hashHex = SyncPayload.sleepHashHex(sleep)
+                }
+
+                else -> {
+                    val activity = decoded.activity ?: return PullOutcome.Refused
+                    repo.upsertActivity(activity)
+                    hashHex = SyncPayload.activityHashHex(activity)
+                }
+            }
         }
         store.putRecord(
             SyncRecordState(decoded.kind, decoded.id, decoded.updatedAtMs, decoded.senderIdHex, messageIdHex, hashHex, decoded.deleted),
@@ -427,35 +456,67 @@ class SyncEngine(
 
     private fun ownSenderHex(): String = SyncHex.encode(keys.ownSenderId)
 
-    private data class PushAction(val id: String, val deleted: Boolean, val activity: Activity?, val hashHex: String?)
+    private data class PushAction(
+        val kind: String,
+        val id: String,
+        val deleted: Boolean,
+        val activity: Activity? = null,
+        val daily: DailySummary? = null,
+        val sleep: SleepSummary? = null,
+        val hashHex: String?,
+    )
 
     /**
-     * What the poll-diff would send now, one action per record, in id order so stamps are assigned
-     * deterministically: changed or new or restored activities as puts, ledger-known non-deleted records
-     * that are not locally active (trashed or purged) as tombstones.
+     * What the poll-diff would send now, one action per record, in kind-then-id order so stamps are assigned
+     * deterministically: changed or new or restored records (activities, daily summaries, sleep summaries) as
+     * puts, ledger-known non-deleted activities that are not locally active (trashed or purged) as tombstones.
+     * A daily/sleep record the ledger knows but this device does not hold sends nothing: those kinds have no
+     * tombstone, and a not-yet-pulled record must never read as a deletion.
      */
     private fun pushActions(): List<PushAction> {
+        val ledger = store.records().associateBy { it.kind to it.id }
+        val actions = mutableListOf<PushAction>()
+
         val active = repo.listActivities(limit = Int.MAX_VALUE)
             .mapNotNull { repo.getActivity(it.id) }
             .associateBy { it.id }
-        val ledger = store.records().filter { it.kind == SyncPayload.KIND_ACTIVITY }.associateBy { it.id }
-        val actions = mutableListOf<PushAction>()
         for ((id, activity) in active) {
             val hash = SyncPayload.activityHashHex(activity)
-            val known = ledger[id]
+            val known = ledger[SyncPayload.KIND_ACTIVITY to id]
             if (known == null || known.deleted || known.hashHex != hash) {
-                actions += PushAction(id, deleted = false, activity, hash)
+                actions += PushAction(SyncPayload.KIND_ACTIVITY, id, deleted = false, activity = activity, hashHex = hash)
             }
         }
-        for ((id, known) in ledger) {
-            if (id !in active && !known.deleted) {
-                actions += PushAction(id, deleted = true, activity = null, hashHex = null)
+        for ((kindId, known) in ledger) {
+            if (kindId.first == SyncPayload.KIND_ACTIVITY && kindId.second !in active && !known.deleted) {
+                actions += PushAction(SyncPayload.KIND_ACTIVITY, kindId.second, deleted = true, hashHex = null)
             }
         }
-        return actions.sortedBy { it.id }
+
+        // Every local daily and sleep record, over the same far bounds Backup lists with; hashed over the same
+        // dailyJson/sleepJson the encode uses, so an unchanged record pulled from a peer hashes equal here.
+        for (daily in repo.listDaily(ALL_DAILY_START, ALL_DAILY_END)) {
+            val hash = SyncPayload.dailyHashHex(daily)
+            val known = ledger[SyncPayload.KIND_DAILY to daily.date.toString()]
+            if (known == null || known.deleted || known.hashHex != hash) {
+                actions += PushAction(SyncPayload.KIND_DAILY, daily.date.toString(), deleted = false, daily = daily, hashHex = hash)
+            }
+        }
+        for (sleep in repo.listSleep(ALL_DAILY_START, ALL_DAILY_END)) {
+            val hash = SyncPayload.sleepHashHex(sleep)
+            val known = ledger[SyncPayload.KIND_SLEEP to sleep.date.toString()]
+            if (known == null || known.deleted || known.hashHex != hash) {
+                actions += PushAction(SyncPayload.KIND_SLEEP, sleep.date.toString(), deleted = false, sleep = sleep, hashHex = hash)
+            }
+        }
+        return actions.sortedWith(compareBy({ it.kind }, { it.id }))
     }
 
     private companion object {
         const val PAGE = 100
+
+        /** The bounds Backup lists all daily/sleep records over (`FAR_PAST`/`FAR_FUTURE` there): every stored day. */
+        val ALL_DAILY_START: LocalDate = LocalDate.of(1970, 1, 1)
+        val ALL_DAILY_END: LocalDate = LocalDate.of(2200, 1, 1)
     }
 }

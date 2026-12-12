@@ -193,6 +193,21 @@ object Backup {
     internal fun activitiesOf(bytes: ByteArray): List<Activity> =
         parse(bytes).list("activities").map { activityOf(it.jsonObject) }
 
+    /**
+     * The daily summaries in a file [parse] accepts, read the same way [restore] reads them, and nothing else
+     * written. For the sync payload (M2 PR-C3): the engine reads the payload's sync block itself first, then asks
+     * for the daily summaries here instead of calling [restore], which would merge a whole backup unconditionally.
+     */
+    internal fun dailySummariesOf(bytes: ByteArray): List<DailySummary> =
+        parse(bytes).list("daily").map { dailyOf(it.jsonObject) }
+
+    /**
+     * The sleep summaries in a file [parse] accepts, read the same way [restore] reads them, and nothing else
+     * written. For the sync payload (M2 PR-C3): as [dailySummariesOf], for the `sleep` list.
+     */
+    internal fun sleepSummariesOf(bytes: ByteArray): List<SleepSummary> =
+        parse(bytes).list("sleep").map { sleepOf(it.jsonObject) }
+
     /** The two first bytes of every gzip stream. Anything else is read as plain JSON (since v1.23.0). */
     private fun isGzip(bytes: ByteArray) = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
 
