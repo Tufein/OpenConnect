@@ -1,0 +1,56 @@
+# XcodeGen-projectdefinitie voor het iOS-concept (geen handgeschreven
+# .xcodeproj in de repo). Genereren op de Mac:
+#   brew install xcodegen
+#   xcodegen generate
+#   open Cercis.xcodeproj
+name: Cercis
+options:
+  bundleIdPrefix: nl.tufein
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Cercis:
+    type: application
+    platform: iOS
+    sources:
+      - path: Cercis
+        excludes:
+          - Resources/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.tufein.cercis
+        INFOPLIST_FILE: Cercis/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      # Systeem-bibliotheek uit de iOS-SDK (geen SPM-dependency).
+      - sdk: libsqlite3.tbd
+  CercisTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CercisTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.tufein.cercis.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+    dependencies:
+      - target: Cercis
+schemes:
+  Cercis:
+    build:
+      targets:
+        Cercis: all
+        CercisTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - CercisTests
