@@ -231,7 +231,7 @@ kaarten zonder grafiek uit v2.3.0 horen bij F3/P4, niet bij F4.
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
 | F6 | **AI met echte sleutels proberen** | Gedateerde rij in het register | S | ❓ Stefan |
-| F8 | **Proefcorpus voor de coach:** vaste weekscenario's (ziek, gemiste week, race, rust) met verwacht advies, zodat een regelwijziging zichtbaar wordt | Corpus in de tests; elk scenario heeft een expected uitkomst en een reden | M | F7 |
+| F8 | **Proefcorpus voor de coach:** vaste weekscenario's (ziek, gemiste week, race, rust) met verwacht advies, zodat een regelwijziging zichtbaar wordt | Corpus in de tests ([OfflineCoachCorpusTest.kt](../android/core/src/test/kotlin/nl/tufein/openconnect/core/OfflineCoachCorpusTest.kt), negen bevroren scenario's met id-tabel in [COACH-CONTRACT.md](COACH-CONTRACT.md), sectie Proefcorpus (F8); elk scenario heeft een expected uitkomst en een reden | M | F7 |
 | F9 | **AI-schil met dezelfde regels:** de exacte payload blijft zichtbaar, alleen gedocumenteerde feiten gaan mee, en zonder sleutel verandert er niets | Test dat het voorbeeld en het verzoek gelijk zijn; test op een payload met een Canary die er niet in mag | M | F6, F7 |
 
 ### G. Uiterlijk en gevoel, met een retro-hart
