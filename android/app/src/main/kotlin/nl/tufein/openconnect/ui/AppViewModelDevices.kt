@@ -10,7 +10,10 @@ import nl.tufein.openconnect.watch.WatchInfo
 
 // What the screens ask of the watch, Health Connect, notification forwarding, the Garmin account, the Oura Ring and the
 // AI keys. Each is a thin call into the controller in AppContainer; they moved here from AppViewModel.kt in v1.14.0
-// as extension functions, so the screens call them exactly as before and nothing in them changed.
+// as extension functions, so the screens call them exactly as before and nothing in them changed. In A5 step 2f
+// the watch/Garmin-Bluetooth calls moved on into WatchViewModel and are delegated to it below; the AI keys, Health
+// Connect, notification forwarding, the Garmin account and Oura deliberately stay here (and in AppViewModel) for
+// a later clean-up. They are separable: none of them touches the watch controller or the plan lock.
 
 fun AppViewModel.saveAiKey(vendor: AiVendor, pasted: String) = container.ai.saveKey(vendor, pasted)
 
@@ -31,35 +34,35 @@ fun AppViewModel.clearCoach() = container.coach.clear()
 /** What the next coach question would send, as typed so far (v1.22.0). */
 fun AppViewModel.coachDisclosure(question: String) = container.coach.disclosure(question)
 
-fun AppViewModel.refreshWatches() = container.watch.refreshUsb()
+fun AppViewModel.refreshWatches() = watchViewModel.refreshWatches()
 
-fun AppViewModel.readWatch(info: WatchInfo) = container.watch.syncUsb(info)
+fun AppViewModel.readWatch(info: WatchInfo) = watchViewModel.readWatch(info)
 
 /** [tree] is the address the folder picker returned. */
-fun AppViewModel.readFolder(tree: Uri) = container.watch.syncFolder(tree.toString())
+fun AppViewModel.readFolder(tree: Uri) = watchViewModel.readFolder(tree)
 
-fun AppViewModel.scanSensors() = container.watch.startScan()
+fun AppViewModel.scanSensors() = watchViewModel.scanSensors()
 
-fun AppViewModel.connectSensor(sensor: BleSensor) = container.watch.connect(sensor)
+fun AppViewModel.connectSensor(sensor: BleSensor) = watchViewModel.connectSensor(sensor)
 
 /** Turns the automatic live-heart-rate start on or off; the switch is on the Watch screen. */
-fun AppViewModel.setAutoLive(on: Boolean) = container.watch.setAutoLive(on)
+fun AppViewModel.setAutoLive(on: Boolean) = watchViewModel.setAutoLive(on)
 
-fun AppViewModel.stopLive() = container.watch.stopLive()
+fun AppViewModel.stopLive() = watchViewModel.stopLive()
 
-fun AppViewModel.findGarmin() = container.watch.findGarmin()
+fun AppViewModel.findGarmin() = watchViewModel.findGarmin()
 
-fun AppViewModel.stopFindGarmin() = container.watch.stopFindGarmin()
+fun AppViewModel.stopFindGarmin() = watchViewModel.stopFindGarmin()
 
-fun AppViewModel.syncGarmin(watch: GarminBleWatch) = container.watch.syncGarmin(watch)
+fun AppViewModel.syncGarmin(watch: GarminBleWatch) = watchViewModel.syncGarmin(watch)
 
-fun AppViewModel.forgetGarmin() = container.watch.forgetGarmin()
+fun AppViewModel.forgetGarmin() = watchViewModel.forgetGarmin()
 
 /** v1.47.0 (B11): makes a watch synced before the current one again. */
-fun AppViewModel.useGarmin(watch: nl.tufein.openconnect.watch.GarminBleWatch) = container.watch.useGarmin(watch)
+fun AppViewModel.useGarmin(watch: nl.tufein.openconnect.watch.GarminBleWatch) = watchViewModel.useGarmin(watch)
 
 /** v1.47.0 (B11): forgets one of the other watches. */
-fun AppViewModel.forgetOtherGarmin(watch: nl.tufein.openconnect.watch.GarminBleWatch) = container.watch.forgetOtherGarmin(watch)
+fun AppViewModel.forgetOtherGarmin(watch: nl.tufein.openconnect.watch.GarminBleWatch) = watchViewModel.forgetOtherGarmin(watch)
 
 fun AppViewModel.refreshHealth() = container.health.refresh()
 
@@ -71,51 +74,48 @@ fun AppViewModel.setHealthAuto(on: Boolean) = container.health.setAuto(on)
 
 fun AppViewModel.setHealthAutoImport(on: Boolean) = container.health.setAutoImport(on)
 
-fun AppViewModel.setGarminArchive(on: Boolean) = container.watch.setGarminArchive(on)
+fun AppViewModel.setGarminArchive(on: Boolean) = watchViewModel.setGarminArchive(on)
 
 /** v1.33.0: switching *Find my phone* off while the phone rings stops it at once. */
-fun AppViewModel.setGarminFindPhone(on: Boolean) {
-    container.watch.setGarminFindPhone(on)
-    if (!on) container.findPhone.stop(nl.tufein.openconnect.core.findphone.FindPhoneStop.SWITCHED_OFF)
-}
+fun AppViewModel.setGarminFindPhone(on: Boolean) = watchViewModel.setGarminFindPhone(on)
 
 /** v1.42.0 (B4): the calendar for the watch; the screen asks Android's permission before it switches on. */
-fun AppViewModel.setGarminCalendar(on: Boolean) = container.watch.setGarminCalendar(on)
+fun AppViewModel.setGarminCalendar(on: Boolean) = watchViewModel.setGarminCalendar(on)
 
 /** v1.45.0 (B6): the watch's music controls; the track on the watch needs the notification access forwarding uses. */
-fun AppViewModel.setGarminMusic(on: Boolean) = container.watch.setGarminMusic(on)
+fun AppViewModel.setGarminMusic(on: Boolean) = watchViewModel.setGarminMusic(on)
 
 /** v1.53.0 (B13): the phone makes the current watch ring, and stops it. */
-fun AppViewModel.findMyWatch() = container.watch.findMyWatch()
+fun AppViewModel.findMyWatch() = watchViewModel.findMyWatch()
 
-fun AppViewModel.stopFindMyWatch() = container.watch.stopFindMyWatch()
+fun AppViewModel.stopFindMyWatch() = watchViewModel.stopFindMyWatch()
 
 /** v1.60.0 (B20): asks the current watch which Connect IQ apps it has. */
-fun AppViewModel.listWatchApps() = container.watch.listWatchApps()
+fun AppViewModel.listWatchApps() = watchViewModel.listWatchApps()
 
 /** v1.51.0: the weather for the watch's weather widget, looked up on the phone (Open-Meteo); needs no permission, the watch names the place. */
-fun AppViewModel.setGarminWeather(on: Boolean) = container.watch.setGarminWeather(on)
+fun AppViewModel.setGarminWeather(on: Boolean) = watchViewModel.setGarminWeather(on)
 
 /** v1.57.0: the steps the watch counts today, live on the watch card; needs no permission and nothing leaves the phone. */
-fun AppViewModel.setGarminLiveSteps(on: Boolean) = container.watch.setGarminLiveSteps(on)
+fun AppViewModel.setGarminLiveSteps(on: Boolean) = watchViewModel.setGarminLiveSteps(on)
 
 /** v1.58.0: calories, floors, Body Battery and breathing, live on the watch card; needs no permission and nothing leaves the phone. */
-fun AppViewModel.setGarminLiveStats(on: Boolean) = container.watch.setGarminLiveStats(on)
+fun AppViewModel.setGarminLiveStats(on: Boolean) = watchViewModel.setGarminLiveStats(on)
 
 /** v1.56.0 (B14): the place for the weather when the watch names none: search by name, choose from the answers, forget. */
-fun AppViewModel.searchWeatherPlace(query: String) = container.watch.searchWeatherPlace(query)
+fun AppViewModel.searchWeatherPlace(query: String) = watchViewModel.searchWeatherPlace(query)
 
-fun AppViewModel.chooseWeatherPlace(place: nl.tufein.openconnect.core.weather.WeatherPlace) = container.watch.chooseWeatherPlace(place)
+fun AppViewModel.chooseWeatherPlace(place: nl.tufein.openconnect.core.weather.WeatherPlace) = watchViewModel.chooseWeatherPlace(place)
 
-fun AppViewModel.forgetWeatherPlace() = container.watch.forgetWeatherPlace()
+fun AppViewModel.forgetWeatherPlace() = watchViewModel.forgetWeatherPlace()
 
-fun AppViewModel.setGarminBackground(on: Boolean) = container.watch.setGarminBackground(on)
+fun AppViewModel.setGarminBackground(on: Boolean) = watchViewModel.setGarminBackground(on)
 
 /** v2.4.1 (B3): *Link again* under that switch asks Android once more to associate the remembered watch. */
-fun AppViewModel.repairCompanion() = container.watch.rePairCompanion()
+fun AppViewModel.repairCompanion() = watchViewModel.repairCompanion()
 
 /** v1.61.0 (B21): sync when the watch asks for it. */
-fun AppViewModel.setWatchAutoSync(on: Boolean) = container.watch.setWatchAutoSync(on)
+fun AppViewModel.setWatchAutoSync(on: Boolean) = watchViewModel.setWatchAutoSync(on)
 
 /** Where forwarding stands, the person's choices and what was sent; lives in [AppContainer.forwarding]. */
 val AppViewModel.forward: StateFlow<nl.tufein.openconnect.notify.ForwardUi> get() = container.forwarding.state
@@ -124,9 +124,9 @@ val AppViewModel.forward: StateFlow<nl.tufein.openconnect.notify.ForwardUi> get(
 val AppViewModel.forwardLog: StateFlow<List<nl.tufein.openconnect.notify.ForwardTrail.Line>> get() = container.forwardTrail.flow
 
 /** v1.59.0: the watch check (which watch features the watch took part in), and starting it over. */
-val AppViewModel.watchCheck: StateFlow<nl.tufein.openconnect.watch.WatchCheck.Report> get() = container.watchCheck.report
+val AppViewModel.watchCheck: StateFlow<nl.tufein.openconnect.watch.WatchCheck.Report> get() = watchViewModel.watchCheck
 
-fun AppViewModel.clearWatchCheck() = container.watchCheck.clear()
+fun AppViewModel.clearWatchCheck() = watchViewModel.clearWatchCheck()
 
 /** Looks at what is still needed (access, a watch, Bluetooth) and connects when it is all there. */
 fun AppViewModel.refreshForward() = container.forwarding.refresh()
