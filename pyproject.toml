@@ -24,7 +24,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+# cryptography is only for the sync vector tests (tests/unit/test_sync_envelope_vectors.py); the server's runtime crypto-free shape does not change until PR-B.
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5", "cryptography>=44"]
 
 [project.scripts]
 openconnect = "openconnect.cli:main"

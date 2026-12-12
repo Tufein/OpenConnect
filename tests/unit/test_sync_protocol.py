@@ -233,3 +233,84 @@ def test_the_roadmap_m1_klaar_line_points_at_this_spec_without_a_version_claim()
     assert "](SYNC-PROTOCOL.md)" in segment
     assert "PROPOSED" in segment
     assert "\u2705" not in segment
+
+
+# M2 PR-A (additive): the slot layout, the HKDF transcript and the provider note frozen below.
+# The envelope pins above are untouched; these pin the new sections so nothing drifts.
+EXPECTED_SLOT = [
+    ("magic", "0", "6"),
+    ("version", "6", "1"),
+    ("suite", "7", "1"),
+    ("key_epoch", "8", "4"),
+    ("recipient_id", "12", "16"),
+    ("sender_id", "28", "16"),
+    ("recipient_x25519_pub", "44", "32"),
+    ("ephemeral_x25519_pub", "76", "32"),
+    ("wrap_nonce", "108", "12"),
+    ("wrapped_workspace_key", "120", "48"),
+    ("signature", "168", "64"),
+]
+
+
+def _slot_rows() -> list[tuple[str, str, str, str]]:
+    section = _section(PROTOCOL.read_text(encoding="utf-8"), "## Slot v1")
+    rows = []
+    for line in section.splitlines():
+        match = re.match(r"^\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(.*)\|\s*$", line)
+        if match:
+            rows.append(tuple(part.strip() for part in match.groups()))
+    return rows
+
+
+def test_slot_fields_offsets_and_sizes_are_frozen_contiguous_and_sum_to_232():
+    rows = _slot_rows()
+    assert [(name, offset, size) for name, offset, size, _ in rows] == EXPECTED_SLOT
+    offsets = [int(offset) for _, offset, _, _ in rows]
+    sizes = [int(size) for _, _, size, _ in rows]
+    for offset, size, next_offset in zip(offsets, sizes, offsets[1:] + [232], strict=True):
+        assert offset + size == next_offset, f"gap or overlap after offset {offset}"
+    assert sum(sizes) == 232
+    meanings = {name: meaning for name, _, _, meaning in rows}
+    assert "= 1" in meanings["version"] and "= 1" in meanings["suite"]
+    assert "bytes 0\u2013120" in meanings["wrapped_workspace_key"]
+    assert "SHA-256(recipient Ed25519 public key)[0:16]" in meanings["recipient_id"]
+    assert "SHA-256(pairing Ed25519 public key)[0:16]" in meanings["sender_id"]
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    assert "a slot is exactly 232 bytes" in text
+    assert "genesis is epoch 1" in text
+
+
+def test_the_hkdf_transcript_for_the_slot_wrap_is_pinned():
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    for phrase in (
+        "OCSYNC1-slot-wrap-v1",
+        "PRK = HMAC-SHA256(salt, IKM)",
+        "salt = ephemeral_x25519_pub",
+        "IKM = X25519(ephemeral_priv, recipient_x_pub)",
+        "T(1) = HMAC-SHA256(PRK, info || 0x01)",
+        "BE32(key_epoch)",
+        "an all-zero agreement is refused before HKDF and before any unwrap",
+    ):
+        assert phrase in text, phrase
+
+
+def test_the_provider_note_and_spike_gate_result_are_pinned():
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    for phrase in (
+        "SyncCurveOps",
+        "BouncyCastle lightweight",
+        "org.bouncycastle:bcprov-jdk18on:1.87",
+        "No JCE provider is registered",
+        "hand-rolled on `HmacSHA256`",
+        "7,281,023",
+        "7,258,967",
+        "headroom 1,107,585",
+        "headroom 1,129,641",
+    ):
+        assert phrase in text, phrase
+    # The additive M2 PR-A status note names the core files and the vector test.
+    for phrase in (
+        "M2 PR-A (additive note) implements the core crypto only",
+        "test_sync_envelope_vectors.py",
+    ):
+        assert phrase in text, phrase

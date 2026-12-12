@@ -36,5 +36,11 @@ object Licences {
             "Kotlin, kotlinx.serialization and kotlinx.coroutines", "Apache-2.0", "JetBrains and contributors.", "https://kotlinlang.org",
             groups = listOf("org.jetbrains.kotlin", "org.jetbrains.kotlinx"),
         ),
+        Licence(
+            "BouncyCastle (the sync curves behind SyncCurveOps)", "MIT",
+            "The Bouncy Castle Crypto package: X25519 and Ed25519 for the sync envelope and slots. Copyright (C) 2000-2026 The Legion of the Bouncy Castle Inc.",
+            "https://www.bouncycastle.org",
+            groups = listOf("org.bouncycastle"),
+        ),
     )
 }
