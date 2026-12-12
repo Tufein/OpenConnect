@@ -41,15 +41,12 @@ def test_android_only_runs_when_detect_decided_to_release():
 
 
 SIGNED_BUILD = (
-    "./gradlew :core:test :app:testGithubDebugUnitTest "
-    ":app:assembleGithubRelease --console=plain"
+    "./gradlew :core:test :app:testGithubDebugUnitTest :app:assembleGithubRelease --console=plain"
 )
 
 
 def _signed_build_steps():
-    return [
-        s for s in JOBS["android"]["steps"] if s.get("run", "").strip() == SIGNED_BUILD
-    ]
+    return [s for s in JOBS["android"]["steps"] if s.get("run", "").strip() == SIGNED_BUILD]
 
 
 def test_the_signed_release_build_is_tried_twice_at_most():
