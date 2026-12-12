@@ -20,7 +20,6 @@ import nl.tufein.openconnect.R
 import nl.tufein.openconnect.i18n.AppLocale
 import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.DemoDataset
-import nl.tufein.openconnect.core.LookBackCalculator
 import nl.tufein.openconnect.core.Backup
 import nl.tufein.openconnect.core.OwnWorkout
 import nl.tufein.openconnect.core.fitFile
@@ -53,22 +52,12 @@ import nl.tufein.openconnect.core.SyncLogEntry
 import nl.tufein.openconnect.core.ArchiveImport
 import nl.tufein.openconnect.health.HealthUi
 import nl.tufein.openconnect.core.DemoData
-import nl.tufein.openconnect.core.DanielsPaces
-import nl.tufein.openconnect.core.PaceZones
-import nl.tufein.openconnect.core.ThresholdCalculator
-import nl.tufein.openconnect.core.Gear
 import nl.tufein.openconnect.core.ManualActivity
-import nl.tufein.openconnect.core.Streaks
-import nl.tufein.openconnect.core.GearBook
 import nl.tufein.openconnect.core.HeartZones
-import nl.tufein.openconnect.core.Heatmap
 import nl.tufein.openconnect.core.JournalBook
-import nl.tufein.openconnect.core.JournalInsights
 import nl.tufein.openconnect.core.JournalTag
 import nl.tufein.openconnect.core.SeasonPlan
 import nl.tufein.openconnect.core.SeasonPlanner
-import nl.tufein.openconnect.core.YearScoreCalculator
-import nl.tufein.openconnect.core.YearOverviewCalculator
 import nl.tufein.openconnect.core.RaceDistance
 import nl.tufein.openconnect.core.RaceShapeCalculator
 import nl.tufein.openconnect.core.Vo2Max
@@ -97,9 +86,6 @@ import java.time.ZoneOffset
 
 private const val MAX_IMPORT_BYTES = 25 * 1024 * 1024
 private const val BACKUP_MAX_BYTES = 200 * 1024 * 1024
-
-/** How many of the latest long runs have their tracks read to look for the hardest 20 minutes (v1.20.0). */
-private const val THRESHOLD_RUNS = 40
 
 private val FIRST_DAY = LocalDate.of(1970, 1, 1)
 private val LAST_DAY = LocalDate.of(2100, 12, 31)
@@ -154,7 +140,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     internal val homeViewModel = HomeViewModel(
         application,
         onTell = { tell(it) },
-        onLoadJournal = { loadJournal() },
+        onLoadJournal = { insightsViewModel.loadJournal() },
         onTrainingPaused = { loadPlan() },
     )
 
@@ -169,6 +155,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         application,
         onPublishRace = { publishRace() },
         onBusyChanged = { on -> homeViewModel.setBusy(on) },
+        onTell = { tell(it) },
+    )
+
+    /**
+     * The Insights screen's own view model (A5 step 2e); this class keeps thin delegates to it below, so the other
+     * screens and the tests keep calling this view model exactly as before. Declared right after the health view
+     * model, whose container it shares; the hooks it is given are only called from actions, never while it is built,
+     * so the init order further down is untouched. The plan stays here with its single lock: the plan screen lives
+     * on the Insights tab, but the backup restore and the workout export share that lock. The Day and Week
+     * sub-screens of the Insights tab stay with the health view model.
+     */
+    internal val insightsViewModel: InsightsViewModel = InsightsViewModel(
+        application,
+        onReopenCurrentActivity = { activitiesViewModel.reopenCurrentActivity() },
         onTell = { tell(it) },
     )
 
@@ -194,6 +194,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val days: StateFlow<DayState> get() = healthViewModel.days
 
     val reports: StateFlow<ReportsState> get() = healthViewModel.reports
+
+    val zones: StateFlow<ZonesState> get() = insightsViewModel.zones
+
+    val calendar: StateFlow<CalendarState> get() = insightsViewModel.calendar
+
+    val gear: StateFlow<GearState> get() = insightsViewModel.gear
+
+    val journal: StateFlow<JournalState> get() = insightsViewModel.journal
+
+    val score: StateFlow<ScoreState> get() = insightsViewModel.score
+
+    val year: StateFlow<YearState> get() = insightsViewModel.year
+
+    val lookBack: StateFlow<LookBackState> get() = insightsViewModel.lookBack
+
+    val map: StateFlow<MapState> get() = insightsViewModel.map
 
     val trophies: StateFlow<TrophiesState> get() = homeViewModel.trophies
 
@@ -333,48 +349,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // These four are filled by refreshAll(), which the init block below starts on another thread, so they have to
-    // exist before it (a property declared after an init block is still null while that block runs).
-    private val _zones = MutableStateFlow(ZonesState())
-
-    /** Heart-rate zones: the maximum, the zone table and the last four weeks. */
-    val zones: StateFlow<ZonesState> = _zones.asStateFlow()
-
-    private val _calendar = MutableStateFlow(CalendarState())
-
-    /** The month calendar and the streaks. */
-    val calendar: StateFlow<CalendarState> = _calendar.asStateFlow()
-
-    private val _gear = MutableStateFlow(GearState())
-
-    /** The shoes and what each pair has done. */
-    val gear: StateFlow<GearState> = _gear.asStateFlow()
-
-    private val _journal = MutableStateFlow(JournalState())
-
-    /** What the journal says about the nights after the marked days. */
-    val journal: StateFlow<JournalState> = _journal.asStateFlow()
-
-    private val _score = MutableStateFlow(ScoreState())
-
-    /** The hi-score card of one year. */
-    val score: StateFlow<ScoreState> = _score.asStateFlow()
-
-    private val _year = MutableStateFlow(YearState())
-
-    /** The year in twelve months: steps, sleep, resting heart rate and trainings. */
-    val year: StateFlow<YearState> = _year.asStateFlow()
-
-    private val _lookBack = MutableStateFlow(LookBackState())
-
-    /** Looking back over every year: this year against last, the month grid, the years and the records broken (v1.13.12). */
-    val lookBack: StateFlow<LookBackState> = _lookBack.asStateFlow()
-
-    private val _map = MutableStateFlow(MapState())
-
-    /** The heatmap of all routes. Worked out when the Map tab is opened, and again after the data changes. */
-    val map: StateFlow<MapState> = _map.asStateFlow()
-
     /** Every plan read/recompute/mutation runs inside this lock and re-reads persisted settings after acquiring it. */
     private val planMutex = Mutex()
     private var planActionToken: String? = null
@@ -475,11 +449,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private companion object {
         val OPEN_GAP: java.time.Duration = java.time.Duration.ofMinutes(1)
         val TICK: java.time.Duration = java.time.Duration.ofMinutes(10)
-
-        /** The heatmap reads this many of the newest activities, with at most this many positions each. */
-        const val MAP_ACTIVITIES = 300
-        const val MAP_POINTS = 500
-
     }
 
     // ------------------------------------------------------------------------------------ AI
@@ -542,7 +511,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ------------------------------------------------------------------------------- loading
 
     fun refreshAll() {
-        _map.value = MapState() // stale: the Map tab works it out again when it is open
+        insightsViewModel.resetMap() // stale: the Map tab works it out again when it is open
         homeViewModel.loadOverview()
         loadHome()
         loadActivities(activitiesViewModel.activities.value.sport)
@@ -555,9 +524,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         loadGear()
         loadCalendar()
         loadJournal()
-        loadScore(_score.value.selected)
-        loadYear(_year.value.selected)
-        if (_lookBack.value.loaded) loadLookBack()
+        loadScore(score.value.selected)
+        loadYear(year.value.selected)
+        if (lookBack.value.loaded) loadLookBack()
         loadTrophies()
         container.oura.refreshDays()
         activitiesViewModel.reopenCurrentActivity()
@@ -596,172 +565,35 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Switches between week, month and year, starting at the current one. */
     fun setReportPeriod(period: ReportPeriod) = healthViewModel.setReportPeriod(period)
 
-    fun loadZones() = io {
-        val today = LocalDate.now(ZoneOffset.UTC)
-        val all = repo.listActivities(limit = 10_000)
-        val from = today.minusDays((HeartZones.WEEKS * 7 - 1).toLong()).atStartOfDay().toInstant(ZoneOffset.UTC)
-        // Listings leave the tracks out, and the zones are counted from the samples, so fetch the recent ones in full.
-        val recent = all.filter { !it.startTime.isBefore(from) }.mapNotNull { repo.getActivity(it.id) }
-        val overview = HeartZones.overview(all, recent, container.settings.maxHr, today)
-        // The threshold looks for the hardest 20 minutes of the last 90 days, so it needs the tracks of those runs too; the most recent ones are enough.
-        val longFrom = today.minusDays((ThresholdCalculator.DAYS - 1).toLong()).atStartOfDay().toInstant(ZoneOffset.UTC)
-        val recentById = recent.associateBy { it.id }
-        val candidates = all.filter { it.sport == Sport.RUNNING && it.durationS >= ThresholdCalculator.WINDOW_S && !it.startTime.isBefore(longFrom) }
-            .sortedByDescending { it.startTime }.take(THRESHOLD_RUNS)
-            .mapNotNull { recentById[it.id] ?: repo.getActivity(it.id) }
-        val vo2 = Vo2Max.summary(all, overview.maxHr.bpm, today)
-        val thresholdPace = vo2?.let { DanielsPaces.thresholdPace(it.current) }
-        _zones.value = ZonesState(
-            loaded = true,
-            overview = overview,
-            threshold = ThresholdCalculator.estimate(candidates, overview.maxHr.bpm, today),
-            vo2max = vo2?.current,
-            thresholdPace = thresholdPace,
-            paceRanges = thresholdPace?.let { PaceZones.ranges(it) }.orEmpty(),
-            paces = vo2?.let { DanielsPaces.paces(it.current) }.orEmpty(),
-            paceWeeks = thresholdPace?.let { PaceZones.weeks(recent, it, today) }.orEmpty(),
-            watch = container.settings.watchHeartProfile,
-        )
-    }
+    fun loadZones() = insightsViewModel.loadZones()
 
-    /** A change to the maximum heart rate: move it by some beats, go back to the highest measured, or take the watch's. */
-    fun zonesAction(action: ZonesAction) {
-        val current = _zones.value.overview.maxHr
-        when (action) {
-            is ZonesAction.ShiftMax -> {
-                val base = if (current.bpm > 0) current.bpm else HeartZones.DEFAULT_MAX_HR
-                container.settings.maxHr = (base + action.bpm).coerceIn(HeartZones.MIN_MAX_HR, HeartZones.MAX_MAX_HR)
-            }
-            ZonesAction.UseMeasured -> container.settings.maxHr = 0
-            // v1.64.0 (B10): the person takes over the maximum the watch uses; it becomes their own setting
-            is ZonesAction.UseWatch -> container.settings.maxHr = action.bpm.coerceIn(HeartZones.MIN_MAX_HR, HeartZones.MAX_MAX_HR)
-        }
-        loadZones()
-        activitiesViewModel.reopenCurrentActivity()
-    }
+    fun zonesAction(action: ZonesAction) = insightsViewModel.zonesAction(action)
 
-    /** The month the person paged to; null means the current one. */
-    private var calendarMonth: java.time.YearMonth? = null
+    fun loadCalendar() = insightsViewModel.loadCalendar()
 
-    fun loadCalendar() = io {
-        val today = LocalDate.now(ZoneOffset.UTC)
-        val all = repo.listActivities(limit = 10_000)
-        val thisMonth = java.time.YearMonth.from(today)
-        val first = minOf(Streaks.firstMonth(all) ?: thisMonth, thisMonth)
-        val month = (calendarMonth ?: thisMonth).coerceIn(first, thisMonth)
-        _calendar.value = CalendarState(
-            loaded = true,
-            view = Streaks.month(all, month),
-            streaks = Streaks.compute(all, today),
-            canGoPrevious = month > first,
-            canGoNext = month < thisMonth,
-        )
-    }
+    fun shiftCalendar(months: Int) = insightsViewModel.shiftCalendar(months)
 
-    /** Pages the calendar by [months] (negative goes back). It stops at the first month with an activity and at this one. */
-    fun shiftCalendar(months: Int) {
-        calendarMonth = (calendarMonth ?: java.time.YearMonth.now(ZoneOffset.UTC)).plusMonths(months.toLong())
-        loadCalendar()
-    }
+    fun loadMap() = insightsViewModel.loadMap()
 
-    /** Reads the tracks of the newest 300 activities with a distance one at a time and thins each to at most 500 positions. */
-    fun loadMap() = io {
-        val tracks = repo.listActivities(limit = 10_000).asSequence()
-            .filter { it.distanceM > 0 }
-            .take(MAP_ACTIVITIES)
-            .mapNotNull { repo.getActivity(it.id)?.track }
-            .map { track ->
-                val positioned = track.filter { it.hasPosition }
-                val stride = (positioned.size / MAP_POINTS).coerceAtLeast(1)
-                positioned.filterIndexed { i, _ -> i % stride == 0 || i == positioned.lastIndex }
-            }
-            .toList()
-        _map.value = MapState(loaded = true, grid = Heatmap.build(tracks))
-    }
+    fun loadScore(year: Int? = null) = insightsViewModel.loadScore(year)
 
-    /** The card of [year], or of the newest year with data when [year] is null or has none. */
-    fun loadScore(year: Int? = null) = io {
-        val activities = repo.listActivities(limit = 100_000)
-        val dailies = repo.listDaily(LocalDate.of(2000, 1, 1), LocalDate.now().plusDays(1))
-        val years = YearScoreCalculator.years(activities, dailies)
-        val selected = year?.takeIf { it in years } ?: years.firstOrNull()
-        _score.value = ScoreState(
-            loaded = true,
-            years = years,
-            selected = selected,
-            score = selected?.let { YearScoreCalculator.compute(activities, dailies, it) },
-        )
-    }
+    fun loadYear(year: Int? = null) = insightsViewModel.loadYear(year)
 
-    /** The twelve months of [year], or of the newest year with data when [year] is null or has none. */
-    fun loadYear(year: Int? = null) = io {
-        val activities = repo.listActivities(limit = 100_000)
-        val dailies = repo.listDaily(LocalDate.of(2000, 1, 1), LocalDate.now().plusDays(1))
-        val sleeps = repo.listSleep(LocalDate.of(2000, 1, 1), LocalDate.now().plusDays(1))
-        val years = YearOverviewCalculator.years(dailies, sleeps, activities)
-        val selected = year?.takeIf { it in years } ?: years.firstOrNull()
-        _year.value = YearState(
-            loaded = true,
-            years = years,
-            selected = selected,
-            overview = selected?.let { YearOverviewCalculator.compute(dailies, sleeps, activities, it) },
-        )
-    }
-
-    /**
-     * Everything for the Look back tab, worked out from the stored activities (they carry no track, so this stays light
-     * even with ten years of history). With no argument it keeps the sport that was picked, or the default one.
-     */
     fun loadLookBack(
-        sport: Sport? = _lookBack.value.report?.sport,
-        chosen: Boolean = _lookBack.value.report?.chosen ?: false,
-    ) = io {
-        val activities = repo.listActivities(limit = 100_000)
-        // Days in the look-back figures are UTC days, so "today" is the UTC day too.
-        val report = LookBackCalculator.report(activities, LocalDate.now(ZoneOffset.UTC), sport, chosen)
-        _lookBack.value = LookBackState(loaded = true, report = report)
-    }
+        sport: Sport? = lookBack.value.report?.sport,
+        chosen: Boolean = lookBack.value.report?.chosen ?: false,
+    ) = insightsViewModel.loadLookBack(sport, chosen)
 
-    /** A tap on a sport chip; null is "All sports". */
-    fun chooseLookBackSport(sport: Sport?) = loadLookBack(sport, chosen = true)
+    fun chooseLookBackSport(sport: Sport?) = insightsViewModel.chooseLookBackSport(sport)
 
-    fun loadJournal() = io {
-        val book = JournalBook.decode(container.settings.journal)
-        val first = book.days.keys.minOrNull()
-        val effects = if (first == null) {
-            emptyList()
-        } else {
-            val end = LocalDate.now().plusDays(1)
-            JournalInsights.effects(book, repo.listDaily(first, end), repo.listSleep(first, end))
-        }
-        _journal.value = JournalState(loaded = true, loggedDays = book.days.size, effects = effects)
-    }
+    fun loadJournal() = insightsViewModel.loadJournal()
 
     /** Mark or unmark [tag] on [date]. The home screen shows the change at once; the Journal tab follows. */
     fun toggleJournal(date: LocalDate, tag: JournalTag) = homeViewModel.toggleJournal(date, tag)
 
-    fun loadGear() = io {
-        val book = GearBook.decode(container.settings.gear)
-        _gear.value = GearState(loaded = true, usage = Gear.usage(book, repo.listActivities(limit = 10_000)))
-    }
+    fun loadGear() = insightsViewModel.loadGear()
 
-    /** A change to the shoes: add, retire, bring back, move the limit, remove, or put an activity on a pair. */
-    fun gearAction(action: GearAction) {
-        val settings = container.settings
-        val book = GearBook.decode(settings.gear)
-        val today = LocalDate.now(ZoneOffset.UTC)
-        val next = when (action) {
-            is GearAction.Add -> Gear.add(book, action.name, action.sport, today, action.countEarlier, java.time.Instant.now())
-            is GearAction.Retire -> Gear.retire(book, action.id, today)
-            is GearAction.Resume -> Gear.resume(book, action.id)
-            is GearAction.MoveLimit -> Gear.moveLimit(book, action.id, action.km)
-            is GearAction.Remove -> Gear.remove(book, action.id)
-            is GearAction.Assign -> Gear.assign(book, action.activityId, action.shoeId)
-        }
-        settings.gear = next.encode()
-        loadGear()
-        activitiesViewModel.reopenCurrentActivity()
-    }
+    fun gearAction(action: GearAction) = insightsViewModel.gearAction(action)
 
     private data class PlanSnapshot(
         val plan: TrainingPlan?,

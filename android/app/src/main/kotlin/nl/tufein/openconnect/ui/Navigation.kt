@@ -293,6 +293,7 @@ fun OpenConnectRoot(
     val activitiesVm = vm.activitiesViewModel
     val homeVm = vm.homeViewModel
     val healthVm = vm.healthViewModel
+    val insightsVm = vm.insightsViewModel
     val sources by settingsVm.sources.collectAsState()
     val look by settingsVm.look.collectAsState()
     val homePrefs by settingsVm.homePrefs.collectAsState()
@@ -326,14 +327,14 @@ fun OpenConnectRoot(
     val automationOn by settingsVm.automation.collectAsState()
     val homeServer by vm.homeServer.collectAsState()
     val plan by vm.plan.collectAsState()
-    val zones by vm.zones.collectAsState()
-    val gear by vm.gear.collectAsState()
-    val calendar by vm.calendar.collectAsState()
-    val journal by vm.journal.collectAsState()
-    val map by vm.map.collectAsState()
-    val score by vm.score.collectAsState()
-    val year by vm.year.collectAsState()
-    val lookBack by vm.lookBack.collectAsState()
+    val zones by insightsVm.zones.collectAsState()
+    val gear by insightsVm.gear.collectAsState()
+    val calendar by insightsVm.calendar.collectAsState()
+    val journal by insightsVm.journal.collectAsState()
+    val map by insightsVm.map.collectAsState()
+    val score by insightsVm.score.collectAsState()
+    val year by insightsVm.year.collectAsState()
+    val lookBack by insightsVm.lookBack.collectAsState()
     val lock by settingsVm.lock.collectAsState()
     val healthConnect by vm.healthConnect.collectAsState()
     val importState by vm.importState.collectAsState()
@@ -361,10 +362,10 @@ fun OpenConnectRoot(
     val forwardApps by vm.forwardApps.collectAsState()
     var insightsTab by rememberSaveable { mutableStateOf(InsightsTab.Week) }
     // The heatmap reads many tracks: it is only worked out while the Map tab is open (and again after the data changed).
-    LaunchedEffect(insightsTab, map.loaded) { if (insightsTab == InsightsTab.HeatMap && !map.loaded) vm.loadMap() }
-    LaunchedEffect(insightsTab, year.loaded) { if (insightsTab == InsightsTab.Year && !year.loaded) vm.loadYear() }
+    LaunchedEffect(insightsTab, map.loaded) { if (insightsTab == InsightsTab.HeatMap && !map.loaded) insightsVm.loadMap() }
+    LaunchedEffect(insightsTab, year.loaded) { if (insightsTab == InsightsTab.Year && !year.loaded) insightsVm.loadYear() }
     // Look back reads every stored activity, so it is only worked out once its tab is opened (and again after the data changed).
-    LaunchedEffect(insightsTab, lookBack.loaded) { if (insightsTab == InsightsTab.LookBack && !lookBack.loaded) vm.loadLookBack() }
+    LaunchedEffect(insightsTab, lookBack.loaded) { if (insightsTab == InsightsTab.LookBack && !lookBack.loaded) insightsVm.loadLookBack() }
     var healthFocus by remember { mutableStateOf<nl.tufein.openconnect.core.ChartMetric?>(null) }
 
     fun openTab(tab: Tab) {
@@ -475,11 +476,11 @@ fun OpenConnectRoot(
                     onApplyPlanChange = vm::applyPlanChange,
                     onDismissPlanChange = vm::dismissPlanChange,
                     zones = zones,
-                    onZones = vm::zonesAction,
+                    onZones = insightsVm::zonesAction,
                     gear = gear,
-                    onGear = vm::gearAction,
+                    onGear = insightsVm::gearAction,
                     calendar = calendar,
-                    onShiftCalendar = vm::shiftCalendar,
+                    onShiftCalendar = insightsVm::shiftCalendar,
                     form = home.form,
                     advice = home.advice,
                     journal = journal,
@@ -488,11 +489,11 @@ fun OpenConnectRoot(
                     trainingStatus = home.trainingStatus,
                     map = map,
                     score = score,
-                    onScoreYear = vm::loadScore,
+                    onScoreYear = insightsVm::loadScore,
                     year = year,
-                    onYear = vm::loadYear,
+                    onYear = insightsVm::loadYear,
                     lookBack = lookBack,
-                    onLookBackSport = vm::chooseLookBackSport,
+                    onLookBackSport = insightsVm::chooseLookBackSport,
                     onLoadDemoYears = vm::loadDemoYears,
                     day = days,
                     onInitials = vm::setInitials,
@@ -696,7 +697,7 @@ fun OpenConnectRoot(
                     onSendRouteBluetooth = if (watch.garmin.remembered != null) ({ withBluetooth { vm.sendActivityRouteOverBluetooth(id) } }) else null,
                     routeSendingPercent = plan.routeSending,
                     onDelete = { activitiesVm.deleteActivity(id); nav.popBackStack() },
-                    onShoe = { vm.gearAction(GearAction.Assign(id, it)) },
+                    onShoe = { insightsVm.gearAction(GearAction.Assign(id, it)) },
                     contentPadding = padding,
                     undo = historyUndo,
                     onCutStop = { activitiesVm.cutForgottenStop(id) },
