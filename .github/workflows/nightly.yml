@@ -5,7 +5,9 @@ name: Nightly
 #   same command repeats it on any machine; the fix then gets a test with that input.
 # - health: is main three times green per workflow, and did a run need a re-run to go green (tools/ci_health.py).
 # - reproducible (v1.50.0, H8): the GitHub APK built twice, in two directories with two empty Gradle caches for the
-#   project, must hold the same entries (tools/apk_diff.py); only the signature may differ.
+#   project, must hold the same entries (tools/apk_diff.py); only the signature may differ. Both builds pass
+#   --no-build-cache and --no-configuration-cache, so the check stays vanilla and reproducible (A10) even though
+#   ordinary builds reuse the configuration cache from gradle.properties.
 # Nothing is pushed, published or commented; the results stay in the run.
 
 on:
@@ -113,10 +115,10 @@ jobs:
           cache-disabled: true
       - name: Build the GitHub APK in the first directory
         working-directory: first/android
-        run: ./gradlew :app:assembleGithubRelease --console=plain --no-build-cache
+        run: ./gradlew :app:assembleGithubRelease --console=plain --no-build-cache --no-configuration-cache
       - name: Build it again in another directory, from nothing
         working-directory: elsewhere/second/android
-        run: ./gradlew :app:assembleGithubRelease --console=plain --no-build-cache
+        run: ./gradlew :app:assembleGithubRelease --console=plain --no-build-cache --no-configuration-cache
       - name: Compare the two, the signature aside
         run: >-
           python3 first/tools/apk_diff.py
