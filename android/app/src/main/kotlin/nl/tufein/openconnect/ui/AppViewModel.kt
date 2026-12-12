@@ -163,6 +163,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     internal val container = (application as OpenConnectApp).container
     private val repo = container.repository
 
+    /**
+     * The Settings screen's own view model (A5 step 2a); this class keeps thin delegates to it below, so the other
+     * screens and the tests keep calling this view model exactly as before. Declared right after the container, whose
+     * settings it reads; the hooks it is given are only called from actions, never while it is built, so the init
+     * order further down (the locks above the init block) is untouched.
+     */
+    internal val settingsViewModel = SettingsViewModel(
+        application,
+        onGoalsChanged = { loadHome() },
+        onSourcesChanged = { oura ->
+            autoStartLive()
+            loadDays()
+            if (oura) container.oura.syncIfDue(OPEN_GAP)
+        },
+        onTell = { tell(it) },
+    )
+
     val settings get() = container.settings
 
     private val _home = MutableStateFlow(HomeState())
@@ -215,160 +232,70 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val trophies: StateFlow<TrophiesState> = _trophies.asStateFlow()
 
     /** What the last syncs did, newest first. */
-    val syncLog: StateFlow<List<SyncLogEntry>> = container.syncLog.entries
+    val syncLog: StateFlow<List<SyncLogEntry>> get() = settingsViewModel.syncLog
 
     private val _overview = MutableStateFlow<DataOverview?>(null)
 
     /** Where the data came from, counted per source. */
     val overview: StateFlow<DataOverview?> = _overview.asStateFlow()
 
-    private val _goals = MutableStateFlow(container.settings.weeklyGoals)
-
     /** The weekly goals, as set in Settings. */
-    val goals: StateFlow<WeeklyGoals> = _goals.asStateFlow()
-
-    private val _theme = MutableStateFlow(container.settings.themeMode)
+    val goals: StateFlow<WeeklyGoals> get() = settingsViewModel.goals
 
     /** "system", "dark" or "light". */
-    val theme: StateFlow<String> = _theme.asStateFlow()
-
-    private val _appLanguage = MutableStateFlow(container.settings.appLanguage)
+    val theme: StateFlow<String> get() = settingsViewModel.theme
 
     /** The language of the app's own texts: "system" (follow the phone) or "en", "nl", "de" or "fr". */
-    val appLanguage: StateFlow<String> = _appLanguage.asStateFlow()
-
-    private val _sources = MutableStateFlow(sourcesNow())
+    val appLanguage: StateFlow<String> get() = settingsViewModel.appLanguage
 
     /** Which devices the person uses, as chosen at the first start or later in Settings. */
-    val sources: StateFlow<SourcesUi> = _sources.asStateFlow()
-
-    private fun sourcesNow() = container.settings.let { SourcesUi(it.onboarded, it.useGarmin, it.useOura) }
+    val sources: StateFlow<SourcesUi> get() = settingsViewModel.sources
 
     /** Saves the choice of devices (from the first start or Settings); the first-start questions are then done. */
-    fun setSources(garmin: Boolean, oura: Boolean) {
-        val settings = container.settings
-        settings.useGarmin = garmin
-        settings.useOura = oura
-        settings.onboarded = true
-        _sources.value = sourcesNow()
-        container.applySources()
-        autoStartLive()
-        loadDays()
-        if (oura) container.oura.syncIfDue(OPEN_GAP)
-    }
-
-    private fun lookNow() = Look(
-        Palette.of(container.settings.palette).key,
-        Letters.of(container.settings.letters).key,
-        Style.of(container.settings.style).key,
-        container.settings.signals,
-        RingWeight.of(container.settings.rings).key,
-        container.settings.hero,
-        container.settings.scanlines,
-        container.settings.retroSounds,
-        container.settings.levelUps,
-    )
-
-    private val _look = MutableStateFlow(lookNow())
+    fun setSources(garmin: Boolean, oura: Boolean) = settingsViewModel.setSources(garmin, oura)
 
     /** The colour theme. */
-    val look: StateFlow<Look> = _look.asStateFlow()
-
-    private fun homePrefsNow() = HomePrefs(
-        HomeMetric.of(container.settings.homeMetric).key,
-        container.settings.homeBattery,
-        container.settings.homeJournal,
-        container.settings.homeLast7,
-        container.settings.homeLive,
-        container.settings.homeOnThisDay,
-    )
-
-    private val _homePrefs = MutableStateFlow(homePrefsNow())
+    val look: StateFlow<Look> get() = settingsViewModel.look
 
     /** The card under the battery and the optional cards on the front page. */
-    val homePrefs: StateFlow<HomePrefs> = _homePrefs.asStateFlow()
+    val homePrefs: StateFlow<HomePrefs> get() = settingsViewModel.homePrefs
 
     /** The card under the battery: any [HomeMetric] key; an unknown key falls back to calories. */
-    fun setHomeMetric(metric: String) {
-        container.settings.homeMetric = HomeMetric.of(metric).key
-        _homePrefs.value = homePrefsNow()
-    }
+    fun setHomeMetric(metric: String) = settingsViewModel.setHomeMetric(metric)
 
-    fun setHomeBattery(show: Boolean) {
-        container.settings.homeBattery = show
-        _homePrefs.value = homePrefsNow()
-    }
+    fun setHomeBattery(show: Boolean) = settingsViewModel.setHomeBattery(show)
 
-    fun setHomeOnThisDay(show: Boolean) {
-        container.settings.homeOnThisDay = show
-        _homePrefs.value = homePrefsNow()
-    }
+    fun setHomeOnThisDay(show: Boolean) = settingsViewModel.setHomeOnThisDay(show)
 
-    fun setHomeJournal(show: Boolean) {
-        container.settings.homeJournal = show
-        _homePrefs.value = homePrefsNow()
-    }
+    fun setHomeJournal(show: Boolean) = settingsViewModel.setHomeJournal(show)
 
-    fun setHomeLast7(show: Boolean) {
-        container.settings.homeLast7 = show
-        _homePrefs.value = homePrefsNow()
-    }
+    fun setHomeLast7(show: Boolean) = settingsViewModel.setHomeLast7(show)
 
-    fun setHomeLive(show: Boolean) {
-        container.settings.homeLive = show
-        _homePrefs.value = homePrefsNow()
-    }
+    fun setHomeLive(show: Boolean) = settingsViewModel.setHomeLive(show)
 
-    fun setLook(palette: String) {
-        container.settings.palette = Palette.of(palette).key
-        _look.value = lookNow()
-        redrawWidget()
-    }
+    fun setLook(palette: String) = settingsViewModel.setLook(palette)
 
-    fun setLetters(letters: String) {
-        container.settings.letters = Letters.of(letters).key
-        _look.value = lookNow()
-        redrawWidget()
-    }
+    fun setLetters(letters: String) = settingsViewModel.setLetters(letters)
 
-    fun setStyle(style: String) {
-        container.settings.style = Style.of(style).key
-        _look.value = lookNow()
-        redrawWidget()
-    }
+    fun setStyle(style: String) = settingsViewModel.setStyle(style)
 
     /** "soft" keeps the signals in the theme's family, "clear" gives each its own strong colour. */
-    fun setSignals(signals: String) {
-        container.settings.signals = if (signals == "clear") "clear" else "soft"
-        _look.value = lookNow()
-    }
+    fun setSignals(signals: String) = settingsViewModel.setSignals(signals)
 
     /** "thin" (the default) or "bold"; the orbs on the front page and the ring tab follow it. */
-    fun setRings(rings: String) {
-        container.settings.rings = RingWeight.of(rings).key
-        _look.value = lookNow()
-    }
+    fun setRings(rings: String) = settingsViewModel.setRings(rings)
 
     /** Scanlines over the Retro style, on or off. */
-    fun setScanlines(on: Boolean) {
-        container.settings.scanlines = on
-        _look.value = lookNow()
-    }
+    fun setScanlines(on: Boolean) = settingsViewModel.setScanlines(on)
 
     /** 8-bit tunes after a sync that brought something new, on or off. */
-    fun setRetroSounds(on: Boolean) {
-        container.settings.retroSounds = on
-        _look.value = lookNow()
-    }
+    fun setRetroSounds(on: Boolean) = settingsViewModel.setRetroSounds(on)
 
     /** Level-up messages (and their tunes, with the sounds on) after new data, on or off. */
-    fun setLevelUps(on: Boolean) {
-        container.settings.levelUps = on
-        _look.value = lookNow()
-    }
+    fun setLevelUps(on: Boolean) = settingsViewModel.setLevelUps(on)
 
     /** Plays the sync tune once, so the switch can be heard before it is trusted. */
-    fun playTune() = container.chiptune.play(Chiptune.SYNC)
+    fun playTune() = settingsViewModel.playTune()
 
     private val _jingles = MutableSharedFlow<Chiptune.Tune>(extraBufferCapacity = 4)
 
@@ -380,25 +307,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val jingles: SharedFlow<Chiptune.Tune> = _jingles.asSharedFlow()
 
     /** "auto" follows the hour; "dawn", "day", "dusk" and "night" hold one light. */
-    fun setHero(hero: String) {
-        container.settings.hero = hero
-        _look.value = lookNow()
-    }
-
-    /** The widget has no Compose theme; repaint it with the new palette, style or letters as soon as one is picked. */
-    private fun redrawWidget() {
-        nl.tufein.openconnect.widget.HomeWidget.refresh(getApplication()) { container.widgetSummary(LocalDate.now()) }
-    }
-
-    private val _appIcon = MutableStateFlow(AppIcons.current(application))
+    fun setHero(hero: String) = settingsViewModel.setHero(hero)
 
     /** The icon on the launcher, one of [AppIcon]. */
-    val appIcon: StateFlow<AppIcon> = _appIcon.asStateFlow()
+    val appIcon: StateFlow<AppIcon> get() = settingsViewModel.appIcon
 
-    fun setAppIcon(icon: AppIcon) {
-        AppIcons.select(getApplication(), icon)
-        _appIcon.value = AppIcons.current(getApplication())
-    }
+    fun setAppIcon(icon: AppIcon) = settingsViewModel.setAppIcon(icon)
 
     private val _now = MutableStateFlow(Instant.now())
 
@@ -619,58 +533,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ------------------------------------------------------------------------------------ AI
 
-    fun setGoals(goals: WeeklyGoals) {
-        container.settings.weeklyGoals = goals
-        _goals.value = container.settings.weeklyGoals
-        loadHome()
-    }
+    fun setGoals(goals: WeeklyGoals) = settingsViewModel.setGoals(goals)
 
-    fun setTheme(mode: String) {
-        container.settings.themeMode = mode
-        _theme.value = container.settings.themeMode
-        redrawWidget()
-    }
+    fun setTheme(mode: String) = settingsViewModel.setTheme(mode)
 
     /**
      * Switches the app's own language. AppCompat hands it to Android's per-app locale (and reproduces the Activity on
      * older versions), the choice is stored for the next start, and the widget is repainted now so the home screen
      * does not keep the old language until the next sync.
      */
-    fun setAppLanguage(choice: String) {
-        container.settings.appLanguage = choice
-        _appLanguage.value = container.settings.appLanguage
-        AppLocale.apply(_appLanguage.value)
-        redrawWidget()
-    }
+    fun setAppLanguage(choice: String) = settingsViewModel.setAppLanguage(choice)
 
     // ---------------------------------------------------------------------------------- watch
 
     val healthConnect: StateFlow<HealthUi> = container.health.state
 
-    private val _automation = MutableStateFlow(container.settings.shareWithAutomation)
-
     /** Whether the summary for Tasker and Home Assistant is broadcast (v1.30.0). */
-    val automation: StateFlow<Boolean> = _automation.asStateFlow()
+    val automation: StateFlow<Boolean> get() = settingsViewModel.automation
 
     /** The card *Your own server* (v1.31.0). */
     val homeServer: StateFlow<nl.tufein.openconnect.homeserver.HomeServerUi> = container.homeServer.state
 
     fun homeServerAction(action: nl.tufein.openconnect.homeserver.HomeServerAction) = container.homeServer.act(action)
 
-    fun setShareWithAutomation(on: Boolean) = io {
-        container.settings.shareWithAutomation = on
-        _automation.value = on
-        container.automation.reset()
-        if (on) container.publishAutomation()
-    }
+    fun setShareWithAutomation(on: Boolean) = settingsViewModel.setShareWithAutomation(on)
 
-    private val _nudges = MutableStateFlow(container.settings.nudges.enabled)
-    val nudges: StateFlow<Boolean> = _nudges.asStateFlow()
+    val nudges: StateFlow<Boolean> get() = settingsViewModel.nudges
 
-    fun setNudges(on: Boolean) {
-        container.setNudges(on)
-        _nudges.value = on
-    }
+    fun setNudges(on: Boolean) = settingsViewModel.setNudges(on)
 
     // ------------------------------------------------------------------ notifications on the watch
 
@@ -1422,31 +1312,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _lock = MutableStateFlow(LockUi(container.lockGate.enabled, container.lockGate.locked))
-
     /** Whether the app is locked; the activity shows the lock screen while [LockUi.locked]. */
-    val lock: StateFlow<LockUi> = _lock.asStateFlow()
+    val lock: StateFlow<LockUi> get() = settingsViewModel.lock
 
-    private fun publishLock() {
-        _lock.value = LockUi(container.lockGate.enabled, container.lockGate.locked)
-    }
+    fun lockLeft() = settingsViewModel.lockLeft()
 
-    fun lockLeft() = container.lockGate.left()
+    fun lockReturned() = settingsViewModel.lockReturned()
 
-    fun lockReturned() {
-        container.lockGate.returned()
-        publishLock()
-    }
+    fun unlocked() = settingsViewModel.unlocked()
 
-    fun unlocked() {
-        container.lockGate.markUnlocked()
-        publishLock()
-    }
-
-    fun setAppLock(on: Boolean) {
-        container.setAppLock(on)
-        publishLock()
-    }
+    fun setAppLock(on: Boolean) = settingsViewModel.setAppLock(on)
 
     private fun loadEfforts() = io {
         // One pass over the runs gives both: the best efforts are the top line of the hi-score table.
@@ -1523,7 +1398,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         container.settings.clearUserData()
         container.syncLog.clear()
         container.coach.clear()
-        _goals.value = container.settings.weeklyGoals
+        settingsViewModel.refreshGoals()
         // An undo after *Delete all data* would bring activities back: it goes with the rest.
         _historyUndo.value = null
         currentActivityId = null
@@ -1736,7 +1611,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 // plan and rotate its UI token before any queued proposal callback can run.
                 Backup.restore(bytes, repo, container.settings.userData()).also { restored ->
                     container.settings.applyUserData(restored.userData)
-                    _goals.value = container.settings.weeklyGoals
+                    settingsViewModel.refreshGoals()
                     loadPlanLocked(rotateActionToken = true, resetActionState = true)
                 }
             }
@@ -1931,7 +1806,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun backupFileName(): String = "openconnect-backup-" + LocalDate.now() + ".ocbak"
 
-    fun clearSyncLog() = container.syncLog.clear()
+    fun clearSyncLog() = settingsViewModel.clearSyncLog()
 
     fun csvFileName(kind: String): String = "openconnect-" + (if (kind == CSV_ACTIVITIES) "activities" else "daily") + "-" + LocalDate.now() + ".csv"
 
