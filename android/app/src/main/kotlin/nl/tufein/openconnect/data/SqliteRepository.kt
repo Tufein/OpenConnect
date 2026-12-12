@@ -69,6 +69,24 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         createHumeTable(db)
         createTrashTable(db)
         createBloodPressureTable(db)
+        createSyncTables(db)
+    }
+
+    /**
+     * M2 PR-C2 (schema 16): the encrypted device-sync engine's durable state, in this same database file (no
+     * separate sync database). The ledger, the applied-message ids and the small state values all live here so
+     * that applying one pulled envelope — repository write, ledger entry, applied message and cursor — is one
+     * transaction on one connection (see SqliteSyncStore). Nothing here is user data worth a backup: the state
+     * rebuilds by re-walking the relay, and key material never enters these tables at all.
+     */
+    private fun createSyncTables(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS sync_messages (message_id BLOB PRIMARY KEY, applied_ms INTEGER NOT NULL)")
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS sync_records (
+                kind TEXT, record_id TEXT, stamp_ms INTEGER, sender_id BLOB, message_id BLOB,
+                deleted INTEGER, hash BLOB, PRIMARY KEY (kind, record_id))""",
+        )
+        db.execSQL("CREATE TABLE IF NOT EXISTS sync_state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     }
 
     /** v1.41.0 (D5): blood pressure readings, one row per moment, typed in or read from Health Connect. */
@@ -221,6 +239,11 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
                 }
                 if ("stats" !in have) db.execSQL("ALTER TABLE $table ADD COLUMN stats TEXT")
             }
+        }
+        if (oldVersion < 16) {
+            // M2 PR-C2: the device-sync tables. Nothing existing changes; the new tables start empty and the
+            // first sync walks the relay from seq 0 (the durable state rebuilds itself, see createSyncTables).
+            createSyncTables(db)
         }
     }
 
@@ -735,7 +758,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
         try {
             for (table in listOf(
                 "activities", "trash", "daily", "sleep", "body_weight", "water_log", "blood_pressure", "reports", "samples", "watch_files",
-                "oura_days", "whoop_days", "hume_days",
+                "oura_days", "whoop_days", "hume_days", "sync_messages", "sync_records", "sync_state",
             )) writableDatabase.delete(table, null, null)
             writableDatabase.setTransactionSuccessful()
         } finally {
@@ -758,7 +781,7 @@ class SqliteRepository(context: Context, name: String? = "openconnect.db") :
 
     companion object {
         /** The schema version. Raise it with a migration in [onUpgrade] and a fixture in SchemaMigrationTest. */
-        const val VERSION = 15
+        const val VERSION = 16
 
         /** The columns `activities` and `trash` share (the trash adds `deleted_ms`); copied by name, so their order does not matter. */
         private val ACTIVITY_COLUMNS = listOf(
