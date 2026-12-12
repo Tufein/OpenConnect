@@ -441,3 +441,145 @@ def test_m2_c3_daily_and_sleep_kinds_are_pinned():
     ):
         assert symbol in engine, symbol
     assert "Backup.restore" not in engine
+
+
+# M2 PR-D1 (additive): the pairing-code, recovery-slot and flow sections frozen
+# above pin the new formats before the core code that produces them lands.
+EXPECTED_RECOVERY_SLOT = [
+    ("magic", "0", "6"),
+    ("version", "6", "1"),
+    ("suite", "7", "1"),
+    ("key_epoch", "8", "4"),
+    ("signer_id", "12", "16"),
+    ("salt", "28", "16"),
+    ("wrap_nonce", "44", "12"),
+    ("wrapped_workspace_key", "56", "48"),
+    ("signature", "104", "64"),
+]
+
+EXPECTED_PAIRING_CODE_FIELDS = [
+    "v",
+    "relayBase",
+    "senderEdPub",
+    "fingerprint",
+    "nonce",
+    "recipientXPub",
+    "ephemeralXPub",
+]
+
+
+def _recovery_slot_rows() -> list[tuple[str, str, str, str]]:
+    section = _section(PROTOCOL.read_text(encoding="utf-8"), "## Recovery slot v1")
+    rows = []
+    for line in section.splitlines():
+        match = re.match(r"^\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(.*)\|\s*$", line)
+        if match:
+            rows.append(tuple(part.strip() for part in match.groups()))
+    return rows
+
+
+def test_m2_d1_pairing_code_format_is_pinned():
+    full = PROTOCOL.read_text(encoding="utf-8")
+    section = _section(full, "## Pairing code v1")
+    rows = []
+    for line in section.splitlines():
+        match = re.match(r"^\|\s*`([^`]+)`\s*\|([^|]+)\|([^|]+)\|\s*$", line)
+        if match:
+            rows.append(match.group(1))
+    assert rows == EXPECTED_PAIRING_CODE_FIELDS
+    text = _normalized(full)
+    for phrase in (
+        "base64url encoding without padding of the compact",
+        "64 lowercase hex characters",
+        "base64url without padding, 16 bytes decoded",
+        "base64url without padding, 32 bytes decoded",
+        "fingerprint mismatch",
+        "wrong recipient",
+        "no slot for pairing",
+        "bad slot signature",
+        "never against the server",
+        "registry",
+        "4096 characters",
+        "exactly these fields",
+        "no missing and no extra field",
+        "carries no workspace key and no private key",
+        "createPairingSlot",
+        "M2 PR-D1 (additive note) implements pairing, revocation and recovery in core, no UI",
+    ):
+        assert phrase in text, phrase
+    sync_dir = CORE / "sync"
+    pairing = (sync_dir / "SyncPairing.kt").read_text(encoding="utf-8")
+    for symbol in (
+        "object SyncPairing",
+        "PairingOffer",
+        "createPairingOffer",
+        "parsePairingCode",
+        "acceptPairing",
+        "rotateEpoch",
+        "CODE_VERSION",
+    ):
+        assert symbol in pairing, symbol
+    recovery = (sync_dir / "SyncRecoverySlot.kt").read_text(encoding="utf-8")
+    for symbol in (
+        "object SyncRecoverySlot",
+        "wrapRecovery",
+        "unwrapRecovery",
+        "OCSYNC1-recovery-wrap-v1",
+    ):
+        assert symbol in recovery, symbol
+
+
+def test_m2_d1_recovery_slot_layout_is_frozen_contiguous_and_sums_to_168():
+    rows = _recovery_slot_rows()
+    assert [(name, offset, size) for name, offset, size, _ in rows] == EXPECTED_RECOVERY_SLOT
+    meanings = {name: meaning for name, _, _, meaning in rows}
+    offsets = [int(offset) for _, offset, _, _ in rows]
+    sizes = [int(size) for _, _, size, _ in rows]
+    for offset, size, next_offset in zip(offsets, sizes, offsets[1:] + [168], strict=True):
+        assert offset + size == next_offset, f"gap or overlap after offset {offset}"
+    assert sum(sizes) == 168
+    assert "= 1" in meanings["version"] and "= 1" in meanings["suite"]
+    assert '"OCREC1"' in meanings["magic"]
+    assert "bytes 0\u201356" in meanings["wrapped_workspace_key"]
+    assert "SHA-256(signer Ed25519 public key)[0:16]" in meanings["signer_id"]
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    assert "a recovery slot is exactly 168" in text
+    for phrase in (
+        "OCSYNC1-recovery-wrap-v1",
+        "device that makes it, with that device's Ed25519 seed",
+        "already knows",
+        "unknown signer is refused before the signature",
+        "signature **before**",
+        "at least 128 bits of entropy",
+        "32 lowercase hex characters",
+        "exactly 32",
+        "never travel to the relay",
+        "no operator reset",
+    ):
+        assert phrase in text, phrase
+
+
+def test_m2_d1_pairing_revocation_recovery_flows_are_pinned():
+    full = PROTOCOL.read_text(encoding="utf-8")
+    section = _section(full, "## Pairing, revocation and recovery flows")
+    section_text = _normalized(section)
+    for phrase in (
+        "fresh ephemeral X25519 pair and a 16-byte nonce",
+        "same flow, the live pairing object wraps",
+        "probing epochs",
+        "at most 64 epochs",
+        "shared out of band before",
+        "never the server registry",
+        "per epoch in the vault",
+        "epoch+1",
+        "its own ephemeral",
+        "per slot",
+        "Forward-only, honestly",
+        "an epoch≤revocation envelope still opens",
+        "an epoch+1 envelope does not",
+        "shown once (D2)",
+        "A wrong code fails the GCM tag",
+        "a tampered",
+        "fails the signature",
+    ):
+        assert phrase in section_text, phrase

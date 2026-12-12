@@ -21,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.security.SecureRandom
 import java.time.Instant
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -279,5 +280,39 @@ class SqliteSyncStoreTest {
         assertEquals(0, report.pulled)
         assertEquals(0, report.applied)
         assertEquals("persisted", reopenedRepo.getActivity("act-3")?.name)
+    }
+
+    @Test
+    fun `paired senders written in the pre-D1 shape stay readable and carry an X25519 pub when one is stored`() {
+        // M2 PR-D1: entries written before D1 have no xpubkey_b64 and must read back with xPub null,
+        // losing nothing; storing one survives a reopen and a later plain putSenderPub (bootstrap
+        // re-registers every round).
+        val repository = repo()
+        val store = SqliteSyncStore(repository)
+        val edPubA = SyncKeyDerivation.edPublicKey(seedA)
+        val xPubA = SyncKeyDerivation.xPublicKey(ByteArray(32) { (0x61 + it).toByte() })
+
+        store.putSenderPub(senderA, edPubA)
+        val beforeD1 = store.pairedSenders().single()
+        assertContentEquals(senderA, beforeD1.senderId)
+        assertContentEquals(edPubA, beforeD1.edPub)
+        assertNull(beforeD1.xPub, "a pre-D1 entry has no X25519 pub until a pairing teaches this device one")
+
+        store.putPairedSender(senderA, edPubA, xPubA)
+        repository.close()
+        opened.remove(repository)
+
+        val reopenedStore = SqliteSyncStore(reopen())
+        val stored = reopenedStore.pairedSenders().single()
+        assertContentEquals(edPubA, stored.edPub)
+        assertContentEquals(xPubA, stored.xPub)
+        assertContentEquals(edPubA, reopenedStore.senderPubFor(senderA))
+
+        reopenedStore.putSenderPub(senderA, edPubA)
+        assertContentEquals(xPubA, reopenedStore.pairedSenders().single().xPub, "re-registering keeps the stored X25519 pub")
+
+        reopenedStore.removePairedSender(senderA)
+        assertTrue(reopenedStore.pairedSenders().isEmpty())
+        assertNull(reopenedStore.senderPubFor(senderA))
     }
 }

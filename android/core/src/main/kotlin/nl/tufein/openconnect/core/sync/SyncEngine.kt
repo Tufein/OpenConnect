@@ -133,11 +133,31 @@ interface SyncStateStore {
     fun <T> transaction(block: () -> T): T = block()
 }
 
+/**
+ * One paired sender as stored (M2 PR-D1): its sender id, its Ed25519 public key (what envelopes and
+ * slots are verified against) and, when known, its X25519 public key (what a fresh epoch slot is wrapped
+ * for at revocation). A sender paired before its X25519 public key was stored — a pairing code carries
+ * none for the pairing device — keeps a null here until a later pairing teaches it one; revocation then
+ * skips it with an explicit reason instead of guessing.
+ */
+data class SyncPairedSender(val senderId: ByteArray, val edPub: ByteArray, val xPub: ByteArray?) {
+    override fun equals(other: Any?): Boolean =
+        other is SyncPairedSender && senderId.contentEquals(other.senderId) && edPub.contentEquals(other.edPub) &&
+            xPub.contentEquals(other.xPub)
+
+    override fun hashCode(): Int {
+        var result = senderId.contentHashCode()
+        result = 31 * result + edPub.contentHashCode()
+        result = 31 * result + xPub.contentHashCode()
+        return result
+    }
+}
+
 /** [SyncStateStore] in memory: the C1 store, and the shape C2 persists. Single-threaded, like the engine. */
 class InMemorySyncStore : SyncStateStore {
     private val records = LinkedHashMap<Pair<String, String>, SyncRecordState>()
     private val applied = LinkedHashSet<String>()
-    private val senders = LinkedHashMap<String, ByteArray>()
+    private val senders = LinkedHashMap<String, Pair<ByteArray, ByteArray?>>()
     private var cursorValue = 0L
     private var highestEpochValue = 0u
     private var lastStampValue = 0L
@@ -179,13 +199,33 @@ class InMemorySyncStore : SyncStateStore {
         if (stampMs > lastStampValue) lastStampValue = stampMs
     }
 
-    override fun senderPubFor(senderId: ByteArray): ByteArray? = senders[SyncHex.encode(senderId)]?.copyOf()
+    override fun senderPubFor(senderId: ByteArray): ByteArray? = senders[SyncHex.encode(senderId)]?.first?.copyOf()
 
     override fun putSenderPub(senderId: ByteArray, pub: ByteArray) {
         require(senderId.size == 16) { "A sender id is 16 bytes." }
         require(pub.size == 32) { "An Ed25519 public key is 32 bytes." }
-        senders[SyncHex.encode(senderId)] = pub.copyOf()
+        val hex = SyncHex.encode(senderId)
+        // Re-registering a sender (the engine's seam) must not erase an X25519 public key stored for it.
+        senders[hex] = pub.copyOf() to senders[hex]?.second?.copyOf()
     }
+
+    /** The X25519 public key stored for a paired [senderId], or null when none is known for it yet. */
+    fun senderXPubFor(senderId: ByteArray): ByteArray? = senders[SyncHex.encode(senderId)]?.second?.copyOf()
+
+    /** Stores (replaces) a paired sender with both public keys; [xPub] may be null (see [SyncPairedSender]). */
+    fun putPairedSender(senderId: ByteArray, edPub: ByteArray, xPub: ByteArray?) {
+        require(senderId.size == 16) { "A sender id is 16 bytes." }
+        require(edPub.size == 32) { "An Ed25519 public key is 32 bytes." }
+        require(xPub == null || xPub.size == 32) { "An X25519 public key is 32 bytes." }
+        senders[SyncHex.encode(senderId)] = edPub.copyOf() to xPub?.copyOf()
+    }
+
+    /** Every paired sender, in the order it was first stored. */
+    fun pairedSenders(): List<SyncPairedSender> =
+        senders.map { (hex, pair) -> SyncPairedSender(SyncHex.decode(hex, 16, "sender id"), pair.first.copyOf(), pair.second?.copyOf()) }
+
+    /** Drops a paired sender (revocation). Returns whether one was stored. */
+    fun removePairedSender(senderId: ByteArray): Boolean = senders.remove(SyncHex.encode(senderId)) != null
 }
 
 /** The `message_id` hex of an envelope, read from its header (bytes 12..28), or null when the bytes are too short to hold one. */

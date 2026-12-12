@@ -85,6 +85,43 @@ object SyncSlot {
     private const val WRAPPED_SIZE = 48
     private const val SIGNATURE_SIZE = 64
 
+    /**
+     * The header fields that name a slot, read without any key or signature work (M2 PR-D1: pairing and
+     * epoch probing bind a candidate slot by these fields before unwrapping anything). Null when the bytes
+     * are not a structurally sound slot (size, magic, version, suite, epoch at least 1).
+     */
+    data class Header(val epoch: UInt, val recipientId: ByteArray, val senderId: ByteArray, val recipientXPub: ByteArray, val ephemeralXPub: ByteArray) {
+        override fun equals(other: Any?): Boolean =
+            other is Header && epoch == other.epoch && recipientId.contentEquals(other.recipientId) &&
+                senderId.contentEquals(other.senderId) && recipientXPub.contentEquals(other.recipientXPub) &&
+                ephemeralXPub.contentEquals(other.ephemeralXPub)
+
+        override fun hashCode(): Int {
+            var result = epoch.hashCode()
+            result = 31 * result + recipientId.contentHashCode()
+            result = 31 * result + senderId.contentHashCode()
+            result = 31 * result + recipientXPub.contentHashCode()
+            result = 31 * result + ephemeralXPub.contentHashCode()
+            return result
+        }
+    }
+
+    /** The [Header] of [slot], or null when it is not a structurally sound slot. No signature is checked here. */
+    fun headerOf(slot: ByteArray): Header? {
+        if (slot.size != SLOT_SIZE) return null
+        if (!MAGIC.toByteArray(Charsets.US_ASCII).indices.all { slot[MAGIC_AT + it] == MAGIC[it].code.toByte() }) return null
+        if (slot[VERSION_AT].toInt() != VERSION || slot[SUITE_AT].toInt() != SUITE) return null
+        val epoch = SyncEnvelope.getUInt32(slot, EPOCH_AT)
+        if (epoch == 0u) return null
+        return Header(
+            epoch,
+            slot.copyOfRange(RECIPIENT_ID_AT, RECIPIENT_ID_AT + RECIPIENT_ID_SIZE),
+            slot.copyOfRange(SENDER_ID_AT, SENDER_ID_AT + SENDER_ID_SIZE),
+            slot.copyOfRange(RECIPIENT_X_PUB_AT, RECIPIENT_X_PUB_AT + KEY_SIZE),
+            slot.copyOfRange(EPHEMERAL_X_PUB_AT, EPHEMERAL_X_PUB_AT + KEY_SIZE),
+        )
+    }
+
     /** What a successful [unwrap] gives back: the workspace key and the header fields that name its slot. */
     data class Unwrapped(val epoch: UInt, val workspaceKey: ByteArray, val senderId: ByteArray, val recipientId: ByteArray) {
         override fun equals(other: Any?): Boolean =
@@ -118,8 +155,47 @@ object SyncSlot {
         require(recipientXPub32.size == KEY_SIZE) { "A recipient X25519 public key is 32 bytes." }
         require(pairingSeed32.size == KEY_SIZE) { "An Ed25519 seed is 32 bytes." }
         require(epoch != 0u) { "The key epoch starts at 1." }
-        val pairingPub = BcCurveOps.edPublicKey(pairingSeed32)
         val ephemeralPriv = ByteArray(KEY_SIZE).also(random::nextBytes)
+        try {
+            return wrapCore(workspaceKey32, epoch, recipientEdPub32, recipientXPub32, pairingSeed32, ephemeralPriv, random)
+        } finally {
+            ephemeralPriv.fill(0)
+        }
+    }
+
+    /**
+     * Wraps [workspaceKey32] with a caller-held ephemeral scalar (M2 PR-D1: the pairing device's live
+     * pairing object owns the ephemeral behind a pairing code's `ephemeralXPub`, so the slot it makes must
+     * use that same ephemeral, not a fresh one). Only the wrap nonce is drawn from [random]. The caller's
+     * [ephemeralPriv32] is not wiped here; its owner wipes it. An all-zero agreement is refused, as in [wrap].
+     */
+    fun wrapWithEphemeral(
+        workspaceKey32: ByteArray,
+        epoch: UInt,
+        recipientEdPub32: ByteArray,
+        recipientXPub32: ByteArray,
+        pairingSeed32: ByteArray,
+        ephemeralPriv32: ByteArray,
+        random: SecureRandom = SecureRandom(),
+    ): ByteArray =
+        wrapCore(workspaceKey32, epoch, recipientEdPub32, recipientXPub32, pairingSeed32, ephemeralPriv32, random)
+
+    private fun wrapCore(
+        workspaceKey32: ByteArray,
+        epoch: UInt,
+        recipientEdPub32: ByteArray,
+        recipientXPub32: ByteArray,
+        pairingSeed32: ByteArray,
+        ephemeralPriv: ByteArray,
+        random: SecureRandom,
+    ): ByteArray {
+        require(workspaceKey32.size == KEY_SIZE) { "A workspace key is 32 bytes." }
+        require(recipientEdPub32.size == KEY_SIZE) { "A recipient Ed25519 public key is 32 bytes." }
+        require(recipientXPub32.size == KEY_SIZE) { "A recipient X25519 public key is 32 bytes." }
+        require(pairingSeed32.size == KEY_SIZE) { "An Ed25519 seed is 32 bytes." }
+        require(ephemeralPriv.size == KEY_SIZE) { "An ephemeral X25519 scalar is 32 bytes." }
+        require(epoch != 0u) { "The key epoch starts at 1." }
+        val pairingPub = BcCurveOps.edPublicKey(pairingSeed32)
         var agreement: ByteArray? = null
         var wrapKey: ByteArray? = null
         try {
@@ -141,7 +217,8 @@ object SyncSlot {
             val signed = head + wrapped
             return signed + BcCurveOps.edSign(pairingSeed32, signed)
         } finally {
-            ephemeralPriv.fill(0)
+            // The ephemeral scalar belongs to the caller ([wrap] wipes its own draw; a pairing object wipes
+            // its when dropped), so only the agreement and wrap key derived here are wiped.
             agreement?.fill(0)
             wrapKey?.fill(0)
         }

@@ -288,7 +288,9 @@ class SettingsStore(
      * M2 PR-C2: the encrypted device-to-device sync switch, shaped like [homeServer] above. The switch and the
      * workspace id are plain preferences (a preference, so *Delete all data* leaves them, like the home-server
      * ones); this device's Ed25519 seed, X25519 private key and the epoch-1 workspace key are Base64 strings in
-     * the secret vault, like every other key, and never written in plain text. The switch is **off by default**
+     * the secret vault, like every other key, and never written in plain text. M2 PR-D1 adds later-epoch
+     * workspace keys as their own vault entries (`device_sync_workspace_key_<epoch>`), epoch 1 keeping its
+     * C2 entry, so a rotated key never overwrites the genesis one. The switch is **off by default**
      * and nothing here is shown in the UI yet (the switch text is D2's work); the controller reads and writes
      * these through [DeviceSyncSettings], so D2 only has to bind a switch to enable()/disable() there. The relay
      * address and phone token are the existing home-server ones ([homeServer]) — deliberately no new fields.
@@ -315,6 +317,25 @@ class SettingsStore(
         override var workspaceKeyEpoch1B64: String?
             get() = secret(KEY_SYNC_WORKSPACE_KEY_1)
             set(value) = putSecret(KEY_SYNC_WORKSPACE_KEY_1, value, trim = true)
+
+        // M2 PR-D1: workspace keys per epoch, additively. Epoch 1 keeps its C2 vault key above (the
+        // migration path: an existing epoch-1 key stays findable exactly where C2 put it); every later
+        // epoch gets its own vault entry `device_sync_workspace_key_<epoch>`, never a shared slot.
+        override fun workspaceKeyB64ForEpoch(epoch: UInt): String? =
+            if (epoch == 1u) workspaceKeyEpoch1B64 else secret(syncWorkspaceKeyName(epoch))
+
+        override fun putWorkspaceKeyB64(epoch: UInt, value: String?) {
+            if (epoch == 1u) {
+                workspaceKeyEpoch1B64 = value
+            } else {
+                putSecret(syncWorkspaceKeyName(epoch), value, trim = true)
+            }
+        }
+
+        private fun syncWorkspaceKeyName(epoch: UInt): String {
+            require(epoch in 2u..1_000_000u) { "A sync workspace-key epoch out of range." }
+            return "device_sync_workspace_key_$epoch"
+        }
     }
 
     /** The charge of the things this app talks to; -1 or 0 time means it was never reported. */
