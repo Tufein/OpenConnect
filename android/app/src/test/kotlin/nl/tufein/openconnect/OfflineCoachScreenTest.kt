@@ -16,13 +16,23 @@ import nl.tufein.openconnect.ai.CoachUi
 import nl.tufein.openconnect.core.AdviceLevel
 import nl.tufein.openconnect.core.AdviceLimit
 import nl.tufein.openconnect.core.BodyWarning
+import nl.tufein.openconnect.core.GoalProgress
 import nl.tufein.openconnect.core.LoadStatus
 import nl.tufein.openconnect.core.OfflineCoach
+import nl.tufein.openconnect.core.PlanConfig
+import nl.tufein.openconnect.core.PlanGoal
+import nl.tufein.openconnect.core.PlanProgress
 import nl.tufein.openconnect.core.RampLevel
 import nl.tufein.openconnect.core.RampRate
 import nl.tufein.openconnect.core.TodayAdvice
 import nl.tufein.openconnect.core.TrainingLoad
+import nl.tufein.openconnect.core.TrainingPlans
+import nl.tufein.openconnect.core.TrainingState
+import nl.tufein.openconnect.core.TrainingStatus
+import nl.tufein.openconnect.core.Vo2Trend
 import nl.tufein.openconnect.core.WarningLevel
+import nl.tufein.openconnect.core.WeekState
+import nl.tufein.openconnect.core.WeeklyGoalProgress
 import nl.tufein.openconnect.core.reports.CoachDisclosure
 import nl.tufein.openconnect.core.reports.CoachFacts
 import nl.tufein.openconnect.core.reports.CoachProposalFacts
@@ -36,6 +46,7 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -55,6 +66,25 @@ class OfflineCoachScreenTest {
         weeks = listOf(CoachWeekFacts(3, 30.0, 24.1, "behind")),
         proposal = CoachProposalFacts(3, 5, listOf("easy", "long"), "Move the long run to week 5."),
     )
+
+    private val planConfig = PlanConfig(PlanGoal.TEN_K, runsPerWeek = 3, weeks = 8, start = "2026-11-02", baselineKm = 30.0)
+    private val trainingPlan = TrainingPlans.build(planConfig)
+
+    /** The real plan seen from the middle of week 4 (the fixture pattern of OfflineCoachTest). */
+    private fun planProgress(vararg doneShare: Double): PlanProgress {
+        val today = trainingPlan.weeks[3].start.plusDays(2)
+        val base = TrainingPlans.progress(trainingPlan, emptyList(), today)
+        val weeks = base.weeks.mapIndexed { i, w ->
+            if (i < doneShare.size) {
+                val km = w.week.volumeKm * doneShare[i]
+                // The plan's own rule: 80 percent of the planned distance is done.
+                w.copy(doneKm = km, state = if (doneShare[i] >= 0.8) WeekState.DONE else WeekState.BEHIND)
+            } else {
+                w
+            }
+        }
+        return base.copy(weeks = weeks)
+    }
 
     @Test
     fun withoutAKeyTheCoachStillHasNotesAndEachSaysWhereItComesFrom() {
@@ -91,6 +121,37 @@ class OfflineCoachScreenTest {
         scrollToText("Source: your resting heart rate and HRV of the last 2 days against your own last four weeks.")
         // Two of these ask you to take care.
         assertTrue(hasText("Take care", substring = false))
+    }
+
+    @Test
+    fun everyNoteKindShowsItsSourceLine() {
+        val notes = OfflineCoach.review(
+            progress = planProgress(1.0, 1.0, 1.0),
+            goals = WeeklyGoalProgress(GoalProgress(150, 160.0), GoalProgress(20, 12.0), GoalProgress(3, 3.0)),
+            load = TrainingLoad(emptyList(), 330.0, 300.0, 1.1, LoadStatus.STEADY),
+            ramp = RampRate(1.6, 480.0, 300.0, RampLevel.SPIKE),
+            advice = TodayAdvice(AdviceLevel.EASY, AdviceLimit.FORM),
+            status = TrainingStatus(TrainingState.PRODUCTIVE, LoadStatus.HEAVY, 1.2, Vo2Trend.UP, 1.5),
+            warning = BodyWarning(WarningLevel.MILD, 2, 4.0, null),
+        )
+        rule.setContent {
+            OpenConnectTheme {
+                CoachContent(
+                    state = CoachUi(canAsk = false),
+                    active = ActiveAi.TEMPLATE,
+                    onAsk = {},
+                    onClear = {},
+                    onOpenAiSettings = {},
+                    notes = notes,
+                )
+            }
+        }
+        // F7 (docs/COACH-CONTRACT.md): all seven note kinds are on screen, each with its exact source line
+        // (coach_src_plan/goals/status in values/strings.xml, word for word after formatting).
+        scrollToText("Source: your training plan, week 3: 36.5 of 36.5 km run.")
+        scrollToText("Source: your weekly goals (minutes of intensity, distance and number of activities).")
+        scrollToText("Source: your training load (1.2× your average) and the trend of your VO2max estimates.")
+        assertEquals(7, rule.onAllNodesWithText("Source:", substring = true).fetchSemanticsNodes().size)
     }
 
     @Test

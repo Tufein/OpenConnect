@@ -228,7 +228,7 @@ bewerken), E6 (dubbelen-rapport) en E7 (Op deze dag).
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
 | F6 | **AI met echte sleutels proberen** | Gedateerde rij in het register | S | ❓ Stefan |
-| F7 | **Coachcontract voor 3.0:** elke zin noemt zijn bron en venster; geen diagnose; offline is de standaard, AI alleen met een sleutel | Vaste scenario's met verwachte zinnen en bronnen; een test weigert een zin zonder bron | M | — |
+| F7 | 🧪 **Coachcontract voor 3.0:** elke zin noemt zijn bron en venster; geen diagnose; offline is de standaard, AI alleen met een sleutel. Het contractdocument (`docs/COACH-CONTRACT.md`) en de contracttests zijn gebouwd; geen gedragswijziging, dus ✅ volgt pas bij de release-PR | Vaste scenario's met verwachte zinnen en bronnen; een test weigert een zin zonder bron | M | — |
 | F8 | **Proefcorpus voor de coach:** vaste weekscenario's (ziek, gemiste week, race, rust) met verwacht advies, zodat een regelwijziging zichtbaar wordt | Corpus in de tests; elk scenario heeft een expected uitkomst en een reden | M | F7 |
 | F9 | **AI-schil met dezelfde regels:** de exacte payload blijft zichtbaar, alleen gedocumenteerde feiten gaan mee, en zonder sleutel verandert er niets | Test dat het voorbeeld en het verzoek gelijk zijn; test op een payload met een Canary die er niet in mag | M | F6, F7 |
 
