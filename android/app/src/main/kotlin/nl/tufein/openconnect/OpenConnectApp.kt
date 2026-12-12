@@ -1,6 +1,7 @@
 package nl.tufein.openconnect
 
 import android.app.Application
+import android.os.StrictMode
 import androidx.appcompat.app.AppCompatDelegate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -532,6 +533,7 @@ class OpenConnectApp : Application() {
      */
     override fun onCreate() {
         super.onCreate()
+        StrictModeSetup.install()
         reconcileAppLanguage()
         listenForClockChanges()
     }
@@ -563,19 +565,32 @@ class OpenConnectApp : Application() {
     private fun reconcileAppLanguage() {
         if (languageReconciled) return
         languageReconciled = true
+        // A13, the one deliberate exception: this must run before the first screen, and it reads the stored language
+        // once. Android itself loads SharedPreferences on its own background thread and only makes the calling thread
+        // wait for that load, raising an explicit disk-read violation for the wait; creating the preferences folder
+        // on a fresh install is the matching write. Allowing disk access for just this call keeps the behaviour
+        // (same reads, same writes, applied on the spot) without reporting a stall Android has already taken off
+        // the main thread. The language write itself is apply(), which Android queues off the main thread.
+        val previousRead = if (BuildConfig.DEBUG) StrictMode.allowThreadDiskReads() else null
+        val previousWrite = if (BuildConfig.DEBUG) StrictMode.allowThreadDiskWrites() else null
         try {
-            val settings = SettingsStore(this)
-            val installed = AppCompatDelegate.getApplicationLocales()
-            // A per-app locale such as "de-AT" counts as German. One we have no texts for is left to the stored choice.
-            val chosen = if (installed.isEmpty) null else AppLocale.supportedPrefix(installed.toLanguageTags())
-            if (chosen != null) {
-                settings.appLanguage = chosen
-                AppLocale.apply(chosen)
-            } else {
-                AppLocale.apply(settings.appLanguage)
+            try {
+                val settings = SettingsStore(this)
+                val installed = AppCompatDelegate.getApplicationLocales()
+                // A per-app locale such as "de-AT" counts as German. One we have no texts for is left to the stored choice.
+                val chosen = if (installed.isEmpty) null else AppLocale.supportedPrefix(installed.toLanguageTags())
+                if (chosen != null) {
+                    settings.appLanguage = chosen
+                    AppLocale.apply(chosen)
+                } else {
+                    AppLocale.apply(settings.appLanguage)
+                }
+            } catch (_: Throwable) {
+                // A language that cannot be applied must never keep the app from starting.
             }
-        } catch (_: Throwable) {
-            // A language that cannot be applied must never keep the app from starting.
+        } finally {
+            if (previousWrite != null) StrictMode.setThreadPolicy(previousWrite)
+            if (previousRead != null) StrictMode.setThreadPolicy(previousRead)
         }
     }
 }
