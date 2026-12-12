@@ -14,6 +14,11 @@ changes here.
   M1 is this document plus its doc-parity test
   (`tests/unit/test_sync_protocol.py`). There is no sync envelope, pairing or
   key-exchange code in the tree today, and this change adds none.
+- **M2 PR-A (additive note) implements the core crypto only:** `SyncEnvelope` and
+  `SyncSlot` under `android/core/.../core/sync/` plus their tests and the Python
+  vector test (`tests/unit/test_sync_envelope_vectors.py`). No server code, no app
+  wiring and no queue/pairing flow lands with it; PR-B and PR-C do that. The pins
+  above this bullet are unchanged.
 - The existing phone-to-server push keeps its current shape and is explicitly
   not end-to-end encrypted: the server reads plaintext open-format JSON (see
   *Existing anchors*). It is neither replaced nor re-lettered by this proposal.
@@ -98,6 +103,82 @@ A receiver refuses — decrypts nothing, applies nothing — on each of:
 - **rollback epoch** — `key_epoch` is lower than the highest epoch this device has seen for the workspace.
 - **revoked sender** — `sender_id` is not a currently paired sender for this epoch (revoked, or never paired).
 - **wrong key** — the workspace key for this epoch does not unwrap `wrapped_message_key`, or the message key does not open the ciphertext (tag failure).
+
+## Slot v1: the per-device wrap
+
+One paired device and one epoch get one slot of a fixed 232 bytes. The workspace
+key is wrapped for that device's X25519 public key and the whole slot is signed by
+the pairing (existing) device, binding the slot to that device. A device pairing
+itself in makes its own slot the same way, with itself as both recipient and
+pairing sender; genesis is epoch 1, and a slot never carries epoch 0.
+
+| Field | Offset | Size | Value / meaning |
+|-------|--------|------|-----------------|
+| `magic` | 0 | 6 | `"OCSLOT"` — the letters O C S L O T |
+| `version` | 6 | 1 | `= 1` in v1; an unknown or higher version is rejected before unwrapping |
+| `suite` | 7 | 1 | `= 1` in v1: AES-256-GCM + X25519/HKDF-SHA256 + Ed25519; an unknown suite is rejected before unwrapping |
+| `key_epoch` | 8 | 4 | Unsigned big-endian epoch of the wrapped workspace key; `0` is refused (genesis is 1) |
+| `recipient_id` | 12 | 16 | `SHA-256(recipient Ed25519 public key)[0:16]`; names the device this slot is for |
+| `sender_id` | 28 | 16 | `SHA-256(pairing Ed25519 public key)[0:16]`; names the pairing device whose signature must verify |
+| `recipient_x25519_pub` | 44 | 32 | The recipient device's X25519 public key, the agreement peer of the wrap |
+| `ephemeral_x25519_pub` | 76 | 32 | The one-off X25519 public key of this slot's wrap |
+| `wrap_nonce` | 108 | 12 | AES-GCM nonce for wrapping the workspace key |
+| `wrapped_workspace_key` | 120 | 48 | 32-byte workspace key + 16-byte tag, AES-256-GCM under the HKDF wrap key below, with associated data = bytes 0–120 |
+| `signature` | 168 | 64 | Ed25519 signature by the pairing device over bytes 0–168 |
+
+Fixed-field arithmetic: the fields from `magic` through `wrap_nonce` are
+contiguous and sum to 120 bytes (6+1+1+4+16+16+32+32+12 = 120), then the
+48-byte wrapped key, then the 64-byte signature: **a slot is exactly 232 bytes**
+(120 + 48 + 64 = 232).
+
+Receive order for a slot — fail closed, signature before any agreement:
+
+1. Refuse a slot that is not exactly 232 bytes, a bad `magic`, version or suite,
+   or epoch 0, before any other work.
+2. Look up the pairing sender by `sender_id`; an unknown or revoked sender is
+   refused here, before the signature is asked for and before any agreement.
+3. **Verify the Ed25519 signature first**, over bytes 0–168.
+4. Compute the X25519 agreement with the ephemeral public key; an all-zero
+   agreement is refused before any unwrap (a small-order peer public key).
+5. Derive the wrap key with HKDF-SHA256 (next section) and unwrap the workspace
+   key (associated data bytes 0–120); a wrong recipient key fails the GCM tag.
+
+## HKDF transcript for the slot wrap
+
+The wrap key is HKDF-SHA256 (RFC 5869, hand-rolled on HMAC-SHA256 in
+[SyncCrypto.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncCrypto.kt))
+over the ephemeral agreement, with the ephemeral public key as salt:
+
+- `PRK = HMAC-SHA256(salt, IKM)` with `salt = ephemeral_x25519_pub` and
+  `IKM = X25519(ephemeral_priv, recipient_x_pub)` (an empty salt would be 32 zero bytes);
+- `T(1) = HMAC-SHA256(PRK, info || 0x01)`, the wrap key is the first 32 bytes, where
+  `info = "OCSYNC1-slot-wrap-v1" || BE32(key_epoch) || recipient_x_pub || ephemeral_pub`
+  — the ASCII prefix `OCSYNC1-slot-wrap-v1`, the epoch as unsigned big-endian BE32
+  (`key_epoch`), then the recipient public key, then the ephemeral public key,
+  concatenated in that order with no separators;
+- if `IKM` is all zero bytes the wrap is refused first: an all-zero agreement is
+  refused before HKDF and before any unwrap, on the wrapping side and on the receiving side alike.
+
+## Provider note (M2 PR-A)
+
+The curve operations live behind the internal `SyncCurveOps` seam in
+[SyncCrypto.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncCrypto.kt):
+raw 32-byte values only (an Ed25519 seed, never an expanded key; an X25519 scalar;
+raw public keys derived from the seed or scalar in that one place). The implementation
+is BouncyCastle lightweight (`org.bouncycastle.crypto.*`, dependency
+`org.bouncycastle:bcprov-jdk18on:1.87`, an exact pin) and nothing else: No JCE
+provider is registered, and HKDF-SHA256 is hand-rolled on `HmacSHA256`, not taken
+from a library HKDF. The APK spike-gate for this dependency (dependency only,
+minified release builds, budget 8,388,608 bytes) measured 7,281,023 bytes on the
+GitHub channel (headroom 1,107,585 bytes) and 7,258,967 bytes on the store channel
+(headroom 1,129,641 bytes) — green against the stop rule (over budget, or under
+512 KiB of headroom on either channel), so the implementation proceeded behind the
+seam. The envelope and slot code is in
+[SyncEnvelope.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncEnvelope.kt)
+and [SyncSlot.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncSlot.kt),
+guarded by `SyncEnvelopeTest`, `SyncSlotTest` and `SyncCryptoTest` plus the Python
+vector test named in the status notes above. No server or app code uses it yet:
+the existing /phone/push remains as described at the top of this page.
 
 ## Key model, pairing, recovery and revocation [DESIGN]
 
