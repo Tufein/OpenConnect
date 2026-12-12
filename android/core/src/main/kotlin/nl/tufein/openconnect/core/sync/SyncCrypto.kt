@@ -40,6 +40,20 @@ internal interface SyncCurveOps {
     fun edVerify(pub32: ByteArray, msg: ByteArray, sig64: ByteArray): Boolean
 }
 
+/**
+ * The public halves of a device's secrets, for the one caller outside this module (M2 PR-C2: the app derives
+ * its own Ed25519 public key — and with it its sender id — and its X25519 public key from the seeds and
+ * scalars it keeps in the secret vault). Delegates to the same [BcCurveOps] the envelopes use, so there is
+ * still exactly one place that answers "what is the public half of this secret"; no secret ever crosses here.
+ */
+object SyncKeyDerivation {
+    /** The 32-byte Ed25519 public key for a 32-byte seed. */
+    fun edPublicKey(seed32: ByteArray): ByteArray = BcCurveOps.edPublicKey(seed32)
+
+    /** The 32-byte X25519 public key for a 32-byte scalar. */
+    fun xPublicKey(priv32: ByteArray): ByteArray = BcCurveOps.xPublicKey(priv32)
+}
+
 /** [SyncCurveOps] on BouncyCastle's lightweight API. Nothing here registers a JCE provider. */
 internal object BcCurveOps : SyncCurveOps {
     override fun xPublicKey(priv32: ByteArray): ByteArray {
