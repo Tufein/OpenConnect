@@ -38,6 +38,32 @@ What intentionally stays English:
 - **AI reports and the coach** stay in English or Dutch, as described above.
 - Product names and formats: Cercis, Garmin, Oura, WHOOP, FIT, GPX, TCX, BLE, USB, Body Battery, HRV, SpO2.
 
+## Native review checklist (DE/FR)
+
+The German and French texts above are a machine/LLM draft and have not been reviewed by a native speaker. This table
+is where a native review is recorded per screen; it starts empty on purpose. Fill in the reviewer (name or handle) and
+the date (`YYYY-MM-DD`) only when that screen has actually been checked in that language. Do not tick or fill a cell for
+a screen nobody has reviewed.
+
+The screen list follows the destinations in `android/app/src/main/kotlin/nl/tufein/openconnect/ui/Navigation.kt`:
+the tab screens first, then the other reader-visible destinations in the same `NavHost`. The Oura tab only exists for
+someone who chose the Oura Ring.
+
+| Screen (route in `Navigation.kt`) | DE reviewer | DE date | FR reviewer | FR date |
+|---|---|---|---|---|
+| Home (`home`) |  |  |  |  |
+| Activities (`activities`) |  |  |  |  |
+| Health (`health`) |  |  |  |  |
+| Insights (`insights`) |  |  |  |  |
+| Oura (`oura`, only if Oura was chosen) |  |  |  |  |
+| Settings (`settings`) |  |  |  |  |
+| Watch (`watch`) |  |  |  |  |
+| Garmin account (`garmin`) |  |  |  |  |
+| Activity detail (`activity/{id}`) |  |  |  |  |
+| Notification apps (`watch-apps`) |  |  |  |  |
+| About (`about`) |  |  |  |  |
+| Privacy (`privacy`) |  |  |  |  |
+
 ## How it is tested
 
 - `LanguageParityTest` discovers every `values-<language>/strings.xml`, requires `en`, `nl`, `de` and `fr`, and checks
