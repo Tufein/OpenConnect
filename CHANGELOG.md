@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.6.0: eigen ViewModel per scherm (A5)
+
+Deze onderhoudsrelease splitst de app vanbinnen op per scherm: elk scherm heeft nu een eigen ViewModel (A5). Er komen geen nieuwe functies of schermen bij en er verandert geen gedrag; de achtergrondsync blijft **Experimenteel** tot de nachtproef.
+
+[Release notes](docs/releases/v2.6.0.md)
+
 ## v2.5.0: fundament afmaken
 
 Deze fundamentrelease vernieuwt de bouwstenen onder de app zonder nieuwe functies of schermen: nieuwere Android-componenten en Kotlin, strengere controle van afhankelijkheden, StrictMode alleen in debug-builds en een configuratiecache met een parallelle Android-CI. De achtergrondsync uit v2.4.1 blijft ongewijzigd en **Experimenteel** tot de nachtproef.
