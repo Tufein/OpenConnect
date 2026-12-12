@@ -182,7 +182,9 @@ def test_the_release_publishes_a_checked_bill_of_materials_next_to_the_apk():
 
 
 def test_pull_requests_check_that_the_bill_of_materials_can_be_written():
-    run = " ".join(str(s.get("run", "")) for s in _steps("android.yml", "build"))
+    # v2.5.0 (B1): the Android workflow is split into parallel jobs; the SBOM check
+    # travels with the assemble job that builds the APKs.
+    run = " ".join(str(s.get("run", "")) for s in _steps("android.yml", "assemble"))
     assert "tools/sbom.py --app-only" in run and "--check" in run
     triggers = yaml.safe_load((ROOT / ".github" / "workflows" / "android.yml").read_text())[True]
     assert "tools/sbom.py" in triggers["pull_request"]["paths"]

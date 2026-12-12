@@ -175,9 +175,10 @@ def test_screen_tests_retry_once_and_the_android_workflow_keeps_the_register():
     assert 'File("build/flake-register.txt")' in rule
 
     workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "android.yml").read_text())
+    # v2.5.0 (B1): the screenshots and test reports now belong to the tests job.
     uploads = [
         s
-        for s in workflow["jobs"]["build"]["steps"]
+        for s in workflow["jobs"]["tests"]["steps"]
         if str(s.get("uses", "")).startswith("actions/upload-artifact@")
     ]
     kept = "\n".join(
@@ -188,6 +189,25 @@ def test_screen_tests_retry_once_and_the_android_workflow_keeps_the_register():
     assert kept.count("android/app/build/flake-register.txt") >= 1
     failure_upload = next(s for s in uploads if s.get("if") == "failure()")
     assert "flake-register.txt" in str(failure_upload["with"]["path"])
+
+
+def test_the_android_workflow_build_aggregates_the_parallel_jobs():
+    # v2.5.0 (B1): the single sequential Android job is split into parallel tests,
+    # lint and assemble jobs. The check keeps its old name (build) as an aggregator:
+    # it needs all three, runs even when one failed (if: always()) and fails itself
+    # unless every need succeeded, so the build check is red rather than skipped.
+    workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "android.yml").read_text())
+    jobs = workflow["jobs"]
+    assert {"tests", "lint", "assemble"} <= set(jobs)
+    build = jobs["build"]
+    needs = build.get("needs", [])
+    needs = [needs] if isinstance(needs, str) else list(needs)
+    assert set(needs) == {"tests", "lint", "assemble"}
+    assert build.get("if") == "always()"
+    run = "\n".join(str(s.get("run", "")) for s in build["steps"])
+    for job in ("tests", "lint", "assemble"):
+        assert f"${{{{ needs.{job}.result }}}}" in run
+    assert "exit 1" in run
 
 
 def test_the_flake_register_exists_and_the_release_smoke_retry_says_it_was_needed():
