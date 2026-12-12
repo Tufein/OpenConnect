@@ -294,6 +294,7 @@ fun OpenConnectRoot(
     val homeVm = vm.homeViewModel
     val healthVm = vm.healthViewModel
     val insightsVm = vm.insightsViewModel
+    val watchVm = vm.watchViewModel
     val sources by settingsVm.sources.collectAsState()
     val look by settingsVm.look.collectAsState()
     val homePrefs by settingsVm.homePrefs.collectAsState()
@@ -351,14 +352,14 @@ fun OpenConnectRoot(
     val goals by settingsVm.goals.collectAsState()
     val now by homeVm.now.collectAsState()
     val busy by homeVm.busy.collectAsState()
-    val watch by vm.watch.collectAsState()
+    val watch by watchVm.watch.collectAsState()
     val withBluetooth = rememberBluetoothGate()
     val battery by homeVm.battery.collectAsState()
     // The front page and the Watch screen both show the stored charge; re-read it when a watch or Oura sync finishes.
     LaunchedEffect(watch, oura.lastSync) { homeVm.refreshBattery() }
     val forward by vm.forward.collectAsState()
     val forwardLog by vm.forwardLog.collectAsState()
-    val watchCheck by vm.watchCheck.collectAsState()
+    val watchCheck by watchVm.watchCheck.collectAsState()
     val forwardApps by vm.forwardApps.collectAsState()
     var insightsTab by rememberSaveable { mutableStateOf(InsightsTab.Week) }
     // The heatmap reads many tracks: it is only worked out while the Map tab is open (and again after the data changed).
@@ -383,7 +384,7 @@ fun OpenConnectRoot(
     }
 
     fun openWatch() {
-        vm.refreshWatches()
+        watchVm.refreshWatches()
         nav.navigate(WATCH_ROUTE) { launchSingleTop = true }
     }
 
@@ -438,10 +439,10 @@ fun OpenConnectRoot(
                     homePrefs = homePrefs,
                     onHomeMetric = settingsVm::setHomeMetric,
                     live = watch.live,
-                    onScanLive = vm::scanSensors,
-                    onConnectLive = vm::connectSensor,
-                    onStopLive = vm::stopLive,
-                    onSaveLive = vm::saveLiveRecording,
+                    onScanLive = watchVm::scanSensors,
+                    onConnectLive = watchVm::connectSensor,
+                    onStopLive = watchVm::stopLive,
+                    onSaveLive = watchVm::saveLiveRecording,
                 )
             }
             composable(Tab.Activities.route) {
@@ -621,7 +622,7 @@ fun OpenConnectRoot(
             }
             composable(WATCH_ROUTE) {
                 // The list of watches goes stale when the cable moves, so look again whenever the screen opens.
-                LaunchedEffect(Unit) { vm.refreshWatches() }
+                LaunchedEffect(Unit) { watchVm.refreshWatches() }
                 // Re-read the stored charge when the screen opens and whenever a watch or Oura sync finishes; the
                 // navigation root also refreshes it, but opening this screen after a test or a setting changed must
                 // show the values already stored.
@@ -630,40 +631,40 @@ fun OpenConnectRoot(
                     ui = watch,
                     battery = battery,
                     onBack = { nav.popBackStack() },
-                    onSearchUsb = vm::refreshWatches,
-                    onRead = vm::readWatch,
-                    onScan = vm::scanSensors,
-                    onConnect = vm::connectSensor,
-                    onStopLive = vm::stopLive,
-                    onSaveLive = vm::saveLive,
-                    onAutoLive = vm::setAutoLive,
-                    onReadFolder = vm::readFolder,
-                    onFindGarmin = vm::findGarmin,
-                    onStopFindGarmin = vm::stopFindGarmin,
-                    onSyncGarmin = vm::syncGarmin,
-                    onForgetGarmin = vm::forgetGarmin,
-                    onUseGarmin = vm::useGarmin,
-                    onForgetOtherGarmin = vm::forgetOtherGarmin,
-                    onGarminArchive = vm::setGarminArchive,
-                    onGarminFindPhone = vm::setGarminFindPhone,
-                    onGarminCalendar = vm::setGarminCalendar,
-                    onGarminMusic = vm::setGarminMusic,
-                    onGarminWeather = vm::setGarminWeather,
-                    onGarminLiveSteps = vm::setGarminLiveSteps,
-                    onGarminLiveStats = vm::setGarminLiveStats,
-                    onSearchWeatherPlace = vm::searchWeatherPlace,
-                    onChooseWeatherPlace = vm::chooseWeatherPlace,
-                    onForgetWeatherPlace = vm::forgetWeatherPlace,
-                    onFindMyWatch = vm::findMyWatch,
-                    onStopFindMyWatch = vm::stopFindMyWatch,
-                    onListWatchApps = vm::listWatchApps,
-                    onGarminBackground = vm::setGarminBackground,
-                    onCompanionRepair = vm::repairCompanion,
-                    onWatchAutoSync = vm::setWatchAutoSync,
+                    onSearchUsb = watchVm::refreshWatches,
+                    onRead = watchVm::readWatch,
+                    onScan = watchVm::scanSensors,
+                    onConnect = watchVm::connectSensor,
+                    onStopLive = watchVm::stopLive,
+                    onSaveLive = watchVm::saveLive,
+                    onAutoLive = watchVm::setAutoLive,
+                    onReadFolder = watchVm::readFolder,
+                    onFindGarmin = watchVm::findGarmin,
+                    onStopFindGarmin = watchVm::stopFindGarmin,
+                    onSyncGarmin = watchVm::syncGarmin,
+                    onForgetGarmin = watchVm::forgetGarmin,
+                    onUseGarmin = watchVm::useGarmin,
+                    onForgetOtherGarmin = watchVm::forgetOtherGarmin,
+                    onGarminArchive = watchVm::setGarminArchive,
+                    onGarminFindPhone = watchVm::setGarminFindPhone,
+                    onGarminCalendar = watchVm::setGarminCalendar,
+                    onGarminMusic = watchVm::setGarminMusic,
+                    onGarminWeather = watchVm::setGarminWeather,
+                    onGarminLiveSteps = watchVm::setGarminLiveSteps,
+                    onGarminLiveStats = watchVm::setGarminLiveStats,
+                    onSearchWeatherPlace = watchVm::searchWeatherPlace,
+                    onChooseWeatherPlace = watchVm::chooseWeatherPlace,
+                    onForgetWeatherPlace = watchVm::forgetWeatherPlace,
+                    onFindMyWatch = watchVm::findMyWatch,
+                    onStopFindMyWatch = watchVm::stopFindMyWatch,
+                    onListWatchApps = watchVm::listWatchApps,
+                    onGarminBackground = watchVm::setGarminBackground,
+                    onCompanionRepair = watchVm::repairCompanion,
+                    onWatchAutoSync = watchVm::setWatchAutoSync,
                     forward = forward,
                     forwardLog = forwardLog,
                     watchCheck = watchCheck,
-                    onClearWatchCheck = vm::clearWatchCheck,
+                    onClearWatchCheck = watchVm::clearWatchCheck,
                     onForwardEnabled = vm::setForward,
                     onForwardApps = { nav.navigate(WATCH_APPS_ROUTE) { launchSingleTop = true } },
                     onForwardTest = vm::testForward,
