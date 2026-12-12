@@ -32,6 +32,7 @@ import nl.tufein.openconnect.ui.CoachContent
 import nl.tufein.openconnect.ui.OpenConnectTheme
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -45,8 +46,10 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
 class OfflineCoachScreenTest {
-    @get:Rule
     val rule = createComposeRule()
+
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     private val facts = CoachFacts(
         weeks = listOf(CoachWeekFacts(3, 30.0, 24.1, "behind")),

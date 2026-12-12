@@ -8,6 +8,10 @@ herkansing die een rode run groen maakt, verbergt er een. Dit register houdt ze 
 
 - **De rooktest van de release** loopt een tweede keer als de eerste keer faalt. Die tweede keer zet een
   waarschuwing *Wobbly test* in de run (`release.yml`). Zie je die bij een groene release, zet de test hier.
+- **Een schermtest die een tweede poging nodig had.** Sinds v2.4.1 (A12-rest) draait zo'n test eenmaal opnieuw
+  (`FlakeRegisterRule`: buiten de compose-regel in `AppTestBase` en in de schermtests met een eigen compose-regel);
+  de eerste fout komt in `build/flake-register.txt` (`<tijd> | <test> | <foutkern>`), dat `android.yml` als artefact
+  bewaart en `tools/ci_health.py --flake-register` uitleest.
 - **Een herhaalde run.** `tools/ci_health.py` telt elke run op `main` die pas bij een tweede poging groen werd. De
   nachtwacht (`.github/workflows/nightly.yml`) zet die telling elke nacht in de samenvatting van de run.
 - **Een lokale run** die faalt en daarna slaagt zonder wijziging: ook hier.
@@ -18,7 +22,7 @@ Een rij gaat pas dicht met een oorzaak en een wijziging die haar wegneemt; "slaa
 
 | Test | Eerst gezien | Wat er gebeurt | Vermoedelijke oorzaak | Stand |
 |---|---|---|---|---|
-| Schermtests van Home (`AppTestBase.scrollToText`) | v1.13.x | Een tekst verschijnt soms niet binnen 45 s op een trage CI-machine | De lijst laadt lui; op een volle machine duurt de eerste compositie lang | Open: wachttijd en scrollen zijn ruimer gemaakt, nog niet nul |
+| Schermtests van Home (`AppTestBase.scrollToText`) | v1.13.x | Een tekst verschijnt soms niet binnen 45 s op een trage CI-machine | De lijst laadt lui; op een volle machine duurt de eerste compositie lang | Open: wachttijd en scrollen zijn ruimer gemaakt, nog niet nul; sinds v2.4.1 schrijft een herkansing zichzelf in `build/flake-register.txt`, dus een rij hier kan pas dicht met die telling op nul |
 
 ## Dicht
 

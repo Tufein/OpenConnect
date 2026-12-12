@@ -25,6 +25,7 @@ import nl.tufein.openconnect.ui.OpenConnectTheme
 import nl.tufein.openconnect.ui.STOP_CUT_TAG
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -36,8 +37,10 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
 class HistoryRepairScreenTest {
-    @get:Rule
     val rule = createComposeRule()
+
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     private val start = Instant.parse("2026-11-20T07:00:00Z")
     private val watch = Activity("garmin:1", "garmin", name = "Morning run", sport = Sport.RUNNING, startTime = start, durationS = 1800.0, distanceM = 7200.0, deviceName = "fenix 8")

@@ -79,11 +79,16 @@ jobs:
         with:
           name: openconnect-apk-debug-signed-store
           path: android/app/build/outputs/apk/store/release/app-store-release.apk
+      # The flake register (v2.4.1, A12-rest) rides along twice: with the screenshots always, because a screen
+      # test that only went green on its second attempt leaves the run green (so failure() would miss it), and
+      # with the test reports of a failing run. tools/ci_health.py --flake-register reads it back.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: screenshots
-          path: android/app/build/screenshots/
+          path: |
+            android/app/build/screenshots/
+            android/app/build/flake-register.txt
           if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -92,4 +97,5 @@ jobs:
           path: |
             android/app/build/reports/
             android/core/build/reports/
+            android/app/build/flake-register.txt
           if-no-files-found: ignore

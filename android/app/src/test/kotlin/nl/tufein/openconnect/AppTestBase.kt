@@ -26,6 +26,7 @@ import androidx.test.core.app.ApplicationProvider
 import nl.tufein.openconnect.i18n.AppLocale
 import org.junit.After
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.util.Locale
@@ -42,8 +43,15 @@ abstract class AppTestBase {
      * from a background thread while the screen was being built could be lost, and 4 to 18 screen tests a run then
      * waited on an empty Home for ever.
      */
-    @get:Rule
     val rule = createEmptyComposeRule()
+
+    /**
+     * v2.4.1 (A12-rest): the one retry lives outside the compose rule, so a retry starts the app from scratch
+     * (fresh activity, fresh database via launchFresh) instead of reusing the screen that just failed. The first
+     * failure lands in build/flake-register.txt before the second attempt; see FlakeRegisterRule and docs/FLAKES.md.
+     */
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     protected lateinit var scenario: ActivityScenario<MainActivity>
     private val outDir = File("build/screenshots").also { it.mkdirs() }

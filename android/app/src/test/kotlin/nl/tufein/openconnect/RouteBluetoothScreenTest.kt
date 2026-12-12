@@ -26,6 +26,7 @@ import nl.tufein.openconnect.ui.RouteActions
 import nl.tufein.openconnect.ui.RouteCard
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -41,8 +42,10 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi", application = OpenConnectApp::class)
 class RouteBluetoothScreenTest {
-    @get:Rule
     val rule = createComposeRule()
+
+    @get:Rule
+    val flakeRetry = RuleChain.outerRule(FlakeRegisterRule()).around(rule)
 
     private val calls = mutableListOf<String>()
     private val course = Course("Rondje Bos", Sport.RUNNING, (0 until 11).map { CoursePoint(52.0 + it * 0.001, 5.0) })
