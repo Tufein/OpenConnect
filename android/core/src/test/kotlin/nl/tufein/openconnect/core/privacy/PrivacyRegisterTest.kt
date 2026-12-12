@@ -151,6 +151,29 @@ class PrivacyRegisterTest {
     }
 
     @Test
+    fun theEncryptedRelayRidesTheHomeServerSubjectAndNeverCarriesKeysOrPlaintextFields() {
+        // M2 PR-C2: SYNC_PUSH/SYNC_PULL are operations of the existing HOME_SERVER subject (same typed address,
+        // same token), and what the blind relay may see is ciphertext envelopes plus header metadata only.
+        val homeServer = PrivacyRegister.bySubject.getValue(PrivacySubject.HOME_SERVER)
+        val push = homeServer.operations.single { it.id == "SYNC_PUSH" }
+        val pull = homeServer.operations.single { it.id == "SYNC_PULL" }
+        assertEquals(PrivacyPlace.OWN_SERVER, push.destination)
+        assertEquals(PrivacyPlace.OWN_SERVER, pull.destination)
+        assertTrue(PrivacyFields.PHONE_TOKEN in push.sends && PrivacyFields.PHONE_TOKEN in pull.sends)
+        assertTrue(PrivacyFields.SYNC_ENVELOPE in push.sends)
+        assertTrue(PrivacyFields.SYNC_ENVELOPES in pull.receives)
+        assertTrue(PrivacyFields.SYNC_WORKSPACE in push.sends && PrivacyFields.SYNC_WORKSPACE in pull.sends)
+        for (operation in listOf(push, pull)) {
+            assertTrue(PrivacyNever.OTHER_KEYS in operation.never, "${operation.id} must never carry keys to the relay")
+            assertFalse(PrivacyFields.PUSH_DATA in operation.sends, "${operation.id} carries no plaintext push data")
+        }
+        assertEquals(
+            "POST /api/sync/envelopes body:application/octet-stream (OCSYNC ciphertext)",
+            PrivacyRegister.wirePaths(PrivacySubject.HOME_SERVER, "SYNC_PUSH")["SYNC_ENVELOPE"],
+        )
+    }
+
+    @Test
     fun wirePathsResolveOneOperationWithoutThrowingOnAnUnknownOne() {
         assertEquals("Authorization: Bearer", PrivacyRegister.wirePaths(PrivacySubject.GARMIN, "DAILY")["ACCESS_TOKEN"])
         assertEquals("query.startDate,query.endDate / query.start_date,query.end_date", PrivacyRegister.wirePaths(PrivacySubject.GARMIN, "DAILY")["DATE_RANGE"])

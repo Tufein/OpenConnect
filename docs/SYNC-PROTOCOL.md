@@ -24,6 +24,14 @@ changes here.
   [SyncEngine.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncEngine.kt)
   plus their tests. No schema change, no worker, no HTTP transport, no UI and no server change lands with
   it, and sync is not enabled anywhere by this change; PR-C2 persists the state and wires the transport.
+- **M2 PR-C2 (additive note) wires the engine into the app:** schema 16 keeps the
+  engine's state in the app database (ledger, applied messages, cursor, paired
+  senders) with one transaction per envelope, `UrlConnectionSyncTransport`
+  speaks the relay endpoints below over HTTPS with the existing home-server
+  address and phone token, device keys live in the secret vault, and a
+  periodic worker runs the round. Device sync is **off by default** behind its
+  own switch (no UI in C2), and no pairing flow, daily or sleep records land
+  in C2.
 - The existing phone-to-server push keeps its current shape and is explicitly
   not end-to-end encrypted: the server reads plaintext open-format JSON (see
   *Existing anchors*). It is neither replaced nor re-lettered by this proposal.

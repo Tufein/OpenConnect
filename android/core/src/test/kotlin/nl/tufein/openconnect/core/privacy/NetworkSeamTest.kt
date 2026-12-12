@@ -23,6 +23,7 @@ class NetworkSeamTest {
         "core/src/main/kotlin/nl/tufein/openconnect/core/homeserver/HomeServer.kt" to setOf(PrivacySubject.HOME_SERVER),
         "core/src/main/kotlin/nl/tufein/openconnect/core/oura/OuraApi.kt" to setOf(PrivacySubject.OURA),
         "core/src/main/kotlin/nl/tufein/openconnect/core/reports/Providers.kt" to setOf(PrivacySubject.CLAUDE, PrivacySubject.GEMINI),
+        "core/src/main/kotlin/nl/tufein/openconnect/core/sync/UrlConnectionSyncTransport.kt" to setOf(PrivacySubject.HOME_SERVER),
         "core/src/main/kotlin/nl/tufein/openconnect/core/updates/UpdateHttp.kt" to setOf(PrivacySubject.GITHUB),
         "core/src/main/kotlin/nl/tufein/openconnect/core/weather/OpenMeteo.kt" to setOf(PrivacySubject.WEATHER),
     )

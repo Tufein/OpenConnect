@@ -20,6 +20,8 @@ import nl.tufein.openconnect.core.reports.GeminiReportProvider
 import nl.tufein.openconnect.core.reports.HttpResult
 import nl.tufein.openconnect.core.reports.HttpTransport
 import nl.tufein.openconnect.core.reports.UrlConnectionTransport
+import nl.tufein.openconnect.core.sync.SyncTransportException
+import nl.tufein.openconnect.core.sync.UrlConnectionSyncTransport
 import nl.tufein.openconnect.core.updates.UpdateHttp
 import nl.tufein.openconnect.core.updates.UrlConnectionUpdateHttp
 import nl.tufein.openconnect.core.updates.get
@@ -142,6 +144,23 @@ class NetworkUrlRegisterTest {
             assertTrue(it.disconnected)
         }
 
+        // M2 PR-C2: the sync relay transport rides the same typed address and the same token, so it takes the
+        // same redirect rule — and it is the HOME_SERVER subject's seam in the register.
+        val sync = connections("""{"seq":1}""")
+        UrlConnectionSyncTransport(
+            address = { "https://my-own-server.example" },
+            token = { "token" },
+            workspaceId = { "0123456789abcdef0123456789abcdef" },
+            openConnection = sync.factory,
+        ).postEnvelope(byteArrayOf(1))
+        sync.single().also {
+            assertEquals("my-own-server.example", it.url.host)
+            assertEquals("/api/sync/envelopes", it.url.path)
+            assertEquals(false, it.redirectSetTo, "the sync transport never follows a redirect with its token")
+            assertFalse(it.instanceFollowRedirects)
+            assertTrue(it.disconnected)
+        }
+
         val weather = connections("{}")
         UrlConnectionWeatherHttp(openConnection = weather.factory)
             .get("https://api.open-meteo.com/v1/forecast?latitude=52.09&longitude=5.12")
@@ -172,6 +191,14 @@ class NetworkUrlRegisterTest {
         val factory: (URL) -> HttpURLConnection = { error("no connection should be opened for a plain-http address") }
         assertFailsWith<IllegalArgumentException> {
             UrlConnectionHomeServerHttp(openConnection = factory).post("http://my-own-server.example/api/phone/push", "token", ByteArray(0))
+        }
+        assertFailsWith<SyncTransportException> {
+            UrlConnectionSyncTransport(
+                address = { "http://my-own-server.example" },
+                token = { "token" },
+                workspaceId = { "0123456789abcdef0123456789abcdef" },
+                openConnection = factory,
+            ).postEnvelope(byteArrayOf(1))
         }
         assertFailsWith<IllegalArgumentException> {
             UrlConnectionWeatherHttp(openConnection = factory).get("http://api.open-meteo.com/v1/forecast")
