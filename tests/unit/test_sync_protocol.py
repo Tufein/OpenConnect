@@ -314,3 +314,31 @@ def test_the_provider_note_and_spike_gate_result_are_pinned():
         "test_sync_envelope_vectors.py",
     ):
         assert phrase in text, phrase
+
+
+# M2 PR-B (additive): the relay section pins the endpoints and the duplicate
+# decision so the server behaviour cannot drift from the page unnoticed.
+def test_the_relay_section_pins_endpoints_duplicate_200_and_the_bootstrap_warning():
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    for phrase in (
+        "PUT /api/sync/senders",
+        "POST /api/sync/envelopes",
+        "GET /api/sync/envelopes",
+        "PUT /api/sync/slots",
+        "GET /api/sync/slots",
+        "X-Workspace-Id",
+        "Duplicate delivery is a 200, not a 409",
+        "duplicate: true",
+        "Dedupe is on `message_id` alone",
+        "defence-in-depth / DoS filter (unknown senders are refused",
+        "not trust",
+        "Retention and quota are consciously out of scope",
+        "validated and then ignored",
+        "highest epoch seen for the workspace in **both** envelopes and slots",
+    ):
+        assert phrase in text, phrase
+    service = (ROOT / "src" / "openconnect" / "services" / "sync_relay.py").read_text(
+        encoding="utf-8"
+    )
+    assert "Ed25519PublicKey.from_public_bytes" in service
+    assert "AESGCM" not in service and "decrypt" not in service.lower()

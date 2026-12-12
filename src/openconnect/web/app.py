@@ -24,6 +24,10 @@ from openconnect.web.context import build_context
 WEB_DIR = Path(__file__).parent
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 PHONE_PUSH_PATH = "/api/phone/push"
+# The sync relay (M2 PR-B) carries its own bearer token like the phone push, so
+# the login cookie must not gate it. The trailing slash matters: the existing
+# Garmin POST /api/sync and any /api/sync* lookalike stay login-gated.
+SYNC_RELAY_PREFIX = "/api/sync/"
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
@@ -73,13 +77,18 @@ def create_app(
         @app.middleware("http")
         async def require_login(request: Request, call_next):
             path = request.url.path
-            if path in {
-                "/healthz",
-                "/login",
-                "/ui/login",
-                "/ui/logout",
-                PHONE_PUSH_PATH,
-            } or path.startswith("/static/"):
+            if (
+                path
+                in {
+                    "/healthz",
+                    "/login",
+                    "/ui/login",
+                    "/ui/logout",
+                    PHONE_PUSH_PATH,
+                }
+                or path.startswith("/static/")
+                or path.startswith(SYNC_RELAY_PREFIX)
+            ):
                 return await call_next(request)
             cookie = request.cookies.get(SESSION_COOKIE, "")
             if not valid_session(cookie, settings.password or ""):

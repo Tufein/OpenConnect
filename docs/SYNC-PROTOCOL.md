@@ -274,6 +274,66 @@ this design, not part of M1.
 | M3 — own server as encrypted relay | Upload/fetch/store ciphertext only, keep existing server functions separate, and prove no key material is ever in a relay request — R1, R7, R9 (ROADMAP row M3) |
 | M4 — key loss and revocation | Build the QR pairing UX, epoch-rotation revocation and the recovery-code UX with no operator reset, and document the forward-only limit — R4, R5 (ROADMAP row M4) |
 
+## Relay (M2 PR-B)
+
+M2 PR-B lands the own server as an encrypted relay: it stores and serves the
+opaque envelopes and slots above, enforces the signature, sender and epoch
+rules server-side, and never decrypts anything. The relay code is
+[sync_relay.py](../src/openconnect/services/sync_relay.py) (header parsing and
+Ed25519 verification only — there is no payload-opening operation in that
+module), the endpoints live in [routes_api.py](../src/openconnect/web/routes_api.py)
+next to the unchanged phone push, and the blobs sit in `sync_senders`,
+`sync_envelopes` and `sync_slots` in [db.py](../src/openconnect/storage/db.py).
+The existing `/api/phone/push` is not changed by this.
+
+Every relay endpoint uses the existing phone-token auth, ahead of every other
+check: while `OPENCONNECT_PHONE_TOKEN` is unset the endpoint answers 404 (as
+if it were not there); with a wrong or missing bearer token it answers 401
+with `WWW-Authenticate: Bearer`. Every request also carries the required
+`X-Workspace-Id` header, a client-generated 16-byte hex id (32 hex chars);
+a missing or malformed header is a 422. There is no workspace authorisation
+beyond the bearer token: the server is single-user, and the workspace id only
+partitions stored blobs.
+
+| Endpoint | Body / params | Answers |
+|----------|---------------|---------|
+| `PUT /api/sync/senders` | JSON `{sender_id` (32 hex), `pubkey_b64` (32 bytes), `epoch` (int ≥ 1)} | 201 new · 200 same pubkey again · 409 a different pubkey for a known `sender_id` (never overwritten) |
+| `POST /api/sync/envelopes` | `application/octet-stream`, ≤ 25 MiB | 201 `{seq}` · 200 `{duplicate: true, seq}` for a known `message_id` |
+| `GET /api/sync/envelopes` | `?after=<seq>&limit=<n>` (default 100, max 1000) | `{items: [{seq, epoch, sender_id, message_id, envelope_b64}], next_after}` |
+| `PUT /api/sync/slots` | `application/octet-stream`, exactly 232 bytes | 201 new · 200 identical slot again · 409 different bytes for a known recipient+epoch |
+| `GET /api/sync/slots` | `?epoch=<n>` (required) | `{items: [{recipient_id, epoch, slot_b64}]}` for exactly that epoch |
+
+Check order for `POST /api/sync/envelopes`: bearer token → workspace header
+format → body size (413 over 25 MiB) → header parse (magic `OCSYNC`, version
+1, suite 1, `header_len` 58, epoch ≥ 1, length ≥ 198; else 422) → sender
+known (else 403) → Ed25519 signature over everything before the last 64
+bytes (else 422) → epoch rollback (else 422) → `message_id` duplicate →
+store. The rollback rule compares against the highest epoch seen for the
+workspace in **both** envelopes and slots. `PUT /api/sync/slots` follows the
+same shape: layout (magic `OCSLOT`, version 1, suite 1, exactly 232 bytes,
+epoch ≥ 1; else 422) → pairing sender (bytes 28–44) known (else 403) →
+signature over bytes 0–168 (else 422) → idempotent store as in the table.
+
+Two deliberate decisions are pinned by tests:
+
+- **Duplicate delivery is a 200, not a 409.** Re-posting a `message_id` the
+  workspace already has answers `{duplicate: true, seq}` with the original
+  sequence number, so a retry after a timeout feels like success. Dedupe is
+  on `message_id` alone (after the signature and rollback checks pass): the
+  first stored bytes win, whatever a retry carries.
+- **The sender `epoch` field is validated and then ignored.** The
+  `sync_senders` schema has no epoch column by design; epochs live on the
+  envelopes and slots themselves. Sender registration still requires an
+  integer epoch ≥ 1 in the JSON body.
+
+Bootstrap warning: the first `PUT /api/sync/senders` is only bearer-gated, so
+anyone holding the phone token can register a sender id. The server registry
+is a defence-in-depth / DoS filter (unknown senders are refused before any
+signature work), **not trust**: real trust is the QR-paired public keys on
+the devices themselves (PR-D1), and a registered pubkey is never silently
+replaced (409 above). Retention and quota are consciously out of scope here;
+blobs are kept until a later milestone sets a policy.
+
 ## How it is guarded
 
 - `test_sync_protocol.py` ([test_sync_protocol.py](../tests/unit/test_sync_protocol.py)):

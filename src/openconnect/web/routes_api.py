@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import base64
 import hmac
+import json
 from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
@@ -19,12 +21,21 @@ from openconnect.garmin.oauth import GarminAuthError
 from openconnect.services.achievements import compute_achievements
 from openconnect.services.phone_push import MAX_BODY_BYTES, PushTooLarge, push
 from openconnect.services.records import activity_splits, best_efforts, personal_records
+from openconnect.services.sync_relay import (
+    RelayError,
+    accept_envelope,
+    accept_slot,
+    validate_sender_registration,
+    validate_workspace_id,
+)
 from openconnect.web.auth import same_text
 from openconnect.web.context import AppContext
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 MAX_RANGE_DAYS = 366
 MAX_CALLBACK_BYTES = 5 * 1024 * 1024
+SYNC_MAX_BODY_BYTES = MAX_UPLOAD_BYTES
+SYNC_MAX_PULL_LIMIT = 1000
 
 router = APIRouter(prefix="/api")
 
@@ -131,9 +142,15 @@ def import_file(file: UploadFile, response: Response, ctx: AppContext = Ctx):
     return {"created": created, "activity": activity_out(activity)}
 
 
-def _phone_token_ok(request: Request, expected: str) -> bool:
+def _bearer_token_ok(request: Request, expected: str) -> bool:
     scheme, _, given = request.headers.get("authorization", "").partition(" ")
     return scheme.lower() == "bearer" and bool(given.strip()) and same_text(given.strip(), expected)
+
+
+def _phone_token_ok(request: Request, expected: str) -> bool:
+    # Shared bearer check: phone push and the sync relay (M2 PR-B) both gate on
+    # OPENCONNECT_PHONE_TOKEN, with identical 404-off / 401-on-error behaviour.
+    return _bearer_token_ok(request, expected)
 
 
 async def _limited_body(request: Request, limit: int) -> bytes:
@@ -172,6 +189,149 @@ async def phone_push(request: Request, ctx: AppContext = Ctx):
     except OpenFormatError as exc:
         raise HTTPException(400, str(exc)) from exc
     return report.as_dict()
+
+
+# ------------------------------------------------------------------------- sync relay (M2 PR-B)
+#
+# The relay stores opaque OCSYNC envelopes and OCSLOT slots only: it verifies
+# sender signatures and epoch rules, but never opens a payload. Auth is the
+# existing phone-token pattern (404 while OPENCONNECT_PHONE_TOKEN is unset,
+# 401 + WWW-Authenticate: Bearer otherwise), ahead of every other check. The
+# workspace is the required X-Workspace-Id header (32 hex chars); there is no
+# workspace authorisation beyond the bearer token (single-user server).
+
+
+def _require_sync_token(request: Request, ctx: AppContext) -> None:
+    expected = ctx.settings.phone_token
+    if not expected:
+        raise HTTPException(404, "Not Found")
+    if not _bearer_token_ok(request, expected):
+        raise HTTPException(401, "Invalid phone token", headers={"WWW-Authenticate": "Bearer"})
+
+
+def _sync_workspace(request: Request) -> str:
+    try:
+        return validate_workspace_id(request.headers.get("x-workspace-id"))
+    except RelayError as exc:
+        raise HTTPException(exc.status_code, exc.detail) from exc
+
+
+def _relay_http(exc: RelayError) -> HTTPException:
+    return HTTPException(exc.status_code, exc.detail)
+
+
+def _sync_query_int(request: Request, name: str, default: int) -> int:
+    raw = request.query_params.get(name)
+    if raw is None:
+        return default
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise HTTPException(422, f"{name} must be an integer") from exc
+
+
+@router.post("/sync/envelopes")
+async def sync_post_envelope(request: Request, response: Response, ctx: AppContext = Ctx):
+    _require_sync_token(request, ctx)
+    workspace_id = _sync_workspace(request)
+    raw = await _limited_body(request, SYNC_MAX_BODY_BYTES)
+    try:
+        outcome = await run_in_threadpool(
+            accept_envelope, ctx.repo, workspace_id, raw, ctx.clock().isoformat()
+        )
+    except RelayError as exc:
+        raise _relay_http(exc) from exc
+    if outcome.duplicate:
+        # A retry after a timeout must feel like success, not a conflict.
+        return {"duplicate": True, "seq": outcome.seq}
+    response.status_code = 201
+    return {"seq": outcome.seq}
+
+
+@router.get("/sync/envelopes")
+def sync_get_envelopes(request: Request, ctx: AppContext = Ctx):
+    _require_sync_token(request, ctx)
+    workspace_id = _sync_workspace(request)
+    after = _sync_query_int(request, "after", 0)
+    if after < 0:
+        raise HTTPException(422, "after must be at least 0")
+    limit = _sync_query_int(request, "limit", 100)
+    if limit < 1 or limit > SYNC_MAX_PULL_LIMIT:
+        raise HTTPException(422, f"limit must be between 1 and {SYNC_MAX_PULL_LIMIT}")
+    rows = ctx.repo.list_sync_envelopes(workspace_id, after, limit)
+    items = [
+        {
+            "seq": row["seq"],
+            "epoch": row["epoch"],
+            "sender_id": row["sender_id"],
+            "message_id": row["message_id"],
+            "envelope_b64": base64.b64encode(row["envelope"]).decode("ascii"),
+        }
+        for row in rows
+    ]
+    return {"items": items, "next_after": items[-1]["seq"] if items else after}
+
+
+@router.put("/sync/senders")
+async def sync_put_sender(request: Request, response: Response, ctx: AppContext = Ctx):
+    _require_sync_token(request, ctx)
+    workspace_id = _sync_workspace(request)
+    raw = await _limited_body(request, SYNC_MAX_BODY_BYTES)
+    try:
+        payload = json.loads(raw)
+    except ValueError as exc:
+        raise HTTPException(422, "sender registration must be valid JSON") from exc
+    try:
+        sender_id, pubkey = validate_sender_registration(payload)
+    except RelayError as exc:
+        raise _relay_http(exc) from exc
+    outcome = await run_in_threadpool(
+        ctx.repo.register_sync_sender, workspace_id, sender_id, pubkey
+    )
+    if outcome == "different":
+        raise HTTPException(409, "sender_id is already registered with another pubkey")
+    response.status_code = 201 if outcome == "created" else 200
+    return {
+        "sender_id": sender_id,
+        "pubkey_b64": base64.b64encode(pubkey).decode("ascii"),
+    }
+
+
+@router.put("/sync/slots")
+async def sync_put_slot(request: Request, response: Response, ctx: AppContext = Ctx):
+    _require_sync_token(request, ctx)
+    workspace_id = _sync_workspace(request)
+    raw = await _limited_body(request, SYNC_MAX_BODY_BYTES)
+    try:
+        parsed, outcome = await run_in_threadpool(accept_slot, ctx.repo, workspace_id, raw)
+    except RelayError as exc:
+        raise _relay_http(exc) from exc
+    if outcome == "different":
+        raise HTTPException(409, "a different slot already exists for this recipient and epoch")
+    response.status_code = 201 if outcome == "created" else 200
+    return {"recipient_id": parsed.recipient_id.hex(), "epoch": parsed.epoch}
+
+
+@router.get("/sync/slots")
+def sync_get_slots(request: Request, ctx: AppContext = Ctx):
+    _require_sync_token(request, ctx)
+    workspace_id = _sync_workspace(request)
+    if "epoch" not in request.query_params:
+        raise HTTPException(422, "epoch query parameter is required")
+    epoch = _sync_query_int(request, "epoch", 0)
+    if epoch < 1:
+        raise HTTPException(422, "epoch must be at least 1")
+    rows = ctx.repo.list_sync_slots(workspace_id, epoch)
+    return {
+        "items": [
+            {
+                "recipient_id": row["recipient_id"],
+                "epoch": row["epoch"],
+                "slot_b64": base64.b64encode(row["slot"]).decode("ascii"),
+            }
+            for row in rows
+        ]
+    }
 
 
 @router.get("/health/daily")
