@@ -342,3 +342,42 @@ def test_the_relay_section_pins_endpoints_duplicate_200_and_the_bootstrap_warnin
     )
     assert "Ed25519PublicKey.from_public_bytes" in service
     assert "AESGCM" not in service and "decrypt" not in service.lower()
+
+
+# M2 PR-C1 (additive): the payload/conflict section pins the engine rules so the
+# conflict tuple, the stamp clamp and the poison-cursor decision cannot drift.
+def test_m2_c1_payload_and_engine_rules_are_pinned():
+    text = _normalized(PROTOCOL.read_text(encoding="utf-8"))
+    for phrase in (
+        "Record set v1 is activities only",
+        "one record per envelope",
+        '"activities":[]',
+        '"deleted":true',
+        "equals the envelope's `sender_id`",
+        "Backup.restore` is never called on a sync payload",
+        "(stamp_ms, sender_id, message_id)",
+        "lexicographically with unsigned bytes",
+        "There is no field-level merging",
+        "stamp = max(nowMs, lastStamp + 1)",
+        "the cursor advances past a refused envelope",
+        "poll-diff",
+        "SHA-256 of `activityJson`",
+        "the failed record's hash is **not** recorded",
+        "sync is not enabled anywhere by this change",
+        "atomic in one database transaction is PR-C2's schema work",
+    ):
+        assert phrase in text, phrase
+    sync_dir = CORE / "sync"
+    payload = (sync_dir / "SyncPayload.kt").read_text(encoding="utf-8")
+    assert "KIND_ACTIVITY" in payload and "ConflictKey" in payload
+    assert "activityHashHex" in payload
+    engine = (sync_dir / "SyncEngine.kt").read_text(encoding="utf-8")
+    for symbol in (
+        "SyncTransport",
+        "SyncStateStore",
+        "SyncKeys",
+        "SyncEngine",
+        "InMemorySyncStore",
+    ):
+        assert symbol in engine, symbol
+    assert "Backup.restore" not in engine

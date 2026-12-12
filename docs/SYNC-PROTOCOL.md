@@ -19,6 +19,11 @@ changes here.
   vector test (`tests/unit/test_sync_envelope_vectors.py`). No server code, no app
   wiring and no queue/pairing flow lands with it; PR-B and PR-C do that. The pins
   above this bullet are unchanged.
+- **M2 PR-C1 (additive note) implements the core engine only, activities only:**
+  [SyncPayload.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncPayload.kt) and
+  [SyncEngine.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncEngine.kt)
+  plus their tests. No schema change, no worker, no HTTP transport, no UI and no server change lands with
+  it, and sync is not enabled anywhere by this change; PR-C2 persists the state and wires the transport.
 - The existing phone-to-server push keeps its current shape and is explicitly
   not end-to-end encrypted: the server reads plaintext open-format JSON (see
   *Existing anchors*). It is neither replaced nor re-lettered by this proposal.
@@ -333,6 +338,58 @@ signature work), **not trust**: real trust is the QR-paired public keys on
 the devices themselves (PR-D1), and a registered pubkey is never silently
 replaced (409 above). Retention and quota are consciously out of scope here;
 blobs are kept until a later milestone sets a policy.
+
+## Payload and engine (M2 PR-C1)
+
+The engine in [SyncEngine.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncEngine.kt)
+walks the relay and seals one record per envelope; the record inside is defined by
+[SyncPayload.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncPayload.kt).
+**Record set v1 is activities only**: a put and its tombstone, nothing else. Daily and sleep records are a
+later kind (PR-C3), and samples, body, water, userData and blood pressure are explicitly outside v1.
+
+Inside the envelope, after decryption, a payload is UTF-8 open-format v1 JSON with exactly one activity
+record and one `sync` block:
+
+```json
+{"format":"openconnect-backup","version":1,"createdAt":"<ISO>","activities":[activityJson],"daily":[],"sleep":[],"sync":{"v":1,"kind":"activity","id":"<activity-id>","deleted":false,"updatedAt":"<ISO-ms>","senderId":"<32hex>"}}
+```
+
+Encoding reuses the existing `Backup.activityJson` serialisation (the layout `Backup.writePart` writes);
+a tombstone is the same object with `"activities":[]` and `"deleted":true`. On receipt the sync block is
+parsed **first** and checked against the envelope before any activity is read: `v` is 1, `kind` is
+`"activity"`, `senderId` is 32 hex characters and equals the envelope's `sender_id`, `deleted` is a boolean,
+and `updatedAt` parses. A sender mismatch, an unknown kind, a tombstone carrying an activity, a put
+carrying zero or several activities, an activity whose id differs from the sync block's, non-empty
+`daily`/`sleep`, or any missing or damaged sync-block field is refused fail-closed — counted, never
+applied (`Backup.restore` is never called on a sync payload).
+
+The conflict rule is fixed per `(kind, record_id)`: the tuple `(stamp_ms, sender_id, message_id)`,
+compared lexicographically with unsigned bytes for the ids, and the greatest tuple wins. There is no
+field-level merging: a losing put changes nothing and a losing tombstone deletes nothing, but a loser is
+still marked as an applied message, terminally and deterministically, so a replay of it does nothing.
+The stamp is the sender's clock in milliseconds, clamped per send as `stamp = max(nowMs, lastStamp + 1)`
+with `lastStamp` in the sync state store (and raised when a higher stamp is seen), so one sender's stamps
+never go backwards.
+
+Pull walks the relay in sequence order, dedupes on `message_id` before opening, then opens and applies
+(valid records only): a put is upserted, a tombstone trashes the locally active activity through
+the existing trash semantics — never a hard delete. The poison decision is explicit: an envelope that is
+refused at open or at payload validation (bad signature, unknown sender, rollback epoch, truncated, a
+damaged payload) is counted in the report and **the cursor advances past a refused envelope**, so one
+rotten envelope can never wedge the walk behind it; applied messages, the ledger entry and the highest
+epoch seen travel with each outcome. In C1 all of that state is in-memory behind the `SyncStateStore`
+interface; making apply-plus-ledger-plus-cursor atomic in one database transaction is PR-C2's schema work,
+and no such claim is made here.
+
+Push is a poll-diff, shaped after the existing home-server push but decided per record by hash: the
+SHA-256 of `activityJson` in UTF-8 is compared with the ledger's hash, and a new or changed activity goes
+out as a new put envelope — one record per envelope. A record the ledger knows and has not deleted that is
+not locally active (trashed, or hard-gone after a trash purge) goes out as a tombstone; restoring an
+activity from the trash makes its hash differ from the tombstone ledger and sends a put again. On a
+transport network failure the batch stops and the failed record's hash is **not** recorded, so the next
+tick sends it again; a duplicate answer from the relay (the 200 above) counts as success and marks the
+ledger. The engine talks only to the `SyncTransport`, `SyncStateStore` and `SyncKeys` interfaces: there is
+no HTTP transport, worker, schema change, UI switch or server change in C1, and `/phone/push` is untouched.
 
 ## How it is guarded
 
