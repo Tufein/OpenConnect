@@ -300,7 +300,7 @@ contract, met een versie erbij.
 
 | # | Wat | Hoe we weten dat het klopt | Maat | Wacht op |
 |---|-----|----------------------------|------|----------|
-| N1 | **Analysecontract:** per berekening een vaste invoer, uitvoer, eenheid, venster en bekende grenzen, op één plek gedocumenteerd | Elk bestaand inzicht heeft een contractregel; een test faalt op een berekening zonder contract | M | — |
+| N1 | **Analysecontract:** per berekening een vaste invoer, uitvoer, eenheid, venster en bekende grenzen, op één plek gedocumenteerd. Gebouwd: [ANALYSIS-CONTRACT.md](ANALYSIS-CONTRACT.md) + `tests/unit/test_analysis_contract.py`; geen gedragswijziging | Elk bestaand inzicht heeft een contractregel; een test faalt op een berekening zonder contract | M | — |
 | N2 | **Gouden datasets:** vaste, kleine reeksen met de verwachte uitkomst per analyse, zodat een formulewijziging zichtbaar wordt | Elke analyse heeft minstens één gouden set en een grensgeval | M | N1 |
 | N3 | **Bijdragepad:** iemand anders kan een analyse toevoegen met dezelfde testregels en zonder de app te hoeven uitbreiden | `CONTRIBUTING.md` noemt de stappen; een voorbeeldanalyse in de tests | M | N1, N2 |
 | N4 | **De app gebruikt alleen de bouwstenen:** geen verborgen formule in een scherm; de uitleg verwijst naar het contract | Test dat elke `ChartInsight` naar een contract verwijst; geen dubbele formule in de UI | M | N1 |
