@@ -289,12 +289,13 @@ fun OpenConnectRoot(
     /** Switches the lock on (after the person passed the check) or off. */
     onAppLock: (Boolean) -> Unit = {},
 ) {
-    val sources by vm.sources.collectAsState()
-    val look by vm.look.collectAsState()
-    val homePrefs by vm.homePrefs.collectAsState()
+    val settingsVm = vm.settingsViewModel
+    val sources by settingsVm.sources.collectAsState()
+    val look by settingsVm.look.collectAsState()
+    val homePrefs by settingsVm.homePrefs.collectAsState()
     val restoreAsk by vm.restoreAsk.collectAsState()
     if (!sources.onboarded) {
-        OnboardingScreen(sources, look.style, look.palette, vm::setStyle, vm::setLook, vm::setSources)
+        OnboardingScreen(sources, look.style, look.palette, settingsVm::setStyle, settingsVm::setLook, settingsVm::setSources)
         return
     }
     val nav = rememberNavController()
@@ -318,8 +319,8 @@ fun OpenConnectRoot(
     val health by vm.health.collectAsState()
     val reports by vm.reports.collectAsState()
     val overview by vm.overview.collectAsState()
-    val nudges by vm.nudges.collectAsState()
-    val automationOn by vm.automation.collectAsState()
+    val nudges by settingsVm.nudges.collectAsState()
+    val automationOn by settingsVm.automation.collectAsState()
     val homeServer by vm.homeServer.collectAsState()
     val plan by vm.plan.collectAsState()
     val zones by vm.zones.collectAsState()
@@ -330,7 +331,7 @@ fun OpenConnectRoot(
     val score by vm.score.collectAsState()
     val year by vm.year.collectAsState()
     val lookBack by vm.lookBack.collectAsState()
-    val lock by vm.lock.collectAsState()
+    val lock by settingsVm.lock.collectAsState()
     val healthConnect by vm.healthConnect.collectAsState()
     val importState by vm.importState.collectAsState()
     val syncLog by vm.syncLog.collectAsState()
@@ -340,10 +341,10 @@ fun OpenConnectRoot(
     val garmin by vm.garmin.collectAsState()
     val oura by vm.oura.collectAsState()
     val days by vm.days.collectAsState()
-    val theme by vm.theme.collectAsState()
-    val appLanguage by vm.appLanguage.collectAsState()
-    val appIcon by vm.appIcon.collectAsState()
-    val goals by vm.goals.collectAsState()
+    val theme by settingsVm.theme.collectAsState()
+    val appLanguage by settingsVm.appLanguage.collectAsState()
+    val appIcon by settingsVm.appIcon.collectAsState()
+    val goals by settingsVm.goals.collectAsState()
     val now by vm.now.collectAsState()
     val busy by vm.busy.collectAsState()
     val watch by vm.watch.collectAsState()
@@ -431,7 +432,7 @@ fun OpenConnectRoot(
                     useGarmin = sources.garmin,
                     onOura = if (sources.oura) ::openOura else null,
                     homePrefs = homePrefs,
-                    onHomeMetric = vm::setHomeMetric,
+                    onHomeMetric = settingsVm::setHomeMetric,
                     live = watch.live,
                     onScanLive = vm::scanSensors,
                     onConnectLive = vm::connectSensor,
@@ -514,28 +515,28 @@ fun OpenConnectRoot(
             }
             composable(Tab.Settings.route) {
                 SettingsScreen(
-                    ui = SettingsUi(ai = ai, theme = theme, versionName = BuildConfig.VERSION_NAME, goals = goals, overview = overview, syncLog = syncLog, nudges = nudges, appLock = lock.enabled, lockAvailable = lockAvailable, automation = automationOn, homeServer = homeServer, sources = sources, look = look, appIcon = appIcon, fileImport = importState, home = homePrefs, appLanguage = appLanguage, onAppLanguage = vm::setAppLanguage),
-                    onLook = vm::setLook,
-                    onHomeMetric = vm::setHomeMetric,
-                    onHomeBattery = vm::setHomeBattery,
-                    onHomeJournal = vm::setHomeJournal,
-                    onHomeOnThisDay = vm::setHomeOnThisDay,
-                    onHomeLast7 = vm::setHomeLast7,
-                    onHomeLive = vm::setHomeLive,
-                    onLetters = vm::setLetters,
-                    onScanlines = vm::setScanlines,
-                    onSounds = vm::setRetroSounds,
-                    onPlayTune = vm::playTune,
-                    onLevelUps = vm::setLevelUps,
-                    onStyle = vm::setStyle,
-                    onSignals = vm::setSignals,
-                    onRings = vm::setRings,
-                    onHero = vm::setHero,
-                    onAppIcon = vm::setAppIcon,
-                    onSources = vm::setSources,
+                    ui = SettingsUi(ai = ai, theme = theme, versionName = BuildConfig.VERSION_NAME, goals = goals, overview = overview, syncLog = syncLog, nudges = nudges, appLock = lock.enabled, lockAvailable = lockAvailable, automation = automationOn, homeServer = homeServer, sources = sources, look = look, appIcon = appIcon, fileImport = importState, home = homePrefs, appLanguage = appLanguage, onAppLanguage = settingsVm::setAppLanguage),
+                    onLook = settingsVm::setLook,
+                    onHomeMetric = settingsVm::setHomeMetric,
+                    onHomeBattery = settingsVm::setHomeBattery,
+                    onHomeJournal = settingsVm::setHomeJournal,
+                    onHomeOnThisDay = settingsVm::setHomeOnThisDay,
+                    onHomeLast7 = settingsVm::setHomeLast7,
+                    onHomeLive = settingsVm::setHomeLive,
+                    onLetters = settingsVm::setLetters,
+                    onScanlines = settingsVm::setScanlines,
+                    onSounds = settingsVm::setRetroSounds,
+                    onPlayTune = settingsVm::playTune,
+                    onLevelUps = settingsVm::setLevelUps,
+                    onStyle = settingsVm::setStyle,
+                    onSignals = settingsVm::setSignals,
+                    onRings = settingsVm::setRings,
+                    onHero = settingsVm::setHero,
+                    onAppIcon = settingsVm::setAppIcon,
+                    onSources = settingsVm::setSources,
                     onAppLock = onAppLock,
-                    onNudges = vm::setNudges,
-                    onAutomation = { vm.setShareWithAutomation(it) },
+                    onNudges = settingsVm::setNudges,
+                    onAutomation = { settingsVm.setShareWithAutomation(it) },
                     onHomeServer = vm::homeServerAction,
                     health = healthConnect,
                     onHealthChecked = vm::refreshHealth,
@@ -551,9 +552,9 @@ fun OpenConnectRoot(
                     onRestore = onRestore,
                     onExportAll = onExportAll,
                     onExportJson = onExportJson,
-                    onClearLog = vm::clearSyncLog,
-                    onTheme = vm::setTheme,
-                    onGoals = vm::setGoals,
+                    onClearLog = settingsVm::clearSyncLog,
+                    onTheme = settingsVm::setTheme,
+                    onGoals = settingsVm::setGoals,
                     onLanguage = vm::setAiLanguage,
                     onChoice = vm::setAiChoice,
                     onSaveKey = vm::saveAiKey,

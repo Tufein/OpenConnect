@@ -62,9 +62,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         setContent {
-            val mode by viewModel.theme.collectAsState()
-            val look by viewModel.look.collectAsState()
-            val appLanguage by viewModel.appLanguage.collectAsState()
+            val mode by viewModel.settingsViewModel.theme.collectAsState()
+            val look by viewModel.settingsViewModel.look.collectAsState()
+            val appLanguage by viewModel.settingsViewModel.appLanguage.collectAsState()
             // AppCompat recreates the Activity for a new per-app locale on a real phone. Doing it explicitly as
             // well keeps the first frame in the chosen language on test runners and older vendor builds.
             val startLanguage = remember { appLanguage }
@@ -125,7 +125,7 @@ class MainActivity : AppCompatActivity() {
                 val restorePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                     if (uri != null) viewModel.restore(uri)
                 }
-                val lockUi by viewModel.lock.collectAsState()
+                val lockUi by viewModel.settingsViewModel.lock.collectAsState()
                 val lockAvailable = remember(lockUi) { unlocker.available() }
                 // With the lock on, the recent-apps list and screenshots must not show the data either.
                 DisposableEffect(lockUi.enabled) {
@@ -135,15 +135,15 @@ class MainActivity : AppCompatActivity() {
                 }
                 // A phone that lost its screen lock has nothing to check against, so the app opens rather than lock you out.
                 if (lockUi.locked && lockAvailable) {
-                    LockScreen(onUnlock = { unlocker.unlock { ok -> if (ok) viewModel.unlocked() } })
-                    LaunchedEffect(Unit) { unlocker.unlock { ok -> if (ok) viewModel.unlocked() } }
+                    LockScreen(onUnlock = { unlocker.unlock { ok -> if (ok) viewModel.settingsViewModel.unlocked() } })
+                    LaunchedEffect(Unit) { unlocker.unlock { ok -> if (ok) viewModel.settingsViewModel.unlocked() } }
                     return@OpenConnectTheme
                 }
                 OpenConnectRoot(
                     lockAvailable = lockAvailable,
                     onAppLock = { on ->
                         // Switching it on needs the check first, so nobody locks themselves out by accident.
-                        if (on) unlocker.unlock { ok -> if (ok) viewModel.setAppLock(true) } else viewModel.setAppLock(false)
+                        if (on) unlocker.unlock { ok -> if (ok) viewModel.settingsViewModel.setAppLock(true) } else viewModel.settingsViewModel.setAppLock(false)
                     },
                     onBackup = { backupPicker.launch(viewModel.backupFileName()) },
                     onBackupProtected = { password ->
@@ -173,12 +173,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        viewModel.lockReturned()
+        viewModel.settingsViewModel.lockReturned()
     }
 
     override fun onStop() {
         super.onStop()
-        viewModel.lockLeft()
+        viewModel.settingsViewModel.lockLeft()
     }
 
     override fun onResume() {
