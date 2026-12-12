@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity() {
                 val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
                     val request = pendingExport
                     pendingExport = null
-                    if (uri != null && request != null) viewModel.exportActivity(request.first, request.second, uri)
+                    if (uri != null && request != null) viewModel.activitiesViewModel.exportActivity(request.first, request.second, uri)
                 }
                 val csvPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
                     val kind = pendingCsv
@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity() {
                     onImport = { importPicker.launch(arrayOf("*/*")) },
                     onExport = { id, format ->
                         pendingExport = id to format
-                        exportPicker.launch(viewModel.exportFileName(id, format))
+                        exportPicker.launch(viewModel.activitiesViewModel.exportFileName(id, format))
                     },
                     onExportCsv = { kind ->
                         pendingCsv = kind

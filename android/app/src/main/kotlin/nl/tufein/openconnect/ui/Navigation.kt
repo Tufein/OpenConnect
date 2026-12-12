@@ -290,6 +290,7 @@ fun OpenConnectRoot(
     onAppLock: (Boolean) -> Unit = {},
 ) {
     val settingsVm = vm.settingsViewModel
+    val activitiesVm = vm.activitiesViewModel
     val sources by settingsVm.sources.collectAsState()
     val look by settingsVm.look.collectAsState()
     val homePrefs by settingsVm.homePrefs.collectAsState()
@@ -313,9 +314,9 @@ fun OpenConnectRoot(
     val showBar = tabs.any { it.route == route }
 
     val home by vm.home.collectAsState()
-    val activities by vm.activities.collectAsState()
-    val historyUndo by vm.historyUndo.collectAsState()
-    val detail by vm.detail.collectAsState()
+    val activities by activitiesVm.activities.collectAsState()
+    val historyUndo by activitiesVm.historyUndo.collectAsState()
+    val detail by activitiesVm.detail.collectAsState()
     val health by vm.health.collectAsState()
     val reports by vm.reports.collectAsState()
     val overview by vm.overview.collectAsState()
@@ -395,7 +396,7 @@ fun OpenConnectRoot(
     fun openOura() = openTab(Tab.Oura)
 
     fun openActivity(id: String) {
-        vm.openActivity(id)
+        activitiesVm.openActivity(id)
         nav.navigate("activity/" + Uri.encode(id))
     }
 
@@ -442,13 +443,13 @@ fun OpenConnectRoot(
             }
             composable(Tab.Activities.route) {
                 ActivitiesScreen(
-                    activities, vm::loadActivities, ::openActivity, vm::loadDemo, onImport, vm::addManualActivity, padding,
+                    activities, activitiesVm::loadActivities, ::openActivity, vm::loadDemo, onImport, vm::addManualActivity, padding,
                     undo = historyUndo,
-                    onMerge = vm::mergeDoubles,
-                    onKeepApart = vm::keepDoublesApart,
-                    onUndo = vm::undoHistoryEdit,
-                    onRestore = vm::restoreFromTrash,
-                    onEmptyTrash = vm::emptyTrash,
+                    onMerge = activitiesVm::mergeDoubles,
+                    onKeepApart = activitiesVm::keepDoublesApart,
+                    onUndo = activitiesVm::undoHistoryEdit,
+                    onRestore = activitiesVm::restoreFromTrash,
+                    onEmptyTrash = activitiesVm::emptyTrash,
                 )
             }
             composable(Tab.Health.route) { HealthScreen(health, vm::loadDemo, onImport, padding, focus = healthFocus, onFocusDone = { healthFocus = null }, onSaveBody = vm::saveBody, onAddWater = vm::addWater, onSaveBloodPressure = vm::saveBloodPressure, onDeleteBloodPressure = vm::deleteBloodPressure) }
@@ -687,18 +688,18 @@ fun OpenConnectRoot(
                     busy = busy,
                     active = ai.active,
                     onBack = { nav.popBackStack() },
-                    onGenerate = vm::generateActivityReport,
+                    onGenerate = activitiesVm::generateActivityReport,
                     onExport = { onExport(id, it) },
                     onSendRoute = { vm.sendActivityRouteToWatch(id) },
                     onSendRouteBluetooth = if (watch.garmin.remembered != null) ({ withBluetooth { vm.sendActivityRouteOverBluetooth(id) } }) else null,
                     routeSendingPercent = plan.routeSending,
-                    onDelete = { vm.deleteActivity(id); nav.popBackStack() },
+                    onDelete = { activitiesVm.deleteActivity(id); nav.popBackStack() },
                     onShoe = { vm.gearAction(GearAction.Assign(id, it)) },
                     contentPadding = padding,
                     undo = historyUndo,
-                    onCutStop = { vm.cutForgottenStop(id) },
-                    onUndo = vm::undoHistoryEdit,
-                    onEdit = { name, sport, note -> vm.editActivity(id, name, sport, note) },
+                    onCutStop = { activitiesVm.cutForgottenStop(id) },
+                    onUndo = activitiesVm::undoHistoryEdit,
+                    onEdit = { name, sport, note -> activitiesVm.editActivity(id, name, sport, note) },
                 )
             }
         }
