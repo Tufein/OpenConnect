@@ -381,3 +381,63 @@ def test_m2_c1_payload_and_engine_rules_are_pinned():
     ):
         assert symbol in engine, symbol
     assert "Backup.restore" not in engine
+
+
+# M2 PR-C3 (additive): the daily/sleep kinds section pins identities, the
+# no-tombstones rule and whole-record LWW so they cannot drift from the C1 pins above.
+def test_m2_c3_daily_and_sleep_kinds_are_pinned():
+    full = PROTOCOL.read_text(encoding="utf-8")
+    text = _normalized(full)
+    section = _section(full, "## Kinds in v1 (M2 PR-C3)")
+    section_text = _normalized(section)
+    for phrase in (
+        "Kinds in v1 (M2 PR-C3)",
+        "SyncPayload.KIND_DAILY",
+        "SyncPayload.KIND_SLEEP",
+        "SyncPayload.KIND_ACTIVITY",
+        "Identity is the date",
+        "DailySummary.date",
+        "SleepSummary.date",
+        "Daily and sleep have no tombstones",
+        '"deleted":true',
+        "refused fail-closed",
+        "never sends a daily/sleep tombstone",
+        "Whole-record last-writer-wins",
+        "no field-level merging",
+        "explicitly **not** copied here",
+        "merges a pushed day's known fields onto the server's existing day",
+        "Poll-diff over all records",
+        "upsertDaily",
+        "upsertSleep",
+        "remain outside record set v1",
+    ):
+        assert phrase in text, phrase
+    for phrase in (
+        "Identity is the date",
+        "no tombstones",
+        "Whole-record last-writer-wins",
+        "Poll-diff over all records",
+    ):
+        assert phrase in section_text, phrase
+    sync_dir = CORE / "sync"
+    payload = (sync_dir / "SyncPayload.kt").read_text(encoding="utf-8")
+    for symbol in (
+        "KIND_DAILY",
+        "KIND_SLEEP",
+        "encodeDaily",
+        "encodeSleep",
+        "dailyHashHex",
+        "sleepHashHex",
+    ):
+        assert symbol in payload, symbol
+    engine = (sync_dir / "SyncEngine.kt").read_text(encoding="utf-8")
+    for symbol in (
+        "upsertDaily",
+        "upsertSleep",
+        "listDaily",
+        "listSleep",
+        "encodeDaily",
+        "encodeSleep",
+    ):
+        assert symbol in engine, symbol
+    assert "Backup.restore" not in engine

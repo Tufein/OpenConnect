@@ -2,12 +2,15 @@
 package nl.tufein.openconnect.core.sync
 
 import nl.tufein.openconnect.core.Activity
+import nl.tufein.openconnect.core.DailySummary
 import nl.tufein.openconnect.core.InMemoryRepository
+import nl.tufein.openconnect.core.SleepSummary
 import nl.tufein.openconnect.core.Sport
 import nl.tufein.openconnect.core.TrackPoint
 import java.io.IOException
 import java.security.SecureRandom
 import java.time.Instant
+import java.time.LocalDate
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,6 +83,27 @@ class SyncEngineTest {
 
     private fun deviceA(transport: SyncTransport, clock: () -> Long) = device(seedA, transport, listOf(seedA, seedB), clock, 100)
     private fun deviceB(transport: SyncTransport, clock: () -> Long) = device(seedB, transport, listOf(seedA, seedB), clock, 500)
+
+    private fun daily(date: String = "2026-12-12", steps: Int = 10000) = DailySummary(
+        date = LocalDate.parse(date),
+        steps = steps,
+        distanceM = 8000.0,
+        activeKcal = 400,
+        restingHr = 52,
+        hrvMs = 60,
+    )
+
+    private fun sleep(date: String = "2026-12-12", durationS: Int = 28800) = SleepSummary(
+        date = LocalDate.parse(date),
+        durationS = durationS,
+        deepS = 5400,
+        lightS = 16200,
+        remS = 5400,
+        awakeS = 1800,
+        score = 86,
+        start = Instant.parse("2026-12-11T23:05:00Z"),
+        end = Instant.parse("2026-12-12T07:05:00Z"),
+    )
 
     private fun activity(id: String, name: String = "Run $id", distanceM: Double = 5000.0) = Activity(
         id = id,
@@ -162,6 +186,72 @@ class SyncEngineTest {
         assertEquals("edited by B", b.repo.getActivity(act.id)?.name)
         assertTrue(b.repo.listTrash().isEmpty())
         assertEquals(a.repo.getActivity(act.id), b.repo.getActivity(act.id), "the end states are the same activity, active on both")
+    }
+
+    @Test
+    fun `two virtual workspaces converge for daily and sleep, edits on B reaching A`() {
+        val transport = InMemorySyncTransport()
+        var now = 1000L
+        val clock = { now }
+        val a = deviceA(transport, clock)
+        val b = deviceB(transport, clock)
+        val day = daily(steps = 1000)
+        val night = sleep(durationS = 3600)
+
+        a.repo.upsertDaily(day)
+        a.repo.upsertSleep(night)
+        val sentA = a.engine.syncOnce()
+        assertEquals(2, sentA.pushed, "one daily put and one sleep put")
+        assertEquals(2, transport.storedCount)
+
+        val pulledB = b.engine.syncOnce()
+        assertEquals(2, pulledB.applied)
+        val dayOnB = b.repo.listDaily(day.date, day.date).singleOrNull()
+        val nightOnB = b.repo.listSleep(night.date, night.date).singleOrNull()
+        assertNotNull(dayOnB)
+        assertNotNull(nightOnB)
+        assertEquals(1000, dayOnB.steps)
+        assertEquals(3600, nightOnB.durationS)
+        assertEquals(day, dayOnB, "B holds A's daily record whole")
+        assertEquals(night, nightOnB, "B holds A's sleep record whole")
+
+        // Unchanged records are not sent again, whichever kind they are.
+        assertEquals(0, b.engine.syncOnce().pushed)
+
+        now = 2000L
+        b.repo.upsertDaily(day.copy(steps = 7777, restingHr = 49))
+        b.repo.upsertSleep(night.copy(durationS = 7200, score = 91))
+        assertEquals(2, b.engine.syncOnce().pushed, "both edits on B go out")
+
+        now = 3000L
+        a.engine.syncOnce()
+        assertEquals(7777, a.repo.listDaily(day.date, day.date).single().steps, "A sees B's daily edit")
+        assertEquals(49, a.repo.listDaily(day.date, day.date).single().restingHr)
+        assertEquals(7200, a.repo.listSleep(night.date, night.date).single().durationS, "A sees B's sleep edit")
+        assertEquals(91, a.repo.listSleep(night.date, night.date).single().score)
+        assertEquals(
+            b.repo.listDaily(day.date, day.date),
+            a.repo.listDaily(day.date, day.date),
+            "the end states are the same daily record on both",
+        )
+        assertEquals(
+            b.repo.listSleep(night.date, night.date),
+            a.repo.listSleep(night.date, night.date),
+            "the end states are the same sleep record on both",
+        )
+        // The ledger keys the two kinds apart even though both records share the same date id.
+        assertNotNull(a.store.record("daily", day.date.toString()))
+        assertNotNull(a.store.record("sleep", night.date.toString()))
+
+        // A fresh device that holds nothing yet pushes nothing for daily/sleep: absence is not a deletion.
+        val emptyTransport = InMemorySyncTransport()
+        val fresh = deviceB(emptyTransport, clock)
+        assertEquals(0, fresh.engine.syncOnce().pushed)
+
+        // And a device whose ledger knows both records but which locally holds neither (records gone)
+        // sends no tombstone for them either: daily/sleep have none to send.
+        b.repo.clearAll()
+        assertEquals(0, b.engine.syncOnce().pushed, "no daily/sleep tombstone is ever pushed")
     }
 
     @Test
@@ -277,6 +367,42 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a poisoned envelope in a mixed stream is walked past, daily and sleep included`() {
+        val transport = InMemorySyncTransport()
+        var now = 1000L
+        val clock = { now }
+        val a = deviceA(transport, clock)
+        val b = deviceB(transport, clock)
+
+        a.repo.upsertDaily(daily(steps = 1111))
+        a.engine.syncOnce()
+
+        // A sealed sleep envelope with one flipped ciphertext byte, between the valid neighbours.
+        val poisonPayload = SyncPayload.encodeSleep(
+            sleep(durationS = 9999), 1500L, SyncHex.encode(senderA), Instant.ofEpochMilli(1500L),
+        )
+        val good = SyncEnvelope.seal(poisonPayload, workspaceKey, seedA, 1u, CounterRandom(910), ByteArray(16) { (0xd0 + it).toByte() })
+        val poison = good.copyOf()
+        poison[118] = (poison[118].toInt() xor 1).toByte()
+        transport.inject(poison)
+
+        now = 2000L
+        a.repo.upsertSleep(sleep(durationS = 2222))
+        a.repo.upsertActivity(activity("act-mixed"))
+        a.engine.syncOnce()
+
+        val report = b.engine.syncOnce()
+        assertEquals(1, report.refused, "the poison is counted, not crashed on")
+        assertEquals(3, report.applied, "the daily, sleep and activity neighbours are all applied")
+        assertEquals(4L, b.store.cursor(), "the cursor walked past the poison in the mixed stream")
+        assertEquals(1111, b.repo.listDaily(LocalDate.parse("2026-12-12"), LocalDate.parse("2026-12-12")).single().steps)
+        assertEquals(2222, b.repo.listSleep(LocalDate.parse("2026-12-12"), LocalDate.parse("2026-12-12")).single().durationS)
+        assertNotNull(b.repo.getActivity("act-mixed"))
+        // The poisoned sleep record (9999) is nowhere: the valid 2222 stands for that date.
+        assertTrue(b.repo.listSleep(LocalDate.MIN, LocalDate.of(2200, 1, 1)).none { it.durationS == 9999 })
+    }
+
+    @Test
     fun `the same messages in permuted, duplicated and replayed order converge per record`() {
         val sealRandom = CounterRandom(4000)
         fun senderHex(seed: ByteArray) = SyncHex.encode(SyncEnvelope.senderId(BcCurveOps.edPublicKey(seed)))
@@ -288,10 +414,20 @@ class SyncEngineTest {
             val payload = SyncPayload.encodeTombstone(id, stamp, senderHex(seed), Instant.ofEpochMilli(stamp))
             return SyncEnvelope.seal(payload, workspaceKey, seed, 1u, sealRandom, ByteArray(16) { (messageByte + it).toByte() })
         }
+        fun putDaily(date: String, steps: Int, stamp: Long, seed: ByteArray, messageByte: Int): ByteArray {
+            val payload = SyncPayload.encodeDaily(daily(date, steps), stamp, senderHex(seed), Instant.ofEpochMilli(stamp))
+            return SyncEnvelope.seal(payload, workspaceKey, seed, 1u, sealRandom, ByteArray(16) { (messageByte + it).toByte() })
+        }
+        fun putSleep(date: String, durationS: Int, stamp: Long, seed: ByteArray, messageByte: Int): ByteArray {
+            val payload = SyncPayload.encodeSleep(sleep(date, durationS), stamp, senderHex(seed), Instant.ofEpochMilli(stamp))
+            return SyncEnvelope.seal(payload, workspaceKey, seed, 1u, sealRandom, ByteArray(16) { (messageByte + it).toByte() })
+        }
 
         // act-1: a newer put wins over an older put and an older tombstone arriving in any order.
         // act-2: a newer tombstone wins over an older put. act-3: a newer put revives over an older tombstone.
         // act-4: equal stamps — the greater sender id wins. act-5: equal stamp and sender — the greater message id wins.
+        // daily/sleep (M2 PR-C3): the same rules per kind, keyed by date — a newer daily/sleep put wins, and the
+        // equal-stamp tiebreaks (greater sender for daily, greater message for sleep) decide per kind too.
         val messages = listOf(
             put("act-1", "old", 1000L, seedA, 0x11),
             put("act-1", "new", 2000L, seedB, 0x22),
@@ -304,20 +440,40 @@ class SyncEngineTest {
             put("act-4", "from B", 5000L, seedB, 0x99),
             put("act-5", "low message", 6000L, seedA, 0x10),
             put("act-5", "high message", 6000L, seedA, 0x20),
+            putDaily("2026-12-10", 1000, 1000L, seedA, 0x31),
+            putDaily("2026-12-10", 2000, 2000L, seedB, 0x32),
+            putSleep("2026-12-10", 1000, 1000L, seedA, 0x41),
+            putSleep("2026-12-10", 8000, 3000L, seedB, 0x42),
+            putDaily("2026-12-12", 1111, 5000L, seedA, 0x51),
+            putDaily("2026-12-12", 2222, 5000L, seedB, 0x52),
+            putSleep("2026-12-12", 1111, 6000L, seedA, 0x61),
+            putSleep("2026-12-12", 2222, 6000L, seedA, 0x71),
         )
         val act4Winner = if (SyncHex.compareUnsigned(senderA, senderB) > 0) "from A" else "from B"
+        val dailyTieWinnerSteps = if (SyncHex.compareUnsigned(senderA, senderB) > 0) 1111 else 2222
         val expected = mapOf(
             "act-1" to "present:new",
             "act-2" to "deleted",
             "act-3" to "present:revived",
             "act-4" to "present:$act4Winner",
             "act-5" to "present:high message",
+            "daily:2026-12-10" to "present:2000",
+            "sleep:2026-12-10" to "present:8000",
+            "daily:2026-12-12" to "present:$dailyTieWinnerSteps",
+            "sleep:2026-12-12" to "present:2222",
         )
-        val ids = expected.keys.toList()
+        val ids = listOf("act-1", "act-2", "act-3", "act-4", "act-5")
 
-        fun endState(repo: InMemoryRepository): Map<String, String> = ids.associateWith { id ->
-            repo.getActivity(id)?.let { "present:${it.name}" } ?: "deleted"
-        }
+        fun endState(repo: InMemoryRepository): Map<String, String> =
+            ids.associateWith { id ->
+                repo.getActivity(id)?.let { "present:${it.name}" } ?: "deleted"
+            } + listOf("2026-12-10", "2026-12-12").flatMap { date ->
+                val day = LocalDate.parse(date)
+                listOf(
+                    "daily:$date" to (repo.listDaily(day, day).singleOrNull()?.let { "present:${it.steps}" } ?: "deleted"),
+                    "sleep:$date" to (repo.listSleep(day, day).singleOrNull()?.let { "present:${it.durationS}" } ?: "deleted"),
+                )
+            }
 
         val permutations = listOf(
             messages,
