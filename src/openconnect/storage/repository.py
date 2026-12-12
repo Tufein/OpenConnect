@@ -335,3 +335,124 @@ class Repository:
                 "SELECT key, value FROM state WHERE substr(key, 1, ?) = ?", (len(prefix), prefix)
             ).fetchall()
         return {row["key"]: row["value"] for row in rows}
+
+    # ---- sync relay (M2 PR-B): opaque envelopes and slots, never opened here
+
+    def sync_sender_pubkey(self, workspace_id: str, sender_id: str) -> bytes | None:
+        with self.db.transaction() as conn:
+            row = conn.execute(
+                "SELECT pubkey FROM sync_senders WHERE workspace_id = ? AND sender_id = ?",
+                (workspace_id, sender_id),
+            ).fetchone()
+        return bytes(row["pubkey"]) if row else None
+
+    def register_sync_sender(self, workspace_id: str, sender_id: str, pubkey: bytes) -> str:
+        """``created`` | ``same`` (idempotent) | ``different`` (never overwritten)."""
+        with self.db.transaction() as conn:
+            row = conn.execute(
+                "SELECT pubkey FROM sync_senders WHERE workspace_id = ? AND sender_id = ?",
+                (workspace_id, sender_id),
+            ).fetchone()
+            if row is not None:
+                return "same" if bytes(row["pubkey"]) == pubkey else "different"
+            conn.execute(
+                "INSERT INTO sync_senders (workspace_id, sender_id, pubkey) VALUES (?, ?, ?)",
+                (workspace_id, sender_id, pubkey),
+            )
+            return "created"
+
+    def _sync_max_epoch(self, conn, workspace_id: str) -> int:
+        row = conn.execute(
+            "SELECT MAX(epoch) AS m FROM sync_envelopes WHERE workspace_id = ? "
+            "UNION ALL "
+            "SELECT MAX(epoch) AS m FROM sync_slots WHERE workspace_id = ?",
+            (workspace_id, workspace_id),
+        ).fetchall()
+        return max((r["m"] or 0) for r in row)
+
+    def store_sync_envelope(
+        self,
+        workspace_id: str,
+        message_id: str,
+        sender_id: str,
+        epoch: int,
+        envelope: bytes,
+        received_at: str,
+    ) -> tuple[str, int]:
+        """Atomic rollback-then-duplicate-then-insert, in one transaction.
+
+        Returns ``(created, seq)``, ``(duplicate, existing_seq)`` or
+        ``(rollback, highest_epoch_seen)``. Dedupe is on ``message_id`` alone:
+        the first stored bytes win, whatever a retry carries.
+        """
+        with self.db.transaction() as conn:
+            highest = self._sync_max_epoch(conn, workspace_id)
+            if epoch < highest:
+                return "rollback", highest
+            row = conn.execute(
+                "SELECT seq FROM sync_envelopes WHERE workspace_id = ? AND message_id = ?",
+                (workspace_id, message_id),
+            ).fetchone()
+            if row is not None:
+                return "duplicate", row["seq"]
+            cur = conn.execute(
+                "INSERT INTO sync_envelopes "
+                "(workspace_id, message_id, sender_id, epoch, envelope, received_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (workspace_id, message_id, sender_id, epoch, envelope, received_at),
+            )
+            return "created", cur.lastrowid
+
+    def list_sync_envelopes(self, workspace_id: str, after: int, limit: int) -> list[dict]:
+        with self.db.transaction() as conn:
+            rows = conn.execute(
+                "SELECT seq, epoch, sender_id, message_id, envelope FROM sync_envelopes "
+                "WHERE workspace_id = ? AND seq > ? ORDER BY seq ASC LIMIT ?",
+                (workspace_id, after, limit),
+            ).fetchall()
+        return [
+            {
+                "seq": r["seq"],
+                "epoch": r["epoch"],
+                "sender_id": r["sender_id"],
+                "message_id": r["message_id"],
+                "envelope": bytes(r["envelope"]),
+            }
+            for r in rows
+        ]
+
+    def store_sync_slot(
+        self,
+        workspace_id: str,
+        recipient_id: str,
+        epoch: int,
+        sender_id: str,
+        slot: bytes,
+    ) -> str:
+        """``created`` | ``same`` (idempotent) | ``different`` (never overwritten)."""
+        with self.db.transaction() as conn:
+            row = conn.execute(
+                "SELECT slot FROM sync_slots "
+                "WHERE workspace_id = ? AND recipient_id = ? AND epoch = ?",
+                (workspace_id, recipient_id, epoch),
+            ).fetchone()
+            if row is not None:
+                return "same" if bytes(row["slot"]) == slot else "different"
+            conn.execute(
+                "INSERT INTO sync_slots (workspace_id, recipient_id, epoch, sender_id, slot) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (workspace_id, recipient_id, epoch, sender_id, slot),
+            )
+            return "created"
+
+    def list_sync_slots(self, workspace_id: str, epoch: int) -> list[dict]:
+        with self.db.transaction() as conn:
+            rows = conn.execute(
+                "SELECT recipient_id, epoch, slot FROM sync_slots "
+                "WHERE workspace_id = ? AND epoch = ? ORDER BY recipient_id",
+                (workspace_id, epoch),
+            ).fetchall()
+        return [
+            {"recipient_id": r["recipient_id"], "epoch": r["epoch"], "slot": bytes(r["slot"])}
+            for r in rows
+        ]

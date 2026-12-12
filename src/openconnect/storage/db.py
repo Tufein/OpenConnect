@@ -50,6 +50,33 @@ CREATE INDEX IF NOT EXISTS idx_reports_subject ON reports (kind, subject, create
 
 CREATE TABLE IF NOT EXISTS oauth_tokens (provider TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS sync_senders (
+    workspace_id TEXT NOT NULL,
+    sender_id TEXT NOT NULL,
+    pubkey BLOB NOT NULL,
+    PRIMARY KEY (workspace_id, sender_id)
+);
+CREATE TABLE IF NOT EXISTS sync_envelopes (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL,
+    message_id TEXT NOT NULL,
+    sender_id TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    envelope BLOB NOT NULL,
+    received_at TEXT NOT NULL,
+    UNIQUE (workspace_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS idx_sync_envelopes_workspace_seq
+    ON sync_envelopes (workspace_id, seq);
+CREATE TABLE IF NOT EXISTS sync_slots (
+    workspace_id TEXT NOT NULL,
+    recipient_id TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    sender_id TEXT NOT NULL,
+    slot BLOB NOT NULL,
+    PRIMARY KEY (workspace_id, recipient_id, epoch)
+);
 """
 
 

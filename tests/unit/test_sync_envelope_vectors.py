@@ -4,9 +4,9 @@ This is the vector leverancier for the OCSYNC envelope and the OCSLOT slot in
 ``android/core/.../core/sync/`` (docs/SYNC-PROTOCOL.md). With fixed seeds and fixed random draws it
 seals one envelope and wraps two slots (a peer slot and a self slot) with ``cryptography``, and the
 Kotlin tests (``SyncEnvelopeTest``, ``SyncSlotTest``) reseal the same bytes from the same fixed
-inputs and open these goldens. ``cryptography`` is a dev-only dependency for these tests (see
-pyproject.toml);
-the server runtime gets no crypto in this PR — that is PR-B territory and stays untouched here.
+inputs and open these goldens. ``cryptography`` was dev-only for these tests in PR-A; since M2 PR-B
+it is also a runtime dependency (the server relay verifies signatures with it and never opens
+payloads — see services/sync_relay.py).
 """
 
 import hashlib

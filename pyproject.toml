@@ -21,11 +21,13 @@ dependencies = [
     "fitdecode>=0.10",
     "defusedxml>=0.7",
     "anthropic>=1.0",
+    "cryptography>=44",
 ]
 
 [project.optional-dependencies]
-# cryptography is only for the sync vector tests (tests/unit/test_sync_envelope_vectors.py); the server's runtime crypto-free shape does not change until PR-B.
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5", "cryptography>=44"]
+# cryptography is a runtime dependency since M2 PR-B: the sync relay verifies
+# Ed25519 signatures with it (services/sync_relay.py) and never opens payloads.
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
 
 [project.scripts]
 openconnect = "openconnect.cli:main"
