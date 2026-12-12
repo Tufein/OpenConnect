@@ -15,9 +15,9 @@ Usage::
     python3 tools/ci_health.py --repo Tufein/OpenConnect   # asks GitHub (GITHUB_TOKEN if set)
     python3 tools/ci_health.py --file runs.json            # a saved answer, for tests and offline
     python3 tools/ci_health.py --file runs.json --strict   # exit 1 unless all three times green
-    python3 tools/ci_health.py --file runs.json --flake-register android/app/build/flake-register.txt
-        # also lists the screen tests that needed a second attempt in that run (v2.4.1, A12-rest;
-        # FlakeRegisterRule in the Android tests writes one line per retry there)
+    python3 tools/ci_health.py --file runs.json --flake-register \
+        android/app/build/flake-register.txt
+        # also lists the screen tests that needed a second attempt in that run (v2.4.1, A12-rest)
 
 The report is Markdown, so CI can put it in the job summary as it is. Nothing is written
 anywhere else.
@@ -40,7 +40,7 @@ IGNORED = {"cancelled", "skipped", "neutral", None}
 
 @dataclass
 class FlakeEntry:
-    """One line of ``build/flake-register.txt``: a screen test whose first attempt failed and was run again."""
+    """One line of ``build/flake-register.txt``: a screen test that failed once and ran again."""
 
     timestamp: str  # UTC ISO-8601, as Instant.now() writes it
     test: str  # fully qualified name; the method can be a whole sentence, spaces included
@@ -50,8 +50,8 @@ class FlakeEntry:
 def parse_flake_register(text: str) -> list[FlakeEntry]:
     """Reads the register the Android screen tests write (``<time> | <test> | <error>`` per retry).
 
-    Lines that are not shaped like that -- an old file, a half-written last line -- are skipped, not fatal:
-    the register is a diagnostic next to a test run, never a reason for the health report itself to fail.
+    Lines that are not shaped like that -- an old file, a half-written last line -- are skipped, not
+    fatal: the register is a diagnostic next to a test run, never a reason for the report to fail.
     """
     entries = []
     for line in text.splitlines():
@@ -63,7 +63,7 @@ def parse_flake_register(text: str) -> list[FlakeEntry]:
 
 
 def flake_report(entries: list[FlakeEntry]) -> str:
-    """The register as a report section: how many screen tests needed a second attempt, and which."""
+    """The register as a report section: which screen tests needed a second attempt."""
     lines = [
         "## Flake register (`build/flake-register.txt`)",
         "",
@@ -112,7 +112,9 @@ def assess(answer: dict, branch: str = "main") -> list[Health]:
     return sorted(by_name.values(), key=lambda h: h.name.lower())
 
 
-def report(healths: list[Health], branch: str = "main", flakes: list[FlakeEntry] | None = None) -> str:
+def report(
+    healths: list[Health], branch: str = "main", flakes: list[FlakeEntry] | None = None
+) -> str:
     if not healths:
         text = f"## CI on `{branch}`\n\nNo finished runs found.\n"
         return text + ("\n" + flake_report(flakes) if flakes is not None else "")
