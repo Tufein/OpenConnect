@@ -1,0 +1,1 @@
+Cercis 2.9.0 adds no new features, screens or settings and changes no behaviour. This is the 3.0 foundation: the sync protocol is now fixed as a spec (no sync in the app yet), the coach has a frozen test corpus and 17 core analyses have golden numbers. No data migration, no new permissions or network calls. Background sync stays Experimental.

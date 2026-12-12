@@ -2,6 +2,12 @@
 
 Generated from [docs/releases](docs/releases) by `python tools/changelog.py`; do not edit by hand. Each entry is the title and the first paragraph of that release's notes (the notes are in Dutch from v0.43.0).
 
+## v2.9.0: 3.0-fundament — syncspec, coachcorpus en gouden kernset
+
+Deze fundamentrelease heeft eerlijk geen nieuwe functies, schermen of gedragswijziging: ze legt het toekomstige eigen-apparaten-syncprotocol vast als spec, bevriest een proefcorpus voor de coach en pint gouden getallen voor de kernanalyses. De achtergrondsync blijft **Experimenteel** tot de nachtproef.
+
+[Release notes](docs/releases/v2.9.0.md)
+
 ## v2.7.0: coach- en analysecontracten (F7+N1)
 
 Deze contractuele release heeft eerlijk geen nieuwe functies, schermen of gedragswijziging: ze investeert in de betrouwbaarheid van de coach- en analysecijfers door vast te leggen wat ze wel en niet beloven. De achtergrondsync blijft **Experimenteel** tot de nachtproef.
