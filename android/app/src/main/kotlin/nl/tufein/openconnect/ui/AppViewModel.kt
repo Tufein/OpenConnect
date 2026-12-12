@@ -6,11 +6,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -20,7 +18,6 @@ import kotlinx.coroutines.sync.withLock
 import nl.tufein.openconnect.OpenConnectApp
 import nl.tufein.openconnect.R
 import nl.tufein.openconnect.i18n.AppLocale
-import nl.tufein.openconnect.core.AchievementsCalculator
 import nl.tufein.openconnect.core.Activity
 import nl.tufein.openconnect.core.BodyEntry
 import nl.tufein.openconnect.core.DemoDataset
@@ -56,47 +53,31 @@ import nl.tufein.openconnect.core.DataOverview
 import nl.tufein.openconnect.core.SyncLog
 import nl.tufein.openconnect.core.retro.Chiptune
 import nl.tufein.openconnect.core.retro.Initials
-import nl.tufein.openconnect.core.retro.LevelUp
-import nl.tufein.openconnect.core.retro.Milestones
 import nl.tufein.openconnect.core.SyncLogEntry
 import nl.tufein.openconnect.core.ArchiveImport
 import nl.tufein.openconnect.health.HealthUi
 import nl.tufein.openconnect.core.DayInsights
 import nl.tufein.openconnect.core.DayRecords
 import nl.tufein.openconnect.core.DemoData
-import nl.tufein.openconnect.core.ReadinessCalculator
-import nl.tufein.openconnect.core.TrainingLoadCalculator
 import nl.tufein.openconnect.core.BreathingCalculator
 import nl.tufein.openconnect.core.DanielsPaces
 import nl.tufein.openconnect.core.HealthYearsCalculator
 import nl.tufein.openconnect.core.HrvBandCalculator
 import nl.tufein.openconnect.core.PaceZones
 import nl.tufein.openconnect.core.ThresholdCalculator
-import nl.tufein.openconnect.core.TrainingStatusCalculator
 import nl.tufein.openconnect.core.Gear
 import nl.tufein.openconnect.core.ManualActivity
 import nl.tufein.openconnect.core.Streaks
 import nl.tufein.openconnect.core.GearBook
 import nl.tufein.openconnect.core.HeartZones
-import nl.tufein.openconnect.core.EarlyWarning
-import nl.tufein.openconnect.core.FormCalculator
 import nl.tufein.openconnect.core.Heatmap
 import nl.tufein.openconnect.core.JournalBook
 import nl.tufein.openconnect.core.JournalInsights
 import nl.tufein.openconnect.core.JournalTag
-import nl.tufein.openconnect.core.MonotonyCalculator
-import nl.tufein.openconnect.core.OnThisDayCalculator
-import nl.tufein.openconnect.core.RampRateCalculator
-import nl.tufein.openconnect.core.RestingHrTrendCalculator
-import nl.tufein.openconnect.core.StepGoalWeekCalculator
-import nl.tufein.openconnect.core.SleepConsistencyCalculator
-import nl.tufein.openconnect.core.Recovery
-import nl.tufein.openconnect.core.SleepNeedCalculator
 import nl.tufein.openconnect.core.SeasonPlan
 import nl.tufein.openconnect.core.SeasonPlanner
 import nl.tufein.openconnect.core.YearScoreCalculator
 import nl.tufein.openconnect.core.YearOverviewCalculator
-import nl.tufein.openconnect.core.TodayAdviceCalculator
 import nl.tufein.openconnect.core.RaceDistance
 import nl.tufein.openconnect.core.RaceShapeCalculator
 import nl.tufein.openconnect.core.Vo2Max
@@ -172,14 +153,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     internal val activitiesViewModel = ActivitiesViewModel(
         application,
         onRefreshAll = { refreshAll() },
-        onBusyChanged = { on -> _busy.value = on },
+        onBusyChanged = { on -> homeViewModel.setBusy(on) },
         onTell = { tell(it) },
+    )
+
+    /**
+     * The Home screen's own view model (A5 step 2c); this class keeps thin delegates to it below, so the other
+     * screens and the tests keep calling this view model exactly as before. Declared right after the activities
+     * view model, whose container it shares; the hooks it is given are only called from actions, never while it is
+     * built, so the init order further down is untouched. [refreshAll] stays here as the orchestrator over every
+     * screen and calls this view model's loads in exactly the same place as before.
+     */
+    internal val homeViewModel = HomeViewModel(
+        application,
+        onTell = { tell(it) },
+        onLoadJournal = { loadJournal() },
+        onTrainingPaused = { loadPlan() },
     )
 
     val settings get() = container.settings
 
-    private val _home = MutableStateFlow(HomeState())
-    val home: StateFlow<HomeState> = _home.asStateFlow()
+    val home: StateFlow<HomeState> get() = homeViewModel.home
 
     val activities: StateFlow<ActivitiesState> get() = activitiesViewModel.activities
 
@@ -203,24 +197,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _reports = MutableStateFlow(ReportsState())
     val reports: StateFlow<ReportsState> = _reports.asStateFlow()
 
-    private val _trophies = MutableStateFlow(TrophiesState())
-
-    // Guards the before-and-after of the trophy count (level-up messages). It must be declared above init: init starts the
-    // first count on a background thread, and a property declared further down is still null at that moment.
-    private val trophyLock = Any()
+    val trophies: StateFlow<TrophiesState> get() = homeViewModel.trophies
 
     // One automatic live start per process ([autoStartLive]). Above init for the same reason: init calls autoStartLive, and
     // an initialiser further down would set this back to false afterwards (the watch controller has its own guard too).
     private var autoLiveTried = false
-    val trophies: StateFlow<TrophiesState> = _trophies.asStateFlow()
 
     /** What the last syncs did, newest first. */
     val syncLog: StateFlow<List<SyncLogEntry>> get() = settingsViewModel.syncLog
 
-    private val _overview = MutableStateFlow<DataOverview?>(null)
-
     /** Where the data came from, counted per source. */
-    val overview: StateFlow<DataOverview?> = _overview.asStateFlow()
+    val overview: StateFlow<DataOverview?> get() = homeViewModel.overview
 
     /** The weekly goals, as set in Settings. */
     val goals: StateFlow<WeeklyGoals> get() = settingsViewModel.goals
@@ -280,14 +267,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Plays the sync tune once, so the switch can be heard before it is trusted. */
     fun playTune() = settingsViewModel.playTune()
 
-    private val _jingles = MutableSharedFlow<Chiptune.Tune>(extraBufferCapacity = 4)
-
-    /**
-     * A tune each time a sync brings something new while the sounds are on. Nothing is kept for later: MainActivity
-     * listens only while the app is on screen, so a background sync never plays a tune into an empty room, and a tune
-     * missed then does not play when the app comes back.
-     */
-    val jingles: SharedFlow<Chiptune.Tune> = _jingles.asSharedFlow()
+    val jingles: SharedFlow<Chiptune.Tune> get() = homeViewModel.jingles
 
     /** "auto" follows the hour; "dawn", "day", "dusk" and "night" hold one light. */
     fun setHero(hero: String) = settingsViewModel.setHero(hero)
@@ -297,15 +277,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAppIcon(icon: AppIcon) = settingsViewModel.setAppIcon(icon)
 
-    private val _now = MutableStateFlow(Instant.now())
-
     /** The time the screens measure "5 min ago" against. It moves when the app opens and when a sync changes. */
-    val now: StateFlow<Instant> = _now.asStateFlow()
-
-    private val _busy = MutableStateFlow(false)
+    val now: StateFlow<Instant> get() = homeViewModel.now
 
     /** True while a report is being written. */
-    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+    val busy: StateFlow<Boolean> get() = homeViewModel.busy
 
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
@@ -314,12 +290,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val watch: StateFlow<WatchUi> get() = container.watch.state
 
     /** The charge of the watch and the ring for the card on the Watch screen, re-read with [refreshBattery]. */
-    val battery = MutableStateFlow(BatteriesUi())
+    val battery: MutableStateFlow<BatteriesUi> get() = homeViewModel.battery
 
     /** Reads the stored charge again (after a watch sync, an Oura sync, or opening the screen). */
-    fun refreshBattery() {
-        battery.value = container.settings.batteries()
-    }
+    fun refreshBattery() = homeViewModel.refreshBattery()
 
     /** The Garmin account screen's state and actions live in [AppContainer.garmin], which outlives the activity. */
     val garmin: StateFlow<GarminUi> get() = container.garmin.state
@@ -428,11 +402,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     else -> log.indexOfFirst { it === last }.let { if (it < 0) emptyList() else log.take(it) }
                 }
                 top = log.firstOrNull()
-                if (container.settings.retroSounds && fresh.any { it.ok && it.added > 0 }) _jingles.tryEmit(Chiptune.SYNC)
+                if (container.settings.retroSounds && fresh.any { it.ok && it.added > 0 }) homeViewModel.emitSyncJingle()
             }
         }
         // A sync starting or ending moves the clock "last synced" is measured against.
-        viewModelScope.launch { container.garmin.state.collect { _now.value = Instant.now() } }
+        viewModelScope.launch { container.garmin.state.collect { homeViewModel.touchNow() } }
         // A key added or removed changes whether the coach can answer.
         viewModelScope.launch { container.ai.state.collect { container.coach.refresh() } }
         // The watch may answer its battery question after the sync has already finished; re-read it then too.
@@ -465,7 +439,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * doing so every ten minutes while it stays open, like Garmin Connect does.
      */
     fun onResume() {
-        _now.value = Instant.now()
+        homeViewModel.touchNow()
         autoStartLive()
         syncAccounts(OPEN_GAP)
         ticker?.cancel()
@@ -473,7 +447,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         ticker = viewModelScope.launch(Dispatchers.Default) {
             while (true) {
                 kotlinx.coroutines.delay(TICK.toMillis())
-                _now.value = Instant.now()
+                homeViewModel.touchNow()
                 syncAccounts(TICK.minusSeconds(30))
             }
         }
@@ -571,7 +545,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshAll() {
         _map.value = MapState() // stale: the Map tab works it out again when it is open
-        io { _overview.value = DataOverview.of(repo) }
+        homeViewModel.loadOverview()
         loadHome()
         loadActivities(activitiesViewModel.activities.value.sport)
         loadHealth()
@@ -591,107 +565,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         activitiesViewModel.reopenCurrentActivity()
     }
 
-    private fun loadHome() = io {
-        val overview = container.stats.overview()
-        val goals = container.settings.weeklyGoals
-        val today = overview.today
-        val sleep = today?.let { repo.listSleep(it.date.minusDays(1), it.date).lastOrNull() }
-        val readiness = today?.let {
-            ReadinessCalculator.compute(it, sleep, repo.listDaily(it.date.minusDays(ReadinessCalculator.BASELINE_DAYS.toLong()), it.date.minusDays(1)))
-        }
-        val activities = repo.listActivities(limit = 10_000)
-        val todayUtc = LocalDate.now(ZoneOffset.UTC)
-        val form = FormCalculator.compute(activities, todayUtc)
-        val load = TrainingLoadCalculator.compute(activities, todayUtc)
-        val todayLocal = LocalDate.now()
-        val warning = EarlyWarning.compute(
-            repo.listDaily(todayLocal.minusDays((EarlyWarning.BASELINE_DAYS + EarlyWarning.RECENT_DAYS + 3).toLong()), todayLocal),
-            todayLocal,
-        )
-        val sleepNeed = SleepNeedCalculator.compute(
-            repo.listSleep(todayLocal.minusDays((SleepNeedCalculator.WINDOW - 1).toLong()), todayLocal),
-            Recovery.dayLoad(activities, todayUtc),
-            todayLocal,
-        )
-        _home.value = HomeState(
-            loaded = true,
-            overview = overview,
-            hasData = repo.countActivities() > 0 || today != null,
-            readiness = readiness,
-            sleep = sleep,
-            level = AchievementsCalculator.compute(repo, ZoneId.systemDefault()).player,
-            goals = goals,
-            goalProgress = goals.progress(overview.thisWeek),
-            load = load,
-            form = form,
-            advice = TodayAdviceCalculator.compute(readiness, form?.status, unwell = JournalBook.decode(container.settings.journal).unwellRecently(todayLocal)),
-            journal = JournalBook.decode(container.settings.journal),
-            warning = warning,
-            monotony = MonotonyCalculator.compute(activities, todayUtc),
-            ramp = RampRateCalculator.compute(activities, todayUtc),
-            sleepNeed = sleepNeed,
-            onThisDay = OnThisDayCalculator.compute(activities, todayLocal, ZoneId.systemDefault()),
-            trainingStatus = TrainingStatusCalculator.compute(load, Vo2Max.summary(activities, HeartZones.maxHr(container.settings.maxHr, activities).bpm, todayUtc)),
-            restingHrTrend = RestingHrTrendCalculator.compute(
-                repo.listDaily(todayLocal.minusDays((RestingHrTrendCalculator.RECENT_DAYS + RestingHrTrendCalculator.NORMAL_DAYS - 1).toLong()), todayLocal),
-                todayLocal,
-            ),
-            stepGoalWeek = StepGoalWeekCalculator.compute(
-                repo.listDaily(todayLocal.minusDays((StepGoalWeekCalculator.DAYS - 1).toLong()), todayLocal),
-                todayLocal,
-            ),
-            sleepConsistency = SleepConsistencyCalculator.compute(
-                repo.listSleep(todayLocal.minusDays((SleepConsistencyCalculator.WINDOW - 1).toLong()), todayLocal),
-                todayLocal,
-                // v1.46.0 (D3): with the phone's zone the nights that know their times also give the regularity
-                ZoneId.systemDefault(),
-            ),
-        )
-        // v1.30.0: Home was worked out again, so Tasker and Home Assistant may have something new (only when on).
-        runCatching { container.publishAutomation(todayLocal) }.onFailure { }
-    }
+    private fun loadHome() = homeViewModel.loadHome()
 
-    fun loadTrophies() = io {
-        val change = synchronized(trophyLock) {
-            val after = AchievementsCalculator.compute(repo, ZoneId.systemDefault())
-            val today = LocalDate.now(ZoneOffset.UTC)
-            // Days in the records and in the weekly goals are UTC days, like the rest of the figures built on them.
-            val now = Milestones.of(after, repo.listActivities(limit = 100_000), container.stats.weeklySummary(today), container.settings.weeklyGoals, today)
-            val before = lastMilestones
-            lastMilestones = now
-            _trophies.value = TrophiesState(loaded = true, achievements = after)
-            LevelUp.next(before, now)
-        }
-        if (change != null && container.settings.levelUps) celebrate(change)
-    }
-
-    /** The last numbers a level-up was compared with; only in memory, so the first look after opening the app is quiet. */
-    private var lastMilestones: Milestones? = null
-
-    /** The retro pack's level-up: a message everyone can read (TalkBack too) and, with the sounds on, its own tune. */
-    private fun celebrate(change: LevelUp) {
-        tell(
-            when (change) {
-                is LevelUp.Trophies ->
-                    if (change.keys.size == 1) text(R.string.levelup_trophy, text(trophyTitle(change.keys.first())))
-                    else text(R.string.levelup_trophies, change.keys.size)
-                is LevelUp.Level -> text(R.string.levelup_level, change.level)
-                is LevelUp.Records -> {
-                    val first = change.events.first()
-                    if (change.events.size == 1) {
-                        val locale = AppLocale.wrap(getApplication(), container.settings.appLanguage).resources.configuration.locales[0]
-                        text(R.string.levelup_record, text(sportLabel(first.sport)), text(recordNameRes(first.kind)), recordValues(first, locale).first)
-                    } else {
-                        text(R.string.levelup_records, change.events.size, text(sportLabel(first.sport)))
-                    }
-                }
-                is LevelUp.GoalsReached ->
-                    if (change.kinds.size == 1) text(goalReachedRes(change.kinds.first()))
-                    else text(R.string.levelup_goals, change.kinds.size)
-            },
-        )
-        if (container.settings.retroSounds) _jingles.tryEmit(change.tune)
-    }
+    fun loadTrophies() = homeViewModel.loadTrophies()
 
     fun loadActivities(sport: Sport?) = activitiesViewModel.loadActivities(sport)
 
@@ -920,18 +796,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Mark or unmark [tag] on [date]. The home screen shows the change at once; the Journal tab follows. */
-    fun toggleJournal(date: LocalDate, tag: JournalTag) {
-        val settings = container.settings
-        val next = JournalBook.decode(settings.journal).toggle(date, tag)
-        settings.journal = next.encode()
-        _home.value = _home.value.copy(journal = next)
-        loadJournal()
-        // Ill or injured changes the plan's verdict and today's advice, so those are worked out again.
-        if (tag.pausesTraining) {
-            loadPlan()
-            loadHome()
-        }
-    }
+    fun toggleJournal(date: LocalDate, tag: JournalTag) = homeViewModel.toggleJournal(date, tag)
 
     fun loadGear() = io {
         val book = GearBook.decode(container.settings.gear)
@@ -1648,13 +1513,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun generateActivityReport(force: Boolean) = activitiesViewModel.generateActivityReport(force)
 
     fun generateWeeklyReport(force: Boolean) = io {
-        _busy.value = true
+        homeViewModel.setBusy(true)
         try {
             val shown = _reports.value
             val report = container.reports.periodReport(shown.period, shown.weekStart, container.ai.provider(), container.ai.language, force)
             _reports.update { it.copy(report = report) }
         } finally {
-            _busy.value = false
+            homeViewModel.setBusy(false)
         }
     }
 
