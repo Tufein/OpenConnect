@@ -74,19 +74,26 @@ tasks.register<JavaExec>("mutationTest") {
     mainClass.set("org.pitest.mutationtest.commandline.MutationCoverageReport")
     classpath = pitest + sourceSets["test"].runtimeClasspath
     outputs.dir(reportDir)
+    // A10: hoist everything the argument provider captures into plain strings here. Referencing script values or
+    // `project` inside the provider cannot be serialised for the configuration cache (the provider then fails
+    // with "this.this$0 is null" when the cached configuration is read back).
+    val reportPath = reportDir.get().asFile.path
+    val targetClassesArg = mutationTargets.joinToString(",")
+    val sourceDirPath = project.file("src/main/kotlin").path
+    val thresholdArg = mutationThreshold
     argumentProviders.add(CommandLineArgumentProvider {
         listOf(
-            "--reportDir", reportDir.get().asFile.path,
-            "--targetClasses", mutationTargets.joinToString(","),
+            "--reportDir", reportPath,
+            "--targetClasses", targetClassesArg,
             "--excludedClasses", "*Test,*Test\$*",
             "--targetTests", "nl.tufein.openconnect.core.*Test",
             // the fuzz tests prove "no crash", not "the right number", and take most of the time
             "--excludedTestClasses", "*FuzzTest",
-            "--sourceDirs", project.file("src/main/kotlin").path,
+            "--sourceDirs", sourceDirPath,
             "--outputFormats", "HTML,XML",
             "--timestampedReports", "false",
             "--threads", "4",
-            "--mutationThreshold", mutationThreshold,
+            "--mutationThreshold", thresholdArg,
             // Kotlin's own null checks and generated code give mutants no test could ever kill; leave them out
             "--avoidCallsTo", "kotlin.jvm.internal",
             "--excludedMethods", "toString,hashCode,equals,copy,component*",
