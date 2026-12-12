@@ -16,8 +16,8 @@ android {
         applicationId = "nl.tufein.openconnect"
         minSdk = 28
         targetSdk = 36
-        versionCode = 180
-        versionName = "2.9.1"
+        versionCode = 179
+        versionName = "2.9.0"
     }
 
     // Two channels from one code base. The GitHub build keeps the in-app updater (the install permission and the
@@ -134,6 +134,9 @@ dependencies {
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.health.connect:connect-client:1.2.0-alpha06")
+    // M2 PR-D2: the pairing code as a QR image (writer only: this dependency draws codes, it never reads
+    // them — there is no camera in this app). Only the writer classes are kept by R8.
+    implementation("com.google.zxing:core:3.5.3")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // AGP 9 builds Kotlin itself, so the kotlin("test") capability helper of the Kotlin plugin is not applied here;

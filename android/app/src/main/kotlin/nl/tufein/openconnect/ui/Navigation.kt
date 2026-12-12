@@ -327,6 +327,7 @@ fun OpenConnectRoot(
     val nudges by settingsVm.nudges.collectAsState()
     val automationOn by settingsVm.automation.collectAsState()
     val homeServer by vm.homeServer.collectAsState()
+    val deviceSync by settingsVm.deviceSync.collectAsState()
     val plan by vm.plan.collectAsState()
     val zones by insightsVm.zones.collectAsState()
     val gear by insightsVm.gear.collectAsState()
@@ -520,7 +521,7 @@ fun OpenConnectRoot(
             }
             composable(Tab.Settings.route) {
                 SettingsScreen(
-                    ui = SettingsUi(ai = ai, theme = theme, versionName = BuildConfig.VERSION_NAME, goals = goals, overview = overview, syncLog = syncLog, nudges = nudges, appLock = lock.enabled, lockAvailable = lockAvailable, automation = automationOn, homeServer = homeServer, sources = sources, look = look, appIcon = appIcon, fileImport = importState, home = homePrefs, appLanguage = appLanguage, onAppLanguage = settingsVm::setAppLanguage),
+                    ui = SettingsUi(ai = ai, theme = theme, versionName = BuildConfig.VERSION_NAME, goals = goals, overview = overview, syncLog = syncLog, nudges = nudges, appLock = lock.enabled, lockAvailable = lockAvailable, automation = automationOn, homeServer = homeServer, deviceSync = deviceSync, sources = sources, look = look, appIcon = appIcon, fileImport = importState, home = homePrefs, appLanguage = appLanguage, onAppLanguage = settingsVm::setAppLanguage),
                     onLook = settingsVm::setLook,
                     onHomeMetric = settingsVm::setHomeMetric,
                     onHomeBattery = settingsVm::setHomeBattery,
@@ -543,6 +544,14 @@ fun OpenConnectRoot(
                     onNudges = settingsVm::setNudges,
                     onAutomation = { settingsVm.setShareWithAutomation(it) },
                     onHomeServer = vm::homeServerAction,
+                    onDeviceSyncSwitch = settingsVm::setDeviceSync,
+                    onDeviceSyncRefresh = settingsVm::refreshDeviceSync,
+                    onDeviceSyncPair = settingsVm::makePairing,
+                    onDeviceSyncAccept = settingsVm::acceptPairing,
+                    onDeviceSyncRevoke = settingsVm::revokeDevice,
+                    onDeviceSyncRecovery = settingsVm::makeRecovery,
+                    onDeviceSyncRecoveryDismiss = settingsVm::dismissRecovery,
+                    onDeviceSyncRecover = settingsVm::recoverWorkspace,
                     health = healthConnect,
                     onHealthChecked = vm::refreshHealth,
                     onHealthExport = vm::exportHealth,

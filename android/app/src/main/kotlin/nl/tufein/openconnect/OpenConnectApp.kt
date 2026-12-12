@@ -17,6 +17,7 @@ import nl.tufein.openconnect.core.reports.HttpTransport
 import nl.tufein.openconnect.core.reports.ReportService
 import nl.tufein.openconnect.core.reports.UrlConnectionTransport
 import nl.tufein.openconnect.sync.BackgroundSync
+import nl.tufein.openconnect.sync.DeviceSyncCardController
 import nl.tufein.openconnect.sync.DeviceSyncController
 import nl.tufein.openconnect.sync.DeviceSyncSettings
 import nl.tufein.openconnect.sync.WorkManagerDeviceSync
@@ -255,6 +256,23 @@ class AppContainer(
     )
 
     private val deviceSyncWanted = deviceSyncJob
+
+    /**
+     * M2 PR-D2: the card *Sync between apparaten* in Settings. It holds the state the card shows and
+     * sends the actions to the controller above; the switch, the pairing routes, the device list and
+     * the recovery buttons all go through it. The card itself (a composable) knows nothing about the
+     * network or the vault.
+     */
+    val deviceSyncCard = DeviceSyncCardController(
+        controller = deviceSync,
+        settings = deviceSyncSettings,
+        configured = {
+            val address = homeServerSettings.address
+            !address.isNullOrBlank() && !homeServerSettings.token.isNullOrBlank()
+        },
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        io = Dispatchers.IO,
+    )
 
     /** What the last syncs did, for the Settings screen. */
     val syncLog = SyncLogKeeper(load = { settings.syncLogText }, save = { settings.syncLogText = it })

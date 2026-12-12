@@ -32,6 +32,22 @@ changes here.
   periodic worker runs the round. Device sync is **off by default** behind its
   own switch (no UI in C2), and no pairing flow, daily or sleep records land
   in C2.
+- **M2 PR-D2 (additive note) puts the pairing, revocation and recovery on screen, no format change:**
+  the card *Sync between apparaten* in Settings
+  ([DeviceSyncCard.kt](../android/app/src/main/kotlin/nl/tufein/openconnect/ui/DeviceSyncCard.kt), with its
+  state in [DeviceSyncCardController.kt](../android/app/src/main/kotlin/nl/tufein/openconnect/sync/DeviceSyncCardController.kt))
+  binds the switch to `DeviceSyncController.enable()`/`disable()`, shows the outcome of a round or a step
+  in the words of `DeviceSyncOutcome`, and walks the two pairing routes, the paired-device list with a
+  revoke button each, and the recovery code. The controller gains three read-only seams
+  (`deviceIdentity()`, `pairedDevices()`, `createRecovery()`); the pairing-code, slot and recovery-slot
+  formats below are untouched, no server change and no crypto change land with it.
+  **The pairing route is copy-and-paste, not scan:** the new device shows its public keys as a request, the
+  existing device pastes that request and hands back the pairing code and the workspace id, and the new
+  device pastes both back. The pairing code is also drawn as a QR image
+  ([PairingQrCode.kt](../android/app/src/main/kotlin/nl/tufein/openconnect/ui/PairingQrCode.kt), ZXing core
+  writer only) so a phone held next to the other one can be read by a camera *the other phone* runs: there
+  is no camera permission in this app and the app never reads a code. The recovery code and its slot are
+  shown once and are written nowhere.
 - **M2 PR-D1 (additive note) implements pairing, revocation and recovery in core, no UI:**
   [SyncPairing.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncPairing.kt) and
   [SyncRecoverySlot.kt](../android/core/src/main/kotlin/nl/tufein/openconnect/core/sync/SyncRecoverySlot.kt)

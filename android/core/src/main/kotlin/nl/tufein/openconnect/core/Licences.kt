@@ -42,5 +42,11 @@ object Licences {
             "https://www.bouncycastle.org",
             groups = listOf("org.bouncycastle"),
         ),
+        Licence(
+            "ZXing (the QR image of a pairing code)", "Apache-2.0",
+            "Only the writer half is used: Cercis draws the pairing code as a QR image, so the other phone can hold its camera in front of it. The app never reads a code and has no camera permission. Copyright (C) 2007 ZXing authors.",
+            "https://github.com/zxing/zxing",
+            groups = listOf("com.google.zxing"),
+        ),
     )
 }

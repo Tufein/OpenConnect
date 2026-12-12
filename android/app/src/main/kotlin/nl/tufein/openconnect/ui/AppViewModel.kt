@@ -489,6 +489,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun homeServerAction(action: nl.tufein.openconnect.homeserver.HomeServerAction) = container.homeServer.act(action)
 
+    /** The card *Sync between apparaten* (M2 PR-D2): the switch, the pairing routes and the recovery. */
+    val deviceSync: StateFlow<DeviceSyncUi> get() = settingsViewModel.deviceSync
+
     fun setShareWithAutomation(on: Boolean) = settingsViewModel.setShareWithAutomation(on)
 
     val nudges: StateFlow<Boolean> get() = settingsViewModel.nudges

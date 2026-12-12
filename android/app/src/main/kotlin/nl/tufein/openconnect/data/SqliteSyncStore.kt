@@ -37,6 +37,15 @@ internal object SyncBytes {
     fun b64(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)
 
     fun unb64(text: String): ByteArray = Base64.getDecoder().decode(text)
+
+    /**
+     * Base64url without padding, the form the recovery slot travels in (M2 PR-D2): it survives a
+     * copy-and-paste through anything that treats the text as a URL or trims its ends, where the plain
+     * base64 form would break.
+     */
+    fun b64url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+
+    fun unb64url(text: String): ByteArray = Base64.getUrlDecoder().decode(text.trim())
 }
 
 /**
