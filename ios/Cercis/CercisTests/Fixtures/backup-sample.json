@@ -1,0 +1,86 @@
+{
+  "format": "openconnect-backup",
+  "version": 1,
+  "createdAt": "2026-12-12T08:00:00Z",
+  "activities": [
+    {
+      "id": "sample-activity-1",
+      "source": "import",
+      "name": "Voorbeeldloop",
+      "sport": "running",
+      "startTime": "2026-12-10T07:30:00Z",
+      "durationS": 1800,
+      "distanceM": 5200,
+      "elevationGainM": 35,
+      "avgHr": 148,
+      "maxHr": 166,
+      "calories": 320,
+      "deviceName": "fenix 8"
+    },
+    {
+      "id": "sample-activity-2",
+      "source": "import",
+      "name": "Voorbeeldrit",
+      "sport": "cycling",
+      "startTime": "2026-12-11T18:00:00Z",
+      "durationS": 2700,
+      "distanceM": 24300,
+      "elevationGainM": 120,
+      "avgHr": 132
+    },
+    {
+      "id": "sample-activity-3",
+      "source": "import",
+      "name": "Voorbeeldwandeling",
+      "sport": "walking",
+      "startTime": "2026-12-12T12:00:00Z",
+      "durationS": 2400,
+      "distanceM": 3800,
+      "elevationGainM": 15
+    }
+  ],
+  "daily": [
+    {
+      "date": "2026-12-11",
+      "steps": 11200,
+      "stepsGoal": 10000,
+      "distanceM": 8400,
+      "activeKcal": 510,
+      "floorsClimbed": 7,
+      "moderateIntensityMin": 44,
+      "vigorousIntensityMin": 8,
+      "restingHr": 55
+    },
+    {
+      "date": "2026-12-12",
+      "steps": 10700,
+      "stepsGoal": 10000,
+      "distanceM": 8000,
+      "activeKcal": 486,
+      "floorsClimbed": 5,
+      "moderateIntensityMin": 38,
+      "vigorousIntensityMin": 25,
+      "restingHr": 54
+    }
+  ],
+  "sleep": [
+    {
+      "date": "2026-12-11",
+      "durationS": 26500,
+      "deepS": 5400,
+      "lightS": 13900,
+      "remS": 5200,
+      "awakeS": 2000,
+      "score": 82
+    },
+    {
+      "date": "2026-12-12",
+      "durationS": 27400,
+      "deepS": 5500,
+      "lightS": 14400,
+      "remS": 5300,
+      "awakeS": 2200,
+      "score": 85
+    }
+  ]
+}
