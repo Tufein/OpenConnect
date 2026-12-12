@@ -1,4 +1,4 @@
-"""N2: GOLDEN-DATASETS.md and GoldenDatasetsTest.kt cannot drift from the N1 inventory or each other.
+"""N2: GOLDEN-DATASETS.md and GoldenDatasetsTest.kt cannot drift apart or from the N1 inventory.
 
 The frozen 44-id inventory (analysis id -> file, entry point) is loaded from
 test_analysis_contract.py. This test asserts that the golden core set and the deferred set in
@@ -15,10 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs" / "GOLDEN-DATASETS.md"
-KOTLIN_TEST = (
-    ROOT
-    / "android/core/src/test/kotlin/nl/tufein/openconnect/core/GoldenDatasetsTest.kt"
-)
+KOTLIN_TEST = ROOT / "android/core/src/test/kotlin/nl/tufein/openconnect/core/GoldenDatasetsTest.kt"
 CONTRACT_TEST = ROOT / "tests" / "unit" / "test_analysis_contract.py"
 
 ROW_ID = re.compile(r"^\| `([^`]+)` \|", re.M)
@@ -80,10 +77,14 @@ def test_every_classified_id_appears_once_with_a_case_or_reason():
         )
     for analysis, line in core.items():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        assert len(cells) == 4 and all(cells[1:]), f"{analysis}: core row needs case names and pinned fields: {line}"
+        assert len(cells) == 4 and all(cells[1:]), (
+            f"{analysis}: core row needs case names and pinned fields: {line}"
+        )
     for analysis, line in deferred.items():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        assert len(cells) == 3 and all(cells[1:]), f"{analysis}: deferred row needs a category and a reason: {line}"
+        assert len(cells) == 3 and all(cells[1:]), (
+            f"{analysis}: deferred row needs a category and a reason: {line}"
+        )
 
 
 def test_kotlin_markers_and_frozen_ids_match_the_document_core_set():
@@ -94,7 +95,8 @@ def test_kotlin_markers_and_frozen_ids_match_the_document_core_set():
     assert len(markers) == len(set(markers)), f"duplicate golden-id markers: {markers}"
     assert set(markers) == set(core), (
         f"Kotlin golden-id markers and the document core set differ: "
-        f"markers-only={sorted(set(markers) - set(core))} doc-only={sorted(set(core) - set(markers))}"
+        f"markers-only={sorted(set(markers) - set(core))} "
+        f"doc-only={sorted(set(core) - set(markers))}"
     )
 
     match = re.search(r"private val GOLDEN_IDS = listOf\((.*?)\)", kotlin, re.S)
