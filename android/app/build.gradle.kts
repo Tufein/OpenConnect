@@ -136,7 +136,7 @@ dependencies {
     implementation("androidx.health.connect:connect-client:1.2.0-alpha06")
     // M2 PR-D2: the pairing code as a QR image (writer only: this dependency draws codes, it never reads
     // them — there is no camera in this app). Only the writer classes are kept by R8.
-    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.zxing:core:3.5.4")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // AGP 9 builds Kotlin itself, so the kotlin("test") capability helper of the Kotlin plugin is not applied here;
