@@ -5,17 +5,22 @@ Gebruik (vanuit de repo-root of de worktree-root):
     python3 tools/check_ios_concept.py
 
 Controleert, en rapporteert per onderdeel met PASS-/FAIL-regels:
-project.yml-paden, de Localizable.xcstrings-catalogus (JSON, EN/NL- en
-DE/FR-sleutelsets, gebruikte Swift-keys), verboden imports/aanroepen in de
-productcode, de diff-scope ten opzichte van origin/main (geen android/) en
-de plist-bestanden. Exitcode 0 alleen als alles slaagt. Dit bewijst geen
+project.yml-paden, Package.swift-paden en -scope (CercisApp.swift en
+Info.plist horen niet in de package-target), de
+Localizable.xcstrings-catalogus (JSON, EN/NL- en DE/FR-sleutelsets,
+gebruikte Swift-keys), verboden imports/aanroepen in de productcode, de
+diff-scope ten opzichte van origin/main (geen android/) en de
+plist-bestanden. Exitcode 0 alleen als alles slaagt. Dit bewijst geen
 compilatie; bouwen kan alleen op de Mac (zie docs/ios/MAC-CHECKLIST.md).
 
 PyYAML is bewust geen dependency van de repo-tools: de project.yml-parse
 hier is een simpele regel-regex op de vormen die project.yml echt gebruikt
 (`- path:`, `INFOPLIST_FILE:` en een `excludes:`-lijst eronder). SDK-
 verwijzingen zoals `- sdk: libsqlite3.tbd` zijn geen repo-paden en worden
-daarom overgeslagen.
+daarom overgeslagen. De Package.swift-parse is ook bewust smal: hij leest
+de `path:`, `exclude:`- en `.process`/`.copy`-resources uit de
+`.target`/`.testTarget`-blokken, genoeg voor dit manifest en zonder
+Swift-parser.
 """
 
 from __future__ import annotations
@@ -74,6 +79,128 @@ def parse_project_paths(text: str) -> list[str]:
             if line.strip():
                 excludes_indent = None
     return list(dict.fromkeys(paths))
+
+
+def _join_package_path(base: str, relative: str) -> str:
+    base = base.strip("/")
+    relative = relative.strip("/")
+    if not base:
+        return relative
+    if not relative:
+        return base
+    return f"{base}/{relative}"
+
+
+def _target_blocks(text: str) -> list[str]:
+    """De `.target(...)`/`.testTarget(...)`-aanroepen, met gebalanceerde haakjes."""
+    blocks: list[tuple[int, str]] = []
+    for marker in (".target(", ".testTarget("):
+        index = 0
+        while True:
+            start = text.find(marker, index)
+            if start == -1:
+                break
+            open_paren = start + len(marker) - 1
+            depth = 0
+            in_string = False
+            escaped = False
+            i = open_paren
+            while i < len(text):
+                char = text[i]
+                if in_string:
+                    if escaped:
+                        escaped = False
+                    elif char == "\\":
+                        escaped = True
+                    elif char == '"':
+                        in_string = False
+                elif char == '"':
+                    in_string = True
+                elif char == "(":
+                    depth += 1
+                elif char == ")":
+                    depth -= 1
+                    if depth == 0:
+                        blocks.append((start, text[start : i + 1]))
+                        index = i + 1
+                        break
+                i += 1
+            else:
+                break
+    blocks.sort(key=lambda item: item[0])
+    return [block for _, block in blocks]
+
+
+def parse_package_targets(text: str) -> list[dict]:
+    """Doelblokken uit Package.swift: kind, naam, pad, excludes en resources.
+
+    `exclude`- en resourcepaden zijn relatief ten opzichte van het
+    target-pad; ze worden hier nog niet samengevoegd.
+    """
+    targets = []
+    for block in _target_blocks(text):
+        name_match = re.search(r'\bname:\s*"([^"]+)"', block)
+        path_match = re.search(r'\bpath:\s*"([^"]+)"', block)
+        excludes_match = re.search(r"\bexclude:\s*\[(.*?)\]", block, re.DOTALL)
+        targets.append(
+            {
+                "kind": "testTarget" if block.startswith(".testTarget(") else "target",
+                "name": name_match.group(1) if name_match else "",
+                "path": path_match.group(1) if path_match else "",
+                "excludes": (
+                    re.findall(r'"([^"]+)"', excludes_match.group(1))
+                    if excludes_match
+                    else []
+                ),
+                "resources": re.findall(r'\.(?:process|copy)\(\s*"([^"]+)"', block),
+            }
+        )
+    return targets
+
+
+def package_paths(text: str) -> list[str]:
+    """Paden uit Package.swift, relatief ten opzichte van de manifestmap.
+
+    Bevat het target-pad en elk exclude- en resourcepad, opgelost ten
+    opzichte van dat target-pad, in volgorde en zonder duplicaten.
+    """
+    paths: list[str] = []
+    for target in parse_package_targets(text):
+        base = target["path"]
+        if base:
+            paths.append(base.strip("/"))
+        for entry in target["excludes"] + target["resources"]:
+            paths.append(_join_package_path(base, entry))
+    return list(dict.fromkeys(paths))
+
+
+def package_problems(text: str) -> list[str]:
+    """Package-scope: CercisApp.swift en Info.plist blijven buiten de library.
+
+    Beide horen bij de app-target in project.yml: CercisApp.swift is de
+    `@main`-entry en Info.plist is alleen voor de app-bundel. Ze moeten
+    daarom in `exclude` staan van CercisKit en mogen geen resource zijn.
+    """
+    cercis_kit = next(
+        (target for target in parse_package_targets(text) if target["name"] == "CercisKit"),
+        None,
+    )
+    if cercis_kit is None:
+        return ["target CercisKit ontbreekt in Package.swift"]
+    base = cercis_kit["path"]
+    excluded = {_join_package_path(base, entry) for entry in cercis_kit["excludes"]}
+    resources = {_join_package_path(base, entry) for entry in cercis_kit["resources"]}
+    forbidden = (
+        _join_package_path(base, "CercisApp.swift"),
+        _join_package_path(base, "Resources/Info.plist"),
+    )
+    problems = []
+    for path in forbidden:
+        if path not in excluded:
+            problems.append(f"{path} moet in exclude van CercisKit staan")
+        if path in resources:
+            problems.append(f"{path} mag geen resource van CercisKit zijn")
+    return problems
 
 
 def missing_project_paths(base: Path, paths: list[str]) -> list[str]:
@@ -225,6 +352,30 @@ def main() -> int:
                 "project.yml-paden",
                 [f"ontbreekt: {path}" for path in missing],
                 f"{len(paths)} paden gevonden, alle bestaan",
+            )
+        )
+
+    # 1b. Paden en scope van het Swift Package-manifest (ios/Package.swift).
+    ios_dir = root / "ios"
+    package_swift = ios_dir / "Package.swift"
+    if not package_swift.is_file():
+        results.append(_print_result("Package.swift-paden", [f"ontbreekt: {package_swift}"]))
+    else:
+        package_text = package_swift.read_text(encoding="utf-8")
+        package_path_list = package_paths(package_text)
+        package_missing = missing_project_paths(ios_dir, package_path_list)
+        results.append(
+            _print_result(
+                "Package.swift-paden",
+                [f"ontbreekt: {path}" for path in package_missing],
+                f"{len(package_path_list)} paden gevonden, alle bestaan",
+            )
+        )
+        results.append(
+            _print_result(
+                "Package.swift-scope",
+                package_problems(package_text),
+                "CercisApp.swift en Resources/Info.plist uitgesloten van CercisKit",
             )
         )
 

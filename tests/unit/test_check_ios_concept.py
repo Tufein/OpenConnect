@@ -63,6 +63,92 @@ def test_a_missing_project_path_is_reported(tmp_path):
     assert tool.missing_project_paths(tmp_path, ["Cercis", "Verdwenen"]) == ["Verdwenen"]
 
 
+def _package_manifest(excludes=("CercisApp.swift", "Resources/Info.plist", "Resources/Fonts"),
+                      resources=("Resources/Localizable.xcstrings", "Resources/Assets.xcassets")):
+    exclude_items = ",\n                ".join(f'"{item}"' for item in excludes)
+    resource_items = ",\n                ".join(f'.process("{item}")' for item in resources)
+    return (
+        "// swift-tools-version: 5.9\n"
+        "import PackageDescription\n"
+        "let package = Package(\n"
+        "    name: \"CercisKit\",\n"
+        "    targets: [\n"
+        "        .target(\n"
+        "            name: \"CercisKit\",\n"
+        "            path: \"Cercis/Cercis\",\n"
+        "            exclude: [\n"
+        f"                {exclude_items}\n"
+        "            ],\n"
+        "            resources: [\n"
+        f"                {resource_items}\n"
+        "            ]\n"
+        "        ),\n"
+        "        .testTarget(\n"
+        "            name: \"CercisKitTests\",\n"
+        "            dependencies: [\"CercisKit\"],\n"
+        "            path: \"Cercis/CercisTests\",\n"
+        "            resources: [.process(\"Fixtures\")]\n"
+        "        ),\n"
+        "    ]\n"
+        ")\n"
+    )
+
+
+def test_package_paths_are_resolved_and_missing_paths_are_reported(tmp_path):
+    tool = _tool()
+    text = _package_manifest()
+    paths = tool.package_paths(text)
+    assert paths == [
+        "Cercis/Cercis",
+        "Cercis/Cercis/CercisApp.swift",
+        "Cercis/Cercis/Resources/Info.plist",
+        "Cercis/Cercis/Resources/Fonts",
+        "Cercis/Cercis/Resources/Localizable.xcstrings",
+        "Cercis/Cercis/Resources/Assets.xcassets",
+        "Cercis/CercisTests",
+        "Cercis/CercisTests/Fixtures",
+    ]
+    for relative in paths:
+        target = tmp_path / relative
+        if relative.endswith((".xcassets", "Fonts", "Fixtures")) or relative in {
+            "Cercis/Cercis",
+            "Cercis/CercisTests",
+        }:
+            target.mkdir(parents=True, exist_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("")
+    assert tool.missing_project_paths(tmp_path, paths) == []
+    (tmp_path / "Cercis/Cercis/Resources/Assets.xcassets").rmdir()
+    assert tool.missing_project_paths(tmp_path, paths) == [
+        "Cercis/Cercis/Resources/Assets.xcassets"
+    ]
+
+
+def test_package_scope_requires_app_entry_and_infoplist_excluded():
+    tool = _tool()
+    assert tool.package_problems(_package_manifest()) == []
+
+    without_infoplist = _package_manifest(excludes=("CercisApp.swift", "Resources/Fonts"))
+    problems = tool.package_problems(without_infoplist)
+    assert any("Resources/Info.plist" in problem and "exclude" in problem for problem in problems)
+
+    info_as_resource = _package_manifest(
+        excludes=("CercisApp.swift", "Resources/Fonts"),
+        resources=(
+            "Resources/Localizable.xcstrings",
+            "Resources/Assets.xcassets",
+            "Resources/Info.plist",
+        ),
+    )
+    problems = tool.package_problems(info_as_resource)
+    assert any("Resources/Info.plist" in problem and "resource" in problem for problem in problems)
+    assert any("Resources/Info.plist" in problem and "exclude" in problem for problem in problems)
+
+    app_not_excluded = _package_manifest(excludes=("Resources/Info.plist", "Resources/Fonts"))
+    assert any("CercisApp.swift" in problem for problem in tool.package_problems(app_not_excluded))
+
+
 def test_a_matching_catalogue_has_no_problems():
     tool = _tool()
     catalog = _catalog({lang: {"tab_today", "tab_watch"} for lang in ("en", "nl", "de", "fr")})
