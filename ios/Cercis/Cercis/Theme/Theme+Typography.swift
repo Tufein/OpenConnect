@@ -7,8 +7,8 @@ extension Theme.Typography {
     /// zetten `.lineSpacing` waar het ertoe doet).
     static func make() -> Theme.Typography {
         Theme.Typography(
-            displayLarge: serif(64, relativeTo: .extraLargeTitle),
-            displayMedium: serif(52, relativeTo: .extraLargeTitle),
+            displayLarge: serif(64, relativeTo: .largeTitle),
+            displayMedium: serif(52, relativeTo: .largeTitle),
             displaySmall: serif(40, relativeTo: .largeTitle),
             headlineLarge: serif(34, relativeTo: .largeTitle),
             headlineMedium: serif(28, relativeTo: .title),

@@ -1,13 +1,16 @@
 # Cercis op iOS — concept (SwiftUI-fundament, december 2026)
 
 Een persoonlijke concept-app: de waarneembare schil van Cercis op de
-iPhone, mét echte lokale opslag en import, maar **zonder**
-horloge-sync. De Bluetooth-spike (`ios/Spike/`, `docs/IOS-PHASE0.md`)
-blijft apart staan en wordt in een latere taak gekoppeld. De
-spike-code is daarvoor eerst gerepareerd (foutclassificatie
-`CBError` vs `CBATTError` gescheiden, idempotente `start()`), want de
-oorspronkelijke versie was niet compile-ready; `MultiLink.swift`
-(UUID's) is ongewijzigd en komt 1-op-1 overeen met
+iPhone, mét echte lokale opslag en import, en Bluetooth-diagnostiek in
+de Watch-tab (scannen, verbinden, loggen), maar nog **zonder**
+horloge-sync. De volledige Phase 0-spike (`ios/Spike/`,
+`docs/IOS-PHASE0.md`, met service-/kenmerk-discovery en notificaties)
+blijft apart staan voor de latere proef; de productiediagnostiek
+(`WatchDiagnostics.swift`) is daarvan een bewust kleinere, gekoppelde
+versie zonder protocolbytes. De spike-code is eerst gerepareerd
+(foutclassificatie `CBError` vs `CBATTError` gescheiden, idempotente
+`start()`), want de oorspronkelijke versie was niet compile-ready;
+`MultiLink.swift` (UUID's) is ongewijzigd en komt 1-op-1 overeen met
 `android/core/.../watch/ble/MultiLink.kt`.
 
 > **Niet geverifieerd op een iPhone.** Deze code is geschreven en
@@ -43,25 +46,30 @@ open Cercis.xcodeproj
    hij niet meer. Dat is een beperking van het gratis team, niet van
    de app.
 
-Tests draaien met **⌘U** (werkt ook in de simulator): ze gebruiken een
-in-memory database, dus ze raken geen echte gegevens.
+Tests draaien met **⌘U** in het XcodeGen-scheme (simulator volstaat):
+ze gebruiken een in-memory database, dus ze raken geen echte gegevens.
+Voor alleen de tests is er ook de package-route hieronder.
 
-## Open in Xcode as a package
+## Open in Xcode als Swift Package (tests)
 
 `ios/Package.swift` beschrijft naast `project.yml` een Swift Package
 `CercisKit` voor de gedeelde app-code en de XCTests. Dat is handig om
-alleen de tests snel te draaien, zonder de app te bouwen:
+alleen de tests snel te draaien, zonder de app te bouwen. Doe dit vanuit
+de repo-root (sta je na de app-route nog in `ios/Cercis`, ga dan eerst
+terug met `cd ../..`):
 
 ```sh
-open ios/Package.swift      # of: xed ios/  (vanuit de repo-root)
+open -a Xcode ios/Package.swift     # of: xed ios/
 ```
 
-Kies in Xcode het scheme **CercisKitTests** en druk op **⌘U**. Op de
-command line (vanuit de repo-root, op de Mac):
+Kies in Xcode het scheme **CercisKitTests**, kies een **iOS-simulator**
+als run-bestemming (niet *My Mac*: de library importeert UIKit en is
+iOS-only) en druk op **⌘U**.
 
-```sh
-swift test --package-path ios
-```
+`swift test --package-path ios` is voor dit pakket **geen werkende route**
+op macOS: de SwiftPM-commandoregel bouwt voor de macOS-host en kan geen
+UIKit-/iOS-only code compileren. Gebruik de Xcode-route met een
+iOS-simulator.
 
 De library-target `CercisKit` gebruikt `Cercis/Cercis` en sluit
 `CercisApp.swift` (`@main`) en `Resources/Info.plist` uit; die horen
@@ -75,7 +83,35 @@ package, en `Fixtures/backup-sample.json` is een testresource (via
 generate` en ⌘R**, zoals hierboven beschreven; de package-route is
 alleen voor het openen en testen van de code. Package-testen zijn in
 deze Linux-omgeving niet uitgevoerd (geen Swift-toolchain); de
-compilatie en `swift test` moeten op de Mac gebeuren.
+compilatie en de testrun moeten op de Mac gebeuren.
+
+Bekend Mac-risico: in package-tests gebruiken `String(localized:)`-
+aanroepen standaard `Bundle.main`, terwijl `Localizable.xcstrings` een
+package-resource is. De bestaande tests toetsen geen gelokaliseerde
+teksten, dus dit raakt alleen eventuele nieuwe tests die dat wel doen.
+
+## Optioneel: IPA + AltStore/SideStore
+
+Alleen nodig als je de app buiten Xcode wilt sideloaden (bijvoorbeeld
+op een iPhone die niet steeds aan de Mac hangt):
+
+1. Bouw en archiveer de app in Xcode op de Mac: **Product > Archive**
+   (kies het `Cercis`-doel en een echte iPhone of *Any iOS Device*).
+2. Exporteer de archive vanuit Organizer met **Distribute App >
+   Development**, of maak een `.ipa` door de `.app` uit de archive in
+   een map `Payload/` te zetten en die map als `.ipa` te zippen.
+3. Installeer de `.ipa` via AltStore of SideStore; die tekenen de app
+   met je eigen Apple-ID opnieuw op het toestel.
+4. Met een gratis Apple-ID geldt ook hier: de app moet minstens elke
+   **7 dagen** opnieuw gesigneerd/geïnstalleerd worden, anders start
+   hij niet meer. AltStore/SideStore kunnen dat automatisch doen als ze
+   op dezelfde Mac/hetzelfde netwerk kunnen verbinden.
+5. Let op de bekende AltStore/SideStore-beperking (zie beperking 11
+   hieronder): de bundle-ID/opslag kan per installatie wijzigen; echte
+   BLE-identiteit hoort later in de Keychain.
+
+Deze route is niet op een Mac uitgeprobeerd; als exporteren of
+installeren faalt, stuur de volledige foutmelding terug.
 
 ## Wat het concept wél is
 
@@ -89,13 +125,14 @@ compilatie en `swift test` moeten op de Mac gebeuren.
   `DisclosureGroup`), `ToggleRow` + `EditorialToggleStyle`,
   `RingGauge`/`MetricRing` op `Canvas`, `EmptyState`, `Panel`,
   `PrimaryButton`/`SecondaryButton`/`QuietButton`.
-- **Watch-tab is een eerlijke placeholder**: kaart met "nog geen
-  horloge-sync op iOS", de drie `GarminStep`-stappen
-  (pairing/connecting/handshake) als preview, multi-link-info
-  (service `6a4e2800-…`, kenmerken `6a4e281X`/`6a4e282X`, client-ID 2,
-  little-endian) en de achtergrond-sync-schakelaar **disabled** met
-  altijd zichtbare notitie "alleen voorgrond". Er wordt geen scan
-  gedaan en er worden geen Garmin-protocolbytes gestuurd.
+- **Watch-tab: BLE-diagnostiek** (`WatchDiagnosticsModel` +
+  `WatchDiagnostics`): scannen op de MultiLink-service, verbinden,
+  verbreken, Bluetooth-state tonen en de laatste 40 logregels kopiëren.
+  Er worden **geen** kenmerken ontdekt, geen notificaties aangezet,
+  geen Garmin-protocolbytes gestuurd en er wordt niets gesynct; een
+  BLE-verbinding heet daarom "verbonden, nog niet gesynct". De
+  achtergrond-sync-schakelaar staat **disabled** met altijd zichtbare
+  notitie dat Bluetooth alleen werkt zolang de app open is.
 - **Lokale SQLite** via een dunne eigen `sqlite3`-C-wrapper
   (`Storage/SqliteWrapper.swift`, systeem-`libsqlite3`, geen
   SPM-dependencies), WAL, in Application Support.
@@ -113,10 +150,10 @@ compilatie en `swift test` moeten op de Mac gebeuren.
 - **Demo-seed**: 12 herkenbare voorbeeldactiviteiten + 14 dagen
   daily/sleep (bronnen te herkennen aan het "Voorbeelddata"-label;
   uitzetten verwijdert alleen de demorijen).
-- **Strings**: één `Localizable.xcstrings` met 75 sleutels — EN en NL
+- **Strings**: één `Localizable.xcstrings` met 95 sleutels — EN en NL
   volledig (`translated`), DE en FR als machine-draft gemarkeerd
   (`needs_review`). De 46 sleutels uit het ontwerp zijn overgenomen;
-  29 aanvullingen dekken wat het concept extra nodig heeft
+  49 aanvullingen dekken wat het concept extra nodig heeft
   (importfouten, bronlabels, detailvelden).
 - **Privacy**: `PrivacyInfo.xcprivacy` — geen tracking, geen
   dataverzameling, geen netwerk; UserDefaults (CA92.1) en
@@ -172,8 +209,8 @@ Uit het ontwerp (`docs/IOS-DESIGN.md` §10, de 14 risico's), beknopt:
 3. **CoreBluetooth-states** — `.poweredOff`/`.unauthorized` vragen een
    foutmelding zodra de BLE-koppeling er is (nu niet van toepassing).
 4. **Geen achtergrond-sync** — iOS heeft geen CompanionDeviceManager,
-   geen presence-signaal en geen periodieke timer; de app synct
-   alleen in de voorgrond en de schakelaar staat daarom disabled.
+   geen presence-signaal en geen periodieke timer; Bluetooth/diagnostiek
+   werkt alleen in de voorgrond en de schakelaar staat daarom disabled.
 5. **State restoration** moet de centrale identifier bewaren, anders
    start de app 's nachts opnieuw zonder verbinding (BLE-taak).
 6. **BLE scantimeout ~30 s** — de zoekknop moet dit later afhandelen.
@@ -185,9 +222,9 @@ Uit het ontwerp (`docs/IOS-DESIGN.md` §10, de 14 risico's), beknopt:
    is afgestemd op het thema.
 10. **Geen HealthKit-entitlement** — bewust: geen import, geen
     `NSHealthShareUsageDescription`; de gegevens komen uit import.
-11. **AltStore/SideStore hertekent** de bundle-ID bij elke installatie;
-    `UserDefaults` overleeft dat hier, BLE-identiteit hoort later in
-    de Keychain.
+11. **AltStore/SideStore hertekent** de app/bundle-ID bij elke
+    installatie; app-instellingen in `UserDefaults` kunnen dan
+    wegvallen. BLE-identiteit hoort later in de Keychain.
 12. **Sideload zonder App Store-keuring** — achtergrondgedrag blijft
     systeemafhankelijk; de tekst in de app zegt dat eerlijk.
 13. **Vier talen** (EN/NL/DE/FR) + systeemtaal, zoals Android.
@@ -222,10 +259,13 @@ Verder, specifiek voor dit concept:
 
 `CercisTests/OpenFormatImporterTests.swift` (open-format: toevoegen,
 vervangen-op-identiteit, verkeerd formaat/versie, corrupt bestand,
-record zonder identiteit, gebundelde fixture, demo-seed) en
+record zonder identiteit, gebundelde fixture, demo-seed), 8 tests;
 `FileImportTests.swift` (GPX-/TCX-samenvatting, FIT-headerweigering,
-lege GPX) en `WatchDiagnosticsModelTests.swift` (BLE-diagnostiek met een
-fake centrale). Draaien op de Mac met **⌘U** (XcodeGen-scheme) of via
-het package-scheme **CercisKitTests** / `swift test --package-path ios`;
-in deze omgeving is alleen statisch gecontroleerd (JSON/fixture-logica
-in Python nagekrekend) — de XCTest-code zelf is hier niet gecompileerd.
+lege GPX), 5 tests; en `WatchDiagnosticsModelTests.swift` (BLE-
+diagnostiek met een fake centrale), 19 tests — samen 32 testfuncties.
+Draaien op de Mac met **⌘U** (XcodeGen-scheme) of via het package-
+scheme **CercisKitTests** met een iOS-simulator als bestemming
+(`open -a Xcode ios/Package.swift` en dan ⌘U; `swift test --package-path
+ios` werkt niet op macOS voor dit iOS-only UIKit-pakket). In deze
+omgeving is alleen statisch gecontroleerd (JSON/fixture-logica in Python
+nagekrekend) — de XCTest-code zelf is hier niet gecompileerd.

@@ -65,7 +65,7 @@ enum FileSummaryImporter {
 
     static func stableID(prefix: String, name: String, start: String, distanceM: Double) -> String {
         let basis: UInt64 = 0xcbf29ce484222325
-        let prime: UInt64 = 0x100000013b
+        let prime: UInt64 = 0x100000001b3
         var hash = basis
         let text = "\(name)|\(start)|\(Int(distanceM.rounded()))"
         for byte in text.utf8 {

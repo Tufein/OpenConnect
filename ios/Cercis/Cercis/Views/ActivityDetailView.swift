@@ -27,7 +27,7 @@ struct ActivityDetailView: View {
                         row(String(localized: "label_start"), Self.dateText(activity.startTime))
                         row(String(localized: "label_distance"), ActivityRow.distanceText(activity.distanceM))
                         row(String(localized: "label_duration"), ActivityRow.durationText(activity.durationS))
-                        row(String(localized: "label_elevation"), ActivityRow.distanceText(activity.elevationGainM))
+                        row(String(localized: "label_elevation"), ActivityRow.elevationText(activity.elevationGainM))
                         if let avgHr = activity.avgHr {
                             row(String(localized: "label_avg_hr"), "\(avgHr) bpm")
                         }

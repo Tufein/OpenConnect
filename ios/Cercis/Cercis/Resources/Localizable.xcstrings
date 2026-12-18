@@ -1,5 +1,6 @@
 {
   "sourceLanguage": "en",
+  "version": "1.0",
   "strings": {
     "tab_today": {
       "localizations": {
@@ -930,25 +931,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS does not tell the app that a watch is nearby. Cercis syncs while the app is open."
+            "value": "iOS does not tell the app that a watch is nearby. Bluetooth only works while the app is open."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS meldt niet dat er een horloge in de buurt is. Cercis synct zolang de app open is."
+            "value": "iOS meldt niet dat er een horloge in de buurt is. Bluetooth werkt alleen zolang de app open is."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "iOS meldet der App nicht, dass eine Uhr in der Nähe ist. Cercis synchronisiert, solange die App geöffnet ist."
+            "value": "iOS meldet der App nicht, dass eine Uhr in der Nähe ist. Bluetooth funktioniert nur, solange die App geöffnet ist."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "iOS ne dit pas à l’app qu’une montre est à proximité. Cercis synchronise tant que l’app est ouverte."
+            "value": "iOS ne dit pas à l’app qu’une montre est à proximité. Le Bluetooth ne fonctionne que lorsque l’app est ouverte."
           }
         }
       }
@@ -1770,25 +1771,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Concept limitations: no watch sync yet (the Bluetooth spike stays separate), no HealthKit, no network, no notifications, open-format JSON v1 + GPX/TCX summaries only, DE/FR are machine drafts. Not verified on a real iPhone yet."
+            "value": "Concept limitations: no watch sync yet (only Bluetooth diagnostics are available), no HealthKit, no network, no notifications, open-format JSON v1 + GPX/TCX summaries only, DE/FR are machine drafts. Not verified on a real iPhone yet."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beperkingen van dit concept: nog geen horloge-sync (de Bluetooth-spike blijft apart), geen HealthKit, geen netwerk, geen notificaties, alleen open-format JSON v1 + GPX/TCX-samenvattingen, DE/FR zijn machine-drafts. Nog niet geverifieerd op een echte iPhone."
+            "value": "Beperkingen van dit concept: nog geen horloge-sync (alleen Bluetooth-diagnostiek is beschikbaar), geen HealthKit, geen netwerk, geen notificaties, alleen open-format JSON v1 + GPX/TCX-samenvattingen, DE/FR zijn machine-drafts. Nog niet geverifieerd op een echte iPhone."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Einschränkungen des Konzepts: noch keine Uhrensynchronisierung (der Bluetooth-Spike bleibt separat), kein HealthKit, kein Netzwerk, keine Benachrichtigungen, nur offenes JSON v1 + GPX/TCX-Zusammenfassungen, DE/FR sind Maschinenentwürfe. Noch nicht auf einem echten iPhone geprüft."
+            "value": "Einschränkungen des Konzepts: noch keine Uhrensynchronisierung (nur Bluetooth-Diagnose ist verfügbar), kein HealthKit, kein Netzwerk, keine Benachrichtigungen, nur offenes JSON v1 + GPX/TCX-Zusammenfassungen, DE/FR sind Maschinenentwürfe. Noch nicht auf einem echten iPhone geprüft."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Limites du concept : pas encore de synchronisation de montre (le spike Bluetooth reste séparé), pas de HealthKit, pas de réseau, pas de notifications, JSON v1 au format ouvert + résumés GPX/TCX uniquement, DE/FR sont des brouillons automatiques. Pas encore vérifié sur un vrai iPhone."
+            "value": "Limites du concept : pas encore de synchronisation de montre (seul le diagnostic Bluetooth est disponible), pas de HealthKit, pas de réseau, pas de notifications, JSON v1 au format ouvert + résumés GPX/TCX uniquement, DE/FR sont des brouillons automatiques. Pas encore vérifié sur un vrai iPhone."
           }
         }
       }

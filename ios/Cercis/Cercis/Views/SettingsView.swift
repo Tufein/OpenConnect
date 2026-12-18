@@ -68,7 +68,7 @@ struct SettingsView: View {
                 Panel {
                     ToggleRow(
                         title: String(localized: "settings_demo_title"),
-                        note: String(localized: "settings_demo"),
+                        note: model.demoEnabled ? String(localized: "settings_demo") : nil,
                         isOn: demoBinding,
                         accessibilityID: "settings-demo"
                     )

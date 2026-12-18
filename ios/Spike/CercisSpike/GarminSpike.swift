@@ -320,7 +320,7 @@ extension GarminSpike: CBCentralManagerDelegate {
         notificationsOn = "not on"
     }
 
-    func centralManager(_ central: CBCentralManager, connectionEventDidOccurFor peripheral: CBPeripheral, event: CBConnectionEvent) {
+    func centralManager(_ central: CBCentralManager, connectionEventDidOccur event: CBConnectionEvent, for peripheral: CBPeripheral) {
         log("connection event for \(peripheral.name ?? "(no name)"): \(event.rawValue)")
     }
 

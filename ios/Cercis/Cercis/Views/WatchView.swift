@@ -160,7 +160,7 @@ struct WatchView: View {
                 .font(theme.type.bodySmall)
                 .foregroundStyle(theme.colors.textSecondary)
             Spacer()
-            Text(String(localized: diagnostics.bluetoothState.localizationKey))
+            Text(LocalizedStringKey(diagnostics.bluetoothState.localizationKey))
                 .font(theme.type.bodySmall)
                 .foregroundStyle(theme.colors.text)
         }

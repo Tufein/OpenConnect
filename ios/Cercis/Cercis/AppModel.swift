@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import SwiftUI
 
 /// Taalkeuze uit Settings (systeem of een van de vier catalogustalen).

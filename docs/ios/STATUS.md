@@ -1,8 +1,8 @@
 # iOS-concept — status (eerlijk, per onderdeel)
 
 Stand van het iOS-concept in deze branch (`feat/ios-concept-2026-12-12`,
-PR #224, **draft**). Base is `origin/main` (`b9acef8`); het concept telt
-39 bestanden onder `ios/` (samen met de overige conceptbestanden 46
+PR #224, **draft**). Base is `origin/main` (`5ccf58d`); het concept telt
+40 bestanden onder `ios/` (samen met de overige conceptbestanden 47
 paden ten opzichte van `origin/main`). Zie ook `ios/README.md`,
 `docs/IOS-PHASE0.md` en `docs/IOS-DESIGN.md`.
 
@@ -13,14 +13,16 @@ paden ten opzichte van `origin/main`). Zie ook `ios/README.md`,
 > "Mac-only" is nog echt te doen — zie [MAC-CHECKLIST.md](MAC-CHECKLIST.md).
 
 De statische controle (`tools/check_ios_concept.py`) rapporteert onder
-meer: alle paden uit `ios/Cercis/project.yml` bestaan; de
-`Localizable.xcstrings` heeft 95 sleutels met identieke EN/NL-sets en
-dezelfde sleutels in DE/FR; alle 85 in de Swift-code gebruikte
-lokalisatiekeys staan in de catalogus; geen verboden
-imports/aanroepen (HealthKit, UserNotifications, MusicKit, URLSession)
-in de productiecode; geen `android/`-pad in de diff ten opzichte van
-`origin/main...HEAD`; `Info.plist` en `PrivacyInfo.xcprivacy` parsen
-met `plistlib` en `NSBluetoothAlwaysUsageDescription` is aanwezig.
+meer: alle paden uit `ios/Cercis/project.yml` én `ios/Package.swift`
+bestaan (en `CercisApp.swift`/`Resources/Info.plist` zijn uitgesloten
+van de `CercisKit`-package-target); de `Localizable.xcstrings` heeft 95
+sleutels met identieke EN/NL-sets en dezelfde sleutels in DE/FR; alle
+85 in de Swift-code gebruikte lokalisatiekeys staan in de catalogus;
+geen verboden imports/aanroepen (HealthKit, UserNotifications, MusicKit,
+URLSession) in de productiecode; geen `android/`-pad in de diff ten
+opzichte van `origin/main...HEAD`; `Info.plist` en
+`PrivacyInfo.xcprivacy` parsen met `plistlib` en
+`NSBluetoothAlwaysUsageDescription` is aanwezig.
 
 ## Getest / niet getest
 

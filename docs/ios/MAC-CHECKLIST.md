@@ -12,7 +12,8 @@ staat in [STATUS.md](STATUS.md).
 Bereid voor: een Mac met Xcode 15+ (iOS 17-SDK), je eigen Apple ID
 (gratis persoonlijk team is genoeg), een iPhone met iOS 17+ (kabel +
 *Trust*), en — vanaf stap 6 — een Garmin Fenix 8 in de buurt, wakker,
-met Bluetooth aan.
+met Bluetooth aan. Voer commando's uit vanuit de repo-root tenzij
+hieronder een `cd` staat.
 
 ## Stappen
 
@@ -81,13 +82,33 @@ open Cercis.xcodeproj
   opnieuw gesigneerd/geïnstalleerd worden vanuit Xcode, anders start
   hij niet meer.
 
-### ⑤ Tests draaien (⌘U)
+### ⑤ Tests draaien (⌘U) — app-route en package-route
 
-Druk op **⌘U** in Xcode (simulator volstaat; de tests gebruiken een
-in-memory database).
+**App-route (XcodeGen-scheme):** druk in Xcode op **⌘U** (simulator
+volstaat; de tests gebruiken een in-memory database). Dit draait
+`CercisTests` tegen de app-target uit `project.yml`.
+
+**Package-route (alleen tests, zonder de app te bouwen):** vanuit de
+repo-root (sta je na stap ② nog in `ios/Cercis`, ga dan eerst terug met
+`cd ../..`):
+
+```sh
+open -a Xcode ios/Package.swift     # of: xed ios/
+```
+
+Kies in Xcode het scheme **CercisKitTests**, kies een **iOS-simulator**
+als run-bestemming (niet *My Mac*: de library importeert UIKit en is
+iOS-only) en druk op **⌘U**. `swift test --package-path ios` werkt hier
+niet: de SwiftPM-commandoregel bouwt voor de macOS-host, waar UIKit
+ontbreekt.
 
 - **Verwacht:** alle tests groen, waaronder `OpenFormatImporterTests`
-  (8), `FileImportTests` (5) en `WatchDiagnosticsModelTests` (19).
+  (8), `FileImportTests` (5) en `WatchDiagnosticsModelTests` (19) —
+  32 testfuncties totaal, in beide routes. De fixture
+  `backup-sample.json` wordt in de app-route via `Bundle(for:)` geladen
+  en in de package-route via `Bundle.module`; faalt alleen
+  `testBundledFixtureImports` met "backup-sample.json moet in de
+  testbundel zitten", dan mist de fixture in die testbundel.
 - **Bij falen:** stuur de naam van de falende test(s) plus de
   volledige foutregel/assertion terug. Eén rode test is informatie,
   geen ramp — maar zonder de exacte melding kunnen we er niets mee.
@@ -139,13 +160,19 @@ toch iets gevoeligs in een log staat, plak dat stuk eerst weg
 Alleen als stappen ④–⑥ werken en je wilt sideloaden in plaats van
 via Xcode installeren:
 
-- Bouw een IPA vanuit Xcode (Product > Archive / export) of via de
-  AltStore/SideStore-route uit `ios/README.md`.
+- **Route:** bouw in Xcode **Product > Archive** (doel `Cercis`, echte
+  iPhone of *Any iOS Device*), exporteer vanuit Organizer via
+  **Distribute App > Development**, of verpak de `.app` uit de archive
+  in een map `Payload/` en zip die map als `.ipa`. Installeer de `.ipa`
+  via AltStore of SideStore; die tekenen de app met je eigen Apple-ID
+  opnieuw op het toestel. Zie ook [../../ios/README.md](../../ios/README.md),
+  sectie "Optioneel: IPA + AltStore/SideStore".
 - **Verwacht:** installatie lukt, maar met een gratis team/signering
   geldt opnieuw: **7-dagen-signering** — herinstallatie/hertekening
-  is nodig vóórdat de app niet meer start.
+  is nodig vóórdat de app niet meer start. AltStore/SideStore kunnen
+  dat automatisch doen als ze de Mac op hetzelfde netwerk zien.
 - **Beperking:** AltStore/SideStore hertekent de bundle-ID bij elke
-  installatie. `UserDefaults` overleeft dat hier; BLE-identiteit
+  installatie. `UserDefaults` kan dan wegvallen; BLE-identiteit
   hoort later in de Keychain (bekende beperking, zie
   [STATUS.md](STATUS.md)).
 - **Bij falen:** volledige foutmelding van AltStore/SideStore

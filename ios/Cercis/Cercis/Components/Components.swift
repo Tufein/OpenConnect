@@ -461,7 +461,7 @@ struct MetricRing: View {
 struct EmptyState: View {
     @Environment(\.theme) private var theme
     let title: String
-    let body: String
+    let message: String
     var primaryTitle: String? = nil
     var secondaryTitle: String? = nil
     var accessibilityID: String = "empty-state"
@@ -475,7 +475,7 @@ struct EmptyState: View {
                 .font(theme.type.headlineMedium)
                 .foregroundStyle(theme.colors.text)
                 .multilineTextAlignment(.center)
-            Text(body)
+            Text(message)
                 .font(theme.type.bodyMedium)
                 .foregroundStyle(theme.colors.textSecondary)
                 .multilineTextAlignment(.center)
@@ -600,6 +600,13 @@ struct ActivityRow: View {
         formatter.minimumFractionDigits = 0
         let km = metres / 1000
         return (formatter.string(from: NSNumber(value: km)) ?? String(km)) + " km"
+    }
+
+    static func elevationText(_ metres: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 0
+        return (formatter.string(from: NSNumber(value: metres)) ?? String(Int(metres))) + " m"
     }
 
     static func durationText(_ seconds: Double) -> String {

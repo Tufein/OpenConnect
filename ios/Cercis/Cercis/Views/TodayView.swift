@@ -27,16 +27,17 @@ struct TodayView: View {
         .background(theme.colors.background)
         .navigationTitle(Text("tab_today"))
         .navigationBarTitleDisplayMode(.large)
-        .refreshable { model.refresh() }
+        .refreshable { [model = self.model] in
+            await MainActor.run { model.refresh() }
+        }
         .onAppear { model.refresh() }
     }
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(Date())
+            Text(Date().formatted(date: .complete, time: .omitted))
                 .font(theme.type.titleLarge)
                 .foregroundStyle(theme.colors.text)
-                .formatted(date: .complete, time: .omitted)
             Spacer()
             StatusPill(badge: model.todayBadge, accessibilityID: "today-pill")
         }
@@ -50,7 +51,7 @@ struct TodayView: View {
         } else {
             EmptyState(
                 title: String(localized: "empty_title"),
-                body: String(localized: "empty_body"),
+                message: String(localized: "empty_body"),
                 primaryTitle: String(localized: "action_demo"),
                 secondaryTitle: String(localized: "action_import"),
                 accessibilityID: "today-empty",

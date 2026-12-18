@@ -142,13 +142,15 @@ enum DemoSeed {
     // MARK: - Datumnotatie
 
     static func dayString(today: Date, daysAgo: Int) -> String {
-        let calendar = Calendar(identifier: .gregorian)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone.current
         let date = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: today)) ?? today
         return Self.dayFormatter.string(from: date)
     }
 
     static func isoString(today: Date, daysAgo: Int, hour: Int) -> String {
-        let calendar = Calendar(identifier: .gregorian)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone.current
         let base = calendar.startOfDay(for: today)
         let shifted = calendar.date(byAdding: .day, value: -daysAgo, to: base) ?? base
         let withHour = calendar.date(byAdding: .hour, value: hour, to: shifted) ?? shifted
@@ -159,7 +161,7 @@ enum DemoSeed {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.timeZone = TimeZone.current
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter
     }()
@@ -167,7 +169,7 @@ enum DemoSeed {
     private static let isoFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
-        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.timeZone = TimeZone.current
         return formatter
     }()
 
