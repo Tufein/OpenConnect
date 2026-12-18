@@ -1,5 +1,9 @@
 import XCTest
+#if canImport(CercisKit)
+@testable import CercisKit
+#else
 @testable import Cercis
+#endif
 
 /// Importer-semantiek uit docs/OPEN-FORMAT.md: "adds and replaces by
 /// identity". Alle tests draaien op een in-memory database.
@@ -101,9 +105,13 @@ final class OpenFormatImporterTests: XCTestCase {
     }
 
     func testBundledFixtureImports() throws {
+        #if canImport(CercisKit)
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle(for: OpenFormatImporterTests.self)
+        #endif
         let url = try XCTUnwrap(
-            Bundle(for: OpenFormatImporterTests.self)
-                .url(forResource: "backup-sample", withExtension: "json"),
+            bundle.url(forResource: "backup-sample", withExtension: "json"),
             "backup-sample.json moet in de testbundel zitten (zie CercisTests/Fixtures)"
         )
         let result = try importer.importBackup(from: url)

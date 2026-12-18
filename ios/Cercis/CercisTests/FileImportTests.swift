@@ -1,5 +1,9 @@
 import XCTest
+#if canImport(CercisKit)
+@testable import CercisKit
+#else
 @testable import Cercis
+#endif
 
 /// De gekozen FIT/GPX/TCX-optie: GPX/TCX leveren een samenvattende
 /// activiteit; FIT wordt aan de header herkend en eerlijk geweigerd.

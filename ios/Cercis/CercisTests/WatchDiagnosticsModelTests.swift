@@ -1,6 +1,10 @@
 import CoreBluetooth
 import XCTest
+#if canImport(CercisKit)
+@testable import CercisKit
+#else
 @testable import Cercis
+#endif
 
 /// Fake centrale laag met dezelfde contracten als
 /// `CoreBluetoothWatchCentral`: `start()` is idempotent en alle
