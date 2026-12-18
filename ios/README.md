@@ -46,6 +46,37 @@ open Cercis.xcodeproj
 Tests draaien met **⌘U** (werkt ook in de simulator): ze gebruiken een
 in-memory database, dus ze raken geen echte gegevens.
 
+## Open in Xcode as a package
+
+`ios/Package.swift` beschrijft naast `project.yml` een Swift Package
+`CercisKit` voor de gedeelde app-code en de XCTests. Dat is handig om
+alleen de tests snel te draaien, zonder de app te bouwen:
+
+```sh
+open ios/Package.swift      # of: xed ios/  (vanuit de repo-root)
+```
+
+Kies in Xcode het scheme **CercisKitTests** en druk op **⌘U**. Op de
+command line (vanuit de repo-root, op de Mac):
+
+```sh
+swift test --package-path ios
+```
+
+De library-target `CercisKit` gebruikt `Cercis/Cercis` en sluit
+`CercisApp.swift` (`@main`) en `Resources/Info.plist` uit; die horen
+bij de app-target in `project.yml`. `Localizable.xcstrings`,
+`Assets.xcassets` en `PrivacyInfo.xcprivacy` zijn resources van de
+package, en `Fixtures/backup-sample.json` is een testresource (via
+`Bundle.module`). De tests vallen terug op `@testable import Cercis` /
+`Bundle(for:)` wanneer ze via het XcodeGen-project draaien.
+
+**De app op de iPhone draaien blijft via `project.yml` / `xcodegen
+generate` en ⌘R**, zoals hierboven beschreven; de package-route is
+alleen voor het openen en testen van de code. Package-testen zijn in
+deze Linux-omgeving niet uitgevoerd (geen Swift-toolchain); de
+compilatie en `swift test` moeten op de Mac gebeuren.
+
 ## Wat het concept wél is
 
 - **Drie tabs** (Today / Watch / Settings), elk een `NavigationStack`;
@@ -109,6 +140,7 @@ genegeerd — de importer leest alleen wat hierboven staat.
 ```
 ios/
 ├── README.md                  ← dit bestand
+├── Package.swift              ← Swift Package-manifest (CercisKit + CercisKitTests)
 ├── Spike/                     ← Phase 0-BLE-spike (apart, zie spike-README)
 └── Cercis/
     ├── project.yml            ← XcodeGen-projectdefinitie (bron van waarheid)
@@ -192,6 +224,8 @@ Verder, specifiek voor dit concept:
 vervangen-op-identiteit, verkeerd formaat/versie, corrupt bestand,
 record zonder identiteit, gebundelde fixture, demo-seed) en
 `FileImportTests.swift` (GPX-/TCX-samenvatting, FIT-headerweigering,
-lege GPX). Draaien op de Mac met **⌘U**; in deze omgeving is alleen
-statisch gecontroleerd (JSON/fixture-logica in Python nagekrekend) —
-de XCTest-code zelf is hier niet gecompileerd.
+lege GPX) en `WatchDiagnosticsModelTests.swift` (BLE-diagnostiek met een
+fake centrale). Draaien op de Mac met **⌘U** (XcodeGen-scheme) of via
+het package-scheme **CercisKitTests** / `swift test --package-path ios`;
+in deze omgeving is alleen statisch gecontroleerd (JSON/fixture-logica
+in Python nagekrekend) — de XCTest-code zelf is hier niet gecompileerd.
