@@ -59,6 +59,81 @@ open Cercis.xcodeproj
   (zeker als Xcode om een betaald programma vraagt — dat hoort niet
   nodig te zijn).
 
+### FAQ: App ID limit reached (free Apple ID)
+
+Krijg je bij stap ③ deze meldingen?
+
+> Communication with Apple failed. Your maximum App ID limit has been
+> reached. You may create up to 10 App IDs every 7 days.
+>
+> No profiles for 'nl.tufein.cercis' were found: Xcode couldn't find any
+> iOS App Development provisioning profiles matching 'nl.tufein.cercis'.
+
+Dat is één oorzaak: je gratis Personal Team zit aan de limiet van 10
+nieuwe App IDs per 7 dagen. Daardoor maakt Xcode geen App ID voor
+`nl.tufein.cercis` aan en is er dus ook geen ontwikkelingsprofiel. Het
+is geen fout in het project of de code.
+
+- **Route 1 — nu testen zonder limiet (iOS-simulator):** de simulator
+  heeft geen App ID of signing nodig. Open in Xcode `Cercis.xcodeproj`
+  (scheme **Cercis**; na stap ②) of `ios/Package.swift` (scheme
+  **CercisKitTests**; vanuit de repo-root:
+  `open -a Xcode ios/Package.swift`). Klik in de toolbar op de
+  destination-kiezer (of menu **Product > Destination**) en kies een
+  **iOS-simulator** (bijv. een iPhone met iOS 17+), niet *My Mac*. Druk
+  daarna op **⌘U** (tests, beide schemes) of **⌘R** (app, scheme
+  **Cercis**). Zie stap ⑤ en ④; de simulator volstaat voor schil,
+  import, demo-seed en tests, maar niet voor Bluetooth-diagnostiek.
+- **Route 2 — bestaand App ID hergebruiken:** zoek de bundle-ID van
+  een oud project van je eigen (gratis) team waarvan het App ID al
+  bestaat:
+  - open het oude project in Xcode en kijk bij het target onder
+    **Signing & Capabilities** naar **Bundle Identifier**; of
+  - bekijk in Finder `~/Library/MobileDevice/Provisioning Profiles/`
+    de `.mobileprovision`-bestanden. De leesbare profielinhoud haal je
+    bijvoorbeeld in Terminal op met
+    `security cms -D -i <pad/naar/profiel.mobileprovision> | plutil -p -`;
+    de bundle-ID staat in `Entitlements` onder `application-identifier`
+    als `<Team-ID>.<bundle-id>` (controleer dat de Team-ID je eigen
+    team is; het deel ná de Team-ID is de Bundle Identifier).
+  Pas daarna de Bundle Identifier van Cercis aan in
+  `ios/Cercis/project.yml` regel 27
+  (`PRODUCT_BUNDLE_IDENTIFIER: nl.tufein.cercis`) en genereer opnieuw
+  met stap ②. (In Xcode kan het ook onder doel **Cercis** >
+  **Signing & Capabilities** > **Bundle Identifier**, maar een latere
+  `xcodegen generate` overschrijft dat weer; `project.yml` is de bron.)
+  De testbundle op regel 41 (`nl.tufein.cercis.tests`) heeft een eigen
+  ID; pas die zo nodig mee aan. **Let op:** installeren met die
+  bundle-ID vervangt/overschrijft de bestaande installatie met die
+  bundle-ID (inclusief diens app-container/opslag); kies er één die je
+  niet meer nodig hebt.
+- **Waarom opruimen via developer.apple.com hier niet werkt:** de
+  webpagina voor **Certificates, Identifiers & Profiles** is voor een
+  gratis Personal Team niet toegankelijk. Op
+  `developer.apple.com/account/resources/identifiers/list` krijg je
+  (ingelogd met je gratis Apple ID) de melding "Access Unavailable —
+  This resource is only for developers enrolled in a developer program
+  or members of an organization's team in a developer program."
+  Web-toegang tot App IDs hebben alleen een betaald Developer Program
+  of leden van een organisatieteam in een developer program; voor een
+  Personal Team beheert Xcode de App IDs uitsluitend via automatic
+  signing. Oude App IDs verwijderen is via die website dus geen
+  opruimroute. Wat wél kan:
+  - **bestaande App IDs blijven bruikbaar** na het bereiken van de
+    limiet, via hun eigen bundle-ID (automatic signing hergebruikt het
+    bestaande App ID; zie Route 2);
+  - **wachten:** de limiet is 10 **nieuwe** App IDs per rollende 7
+    dagen; wacht tot er weer ruimte is (het oudste aanmaakmoment komt
+    na 7 dagen vrij);
+  - **een bestaand bundle-ID hergebruiken** (Route 2);
+  - **in de simulator testen** zonder App ID of signing (Route 1).
+  Wil je tóch web-toegang tot **Certificates, Identifiers & Profiles**,
+  dan kan dat alleen met een betaald Apple Developer Program
+  (€99/jaar; prijs kan per regio verschillen). Dat is voor dit concept
+  niet nodig.
+- **AltStore/SideStore:** die gebruiken hetzelfde team en dus dezelfde
+  limiet; sideloaden of hertekenen lost dit niet magisch op.
+
 ### ④ Draaien op een echte iPhone (⌘R)
 
 1. Kies je iPhone als run-bestemming.
