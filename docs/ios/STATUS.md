@@ -38,7 +38,7 @@ opzichte van `origin/main...HEAD`; `Info.plist` en
 | Demo-seed | Seedcode gelezen (12 voorbeeldactiviteiten + 14 dagen daily/sleep); README beschrijft dat uitzetten alleen demorijen verwijdert | Demo aanzetten, Today bekijken, demo uitzetten | Demodata is als "Voorbeelddata" gelabeld en moet als zodanig herkenbaar blijven |
 | Today | Views/code gelezen; alle gebruikte keys staan volgens de checker in de catalogus | Visueel op apparaat, vullen via demo/import, grote Dynamic Type | Readiness-ring toont "–" (readiness is geen veld in de subset); catalogusteksten schakelen pas na een herstart volledig mee (`AppleLanguages`) |
 | Settings | Views/code gelezen (taal, uiterlijk, demo, import, licenties, over sync); keys gecontroleerd door de checker | Taal- en uiterlijkkeuze wisselen en herstarten | Idem taalherstart-hierboven; achtergrond-sync-schakelaar bewust disabled |
-| Watch-diagnostiek BLE | `WatchDiagnostics`/`MultiLink` gelezen: scan, connect/disconnect, state-mapping, log (max 40 regels); expliciet **geen** service-discovery, geen notificaties aanzetten, **geen writes en geen Garmin-protocolbytes**; geen HealthKit/netwerk/notificaties in de productcode | Echte proef met Fenix 8: Bluetooth-permissie, scannen, verbinden, log kopiëren; daarna `docs/IOS-PHASE0.md` §3.3–3.9 | Alleen diagnostiek — **geen bewezen Garmin-handshake, geen sync**. Achtergrond-sync is op een gratis team niet beschikbaar (voorgrond-only) |
+| Watch-diagnostiek BLE | `WatchDiagnostics`/`MultiLink` gelezen: scan, connect/disconnect, state-mapping, log (max 40 regels); expliciet **geen** service-discovery, geen notificaties aanzetten, **geen writes en geen Garmin-protocolbytes**; geen HealthKit/netwerk/notificaties in de productcode | Echte proef met Fenix 8: Bluetooth-permissie, scannen, verbinden, log kopiëren; daarna `docs/IOS-PHASE0.md` §3.3–3.9 | Alleen diagnostiek — **geen bewezen Garmin-handshake, geen sync**. Achtergrond-sync is op een gratis team niet beschikbaar (voorgrond-only; geen Background Modes, geen state restoration) |
 | Lokalisatie, 4 talen | Checker: 95 sleutels; EN en NL volledig (`translated`), DE en FR met dezelfde 95 sleutels maar `needs_review`; 85 gebruikte keys allemaal in de catalogus | Taalwissel op apparaat (incl. herstart), DE/FR nalezen door een moedertaalspreker | **DE/FR zijn machine-drafts** (`needs_review`) en mogen zo niet als definitief gepresenteerd worden |
 | XCTest-cases | Code aanwezig en geteld: `OpenFormatImporterTests` (8), `FileImportTests` (5), `WatchDiagnosticsModelTests` (**19**); totaal 32 testfuncties; fixture gebundeld | ⌘U op de Mac; uitkomsten terugsturen | **Niet hier gedraaid** — er is geen Swift-toolchain; groen/rood is onbekend tot de Mac-run |
 | Privacy-manifest | `PrivacyInfo.xcprivacy` en `Info.plist` parsen met `plistlib` (checker); geen tracking, geen dataverzameling, geen netwerk in het manifest | Xcode-privacyrapport / tegenlezen bij een eventuele distributie | Manifest beschrijft de bedoeling; zegt niets over gedrag dat alleen op een apparaat zichtbaar is |
@@ -52,9 +52,10 @@ opzichte van `origin/main...HEAD`; `Info.plist` en
 - **Geen schema-16-pariteit.** De database is de drie-tabellen-subset.
 - **Geen BLE-protocolbytes, geen handshake, geen sync.** De
   Watch-tab doet diagnostiek (scan/connect/log) en verder niets.
-- **Geen achtergrond-sync** en geen Background Modes-capability in
-  dit concept: met een gratis Apple-ID geeft het provisioning-profiel
-  daar toch geen echt achtergrondgedrag bij. App moet minstens elke
-  7 dagen opnieuw gesigneerd/geïnstalleerd worden.
+- **Geen achtergrond-sync** in dit concept: de iOS-app is
+  foreground-only; geen Background Modes, geen state restoration. Met
+  een gratis Apple-ID geeft het provisioning-profiel daar toch geen
+  echt achtergrondgedrag bij. App moet minstens elke 7 dagen opnieuw
+  gesigneerd/geïnstalleerd worden.
 - **Niets gecompileerd, niets op een iPhone gezien.** Zie de
   Mac-checklist voor de eerste echte run.

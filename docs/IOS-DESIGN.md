@@ -450,6 +450,9 @@ drie stappen**, zodat de foutmeldingen en de voortgang identiek zijn aan Android
 
 ### 5.3 Achtergrond-sync op iOS — de eerlijke versie
 
+> **Huidig concept:** de iOS-app is foreground-only; geen Background Modes, geen state restoration.
+> De centrale manager gebruikt daarom bewust geen restore-identifier.
+
 **Wat iOS kan:**
 1. **Bluetooth-central in background mode** (`UIBackgroundModes: ["bluetooth-central"]` in Info.plist).
    iOS mag dan een GATT-connectie herstellen terwijl de app in de achtergrond staat. **Beperkingen:**
@@ -472,8 +475,7 @@ drie stappen**, zodat de foutmeldingen en de voortgang identiek zijn aan Android
 **Conclusie voor de UI — dit is wat ik in de app te zien krijg:**
 
 > **iOS v1 synchroniseert alleen in de voorgrond.** Op iOS is er geen watch-achtige "companion"-koppeling:
-> het systeem geeft niet aan dat een horloge in de buurt is. Cercis kan de horloge wel oppakken zodra
-> de app open is, en probeert de verbinding te herstellen als iOS de app 's nachts herstart.
+> het systeem geeft niet aan dat een horloge in de buurt is. De iOS-app is foreground-only; geen Background Modes, geen state restoration.
 
 Dus op het Watch-scherm is de Android-schakelaar **"Look for the watch in the background"** in iOS v1
 **vervangen door een niet-interactieve statusregel** (geen schakelaar die misleidend "aan" kan staan):
@@ -491,7 +493,7 @@ Dus op het Watch-scherm is de Android-schakelaar **"Look for the watch in the ba
 
 **Tekstvarianten:**
 - **Achtergrondsync NIET beschikbaar** → `watch_bg_unavailable`
-- **Achtergrondsync BESCHIKBAAR** (toekomstige build met state restoration) → `watch_bg_available`
+- **Achtergrondsync BESCHIKBAAR** (alleen een toekomstige build met Background Modes en state restoration) → `watch_bg_available`
 
 De schakelaar is in v1 **disabled** (greyed) met een notitie eronder. Disabled controls moeten in iOS nog
 steeds toegankelijk zijn (VoiceOver leest ze) en de notitie is de uitleg — daarom staat de notitie **altijd**
@@ -659,7 +661,7 @@ ios/
 │   ├── App/
 │   │   ├── CercisApp.swift               # @main, TabView-root
 │   │   ├── RootView.swift                # leest instellingen, zet .environment(\.theme)
-│   │   └── AppDelegate.swift             # BGTaskScheduler-id? (nee) — alleen state restoration
+│   │   └── AppDelegate.swift             # BGTaskScheduler-id? (nee) — concept: geen state restoration
 │   ├── Theme/
 │   │   ├── Theme.swift                   # Theme-struct, EnvironmentKey, Theme.make(mode:)
 │   │   ├── Theme+Colors.swift            # de OLIVE-tabellen (dark + light)
@@ -687,7 +689,7 @@ ios/
 │   │   ├── WatchModel.swift              # @Observable WatchModel
 │   │   └── SettingsModel.swift           # @Observable SettingsModel
 │   ├── Garmin/
-│   │   ├── GarminBleManager.swift        # CBCentralManager-wrapper, state restoration
+│   │   ├── GarminBleManager.swift        # CBCentralManager-wrapper (concept: foreground-only, geen state restoration)
 │   │   ├── GarminMultiLink.swift         # protocol: service/characteristics, management, MLR
 │   │   ├── GarminBleSession.swift        # open/sync/read, GarminStep
 │   │   ├── GarminScanner.swift           # CBCentralManager-scan + filters
@@ -707,7 +709,7 @@ ios/
 │   │   ├── nl.lproj/Localizable.strings
 │   │   ├── de.lproj/Localizable.strings
 │   │   └── fr.lproj/Localizable.strings
-│   └── Info.plist                       # NSBluetoothAlwaysUsageDescription, UIBackgroundModes
+│   └── Info.plist                       # NSBluetoothAlwaysUsageDescription (geen UIBackgroundModes: foreground-only)
 └── CercisTests/
     ├── ThemeContrastTests.swift          # port van ThemesLettersAndIconTest
     ├── ThemeTypographyTests.swift
@@ -1038,14 +1040,10 @@ enum GarminStep: Sendable { case pairing, connecting, handshake, syncing }
 ```swift
 final class GarminBleManager: NSObject, ObservableObject {
     private var central: CBCentralManager!
-    private var restoredIdentifier: UUID?
+    // Concept is foreground-only; geen restore-identifier en geen state restoration.
 
     init(queue: DispatchQueue = DispatchQueue(label: "garmin.ble"))
 
-    /// De state restoration: iOS kan de app 's nachts herstarten; dan komt de identifier terug.
-    func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
-        restoredIdentifier = dict[CBCentralManagerRestoredStateIdentifierKey] as? UUID
-    }
     func centralManagerDidUpdateState(_ central: CBCentralManager) { /* .poweredOn/.poweredOff/.unauthorized */ }
     func centralManager(_:didDiscover:advertisementData:rssi:) { /* filter op Garmin */ }
     func centralManager(_:didConnect:) { /* open de multi-link service */ }
@@ -1199,14 +1197,14 @@ Compose-UI-tests, maar de permutaties worden daar ook op de `ViewModel` getest).
 | R2 | **Instrument Serif heeft één weight.** `.bold()` geeft een gesimuleerd dikke serif die Android niet kent. | Laag | `Font.custom(..., weight: .regular)` altijd; dikke weging alleen via de Plex Sans-slots. |
 | R3 | **CoreBluetooth-ui-states.** `CBManagerState` kan `.unauthorized` (bluetooth-permissie geweigerd), `.poweredOff` (BT uit), `.unsupported` (oude iPad). Android heeft een permission-model; iOS niet (geen runtime-prompt voor BLE) → **alleen** een foutmelding bij `.poweredOff`/`.unauthorized`. | Laag | `watch_bluetooth_off` + `watch_error_unauthorized` (extra sleutel, in de 6 "reserve"-sleutels). |
 | R4 | **Background sync.** iOS beslist zelf wanneer de app wakker wordt; geen timer, geen presence-detectie. Belofte = misleiding. | Hoog (vertrouwen) | De UI zegt het eerlijk (§5.3): de schakelaar is **disabled** met een altijd zichtbare notitie. Later, bij bewezen working, `watch_bg_available`. |
-| R5 | **State restoration** (`willRestoreState`) werkt alleen als de centrale manager de **identifier** bewaart en de delegate hem teruggeeft — anders start de app opnieuw zonder verbinding. | Medium | Bewaar `central.identifier` in `UserDefaults`; implementeer `centralManager(_:willRestoreState:)`; test met "Force Quit → app openen". |
+| R5 | **State restoration** — niet in dit concept: de iOS-app is foreground-only; geen Background Modes, geen state restoration. Alleen een toekomstige build met betaald team en Background Modes-capability kan `willRestoreState` gebruiken. | Laag (concept) | Geen restore-identifier in de centrale manager; `Info.plist` bevat geen `UIBackgroundModes`. |
 | R6 | **BLE-timer 30 s.** `scanForPeripherals` stopt na ~30 s met een timeout → de zoek-knop moet dit afhandelen (automatisch opnieuw scannen of "zoek opnieuw"). | Medium | `watch_searching` toont "Looking for…"; na de timeout een `watch_scan_timeout`-melding of automatische herstart. **Extra sleutel nodig** (1 van de 6 reserve). |
 | R7 | **iOS 17 heeft geen `ContentUnavailableView`** voor lege staten (dat is iOS 17+ — ja, `ContentUnavailableView` bestaat vanaf iOS 17). | Laag | `ContentUnavailableView` is iOS 17 → mag gebruikt worden; maar het eigen `EmptyState` (met knoppen) past beter bij het ontwerp. |
 | R8 | **Dynamic Type.** Android schaalt `sp`; op iOS moet elke custom font `relativeTo:` krijgen, anders schaalt hij niet. Bij 200% loopt `displayLarge` (64 pt) uit de ring. | Medium | `relativeTo:` op alle fonts; `MetricRing` kiest `headlineSmall` i.p.v. `displaySmall` bij `dynamicTypeSize >= .accessibility3` (zelfde regel als `ScoreRing` in Android). |
 | R9 | **Toolbars.** De systeem-navigatiebalk gebruikt het iOS-look, niet het editorial-look (hairline, crème). | Laag | `.toolbarBackground(theme.colors.background, for: .navigationBar)` + `.toolbarBackground(.visible, for: .navigationBar)`; het accent van de terug-pijl = `primary`. |
 | R10 | **Geen HealthKit-entitlement.** Apple-ID-gratis accounts hebben geen entitlement → de app mag geen HealthKit-API gebruiken. | Hoog (build) | **Geen `HealthKit.framework` import, geen entitlement.** De fitness-daten komen alleen uit Garmin of uit FIT/GPX/TCX-import. In `Info.plist` staat geen `NSHealthShareUsageDescription` — dan hoeft de app ook geen entitlement. |
 | R11 | **AltStore/SideStore hertekent de app** → de `CFBundleIdentifier` wisselt bij elke installatie → `UserDefaults` en Keychain-data kunnen wegvallen. | Medium | Bewaar de instellingen in `UserDefaults` (die overleeft) en de BLE-watch-identificatie in de **Keychain** (`kSecAttrAccessibleAfterFirstUnlock`) — de Keychain overleeft een hertekende bundle op hetzelfde device. |
-| R12 | **Sideload = geen App Store → geen `UIBackgroundModes`-beoordeling.** Apple reviewt dit niet, maar het gedrag blijft afhankelijk van het systeem. | Laag | Idem als R4: eerlijke tekst. |
+| R12 | **Sideload = geen App Store-keuring.** De app gebruikt geen `UIBackgroundModes` (foreground-only), dus daar is geen beoordeling voor. | Laag | Idem als R4: eerlijke tekst. |
 | R13 | **De Android-app heeft 5 talen?** Nee: `values/`, `values-nl/`, `values-de/`, `values-fr/` → **4 talen**, plus `AppLocale` voor het systeem. iOS v1: dezelfde 4 + "systeemtaal". | — | `LanguageParityTest` spiegelt naar `LocalizableParityTests`. |
 | R14 | **DE/FR-teksten zijn machine-draft.** | Laag | Gemarkeerd in §7; laten nakijken door een moedertaalspreker vóór de release. |
 

@@ -276,20 +276,13 @@ extension WatchDiagnosticsModel: WatchCentralDelegate {
 
 // MARK: - Echte centrale laag (CoreBluetooth)
 
-/// Samenvatting van de dictionary die CoreBluetooth bij state restoration
-/// meegeeft (`centralManager(_:willRestoreState:)`). Puur data, zodat de
-/// restore-verwerking zonder CoreBluetooth-hardware te testen is.
-struct WatchRestoreSummary: Equatable {
-    let peripheralCount: Int
-    let serviceUUIDs: [String]
-    let scanOptionKeys: [String]
-}
-
-/// `CBCentralManager`-adapter met het spike-gedrag: restore-identifier en
-/// power-alert zoals in `GarminSpike.start()`, scanfilter op de
-/// MultiLink-service, duplicaten toegestaan zodat elke advertisement
-/// gelogd wordt. Na `didConnect` gebeurt er bewust niets meer: geen
-/// service-discovery, geen notificaties, geen writes.
+/// `CBCentralManager`-adapter met het spike-gedrag: power-alert zoals in
+/// `GarminSpike.start()`, scanfilter op de MultiLink-service, duplicaten
+/// toegestaan zodat elke advertisement gelogd wordt. Bewust géén
+/// state restoration: de iOS-app is foreground-only (geen Background
+/// Modes), en dan is dat niet toegestaan. Na `didConnect`
+/// gebeurt er bewust niets meer: geen service-discovery, geen
+/// notificaties, geen writes.
 final class CoreBluetoothWatchCentral: NSObject, WatchCentralControlling {
     weak var delegate: WatchCentralDelegate?
 
@@ -305,19 +298,6 @@ final class CoreBluetoothWatchCentral: NSObject, WatchCentralControlling {
         super.init()
     }
 
-    /// Leest de restore-dictionary zonder daar `CBPeripheral`-objecten bij
-    /// nodig te hebben: alleen de aantallen/keys die de diagnostiek logt.
-    static func summarizeRestoreState(_ dict: [String: Any]) -> WatchRestoreSummary {
-        let peripherals = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [Any] ?? []
-        let services = dict[CBCentralManagerRestoredStateScanServicesKey] as? [CBUUID] ?? []
-        let options = dict[CBCentralManagerRestoredStateScanOptionsKey] as? [String: Any] ?? [:]
-        return WatchRestoreSummary(
-            peripheralCount: peripherals.count,
-            serviceUUIDs: services.map(\.uuidString).sorted(),
-            scanOptionKeys: options.keys.sorted()
-        )
-    }
-
     func start() {
         // Idempotent, zoals de spike: ContentView/WatchView roept dit
         // vanuit .onAppear aan, en dat vuurt bij elke verschijning.
@@ -325,12 +305,12 @@ final class CoreBluetoothWatchCentral: NSObject, WatchCentralControlling {
             delegate?.watchCentral(self, didLog: "central manager already exists; keeping it")
             return
         }
-        delegate?.watchCentral(self, didLog: "=== central manager created (restore identifier: nl.tufein.cercis.watch) ===")
+        delegate?.watchCentral(self, didLog: "=== central manager created ===")
+        // Geen state restoration: foreground-only, geen Background Modes.
         central = CBCentralManager(
             delegate: self,
             queue: .main,
             options: [
-                CBCentralManagerOptionRestoreIdentifierKey: "nl.tufein.cercis.watch",
                 CBCentralManagerOptionShowPowerAlertKey: true
             ]
         )
@@ -424,34 +404,6 @@ final class CoreBluetoothWatchCentral: NSObject, WatchCentralControlling {
 extension CoreBluetoothWatchCentral: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         delegate?.watchCentral(self, didUpdateBluetoothState: BluetoothState.make(from: central.state))
-    }
-
-    /// Verplicht zodra `CBCentralManagerOptionRestoreIdentifierKey` aan de
-    /// centrale manager is meegegeven: zonder deze delegate-methode crasht
-    /// `CBCentralManager.init` met een `NSInternalInconsistencyException`.
-    /// Herstel is veilig en minimaal: de restore-dictionary wordt gelogd en
-    /// een eventueel herstelde peripheral wordt overgenomen zodat
-    /// `disconnect()` die kan annuleren. Er wordt niets opnieuw verbonden of
-    /// gediscoverd (dezelfde diagnostiek-scope als de rest van deze laag).
-    /// Bewust expliciet `@objc`: de crash was dat de ObjC-runtime de
-    /// selector `centralManager:willRestoreState:` niet op de delegate vond.
-    @objc
-    func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
-        let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? []
-        let summary = Self.summarizeRestoreState(dict)
-        delegate?.watchCentral(
-            self,
-            didLog: "state restoration: \(summary.peripheralCount) peripheral(s), \(summary.serviceUUIDs.count) scan service(s)"
-        )
-        for p in restored {
-            delegate?.watchCentral(
-                self,
-                didLog: "restored peripheral: \(p.name ?? "(no name)") [\(p.identifier.uuidString)]"
-            )
-        }
-        if let first = restored.first {
-            peripheral = first
-        }
     }
 
     func centralManager(

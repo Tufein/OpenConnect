@@ -220,8 +220,9 @@ Uit het ontwerp (`docs/IOS-DESIGN.md` §10, de 14 risico's), beknopt:
 4. **Geen achtergrond-sync** — iOS heeft geen CompanionDeviceManager,
    geen presence-signaal en geen periodieke timer; Bluetooth/diagnostiek
    werkt alleen in de voorgrond en de schakelaar staat daarom disabled.
-5. **State restoration** moet de centrale identifier bewaren, anders
-   start de app 's nachts opnieuw zonder verbinding (BLE-taak).
+5. **Alleen voorgrond** — de iOS-app is foreground-only; geen
+   Background Modes, geen state restoration (dus ook geen
+   restore-identifier).
 6. **BLE scantimeout ~30 s** — de zoekknop moet dit later afhandelen.
 7. **`ContentUnavailableView`** bestaat op iOS 17, maar het eigen
    `EmptyState` (met knoppen) past beter bij het ontwerp.
@@ -253,8 +254,9 @@ Verder, specifiek voor dit concept:
   ogenschijnlijk aangevinkt worden, maar het provisioning-profiel van
   een gratis team geeft geen recht op echt gedrag in de achtergrond
   (geen `bluetooth-central`-achtergrondsessies). Daarom is er in dit
-  concept bewust géén background mode gedeclareerd: voorgrond-only,
-  zoals de Watch-tab eerlijk zegt. Plus de 7-dagen-signering hierboven.
+  concept bewust géén background mode gedeclareerd: de iOS-app is
+  foreground-only; geen Background Modes, geen state restoration. De
+  Watch-tab zegt dat eerlijk. Plus de 7-dagen-signering hierboven.
 - Geen BLE-protocolverkeer vandaag; FIT-import is alleen
   header-herkenning met een weigering; GPX/TCX leveren alleen een
   samenvatting (geen trackpunten in de database); track/sets/laps uit

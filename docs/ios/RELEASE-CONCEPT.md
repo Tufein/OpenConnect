@@ -80,7 +80,10 @@ Kort, op basis van de fasering in `docs/IOS-PHASE0.md` en
   sluit: concept blijft een schil-met-import en de bevinding gaat
   naar de planning.
 - **c — later:** volledige pariteit (schema-16, trackpunten, FIT-
-  parse), eventueel achtergrondgedrag met een betaald team en
-  state-restoration, DE/FR-review door moedertaalsprekers,
-  gebundelde fonts, en pas daarna distributievorm-keuzes
-  (AltStore/SideStore versus ooit een keuringstraject).
+  parse), eventueel achtergrondgedrag (dan met een betaald team en
+  Background Modes/state-restoration), DE/FR-review door
+  moedertaalsprekers, gebundelde fonts, en pas daarna
+  distributievorm-keuzes (AltStore/SideStore versus ooit een
+  keuringstraject).
+
+De iOS-app is foreground-only; geen Background Modes, geen state restoration.

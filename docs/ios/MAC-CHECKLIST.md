@@ -177,13 +177,13 @@ geen fout in het project of de code.
 - **Bij een compileerfout:** stuur de **volledige foutregel**
   terug (bestand + regel + melding), niet alleen een screenshot van
   het rode kruis. Dat is het enige waardevolle van deze stap.
-- **Wat zeker níét werkt:** achtergrond-sync. Er is bewust geen
-  Background Modes-capability gedeclareerd en een gratis team geeft
-  er ook geen recht op. De app is voorgrond-only en de
-  achtergrond-schakelaar in de Watch-tab staat daarom disabled.
-  Met een gratis Apple ID moet de app minstens elke **7 dagen**
-  opnieuw gesigneerd/geïnstalleerd worden vanuit Xcode, anders start
-  hij niet meer.
+- **Wat zeker níét werkt:** achtergrond-sync. De iOS-app is
+  foreground-only; geen Background Modes, geen state restoration. Er is
+  bewust geen Background Modes-capability gedeclareerd en een gratis
+  team geeft er ook geen recht op. De achtergrond-schakelaar in de
+  Watch-tab staat daarom disabled. Met een gratis Apple ID moet de app
+  minstens elke **7 dagen** opnieuw gesigneerd/geïnstalleerd worden
+  vanuit Xcode, anders start hij niet meer.
 
 ### ⑤ Tests draaien (⌘U) — app-route en package-route
 
