@@ -12,8 +12,12 @@ Mac-stappen staan in [MAC-CHECKLIST.md](MAC-CHECKLIST.md) en
 ## Wat dit concept wél is
 
 - Een complete, op de Mac te genereren en (hopelijk) te bouwen
-  SwiftUI-app: XcodeGen-project (`project.yml`, bundle-id
-  `nl.tufein.cercis`, iOS 17), drie tabs (Today / Watch / Settings),
+  SwiftUI-app: XcodeGen-project (`project.yml`, bundle-id tijdelijk
+  `com.tufein.tube.app.uitests` — hergebruikt bestaand App ID van Personal
+  Team `87AUAV66A3` wegens de App-ID-limiet; testbundle
+  `com.tufein.tube.app.uitests.cercistests`; later terug naar
+  `nl.tufein.cercis` zodra er ruimte is, via `project.yml` +
+  `xcodegen generate` — iOS 17), drie tabs (Today / Watch / Settings),
   EDITORIAL-thema met OLIVE-palet, en alle componenten uit de codebase.
 - Echte lokale werking in de code: SQLite-opslag (drie-tabellen-
   subset), open-format-import (JSON v1), GPX/TCX-samenvattingen,

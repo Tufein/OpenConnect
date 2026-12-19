@@ -34,9 +34,17 @@ open Cercis.xcodeproj
 2. Zet **Automatically manage signing** aan en kies je eigen Apple-ID
    als het team (gratis persoonlijk team is genoeg). Xcode > Settings >
    Accounts > + als je Apple-ID er nog niet in staat.
-3. Bundle-ID staat al goed (`nl.tufein.cercis`, zie `project.yml`).
-   Bestaat die al elders, pas hem dan in `project.yml` aan en genereer
-   opnieuw.
+3. Bundle-ID staat nu tijdelijk op `com.tufein.tube.app.uitests` (testbundle
+   `com.tufein.tube.app.uitests.cercistests`), zie `project.yml` regel 27
+   en 41. Dat is een bestaand App ID van het Personal Team (team-id
+   `87AUAV66A3`), hergebruikt omdat de limiet van 10 nieuwe App IDs per
+   rollende 7 dagen bereikt is; zo blokkeert die limiet de installatie
+   niet. Let op: installeren overschrijft de bestaande app-container met
+   dat bundle-id. Zodra er weer ruimte is, ga je terug naar het eigen id:
+   zet in `ios/Cercis/project.yml` regel 27 `nl.tufein.cercis` (en regel 41
+   `nl.tufein.cercis.tests`) terug en draai opnieuw `xcodegen generate`.
+   Bestaat het doel-id al elders, pas het dan in `project.yml` aan en
+   genereer opnieuw.
    Krijg je "maximum App ID limit reached" (gratis team, 10 **nieuwe** App IDs per rollende 7 dagen), zie [de FAQ in docs/ios/MAC-CHECKLIST.md](../docs/ios/MAC-CHECKLIST.md#faq-app-id-limit-reached-free-app-id).
 4. Kies je iPhone als run-bestemming (kabel + _Trust_) en druk op **⌘R**
    — of kies een iOS 17+-simulator om de schil te bekijken (Bluetooth

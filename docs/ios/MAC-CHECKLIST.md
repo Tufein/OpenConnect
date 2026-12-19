@@ -47,9 +47,18 @@ open Cercis.xcodeproj
 1. Selecteer het doel **Cercis**, tab **Signing & Capabilities**.
 2. **Automatically manage signing** aan; kies je eigen Apple ID als
    team (gratis persoonlijk team volstaat).
-3. Bundle-ID staat al goed: `nl.tufein.cercis`; deployment target:
-   iOS 17 (zie `project.yml`). Bestaat die bundle-ID al bij een ander
-   project, pas hem dan in `project.yml` aan en herhaal stap ②.
+3. Bundle-ID staat tijdelijk op `com.tufein.tube.app.uitests`
+   (testbundle: `com.tufein.tube.app.uitests.cercistests`), zie
+   `project.yml` regel 27 en 41; deployment target: iOS 17. Dit is een
+   bestaand App ID van je Personal Team (team-id `87AUAV66A3`),
+   hergebruikt omdat de limiet van 10 nieuwe App IDs per rollende 7 dagen
+   bereikt is; zo hoeft Xcode geen nieuw App ID aan te maken. Let op:
+   installeren overschrijft de bestaande installatie/app-container van dat
+   App ID. Later, zodra er weer ruimte is, terug naar het eigen id: zet in
+   `ios/Cercis/project.yml` regel 27 `nl.tufein.cercis` (en regel 41
+   `nl.tufein.cercis.tests`) en herhaal stap ② (`xcodegen generate`).
+   Bestaat die bundle-ID al bij een ander project, pas hem dan in
+   `project.yml` aan en herhaal stap ②.
 4. Xcode > Settings > Accounts > + als je Apple ID er nog niet in
    staat.
 
@@ -69,10 +78,14 @@ Krijg je bij stap ③ deze meldingen?
 > No profiles for 'nl.tufein.cercis' were found: Xcode couldn't find any
 > iOS App Development provisioning profiles matching 'nl.tufein.cercis'.
 
-Dat is één oorzaak: je gratis Personal Team zit aan de limiet van 10
-nieuwe App IDs per rollende 7 dagen. Daardoor maakt Xcode geen App ID
-voor `nl.tufein.cercis` aan en is er dus ook geen ontwikkelingsprofiel.
-Het is geen fout in het project of de code.
+Die melding gaat over het eigen (toekomstige) id `nl.tufein.cercis`; met
+het tijdelijke hergebruikte App ID in `project.yml`
+(`com.tufein.tube.app.uitests`, zie stap ③) hoort deze specifieke
+profilefout voor `nl.tufein.cercis` niet meer op te treden. Dat is één
+oorzaak: je gratis Personal Team zit aan de limiet van 10 nieuwe App IDs
+per rollende 7 dagen. Daardoor maakt Xcode geen nieuw App ID voor
+`nl.tufein.cercis` aan en is er dus ook geen ontwikkelingsprofiel. Het is
+geen fout in het project of de code.
 
 - **Route 1 — nu testen zonder limiet (iOS-simulator):** de simulator
   heeft geen App ID of signing nodig. Open in Xcode `Cercis.xcodeproj`
@@ -107,17 +120,21 @@ Het is geen fout in het project of de code.
     als `<Team-ID>.<bundle-id>` (controleer dat de Team-ID je eigen
     team is; het deel ná de Team-ID is de Bundle Identifier; een
     wildcard `*` is geen bestaande expliciete App ID).
-  Pas daarna de Bundle Identifier van Cercis aan in
-  `ios/Cercis/project.yml` regel 27
-  (`PRODUCT_BUNDLE_IDENTIFIER: nl.tufein.cercis`) en genereer opnieuw
-  met stap ②. (In Xcode kan het ook onder doel **Cercis** >
-  **Signing & Capabilities** > **Bundle Identifier**, maar een latere
-  `xcodegen generate` overschrijft dat weer; `project.yml` is de bron.)
-  De testbundle op regel 41 (`nl.tufein.cercis.tests`) heeft een eigen
-  ID; pas die zo nodig mee aan. **Let op:** installeren met die
-  bundle-ID vervangt/overschrijft de bestaande installatie met die
-  bundle-ID (inclusief diens app-container/opslag); kies er één die je
-  niet meer nodig hebt.
+  Nu staat in `ios/Cercis/project.yml` regel 27 al tijdelijk
+  `PRODUCT_BUNDLE_IDENTIFIER: com.tufein.tube.app.uitests` (bestaand App ID
+  van team `87AUAV66A3`, hergebruikt wegens de limiet), en op regel 41
+  voor de testbundle `com.tufein.tube.app.uitests.cercistests`. Wil je een
+  ander bestaand App ID uit je eigen team gebruiken, pas dan regel 27 (en
+  zo nodig regel 41) aan en genereer opnieuw met stap ②. (In Xcode kan het
+  ook onder doel **Cercis** > **Signing & Capabilities** > **Bundle
+  Identifier**, maar een latere `xcodegen generate` overschrijft dat weer;
+  `project.yml` is de bron.)
+  **Terug naar het eigen id** zodra de Personal Team-limiet weer ruimte
+  heeft: zet regel 27 terug op `nl.tufein.cercis` en regel 41 op
+  `nl.tufein.cercis.tests`, en draai opnieuw `xcodegen generate`. **Let
+  op:** installeren met een hergebruikt bundle-ID vervangt/overschrijft de
+  bestaande installatie met die bundle-ID (inclusief diens
+  app-container/opslag); kies er één die je niet meer nodig hebt.
 - **Waarom opruimen via developer.apple.com hier niet werkt:** de
   webpagina voor **Certificates, Identifiers & Profiles** is voor een
   gratis Personal Team niet toegankelijk. Op

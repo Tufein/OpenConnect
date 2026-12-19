@@ -24,7 +24,7 @@ targets:
           - Resources/Info.plist
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: nl.tufein.cercis
+        PRODUCT_BUNDLE_IDENTIFIER: com.tufein.tube.app.uitests  # tijdelijk hergebruik van bestaand App ID (team 87AUAV66A3); Personal Team-limiet bereikt — terug naar nl.tufein.cercis zodra er ruimte is
         INFOPLIST_FILE: Cercis/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: "NO"
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -38,7 +38,7 @@ targets:
       - path: CercisTests
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: nl.tufein.cercis.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.tufein.tube.app.uitests.cercistests  # tijdelijk hergebruik van bestaand App ID (team 87AUAV66A3) voor de testbundle; Personal Team-limiet bereikt — terug naar nl.tufein.cercis.tests zodra er ruimte is
         GENERATE_INFOPLIST_FILE: "YES"
     dependencies:
       - target: Cercis
