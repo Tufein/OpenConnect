@@ -37,6 +37,7 @@ open Cercis.xcodeproj
 3. Bundle-ID staat al goed (`nl.tufein.cercis`, zie `project.yml`).
    Bestaat die al elders, pas hem dan in `project.yml` aan en genereer
    opnieuw.
+   Krijg je "maximum App ID limit reached" (gratis team, 10 **nieuwe** App IDs per rollende 7 dagen), zie [de FAQ in docs/ios/MAC-CHECKLIST.md](../docs/ios/MAC-CHECKLIST.md#faq-app-id-limit-reached-free-app-id).
 4. Kies je iPhone als run-bestemming (kabel + _Trust_) en druk op **⌘R**
    — of kies een iOS 17+-simulator om de schil te bekijken (Bluetooth
    doet in dit concept niets, dus de simulator volstaat voor Today,
