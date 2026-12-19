@@ -70,13 +70,14 @@ Krijg je bij stap ③ deze meldingen?
 > iOS App Development provisioning profiles matching 'nl.tufein.cercis'.
 
 Dat is één oorzaak: je gratis Personal Team zit aan de limiet van 10
-nieuwe App IDs per 7 dagen. Daardoor maakt Xcode geen App ID voor
-`nl.tufein.cercis` aan en is er dus ook geen ontwikkelingsprofiel. Het
-is geen fout in het project of de code.
+nieuwe App IDs per rollende 7 dagen. Daardoor maakt Xcode geen App ID
+voor `nl.tufein.cercis` aan en is er dus ook geen ontwikkelingsprofiel.
+Het is geen fout in het project of de code.
 
 - **Route 1 — nu testen zonder limiet (iOS-simulator):** de simulator
   heeft geen App ID of signing nodig. Open in Xcode `Cercis.xcodeproj`
-  (scheme **Cercis**; na stap ②) of `ios/Package.swift` (scheme
+  (scheme **Cercis**; na stap ②, vanuit de repo-root:
+  `open ios/Cercis/Cercis.xcodeproj`) of `ios/Package.swift` (scheme
   **CercisKitTests**; vanuit de repo-root:
   `open -a Xcode ios/Package.swift`). Klik in de toolbar op de
   destination-kiezer (of menu **Product > Destination**) en kies een
@@ -95,7 +96,8 @@ is geen fout in het project of de code.
     `security cms -D -i <pad/naar/profiel.mobileprovision> | plutil -p -`;
     de bundle-ID staat in `Entitlements` onder `application-identifier`
     als `<Team-ID>.<bundle-id>` (controleer dat de Team-ID je eigen
-    team is; het deel ná de Team-ID is de Bundle Identifier).
+    team is; het deel ná de Team-ID is de Bundle Identifier; een
+    wildcard `*` is geen bestaande expliciete App ID).
   Pas daarna de Bundle Identifier van Cercis aan in
   `ios/Cercis/project.yml` regel 27
   (`PRODUCT_BUNDLE_IDENTIFIER: nl.tufein.cercis`) en genereer opnieuw
@@ -114,11 +116,11 @@ is geen fout in het project of de code.
   (ingelogd met je gratis Apple ID) de melding "Access Unavailable —
   This resource is only for developers enrolled in a developer program
   or members of an organization's team in a developer program."
-  Web-toegang tot App IDs hebben alleen een betaald Developer Program
-  of leden van een organisatieteam in een developer program; voor een
-  Personal Team beheert Xcode de App IDs uitsluitend via automatic
-  signing. Oude App IDs verwijderen is via die website dus geen
-  opruimroute. Wat wél kan:
+  Web-toegang tot App IDs hebben alleen ontwikkelaars in een betaald
+  Developer Program of leden van een organisatieteam in een developer
+  program; voor een Personal Team beheert Xcode de App IDs uitsluitend
+  via automatic signing. Oude App IDs verwijderen is via die website
+  dus geen opruimroute. Wat wél kan:
   - **bestaande App IDs blijven bruikbaar** na het bereiken van de
     limiet, via hun eigen bundle-ID (automatic signing hergebruikt het
     bestaande App ID; zie Route 2);
