@@ -90,10 +90,19 @@ Het is geen fout in het project of de code.
   bestaat:
   - open het oude project in Xcode en kijk bij het target onder
     **Signing & Capabilities** naar **Bundle Identifier**; of
-  - bekijk in Finder `~/Library/MobileDevice/Provisioning Profiles/`
-    de `.mobileprovision`-bestanden. De leesbare profielinhoud haal je
+  - open in Xcode **Window → Devices and Simulators**, selecteer links
+    je iPhone en kies **Show Provisioning Profiles…** (Xcode 15/16-vorm;
+    in oudere Xcode-varianten staan profielen onder
+    **Xcode → Settings → Accounts** bij je Apple ID). Kies daar een
+    profiel voor je bestaande bundle-ID; of
+  - bekijk in Finder het pad
+    `~/Library/Developer/Xcode/UserData/Provisioning Profiles/`
+    (de locatie sinds Xcode 8; de map kan leeg zijn als Xcode de
+    profielen zelf beheert). De bestanden heten `<UUID>` of
+    `<UUID>.mobileprovision`. De leesbare profielinhoud haal je
     bijvoorbeeld in Terminal op met
-    `security cms -D -i <pad/naar/profiel.mobileprovision> | plutil -p -`;
+    `security cms -D -i "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/<bestandsnaam>" | plutil -p -`
+    (vul `<bestandsnaam>` in als `<UUID>` of `<UUID>.mobileprovision`);
     de bundle-ID staat in `Entitlements` onder `application-identifier`
     als `<Team-ID>.<bundle-id>` (controleer dat de Team-ID je eigen
     team is; het deel ná de Team-ID is de Bundle Identifier; een
