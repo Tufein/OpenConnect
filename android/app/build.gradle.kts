@@ -131,7 +131,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.security:security-crypto:1.1.0")
-    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.health.connect:connect-client:1.2.0-alpha06")
     // M2 PR-D2: the pairing code as a QR image (writer only: this dependency draws codes, it never reads
