@@ -22,7 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       # Robolectric downloads its Android runtime jars from Maven Central the first time it runs. Caching them
       # stops one flaky download from failing every UI test ("Failed to fetch maven artifact
       # org.robolectric:android-all-instrumented:...").
@@ -79,7 +79,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Lint (GitHub and store channels)
         run: ./gradlew :app:lintGithubDebug :app:lintStoreDebug --console=plain
   assemble:
@@ -93,7 +93,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build the release APKs (GitHub and store)
         run: ./gradlew :app:assembleGithubRelease :app:assembleStoreRelease --console=plain
       # Pull-request builds have no release key, so these APKs are signed with the throw-away Android debug
